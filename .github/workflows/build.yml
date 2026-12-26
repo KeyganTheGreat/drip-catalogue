@@ -1,0 +1,92 @@
+# Publishes the catalogue: checks every entry, builds every app on Linux, macOS and Windows
+# from its exact commit, writes and signs the app list, and publishes a release that Drip reads
+# at releases/latest/download/index.json. The scout's latest "New on GitHub, not reviewed" list
+# (discovered/, kept current by scout.yml) is signed and published with it.
+#
+# Secret: DRIP_SIGNING_KEY = the 64-hex Ed25519 seed (never committed). Its public key is
+# compiled into Drip.
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/**", ".github/workflows/build.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write       # create the release
+  id-token: write       # provenance attestations
+  attestations: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  BLOOD_VERSION: "0.0.22"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-drip
+      - name: Check every entry against GitHub
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: drip-cat check apps
+
+  build:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-drip
+      - name: Build every app for this platform
+        # A failed app is recorded in its result.json and listed as unavailable on that
+        # platform; it never fails the job.
+        run: drip-cat build apps --all --out out || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: builds-${{ matrix.os }}
+          path: |
+            out/*/*.readme.md
+            out/*/*/result.json
+            out/*/*/*.tar.gz
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-drip
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Write and sign the app list and the not-reviewed list
+        env:
+          DRIP_SIGNING_KEY: ${{ secrets.DRIP_SIGNING_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/sign-lists.sh out rel
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            rel/*.tar.gz
+            rel/index.json
+      - name: Publish the release (becomes "latest")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="index-$(date -u +%Y%m%d-%H%M%S)"
+          gh release create "$tag" --latest --title "App list $(date -u '+%Y-%m-%d %H:%M') UTC" \
+            --notes "Built with Blood $BLOOD_VERSION from ${{ github.sha }}. $(ls rel/*.tar.gz | wc -l) app builds." \
+            rel/*

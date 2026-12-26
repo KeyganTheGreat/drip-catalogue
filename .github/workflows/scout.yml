@@ -1,0 +1,90 @@
+# Daily scout: finds Blood programs on GitHub that are not in the catalogue (from Blood Watch's
+# snapshot plus one package.blood read per changed repo), keeps the "New on GitHub, not
+# reviewed" list in discovered/ up to date and republishes it, and opens one pull request per
+# listed app that has a newer commit. Uses only the workflow's own token.
+#
+# Repo setting needed once: Settings > Actions > General > "Allow GitHub Actions to create and
+# approve pull requests".
+name: scout
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      max:
+        description: "Most repos to read from GitHub this run"
+        default: "600"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  BLOOD_VERSION: "0.0.22"
+  WATCH_URL: "https://blood-watch.kit-langton.workers.dev/data/latest.json"
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-drip
+      - name: Find new programs and updates
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl -fsSL -m 60 "$WATCH_URL" -o "$RUNNER_TEMP/latest.json"
+          mkdir -p .scout
+          rm -rf "$RUNNER_TEMP/found"
+          drip-cat scout apps --watch "$RUNNER_TEMP/latest.json" --state .scout/state.json \
+            --out "$RUNNER_TEMP/found" --max "${{ inputs.max || '600' }}"
+          rm -rf discovered && mkdir -p discovered
+          cp -r "$RUNNER_TEMP/found/apps" discovered/apps
+          for d in "$RUNNER_TEMP"/found/*/; do
+            n=$(basename "$d"); [ "$n" = apps ] && continue
+            mkdir -p "discovered/$n" && cp "$d"*.readme.md "discovered/$n"/ 2>/dev/null || true
+          done
+          cp "$RUNNER_TEMP/found/scout.json" .scout/last-report.json
+      - name: Save the not-reviewed list and the scout state
+        run: |
+          git config user.name "drip-scout[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add discovered .scout
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -q -m "scout: $(jq -r '"\(.programs|length) not-reviewed programs, \(.updates|length) updates"' .scout/last-report.json)"
+          git push -q
+      - name: Republish the not-reviewed list with the current release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRIP_SIGNING_KEY: ${{ secrets.DRIP_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          tag=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          if [ -z "$tag" ] || [ "$tag" = found-builds ]; then echo "no release yet; build.yml publishes the list with the first one"; exit 0; fi
+          bash .github/scripts/found-list.sh rel
+          gh release upload "$tag" rel/* --clobber
+      - name: Open a pull request per app update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jq -c '.updates[]' .scout/last-report.json | while read -r u; do
+            id=$(jq -r .id <<<"$u"); from=$(jq -r .from <<<"$u"); to=$(jq -r .to <<<"$u")
+            branch="update/$id-${to:0:12}"
+            if gh pr list --head "$branch" --state all --json number --jq 'length' | grep -qv '^0$'; then continue; fi
+            git switch -q -c "$branch" origin/main
+            sed -i "s/^commit = \"$from\"/commit = \"$to\"/" "apps/$id.toml"
+            git commit -q -am "Update $id to ${to:0:12}"
+            git push -q origin "$branch"
+            repo=$(sed -n 's/^repo = "\(.*\)"/\1/p' "apps/$id.toml")
+            gh pr create --head "$branch" --title "Update $id to ${to:0:12}" --body "The scout found a newer commit of [$id]($repo): $repo/compare/${from:0:12}...${to:0:12}
+
+          Review the changes, then merge: the build server builds it for every platform, and users with automatic updates get it on their next check. If the licence changed, \`drip-cat check\` fails and users are asked before updating."
+            git switch -q main
+          done

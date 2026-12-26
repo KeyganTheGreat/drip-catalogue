@@ -1,0 +1,11 @@
+id = "bless"
+name = "bless"
+summary = "Terminal pager for large text, gzip and BGZF files"
+repo = "https://github.com/hyein-cbio/bless"
+commit = "1884502e69376feb1d3fdde3f5f82bb7adcb81b6"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files", "text"]
+listed_by = "community"

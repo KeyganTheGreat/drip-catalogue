@@ -1,0 +1,11 @@
+id = "microgpt"
+name = "microgpt"
+summary = "Train and run a tiny GPT in pure Blood"
+repo = "https://github.com/vixhal-baraiya/microgpt-blood"
+commit = "4047c5838a7f32e91960b852d9f0c366e0990090"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

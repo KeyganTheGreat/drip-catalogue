@@ -1,0 +1,11 @@
+id = "mrkdwn"
+name = "mrkdwn"
+summary = "Fast CommonMark to HTML converter"
+repo = "https://github.com/Mvrxel/bloody-mrkdwn"
+commit = "c331d9c3b86d02552e31636e983ff8c7ad5bcec2"
+entry = "cli.main"
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

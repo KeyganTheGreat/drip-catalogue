@@ -1,0 +1,44 @@
+name: Add an app
+description: Suggest a Blood program for the Drip catalogue (your own or one you like)
+title: "Add "
+labels: ["add-app"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! A maintainer checks the program, then adds it; the build server builds it for Linux, macOS and Windows. Rules: a program (not a library), public on GitHub, a permissive licence (MIT, Apache-2.0, BSD-2/3-Clause, ISC, Zlib, Unlicense, 0BSD), and it builds with the Blood version the catalogue uses.
+  - type: input
+    id: repo
+    attributes:
+      label: Repository
+      description: Full GitHub link
+      placeholder: https://github.com/owner/name
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who are you?
+      options:
+        - I wrote it
+        - I use it
+    validations:
+      required: true
+  - type: input
+    id: folder
+    attributes:
+      label: Folder with package.blood (if not the repo root)
+      placeholder: apps/mytool
+  - type: textarea
+    id: why
+    attributes:
+      label: What does it do, in a sentence?
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Checks
+      options:
+        - label: It has a permissive licence that GitHub detects
+          required: true
+        - label: It is a program people run, not a library
+          required: true

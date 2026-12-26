@@ -1,0 +1,11 @@
+id = "btree"
+name = "btree"
+summary = "Directory trees in the terminal, a rewrite of GNU tree"
+repo = "https://github.com/ishaan-jindal/btree"
+commit = "8bf2331c6d656e1deb471e04a20a88488a6618a2"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

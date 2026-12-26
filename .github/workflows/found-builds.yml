@@ -1,0 +1,137 @@
+# Builds the scout's finds on Linux, macOS and Windows, best first (repos in curated
+# awesome-blood lists, then by stars), a batch per run, and republishes the "New on GitHub"
+# list so Drip can install the ones that built, marked "checked by machine, not reviewed".
+# Every archive stays in the permanent `found-builds` release; builds.json there records every
+# attempt so an app is only built again when its commit changes.
+name: found-builds
+
+on:
+  workflow_run:
+    workflows: [scout]
+    types: [completed]
+  schedule:
+    - cron: "40 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: "Apps per system this run"
+        default: "40"
+
+concurrency:
+  group: found-builds
+  cancel-in-progress: false
+
+env:
+  BLOOD_VERSION: "0.0.22"
+  WATCH_URL: "https://blood-watch.kit-langton.workers.dev/data/latest.json"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      any: ${{ steps.plan.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-drip
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p plan
+          curl -fsSL -m 60 "$WATCH_URL" -o plan/latest.json || echo '{}' > plan/latest.json
+          drip-cat lists plan/lists.json
+          gh release download found-builds -p builds.json -D plan 2>/dev/null || echo '{"builds":[]}' > plan/builds.json
+          any=false
+          for p in linux-x64 windows-x64 macos-arm64; do
+            python3 .github/scripts/found.py plan discovered/apps plan/builds.json plan/lists.json plan/latest.json "$p" "${{ inputs.batch || '40' }}" > "plan/$p.txt"
+            echo "$p: $(wc -l < "plan/$p.txt") to build"; [ -s "plan/$p.txt" ] && any=true
+          done
+          echo "any=$any" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: plan/*.txt
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    # Untrusted code is compiled here: no secrets, read-only token.
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, platform: linux-x64 }
+          - { os: windows-latest, platform: windows-x64 }
+          - { os: macos-15, platform: macos-arm64 }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: ./.github/actions/setup-drip
+      - name: Build this system's batch
+        timeout-minutes: 300
+        run: |
+          set -uo pipefail
+          mkdir -p todo/apps
+          while read -r id; do [ -n "$id" ] && cp "discovered/apps/$id.toml" todo/apps/; done < "plan/${{ matrix.platform }}.txt"
+          echo "building $(ls todo/apps | wc -l) apps"
+          [ -n "$(ls todo/apps)" ] && drip-cat build todo/apps --all --out out || true
+          python .github/scripts/found.py record todo/apps out "${{ matrix.platform }}" upload "records-${{ matrix.platform }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: found-${{ matrix.platform }}
+          path: |
+            upload/
+            records-${{ matrix.platform }}.json
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-drip
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: found-*
+          path: got
+          merge-multiple: true
+      - name: Add the builds to the found-builds release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view found-builds >/dev/null 2>&1 || gh release create found-builds --latest=false \
+            --title "Builds of programs found by the scout" \
+            --notes "Archives of not-reviewed programs, built from exact commits. Drip installs them only as \"checked by machine, not reviewed by a person\"."
+          gh release download found-builds -p builds.json -D . 2>/dev/null || echo '{"builds":[]}' > builds.json
+          python3 .github/scripts/found.py merge builds.json got/records-*.json
+          files=$(ls got/upload/*.tar.gz 2>/dev/null || true)
+          [ -n "$files" ] && gh release upload found-builds $files --clobber
+          gh release upload found-builds builds.json --clobber
+      - name: Republish the "New on GitHub" list with the new builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRIP_SIGNING_KEY: ${{ secrets.DRIP_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          tag=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          if [ -z "$tag" ] || [ "$tag" = found-builds ]; then echo "no app-list release yet"; exit 0; fi
+          bash .github/scripts/found-list.sh rel
+          gh release upload "$tag" rel/* --clobber

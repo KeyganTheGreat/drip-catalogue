@@ -1,0 +1,76 @@
+# Installs Blood (checked against its SHA256SUMS), a C toolchain Blood accepts, and drip-cat.
+# Linux gets Clang 19 and wgpu-native v29 so desktop (pkg/ui) apps build too.
+name: setup-drip
+description: Install Blood, the C toolchain and drip-cat
+inputs:
+  drip-source:
+    description: "Folder with Drip's source to build drip-cat from; empty = the prebuilt drip-cat in the tools release"
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Install Blood
+      shell: bash
+      run: |
+        set -euo pipefail
+        case "$RUNNER_OS" in
+          Linux)   asset="blood-$BLOOD_VERSION-linux-x86_64.tar.gz" ;;
+          macOS)   asset="blood-$BLOOD_VERSION-macos-arm64.tar.gz" ;;
+          Windows) asset="blood-$BLOOD_VERSION-windows-x86_64.zip" ;;
+        esac
+        dir="$RUNNER_TEMP/blood"; mkdir -p "$dir"; cd "$dir"
+        base="https://github.com/anomalyco/blood/releases/download/v$BLOOD_VERSION"
+        curl -fsSLO "$base/$asset"
+        curl -fsSLO "$base/SHA256SUMS.txt"
+        if command -v sha256sum >/dev/null; then grep " $asset\$" SHA256SUMS.txt | sha256sum -c -; else grep " $asset\$" SHA256SUMS.txt | shasum -a 256 -c -; fi
+        case "$asset" in
+          *.zip) 7z x -y -bso0 "$asset"; echo "$dir/bin" >> "$GITHUB_PATH" ;;   # no unzip in Git Bash
+          *)     tar -xzf "$asset"; echo "$dir" >> "$GITHUB_PATH" ;;
+        esac
+    - name: Linux toolchain (Clang 19, wgpu-native v29, window libraries)
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        set -euo pipefail
+        sudo apt-get update -q
+        sudo apt-get install -y -q libwayland-dev libxkbcommon-dev libxcb1-dev libfreetype-dev \
+          libharfbuzz-dev libfontconfig-dev lsb-release wget gnupg unzip librsvg2-bin
+        wget -q https://apt.llvm.org/llvm.sh && chmod +x llvm.sh && sudo ./llvm.sh 19 && rm llvm.sh
+        echo "/usr/lib/llvm-19/bin" >> "$GITHUB_PATH"
+        # Blood refuses C headers outside a package unless they are in a system path.
+        zip="$RUNNER_TEMP/wgpu.zip"
+        curl -fsSL -o "$zip" "https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/wgpu-linux-x86_64-release.zip"
+        echo "95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a  $zip" | sha256sum -c -
+        mkdir -p "$RUNNER_TEMP/wgpu" && cd "$RUNNER_TEMP/wgpu" && unzip -q "$zip"
+        sudo cp -r include/webgpu /usr/local/include/ && sudo cp lib/libwgpu_native.* /usr/local/lib/ && sudo ldconfig
+        # pkg/ui apps fail to build as outside dependencies on Linux (anomalyco/blood#229):
+        # a wrapper drops the offending flag.
+        cat > "$RUNNER_TEMP/blood-cc" <<'EOF'
+        #!/bin/bash
+        args=(); for a in "$@"; do [ "$a" = "-fno-gnu-inline-asm" ] || args+=("$a"); done
+        exec clang-19 -DUI_LINUX_HAS_WGPU=1 "${args[@]}"
+        EOF
+        chmod +x "$RUNNER_TEMP/blood-cc"
+        echo "BLOOD_CC=$RUNNER_TEMP/blood-cc" >> "$GITHUB_ENV"
+    - name: Get drip-cat
+      shell: bash
+      env:
+        DRIP_SOURCE: ${{ inputs.drip-source }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/bin"
+        exe=""; [ "$RUNNER_OS" = "Windows" ] && exe=".exe"
+        if [ -n "$DRIP_SOURCE" ]; then
+          (cd "$DRIP_SOURCE" && blood pkg fetch && blood build drip.cat.main --release -o "$RUNNER_TEMP/bin/drip-cat$exe")
+        else
+          # Prebuilt drip-cat from this repo's `tools` release, checked against the pinned sums.
+          case "$RUNNER_OS" in Linux) p=linux-x64 ;; macOS) p=macos-arm64 ;; Windows) p=windows-x64 ;; esac
+          name="drip-cat-$p$exe"
+          curl -fsSL -o "$RUNNER_TEMP/bin/drip-cat$exe" "https://github.com/${GITHUB_REPOSITORY}/releases/download/tools/$name"
+          want=$(grep " $name\$" "$GITHUB_WORKSPACE/.github/drip-cat.sha256" | cut -d' ' -f1)
+          if command -v sha256sum >/dev/null; then got=$(sha256sum "$RUNNER_TEMP/bin/drip-cat$exe" | cut -d' ' -f1); else got=$(shasum -a 256 "$RUNNER_TEMP/bin/drip-cat$exe" | cut -d' ' -f1); fi
+          [ -n "$want" ] && [ "$want" = "$got" ] || { echo "drip-cat checksum mismatch ($name)"; exit 1; }
+          chmod +x "$RUNNER_TEMP/bin/drip-cat$exe"
+        fi
+        echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"

@@ -1,0 +1,11 @@
+id = "muninn-vault-lint"
+name = "muninn-vault-lint"
+summary = "Lint a Markdown vault: broken wikilinks, fragments, duplicate titles"
+repo = "https://github.com/raythurman2386/muninn-vault-lint"
+commit = "8a28cdbfbf87060be3b808f44b8430f238f77f3c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"
