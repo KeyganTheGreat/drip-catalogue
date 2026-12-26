@@ -90,7 +90,15 @@ jobs:
           mkdir -p todo/apps
           while read -r id; do [ -n "$id" ] && cp "discovered/apps/$id.toml" todo/apps/; done < "plan/${{ matrix.platform }}.txt"
           echo "building $(ls todo/apps | wc -l) apps"
-          [ -n "$(ls todo/apps)" ] && drip-cat build todo/apps --all --out out || true
+          # One app at a time with a 10-minute limit each, so one stuck build cannot eat the run.
+          while read -r id; do
+            [ -n "$id" ] || continue
+            start=$(date +%s)
+            perl -e 'alarm shift; exec @ARGV' 600 drip-cat build todo/apps "$id" --out out >/dev/null 2>&1 || true
+            echo "$id: $(( $(date +%s) - start ))s, $(ls out/"$id"/*/result.json 2>/dev/null | wc -l) result"
+            # Free disk: keep only the archive and result.
+            rm -rf out/"$id"/*/src out/"$id"/*/bin 2>/dev/null || true
+          done < "plan/${{ matrix.platform }}.txt"
           python .github/scripts/found.py record todo/apps out "${{ matrix.platform }}" upload "records-${{ matrix.platform }}.json"
       - uses: actions/upload-artifact@v4
         with:
@@ -101,6 +109,8 @@ jobs:
 
   publish:
     needs: build
+    # Publish what did build, even when one system's job was lost.
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
