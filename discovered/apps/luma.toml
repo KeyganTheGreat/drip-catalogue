@@ -1,0 +1,11 @@
+id = "luma"
+name = "luma"
+summary = "Fast, portable disk map and file search for Windows, with its core written in Blood"
+repo = "https://github.com/HenkDz/luma"
+commit = "3ed99f65da767630df2a0cb28a6afd9a1e1dde0b"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "venna"
+name = "venna"
+summary = "Self-hosted feed reader written in Blood: combined streams, LLM-judged 'For you', Homarr widget, PWA"
+repo = "https://github.com/turdutra/venna"
+commit = "cf3419fcbe9e447aaf7d3dbd1b517ed8707236a3"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

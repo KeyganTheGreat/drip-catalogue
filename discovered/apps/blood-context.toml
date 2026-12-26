@@ -1,0 +1,11 @@
+id = "blood-context"
+name = "blood-context"
+summary = "Packs a source tree into one XML, Markdown or JSON file for LLMs, following .gitignore and leaving out binaries and l..."
+repo = "https://github.com/ibraschwan/blood-context"
+commit = "e197da63097b6bc90548a137aac39bf604cc25db"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

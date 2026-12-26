@@ -1,0 +1,11 @@
+id = "diegopluna-bloodlet"
+name = "bloodlet"
+summary = "Finds the disk space your projects no longer need, shows it as living flesh, and deletes it when you say so. macOS an..."
+repo = "https://github.com/diegopluna/bloodlet"
+commit = "96b3193982d95f9888199518858a3756e129ea9e"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

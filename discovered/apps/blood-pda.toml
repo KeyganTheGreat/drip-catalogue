@@ -1,0 +1,11 @@
+id = "blood-pda"
+name = "blood-pda"
+summary = "One import makes Solana PDAs and token addresses in @solana/web3.js many times faster. Written in Blood, runs as WebA..."
+repo = "https://github.com/echohtp/blood-pda"
+commit = "4c285d7197446b2498a9cbc03b18396fecc1b011"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

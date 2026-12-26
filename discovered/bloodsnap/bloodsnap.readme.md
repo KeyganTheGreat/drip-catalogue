@@ -1,0 +1,140 @@
+<p align="center">
+  <a href="https://github.com/navinor/bloodsnap/releases/latest"><img src="docs/assets/banner.png" alt="Bloodsnap: screenshots and screen recording for Windows 11, written entirely in Blood" width="100%"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/navinor/bloodsnap/releases/latest"><img src="https://img.shields.io/github/v/release/navinor/bloodsnap?color=e8233f&labelColor=0b090c" alt="Latest release"></a>
+  <a href="https://github.com/anomalyco/blood"><img src="https://img.shields.io/badge/blood-0.0.23-e8233f?labelColor=0b090c" alt="Blood 0.0.23"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-e8233f?labelColor=0b090c" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> · <a href="#use">Use</a> · <a href="#settings">Settings</a> · <a href="#how-it-works">How it works</a> · <a href="#build">Build</a>
+</p>
+
+**Bloodsnap is quick.** It grabs your screen within a few milliseconds of the key press, so you get the moment you meant to catch. The whole app is about 600 KB.
+
+Press **Print Screen** (`PrtSc`), drag, and the picture is on your clipboard. Press **Ctrl+PrtSc** to mark it up, or to record that part of the screen as an MP4 or GIF.
+
+<p align="center">
+  <img src="docs/assets/editor.png" alt="The Bloodsnap editor: a selected region of code with a red box, an arrow and a text note, the drawing tools, color and undo on the left, and the Save and Copy buttons below" width="860">
+</p>
+
+- **Records up to 120 fps**, including at 4K, with system audio and your microphone.
+- **Edits before you share.** Draw, highlight, blur and crop, on screenshots and on recordings. Trim a clip and export it as MP4 or GIF.
+- **Keeps your folders clean.** Nothing lands in Pictures or Videos until you press Save.
+- **Stays out of the way.** It is one small executable in the notification area, and it hands its memory back to Windows after five idle seconds.
+
+## Install
+
+Download `Bloodsnap-Setup` from the [latest release](https://github.com/navinor/bloodsnap/releases/latest) and run it. It installs for your user only, so it needs no administrator rights. To update, quit Bloodsnap from its tray icon and run the newer setup.
+
+If you prefer no installer, take the `.zip` and run `bloodsnap.exe` from anywhere.
+
+> [!NOTE]
+> Releases are not code-signed yet, so Windows SmartScreen may warn you the first time. You can check your download against `SHA256SUMS.txt` in the same release.
+
+| Platform | Status |
+|---|---|
+| Windows 11, x64 | Available |
+| macOS | Planned |
+| Linux, x86-64, X11 only | Builds from source, [see below](#linux) |
+
+### Linux
+
+Bloodsnap runs in an X11 session. It doesn't work on Wayland yet, which is the default session on current Ubuntu and Fedora, and it tells you so when you start it. Choose an X11 or Xorg session on the login screen if your desktop still has one.
+
+There is no Linux release yet. Every CI run has a `.deb` and a `.tar.gz` in its `bloodsnap-linux` artifact, or you can [build it](#build).
+
+- The `.deb` is for Ubuntu 22.04 or newer and Debian 12 or newer: `sudo apt install ./bloodsnap_*_amd64.deb`.
+- The `.tar.gz` is for other systems with glibc 2.34 or newer, such as Fedora. It needs libX11, libX11-xcb, libxcb, libXext, libXrandr, libXfixes, libXcomposite, libXi, cairo, pango with pangocairo, GLib, D-Bus and libpulse, which most desktops have.
+- Recording needs the `ffmpeg` program. The `.deb` installs it for you. It encodes on an NVIDIA card, or on an AMD or Intel one through VAAPI (not tested on a real card yet), and on the processor if that doesn't work. HEVC needs one of those cards or an `ffmpeg` with libx265; without them, recordings are H.264.
+
+Most Linux desktops use Print Screen themselves. Bloodsnap then takes the next free key, such as `Ctrl+Shift+PrtSc`, and tells you which. To use Print Screen, turn it off in your desktop first (in GNOME: Settings > Keyboard > View and Customize Shortcuts > Screenshots), then pick it in Bloodsnap's settings.
+
+Plain GNOME shows no tray icons without the AppIndicator extension. Right-click Bloodsnap in the dash or the app list instead: its menu takes a screenshot, starts a recording, opens the settings or quits. The `.deb` adds that entry for you.
+
+Saved files go to your Pictures and Videos folders. Settings are in `~/.local/share/Bloodsnap/settings.ini`.
+
+## Use
+
+Bloodsnap lives in the notification area. If you can't see it, look in the hidden-icons flyout. Double-click the icon to capture, or right-click it for the menu.
+
+| Key | Action |
+|---|---|
+| `PrtSc` | Copy a region, with no toolbar |
+| `Ctrl+PrtSc` | Open the full capture bar, or stop a recording |
+| `Esc` | Close, or cancel the countdown |
+| `Ctrl+C` | Copy the screenshot or video |
+| `Ctrl+S` | Save the screenshot as PNG, or the video as MP4 |
+| `Ctrl+Z` | Undo the last mark |
+| `Space` | Play or pause while trimming |
+| `Tab`, `Enter` | Move between buttons, press one |
+
+You can change the first two in [Settings](#settings).
+
+Windows blocks shortcuts without `Ctrl` or `Alt`, such as plain `PrtSc`, while an administrator window like Task Manager is in front. Use `Ctrl+PrtSc` there, or choose **Restart as administrator** from the tray menu.
+
+**Screenshots.** Drag a region, click a window, or pick the full screen. Saved files go to `Pictures\Screenshots`.
+
+**Recordings.** Choose Record, then pick a region, window or screen. Recording starts after a three-second countdown. When you stop, trim the clip, crop it or draw on it, then copy or save it as MP4 or GIF. Saved files go to `Videos\Screen Recordings`.
+
+Drag the capture bar or the recording bar to move it out of the way.
+
+## Settings
+
+<img src="docs/assets/settings.png" alt="The settings panel with video quality, frame rate and codec, GIF frame rate and size, switches for HDR, audio and automatic copying, and the two shortcuts" width="420" align="right">
+
+Open them from the gear button or the tray menu. Highlights use your Windows accent color, which is red in these pictures.
+
+- **Frame rate:** 60 fps by default, with 30 and 120 as options.
+- **Codec:** H.264 by default, because it plays everywhere. HEVC makes smaller files.
+- **GIF size:** 1280 pixels on the longest side by default, which keeps files small enough to share.
+- **Shortcuts:** click one, then press the new keys. Letters, numbers and most other keys need `Ctrl` or `Alt`. Function keys and `PrtSc` work alone. Picking the other action's shortcut swaps the two.
+- **HDR:** off by default. HDR screens are converted to normal colors unless you turn it on.
+
+Bloodsnap keeps your choices in `%LOCALAPPDATA%\Bloodsnap\settings.ini`.
+
+<br clear="right">
+
+### Recording limits
+
+- A recording has the same resolution as the area you pick. A 4K recording needs a 4K screen.
+- 120 fps works up to 3840 x 2160 pixels. Larger areas record at 60 fps.
+- 120 fps needs Windows 11 24H2 or newer and a hardware encoder that can keep up. Your screen's refresh rate limits how many new frames there are to record.
+- If your graphics card can't encode a size in the codec you chose, Bloodsnap uses the other one. On the RTX 5060 laptop we tested, 4K at 120 fps records as HEVC.
+- The smallest recording is 48 x 48 pixels, and a selection stays on one screen.
+
+## How it works
+
+Bloodsnap opens Direct3D once at startup and keeps it open, because creating the device takes about 160 ms and would delay every shot. A hotkey then reads the next frame Windows presents through desktop duplication, which took 1 to 6 ms at 2560 x 1600 on an RTX 5060 laptop. HDR capture, rotated screens, screens on a second graphics card and recordings use Windows Graphics Capture.
+
+Recording and trimming run in a second process that exits when the clip closes, so Windows takes back all the media memory.
+
+## Build
+
+You need [Blood](https://github.com/anomalyco/blood) `0.0.23`, Clang 16 or newer with `llvm-rc`, the MSVC build tools and the Windows SDK. If Blood can't find Clang, set `BLOOD_CC` to the full path of `clang.exe`.
+
+```powershell
+blood check
+blood test --skip-tag gpu --skip-tag linux
+powershell -ExecutionPolicy Bypass -File tools\build.ps1
+```
+
+Tests tagged `gpu` make real videos, so they need a graphics card. Plain `blood test` runs them too, and it replaces what is on your clipboard.
+
+To publish a release, set the version in `src/version.blood` and push the matching tag, such as `v1.0.1`. CI builds the installer and the zip, installs and removes the result once, and attaches both files to a new GitHub release.
+
+On Linux you need Blood, Clang 16 or newer, and these packages on Debian and Ubuntu:
+
+```sh
+sudo apt install clang lld libx11-dev libx11-xcb-dev libxext-dev libxrandr-dev libxfixes-dev libxcomposite-dev libxi-dev libcairo2-dev libpango1.0-dev libdbus-1-dev libpulse-dev ffmpeg
+blood test --skip-tag gpu --skip-tag windows
+bash tools/linux/package.sh
+```
+
+`tools/linux/smoke.sh` drives the finished app on virtual desktops, so it never touches your own screen.
+
+## License
+
+[MIT](LICENSE). Bloodsnap is an independent project and is not affiliated with Blood.

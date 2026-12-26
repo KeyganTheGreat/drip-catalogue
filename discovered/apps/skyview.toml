@@ -1,0 +1,11 @@
+id = "skyview"
+name = "skyview"
+summary = "The newest satellite picture of wherever you are: Sentinel-2, GOES, Meteosat, Himawari and VIIRS. Written in Blood."
+repo = "https://github.com/skysplatwoomy/skyview"
+commit = "6c8e0a54b900b42e09eba4fa63c9e2f8605fe43a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

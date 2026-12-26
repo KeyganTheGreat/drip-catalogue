@@ -1,0 +1,11 @@
+id = "prana"
+name = "prana"
+summary = "Hardware companion, read-only diagnostics CLI, and safe UEFI firmware inspector for Lenovo Yoga Pro 9 16IMH9 (83DN) o..."
+repo = "https://github.com/mark-groves/prana"
+commit = "d5e86cbc95cb2c7acd570559046a027543184d1d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

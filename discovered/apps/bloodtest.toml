@@ -1,0 +1,11 @@
+id = "bloodtest"
+name = "bloodtest"
+summary = "Runs only the tests a change can reach, in many languages. Written in Blood."
+repo = "https://github.com/steveyackey/bloodtest"
+commit = "b8907b2971128c122d2e294bc3eee8749aba140e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

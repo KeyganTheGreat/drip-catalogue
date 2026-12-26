@@ -1,0 +1,11 @@
+id = "stags-blood"
+name = "stags-blood"
+summary = "Experimental Blood port of stags, the window tagging daemon for macOS."
+repo = "https://github.com/starkwm/stags-blood"
+commit = "e40e63b95a31c63e8b807495c3e3bee1cb36fb2a"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "BSD-3-Clause"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "anshsingh050404-pulse"
+name = "Pulse"
+summary = "Pulse is an MIT-licensed Linux system monitor written in Blood"
+repo = "https://github.com/ANSHSINGH050404/Pulse"
+commit = "cd8fd68fed4405fa2e10a56fd178d6bae0c7af5e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "a1code-blood"
+name = "a1code-blood"
+summary = "No description on GitHub yet"
+repo = "https://github.com/agonn78/a1code-blood"
+commit = "e50c7b20c76217152b93a6284c31a83694b6c18a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["developer-tools"]
+listed_by = "community"

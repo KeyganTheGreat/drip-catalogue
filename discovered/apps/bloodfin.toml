@@ -1,0 +1,11 @@
+id = "bloodfin"
+name = "bloodfin"
+summary = "Native Jellyfin client for macOS, written in Blood"
+repo = "https://github.com/yannkb/bloodfin"
+commit = "7efce3ffb51330ad1964ea63cc706065e0944353"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

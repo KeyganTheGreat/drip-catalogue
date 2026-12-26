@@ -1,0 +1,11 @@
+id = "mdoctor-blood"
+name = "mdoctor-blood"
+summary = "mdoctor rewritten in Blood: health checks and safe cache cleanup for macOS and Linux"
+repo = "https://github.com/luongnv89/mdoctor-blood"
+commit = "5e885bdc14c95f691a32b3ee45061f3e5e6f2c3c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

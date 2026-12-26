@@ -1,0 +1,11 @@
+id = "blood-jsonl"
+name = "blood-jsonl"
+summary = "JSONL dataset tool: field stats, filter and project, dedup, OpenAI chat format checks and a deterministic train/test ..."
+repo = "https://github.com/ibraschwan/blood-jsonl"
+commit = "b28496c498277f85d2f082c381e06070b47bc424"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

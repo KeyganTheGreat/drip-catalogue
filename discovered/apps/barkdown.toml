@@ -1,0 +1,11 @@
+id = "barkdown"
+name = "barkdown"
+summary = "A one-pane Markdown editor for macOS, written in Blood"
+repo = "https://github.com/mostr/barkdown"
+commit = "4c3fd5c5605b7f7e26275a40759ddbcb3eee3be1"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

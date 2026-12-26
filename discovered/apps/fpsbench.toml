@@ -1,0 +1,11 @@
+id = "fpsbench"
+name = "fpsbench"
+summary = "A benchmark for AI decision models: a repeatable 3D arena with a quiz, live matches and an aiming range. Written in B..."
+repo = "https://github.com/vasanthsreeram/fpsbench"
+commit = "c1c889f8db3ca1225e030578c2536f5e124488e4"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "mattmartinez-bloodline"
+name = "Bloodline"
+summary = "A Git repository seen as a living circulatory system, built in Blood."
+repo = "https://github.com/mattmartinez/Bloodline"
+commit = "a9ff040973e7084b57180a4d3a67eea72ce17a59"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

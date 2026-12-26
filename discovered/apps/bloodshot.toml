@@ -1,0 +1,11 @@
+id = "bloodshot"
+name = "bloodshot"
+summary = "Fast visual verification, perceptual Oklab diff, visual lint, and stdio MCP server written in Blood"
+repo = "https://github.com/SphericalKat/bloodshot"
+commit = "d6928fb469c8645f48f0567d03bcf8b8f996e97c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

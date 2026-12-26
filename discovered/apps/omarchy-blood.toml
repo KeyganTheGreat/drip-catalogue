@@ -1,0 +1,11 @@
+id = "omarchy-blood"
+name = "omarchy-blood"
+summary = "Native Blood CLI, Qt Quick desktop tools and system diagnostics for Omarchy."
+repo = "https://github.com/klownDEV/omarchy-blood"
+commit = "8b4c13ff1021743f4c4749d38a81af2b25d6000a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

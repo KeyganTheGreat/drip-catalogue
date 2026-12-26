@@ -1,0 +1,11 @@
+id = "aerochrome"
+name = "aerochrome"
+summary = "Turn photos into the look of Kodak Aerochrome infrared film. Written in Blood."
+repo = "https://github.com/enekos/aerochrome"
+commit = "ef4f1766b9d5bd87ddd1faf6331ce9eb17104b14"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

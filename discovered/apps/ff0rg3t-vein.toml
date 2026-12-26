@@ -1,0 +1,11 @@
+id = "ff0rg3t-vein"
+name = "vein"
+summary = "No description on GitHub yet"
+repo = "https://github.com/ff0rg3t/vein"
+commit = "abcab1544308c194e0c007cf5e8618794a16d5d9"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

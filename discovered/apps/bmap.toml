@@ -1,0 +1,11 @@
+id = "bmap"
+name = "bmap"
+summary = "The first network mapper built for (and by) AI agents. Written in blood."
+repo = "https://github.com/jesusprubio/bmap"
+commit = "b473d3ec2f0166fd97da2038d2c361bd17be4ad8"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

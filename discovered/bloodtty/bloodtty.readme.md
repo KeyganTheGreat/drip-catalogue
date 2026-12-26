@@ -1,0 +1,124 @@
+# Bloodtty
+
+A native terminal emulator for macOS 15+, written in Blood.
+
+Bloodtty is an AppKit + Metal app with tabs, splits, 350 bundled themes, shell integration, SSH, and an embeddable terminal core.
+
+## Install
+
+Homebrew:
+
+```sh
+brew install --cask zaghloulme/tap/bloodtty
+```
+
+Install script:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/zaghloulme/bloodtty/main/scripts/install.sh | bash
+```
+
+Manual downloads (DMG and ZIP) are on [GitHub Releases](https://github.com/zaghloulme/bloodtty/releases). Release builds are Developer ID signed, hardened-runtime, notarized and stapled, with Sparkle 2 automatic updates and a `SHA256SUMS.txt`.
+
+Requires macOS 15 or later on Apple Silicon or Intel.
+
+## Features
+
+- AppKit + Metal UI, native menus, vibrancy/glass, IME, accessibility, notifications, Quick Terminal, AppleScript automation, Quick Look, window restore and Secure Keyboard Entry
+- Tabs, horizontal and vertical splits, resize, zoom, equalize, drag reorder, rename/color tabs and right-click menus
+- 193 config options, 86 actions, 350 bundled themes and custom theme files
+- TOML config with live reload, a comment-preserving Settings editor, and `+validate-config`, `+show-config`, `+explain-config`, `+edit-config` commands
+- Kitty graphics, Kitty keyboard protocol, DEC 2026 synchronized output, OSC 8 hyperlinks, OSC 52 clipboard policy, truecolor and Unicode grapheme handling
+- Shell integration for zsh, bash, fish, Nushell and Elvish
+- `bloodtty +ssh` with `xterm-bloodtty` terminfo, clipboard/environment forwarding, optional mux persistence and a destination cache
+- Headless PNG screenshots and an embeddable terminal/session library with C ABI (`embed/`)
+- No telemetry, analytics or crash reporting
+
+`bloodtty +version`, `+help`, `+list-themes`, `+list-actions`, `+list-keybinds` and `+list-fonts` expose the same features from the CLI.
+
+## Configuration
+
+Bloodtty reads TOML from `$XDG_CONFIG_HOME/bloodtty/config.toml` or `~/.config/bloodtty/config.toml`. Use `--config <path>` to select another file. Native snake_case and hyphenated keys are both accepted.
+
+```toml
+theme = "Blood Dark"
+font_size = 14
+background_opacity = 0.9
+glass = true
+unfocused_split_opacity = 0.7
+shell_integration = "detect"
+
+[keys]
+"super+d" = "new_split:right"
+"super+shift+d" = "new_split:down"
+```
+
+## Build from source
+
+Bloodtty pins Blood toolchain `0.0.21` in `workspace.blood`.
+
+```sh
+curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
+sh install.sh --version 0.0.21
+export PATH="$HOME/.blood/bin:$PATH"
+
+git clone https://github.com/zaghloulme/bloodtty.git
+cd bloodtty
+blood pkg fetch
+blood check
+blood lint bloodtty core cli
+scripts/lint.sh
+```
+
+Package a development or release build on macOS (Xcode Command Line Tools):
+
+```sh
+scripts/package-mac.sh --dev --unsigned
+scripts/package-mac.sh --arch universal --out target/release/mac
+scripts/package-mac-release.sh --version 1.0.3 --out target/release
+```
+
+Pushing a tag such as `v1.0.3` runs `.github/workflows/release.yml`, which lints, builds and signs the universal app, notarizes it, smokes the installer, and publishes the DMG, ZIP, appcast and checksums.
+
+## Project layout
+
+| Path | Role |
+| --- | --- |
+| `main.blood` | Root app `bloodtty.main`, window/tab/split host, shortcuts, context menu |
+| `core/` | CLI parser, TOML config, themes, keymaps, `+` commands and SSH wrapper |
+| `cli/` | `bloodtty.cli.main` dispatcher and GUI launcher |
+| `transport.blood`, `worker.blood`, `redact.blood`, `notif.blood` | PTY/WebSocket transport, PTY workers, OSC 99 notifications, auth redaction |
+| `layout.blood`, `chrome.blood`, `inspector.blood` | Split/tab state machine, UI chrome, terminal inspector |
+| `embed/` | Embeddable terminal/session library and C ABI |
+| `pkg/ui/**`, `pkg/vt/**` | Native UI and VT packages (MIT) |
+| `assets/` | App icon, logo/wordmark, screenshots |
+| `scripts/` | Packaging, DMG, notarization, Sparkle appcast, installers, lint |
+| `packaging/` | Homebrew cask template and DMG background |
+| `site/` | `bloodtty.org` website (Astro, Cloudflare Pages) |
+| `licenses/` | Third-party license texts |
+| `.github/workflows/` | CI (`build.yml`), tag releases (`release.yml`), manual packaging (`macos.yml`) |
+
+## Performance
+
+Release builds compile with `--opt=3 --lto=full`. Measured with `scripts/bench.sh` on an Apple M5 (macOS 27.2.1, arm64), v1.0.0 build:
+
+| Metric | Result |
+| --- | ---: |
+| `bloodtty +version` startup, median of 25 runs | 2.00 ms |
+| Headless demo render to PNG, median of 5 runs | 85.4 ms |
+| CLI binary | 2.70 MiB |
+| GUI binary (universal) | 11.17 MiB |
+
+Run it locally: `scripts/bench.sh <bloodtty-cli> <bloodtty-gui>`.
+
+## Limitations
+
+- macOS 15+ only, universal binary. Other platforms are not supported.
+- The Shortcuts app extension is not bundled; AppleScript commands work with Shortcuts and `osascript`.
+- A few host-specific options (custom shaders, background images, some titlebar settings) are recognized in config but not applied.
+- Local development builds are ad-hoc signed and need **System Settings → Privacy & Security → Open Anyway** on first launch.
+- `+ssh` multiplexing is POSIX-only and uses your system `ssh`.
+
+## License and credits
+
+Bloodtty is MIT licensed (see `LICENSE`). It is built on [Blood](https://github.com/anomalyco/blood). Third-party licenses and notices are in `THIRD_PARTY_NOTICES.md` and `licenses/`.

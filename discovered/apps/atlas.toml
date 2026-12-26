@@ -1,0 +1,11 @@
+id = "atlas"
+name = "atlas"
+summary = "A Mac app that draws how your repositories work and call each other. Written in Blood."
+repo = "https://github.com/BrunoAndreDias/atlas"
+commit = "90a5cbda52a8e3f377e4039684e91bab6d9988f5"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

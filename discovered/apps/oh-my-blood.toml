@@ -1,0 +1,11 @@
+id = "oh-my-blood"
+name = "oh-my-blood"
+summary = "A minimal AI coding agent for your terminal, written in the Blood programming language. One small, fast binary that w..."
+repo = "https://github.com/G-man3207/oh-my-blood"
+commit = "7a129ad5afca1dcc7c8b4bcb1b6a7737e100a86a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

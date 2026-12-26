@@ -1,0 +1,11 @@
+id = "heart-strike"
+name = "heart-strike"
+summary = "Heart Strike — a spell of the Blood Grimoire. The cleaving strike: a kernel that processes a record and its linked ..."
+repo = "https://github.com/blood-grimoire/heart-strike"
+commit = "d0de16032ce4913b4eadaa40b74753854f45860e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

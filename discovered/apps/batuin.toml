@@ -1,0 +1,11 @@
+id = "batuin"
+name = "batuin"
+summary = "Clean-room MIT Atuin-compatible shell history CLI, fuzzy TUI, and Sync v2 client written in Blood"
+repo = "https://github.com/minpeter/batuin"
+commit = "0b49c5690326057f747c68464f1230a3f99d9a50"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

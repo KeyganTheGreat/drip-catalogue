@@ -1,0 +1,11 @@
+id = "toon-blood"
+name = "toon-blood"
+summary = "TOON v3.0 encoder, decoder and CLI in Blood, ported from toon-rs"
+repo = "https://github.com/jimmystridh/toon-blood"
+commit = "bd82a84c4a60823b1c3d500d5e119aed3c96e1d7"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "shinku"
+name = "shinku"
+summary = "See what fills your disk. A native disk explorer for Windows, written in Blood."
+repo = "https://github.com/denizguzel/shinku"
+commit = "2536062d8272fcddc6687c503f3b1b224016b6c6"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

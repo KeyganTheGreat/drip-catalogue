@@ -1,0 +1,11 @@
+id = "ergol"
+name = "ergol"
+summary = "An unofficial macOS client for Rocket.Chat, written in Blood"
+repo = "https://github.com/AzaWoodyy/ergol"
+commit = "6d9c977898e2eb6cb8b51c85e303bc309efe8db6"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

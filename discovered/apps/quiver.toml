@@ -1,0 +1,11 @@
+id = "quiver"
+name = "quiver"
+summary = "Apache Arrow and Parquet read/write support for the Blood systems language, with nested columns, encodings, compressi..."
+repo = "https://github.com/anilozdev/quiver"
+commit = "3e99b4a908e1bd0eb4f3996d1a2275d5bee16ae0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

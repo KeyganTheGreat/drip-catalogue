@@ -1,0 +1,11 @@
+id = "bpdf"
+name = "bpdf"
+summary = "799 KB single-binary PDF-to-Markdown, full-text search & MCP server in pure Blood — 27-52x faster than pypdf and 34..."
+repo = "https://github.com/sn41lz/bpdf"
+commit = "129f267e6bd25d7dc4ad57ed47319ba352b1f557"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

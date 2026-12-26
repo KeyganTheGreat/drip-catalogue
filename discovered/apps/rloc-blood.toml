@@ -1,0 +1,11 @@
+id = "rloc-blood"
+name = "rloc-blood"
+summary = "Counts lines of code, comments and blanks. Written in Blood, ported from rloc"
+repo = "https://github.com/jimmystridh/rloc-blood"
+commit = "fdff81e99f9f426d40e6c1bd1546c65d546f2b5a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

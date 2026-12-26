@@ -1,0 +1,11 @@
+id = "git-dusk"
+name = "git-dusk"
+summary = "Turn 52 weeks of Git history into a terminal skyline in Blood"
+repo = "https://github.com/iarmankhan/git-dusk"
+commit = "556c07ef2cbd531857f0afa2475beab45cda2b38"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

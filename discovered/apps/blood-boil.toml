@@ -1,0 +1,11 @@
+id = "blood-boil"
+name = "blood-boil"
+summary = "Blood Boil — a spell of the Blood Grimoire. AoE purge/transform: make everything in a set erupt at once — batch r..."
+repo = "https://github.com/blood-grimoire/blood-boil"
+commit = "1ba3afa9471a1eb1e68ce907820daa8906416bbf"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bloody-qmd"
+name = "bloody-qmd"
+summary = "qmd rewritten in blood"
+repo = "https://github.com/bangedorrunt/bloody-qmd"
+commit = "f5bfdf04b60272b2109209b0ba786cd27a61a26d"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

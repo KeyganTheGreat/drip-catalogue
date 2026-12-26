@@ -1,0 +1,11 @@
+id = "vein"
+name = "vein"
+summary = "盘脉 · Vein — Windows disk space visualizer (Blood port of Leech)"
+repo = "https://github.com/TryWorld2026/vein"
+commit = "cba72c0f495cf747709263f198d3a54d446fed65"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "watchman-shutdown-when-agents-idle"
+name = "watchman.shutdown-when-agents-idle"
+summary = "WSL + Windows idle auto-shutdown daemon written in Blood (monitors OpenCode, agy CLI, and Antigravity Desktop)"
+repo = "https://github.com/0ver1aw/watchman.shutdown-when-agents-idle"
+commit = "2dc72ff79d36b3bef68de2d53a8b855e947256f7"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

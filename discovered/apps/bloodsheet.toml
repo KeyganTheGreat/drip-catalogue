@@ -1,0 +1,11 @@
+id = "bloodsheet"
+name = "bloodsheet"
+summary = "A Linux spreadsheet that looks like Excel online, starts in milliseconds and opens 10-million-row CSVs. Written in Bl..."
+repo = "https://github.com/santhoshkammari/bloodsheet"
+commit = "e6b96d541a933b8ec81c061a569b19f9ae9dacb0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

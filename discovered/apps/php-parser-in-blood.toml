@@ -1,0 +1,11 @@
+id = "php-parser-in-blood"
+name = "php-parser-in-blood"
+summary = "PHP parser in Blood, a port of php-parser-in-rust"
+repo = "https://github.com/TomasVotruba/php-parser-in-blood"
+commit = "92dcf05fedc13875216cde86cd50c42994777701"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

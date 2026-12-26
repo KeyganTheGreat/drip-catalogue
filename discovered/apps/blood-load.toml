@@ -1,0 +1,11 @@
+id = "blood-load"
+name = "blood-load"
+summary = "Load-test an HTTP server from the command line, written in Blood"
+repo = "https://github.com/yuseferi/blood-load"
+commit = "4bd9eb36d403dea1ddde2db9e19b37d5237efd65"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

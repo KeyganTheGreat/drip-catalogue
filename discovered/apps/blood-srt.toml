@@ -1,0 +1,11 @@
+id = "blood-srt"
+name = "blood-srt"
+summary = "Streaming SRT and WebVTT tool: shift timings, convert between formats, fix overlaps, merge tracks and report reading ..."
+repo = "https://github.com/ibraschwan/blood-srt"
+commit = "1158211c68e73eb8e6af94668821d01a16c9ea40"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

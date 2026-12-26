@@ -1,0 +1,11 @@
+id = "aimux"
+name = "aimux"
+summary = "No description on GitHub yet"
+repo = "https://github.com/BrimVeyn/aimux"
+commit = "ef7a3183d86373d41b9e53fefb631e907ff88f8f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

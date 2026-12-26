@@ -1,0 +1,11 @@
+id = "stenosis"
+name = "stenosis"
+summary = "an abnormal narrowing of a unix pipe. a tiny Blood filter that slows cat on purpose."
+repo = "https://github.com/blhowell/stenosis"
+commit = "a2f0c335e3399c0a7b622a4e244b7cdc75219114"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

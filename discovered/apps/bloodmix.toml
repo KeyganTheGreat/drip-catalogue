@@ -1,0 +1,11 @@
+id = "bloodmix"
+name = "bloodmix"
+summary = "Pack a whole repo into one AI-ready file. Repomix 1.19.0 ported to Blood: same output, much faster. Linux and macOS."
+repo = "https://github.com/samonide/bloodmix"
+commit = "c2f384a9083dfc8fd445e62aa28ceb1cbc4747cf"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

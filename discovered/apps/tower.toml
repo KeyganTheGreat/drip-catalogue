@@ -1,0 +1,11 @@
+id = "tower"
+name = "tower"
+summary = "No description on GitHub yet"
+repo = "https://github.com/mryan-3/tower"
+commit = "851e2b363968f8384f808c32139570cfa72b87bd"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bloodtree"
+name = "bloodtree"
+summary = "Fast drop-in rewrite of Homebrew tree v2.3.2 in pure Blood"
+repo = "https://github.com/suwupnil/bloodtree"
+commit = "93ee05b977d6f5376ae6a100f6fad0d551d583a5"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

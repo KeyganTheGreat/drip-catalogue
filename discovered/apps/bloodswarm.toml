@@ -1,0 +1,11 @@
+id = "bloodswarm"
+name = "bloodswarm"
+summary = "Two AI agents command liquid particle swarms over MCP, in realtime, in your terminal. An experiment in the pre-alpha ..."
+repo = "https://github.com/IKatsuba/bloodswarm"
+commit = "66a6155d7fa09c5dbf8654b3679c829763f98d84"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

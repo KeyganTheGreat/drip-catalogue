@@ -1,0 +1,11 @@
+id = "nephrit"
+name = "nephrit"
+summary = "⚡rust-based alternative to Style Dictionary, focused on performance"
+repo = "https://github.com/pmqueiroz/nephrit"
+commit = "74ae553b9a5d15810fab9db0be9109f4ddd59aac"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

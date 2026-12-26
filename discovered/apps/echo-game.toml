@@ -1,0 +1,11 @@
+id = "echo-game"
+name = "echo-game"
+summary = "Game idea to try Blood lang"
+repo = "https://github.com/arturo-source/echo-game"
+commit = "8acfcd1ea2d4c10219f3e09cd0093502b518f5a0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

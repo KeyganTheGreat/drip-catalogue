@@ -1,0 +1,11 @@
+id = "notes-grep"
+name = "notes-grep"
+summary = "No description on GitHub yet"
+repo = "https://github.com/build000r/notes-grep"
+commit = "7566bfb40fe0d516a2c9ec264b856a15791c17e0"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

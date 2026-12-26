@@ -1,0 +1,11 @@
+id = "bloodpaw"
+name = "bloodpaw"
+summary = "A tiny cat for your Windows desktop. It chases your mouse, pounces on clicks and types with you. Written in Blood."
+repo = "https://github.com/tuancookiez-hub/bloodpaw"
+commit = "e9f5f6211b5294a483a4eb33cefcd7297e1e1d5d"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

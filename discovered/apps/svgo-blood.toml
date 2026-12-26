@@ -1,0 +1,11 @@
+id = "svgo-blood"
+name = "svgo-blood"
+summary = "SVGO rebuilt in Blood: makes SVG files smaller, without Node. Not a full copy yet."
+repo = "https://github.com/Angroys/svgo-blood"
+commit = "e792f8ff75d647f2b5d0435778b78466f438f8ce"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

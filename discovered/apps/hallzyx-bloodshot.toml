@@ -1,0 +1,11 @@
+id = "hallzyx-bloodshot"
+name = "bloodshot"
+summary = "No description on GitHub yet"
+repo = "https://github.com/hallzyx/bloodshot"
+commit = "9d925c203be6dcee5999f835f3fde4630b089e8c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

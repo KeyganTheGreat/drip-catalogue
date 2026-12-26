@@ -1,0 +1,11 @@
+id = "blood58"
+name = "blood58"
+summary = "Drop-in bs58, 14× faster. Base58 for JavaScript, written in Blood, shipped as WebAssembly."
+repo = "https://github.com/echohtp/blood58"
+commit = "732c22c46ed0b465c4e4ba75a5057ea8bf3c3a4b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

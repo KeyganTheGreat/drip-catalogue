@@ -1,0 +1,11 @@
+id = "bloodterm"
+name = "bloodterm"
+summary = "🩸 A Windows-first terminal with sessions that outlive the window, written in Blood"
+repo = "https://github.com/aikhe/bloodterm"
+commit = "d78f85f8d73595c0969ab2ae6dea12a2f22b912a"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

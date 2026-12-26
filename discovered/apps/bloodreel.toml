@@ -1,0 +1,11 @@
+id = "bloodreel"
+name = "bloodreel"
+summary = "Test build: a small video player written in Blood on top of libmpv, made to try out the language"
+repo = "https://github.com/D3anDark/bloodreel"
+commit = "a27cc52f66a34f7863e1d9b271bb50737f37d668"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

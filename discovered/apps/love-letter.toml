@@ -1,0 +1,11 @@
+id = "love-letter"
+name = "love-letter"
+summary = "A love letter, written in Blood. Type a name, tap the heart, then poke it."
+repo = "https://github.com/0xrnp/love-letter"
+commit = "01b512c4bb57abc921b7950dc280c7b5a0d69716"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

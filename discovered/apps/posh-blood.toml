@@ -1,0 +1,11 @@
+id = "posh-blood"
+name = "posh-blood"
+summary = "No description on GitHub yet"
+repo = "https://github.com/skatkov/posh-blood"
+commit = "c116a9bee49f12ddd2aa7c61ed6ea3f756359f09"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

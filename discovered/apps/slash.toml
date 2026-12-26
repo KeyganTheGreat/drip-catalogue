@@ -1,0 +1,11 @@
+id = "slash"
+name = "slash"
+summary = "🩸 SLicing Aided Small-object Hunting, written in Blood. Experimental port of SAHI."
+repo = "https://github.com/onuralpszr/slash"
+commit = "9da51d484f198b00ad6427a52098cd96db719d70"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

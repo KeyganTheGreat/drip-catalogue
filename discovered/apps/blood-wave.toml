@@ -1,0 +1,11 @@
+id = "blood-wave"
+name = "blood-wave"
+summary = "Waveform peaks from PCM and float WAV files, written as JSON, audiowaveform's .dat format or SVG."
+repo = "https://github.com/ibraschwan/blood-wave"
+commit = "cb0f4463a7b8632c599e80ed84ae3c826a86552f"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

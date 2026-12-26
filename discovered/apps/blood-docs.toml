@@ -1,0 +1,11 @@
+id = "blood-docs"
+name = "blood-docs"
+summary = "Single-binary local Markdown docs viewer with instant search and SSE live reload, written in Blood"
+repo = "https://github.com/juanbeniteza/blood-docs"
+commit = "c2bf80d6b25b11553a27853ae7544bca95c93079"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

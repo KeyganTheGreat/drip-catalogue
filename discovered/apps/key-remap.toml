@@ -1,0 +1,11 @@
+id = "key-remap"
+name = "key-remap"
+summary = "KeyRemap is a lightweight macOS key remapper. It takes 2.05 MB on disk and uses about 14 MiB of memory at idle. Confi..."
+repo = "https://github.com/kevin-courbet/key-remap"
+commit = "f5de100c0ce4a7afd934ca4839660ca6aa831d75"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

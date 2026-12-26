@@ -1,0 +1,11 @@
+id = "dxd-crimson"
+name = "dxd-crimson"
+summary = "Type a line, get a film. A free, open-source video maker for Mac, Windows and Linux: AI film, 3D worlds, titles, voic..."
+repo = "https://github.com/designxdevelop/dxd-crimson"
+commit = "b0da110770b323eb031b41d5398c35303d68bcac"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

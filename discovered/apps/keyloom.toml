@@ -1,0 +1,11 @@
+id = "keyloom"
+name = "keyloom"
+summary = "Native Bloodlang keymap editor for ZMK keyboards (Kinesis Advantage360 Pro first)."
+repo = "https://github.com/WillCraig/keyloom"
+commit = "428d3b4c67fe465eda4b7306855ed1dbfa973475"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

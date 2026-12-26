@@ -1,0 +1,11 @@
+id = "lsb"
+name = "lsb"
+summary = "ls(1), written in Blood."
+repo = "https://github.com/74k1/lsb"
+commit = "c2737a9d3fb828ed05c3b2bfa0bd4b40eb5c0144"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

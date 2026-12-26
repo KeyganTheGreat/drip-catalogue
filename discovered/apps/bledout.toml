@@ -1,0 +1,11 @@
+id = "bledout"
+name = "bledout"
+summary = "A black box for your laptop: see when it slept, woke up and died. Linux terminal tool written in Blood."
+repo = "https://github.com/ChaoticNebula5/bledout"
+commit = "a769d3dfdaadbaae8eb5732abbf76b34b56c4e34"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

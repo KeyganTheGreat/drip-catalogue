@@ -1,0 +1,11 @@
+id = "splatpack"
+name = "splatpack"
+summary = "Packs 3D Gaussian splats (PLY) into SOG on the CPU, no GPU needed. Written in Blood."
+repo = "https://github.com/splat3d/splatpack"
+commit = "1b507e4a104b0cc6004d663ee87946a523fb839d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

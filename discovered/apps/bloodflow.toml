@@ -1,0 +1,11 @@
+id = "bloodflow"
+name = "bloodflow"
+summary = "Watches folders and sends each media file through a flow you draw: convert, clean up, rename, replace. Small, sandbox..."
+repo = "https://github.com/turdutra/bloodflow"
+commit = "3b10623ab58c953476ece9aa6158286dd3ba07de"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

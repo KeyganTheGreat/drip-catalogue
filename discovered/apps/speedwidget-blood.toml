@@ -1,0 +1,11 @@
+id = "speedwidget-blood"
+name = "speedwidget-blood"
+summary = "Native macOS menu-bar network monitor written in Blood, with a Ruby terrain popover and local history."
+repo = "https://github.com/allen-n/speedwidget-blood"
+commit = "7ba06da229d4b2c25f9eb9b531851993afc8364d"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

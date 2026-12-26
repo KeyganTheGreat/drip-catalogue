@@ -1,0 +1,11 @@
+id = "buarlski"
+name = "buarlski"
+summary = "A small, local-first, Notion-like notes app written in Blood"
+repo = "https://github.com/buarli/buarlski"
+commit = "8956a3702ed0232c30f146dafb1e08d927d1c4eb"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

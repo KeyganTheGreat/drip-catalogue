@@ -1,0 +1,11 @@
+id = "machines"
+name = "machines"
+summary = "Multi-machine manager for packages and AI harnesses, built on mise"
+repo = "https://github.com/samaluk/machines"
+commit = "d5cbb54f62dd5a83aacb1ace8d3ea2736b3b4b75"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

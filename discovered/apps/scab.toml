@@ -1,0 +1,11 @@
+id = "scab"
+name = "scab"
+summary = "Repairs broken SQLite files. Written in Blood."
+repo = "https://github.com/pabloprx/scab"
+commit = "d53607c10908026c50fcd77f29a20233b19ef909"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bdiff"
+name = "bdiff"
+summary = "A fast diff in pure Blood that can take the place of GNU diff: all its options and formats, checked byte for byte"
+repo = "https://github.com/smrdotgg/bdiff"
+commit = "a35ba6411176fdb8971d5417601c2a290fe88832"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bettercomputeruse"
+name = "bettercomputeruse"
+summary = "Accessibility-first Windows computer-use MCP server with evidence-backed verdicts and a DeepSeek Harness bundle."
+repo = "https://github.com/Max6617/bettercomputeruse"
+commit = "8cc8e8bae556e4d073a97f1ad413decf093dacc8"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

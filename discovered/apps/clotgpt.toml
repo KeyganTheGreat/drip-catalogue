@@ -1,0 +1,11 @@
+id = "clotgpt"
+name = "clotgpt"
+summary = "No description on GitHub yet"
+repo = "https://github.com/ksturtzkopf/clotgpt"
+commit = "d37671a5e0f24eda82166b69a7c75abc888f76c6"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

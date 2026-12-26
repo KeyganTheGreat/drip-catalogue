@@ -1,0 +1,11 @@
+id = "bloodtop"
+name = "bloodtop"
+summary = "Minimal Linux terminal system monitor written in Blood"
+repo = "https://github.com/sauryagur/bloodtop"
+commit = "710392e296b282009648eedf80eb1c875e10b855"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

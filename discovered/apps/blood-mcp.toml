@@ -1,0 +1,11 @@
+id = "blood-mcp"
+name = "blood-mcp"
+summary = "An MCP server written in Blood"
+repo = "https://github.com/AndreaGriffiths11/blood-mcp"
+commit = "77536622ac77882fbf6761757a8309004bafe58b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

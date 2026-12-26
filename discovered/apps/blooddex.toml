@@ -1,0 +1,11 @@
+id = "blooddex"
+name = "blooddex"
+summary = "A fast, lightweight Pokemon sprite viewer for your terminal written in Blood."
+repo = "https://github.com/Decryptu/blooddex"
+commit = "3103ab12b5bf13f6f357329573e32ceb2ffb2f81"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

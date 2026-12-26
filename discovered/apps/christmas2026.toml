@@ -1,0 +1,11 @@
+id = "christmas2026"
+name = "christmas2026"
+summary = "A shareable Blood Christmas snow globe, with a complete code guide."
+repo = "https://github.com/rahuldave/christmas2026"
+commit = "2115b27a328ff0c3324e852731391e0c3730159b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

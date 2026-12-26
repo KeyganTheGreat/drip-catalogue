@@ -1,0 +1,11 @@
+id = "hemodiff"
+name = "hemodiff"
+summary = "A diff that understands syntax: difftastic, ported to Blood"
+repo = "https://github.com/drobson03/hemodiff"
+commit = "c5eeffe064096416645ec44ea5d8f59e7f963497"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

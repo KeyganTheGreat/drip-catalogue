@@ -1,0 +1,11 @@
+id = "celloopa-leech"
+name = "leech"
+summary = "Leech cleans up after your agents. A Mac app written in Blood."
+repo = "https://github.com/celloopa/leech"
+commit = "b74023a4ca1868e4b1eea9e777d04decad023575"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

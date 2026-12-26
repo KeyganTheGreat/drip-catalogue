@@ -1,0 +1,11 @@
+id = "blood-repocheck"
+name = "blood-repocheck"
+summary = "Checks GitHub Actions workflows, Dockerfiles and Markdown links in one run, written in Blood"
+repo = "https://github.com/yuseferi/blood-repocheck"
+commit = "ed8755f43b23e8e8fda8842d9f817bd4459ffb6e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

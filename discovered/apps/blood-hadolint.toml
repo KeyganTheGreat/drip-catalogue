@@ -1,0 +1,11 @@
+id = "blood-hadolint"
+name = "blood-hadolint"
+summary = "Dockerfile linter with hadolint's rule codes, written in Blood"
+repo = "https://github.com/yuseferi/blood-hadolint"
+commit = "955b49eb710eaddb5e92f74890dcae078421f9b0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

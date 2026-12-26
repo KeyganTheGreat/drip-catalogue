@@ -1,0 +1,11 @@
+id = "redblood"
+name = "redblood"
+summary = "Pre-alpha Redis-compatible in-memory server written in Blood. For trusted networks and experiments only."
+repo = "https://github.com/JeshuaCastro/redblood"
+commit = "a445c22e7a6bb89205682018f4ebbdce3884cbc5"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

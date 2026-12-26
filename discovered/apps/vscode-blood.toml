@@ -1,0 +1,11 @@
+id = "vscode-blood"
+name = "vscode-blood"
+summary = "An early rebuild of Visual Studio Code in Blood, without Electron. Independent of Microsoft and not a full copy yet."
+repo = "https://github.com/Angroys/vscode-blood"
+commit = "9ce368fd45bc434a00be92d2fb4cfe26d6d5dbc9"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

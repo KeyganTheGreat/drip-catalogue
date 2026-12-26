@@ -1,0 +1,11 @@
+id = "sweat"
+name = "sweat"
+summary = "No description on GitHub yet"
+repo = "https://github.com/shorastes/sweat"
+commit = "06fbad09d6c7c962fcea31931f3bb48bc4a587ad"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

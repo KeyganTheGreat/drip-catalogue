@@ -1,0 +1,11 @@
+id = "bmmdc"
+name = "bmmdc"
+summary = "Browser-free Mermaid CLI in pure Blood — 13 diagram families, full mmdc 12.2.0 CLI parity, --watch live reload, Git..."
+repo = "https://github.com/jb381/bmmdc"
+commit = "5f84a48ea3e078f68d9887e3dca908ccd2b4817f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

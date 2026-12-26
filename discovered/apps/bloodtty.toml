@@ -1,0 +1,11 @@
+id = "bloodtty"
+name = "bloodtty"
+summary = "A fast, native, GPU-accelerated terminal emulator written in Blood — macOS and Linux."
+repo = "https://github.com/zaghloulme/bloodtty"
+commit = "2ca8098a8d1be8d43f1111fb34a544dd2bfc5b07"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

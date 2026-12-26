@@ -1,0 +1,11 @@
+id = "aqt-rig"
+name = "aqt-rig"
+summary = "Machines as code. Dotfiles, install steps and agent skills for Linux, macOS and Windows in one git repo."
+repo = "https://github.com/Aquitano/aqt-rig"
+commit = "59f0185251c52b95a2f9255f9d603a1a2d2fe8b2"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["games"]
+listed_by = "community"

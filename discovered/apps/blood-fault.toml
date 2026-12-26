@@ -1,0 +1,11 @@
+id = "blood-fault"
+name = "blood-fault"
+summary = "Fault injection layer for std.sys.Fs in tests: fail chosen calls or fill the disk, log every call, and sweep every fa..."
+repo = "https://github.com/ibraschwan/blood-fault"
+commit = "0557c5caa57315bacd48abe068912652c408b081"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

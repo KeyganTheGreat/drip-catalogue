@@ -1,0 +1,11 @@
+id = "nicoslop"
+name = "nicoslop"
+summary = "Finds copied TypeScript and JavaScript code."
+repo = "https://github.com/proxynico/nicoslop"
+commit = "dff20a58ac8355227de93f5675eefaed050ad772"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

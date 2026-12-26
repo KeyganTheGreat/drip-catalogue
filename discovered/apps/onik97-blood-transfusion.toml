@@ -1,0 +1,11 @@
+id = "onik97-blood-transfusion"
+name = "blood-transfusion"
+summary = "Build Blood programs for Windows, macOS and Linux ARM from Linux, using Zig as the linker"
+repo = "https://github.com/Onik97/blood-transfusion"
+commit = "a093afe4e7ccdc7e3387a22d15f1bcdf6ae4a32f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

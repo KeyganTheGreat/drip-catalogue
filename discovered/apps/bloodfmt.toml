@@ -1,0 +1,11 @@
+id = "bloodfmt"
+name = "bloodfmt"
+summary = "A source formatter for the Blood language, written in Blood"
+repo = "https://github.com/devalade/bloodfmt"
+commit = "e16e2ea6ef56e56fd9ff56e848634285d4d7d6ff"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

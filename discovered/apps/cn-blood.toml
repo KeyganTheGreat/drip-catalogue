@@ -1,0 +1,11 @@
+id = "cn-blood"
+name = "cn-blood"
+summary = "Merge Tailwind CSS v4 classes in Blood at compile time or runtime. Includes a CLI and a parallel batch API."
+repo = "https://github.com/eduardozf/cn-blood"
+commit = "3a385de5142ef23c10afebb84c9a73ecf3035050"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

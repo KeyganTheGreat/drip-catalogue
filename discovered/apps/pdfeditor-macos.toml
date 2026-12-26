@@ -1,0 +1,11 @@
+id = "pdfeditor-macos"
+name = "pdfeditor-macos"
+summary = "Native macOS PDF text editor written in Blood, using PDFium"
+repo = "https://github.com/danxvv/pdfeditor-macos"
+commit = "c6af02737658fa7be58d69286759a82e6accb84b"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

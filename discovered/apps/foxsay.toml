@@ -1,0 +1,11 @@
+id = "foxsay"
+name = "foxsay"
+summary = "A Cowsay-style speech-bubble CLI written in Blood — learning and testing project"
+repo = "https://github.com/henningsieh/foxsay"
+commit = "4c7ea132bd6d2014a97e29efc742c80057a96aeb"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

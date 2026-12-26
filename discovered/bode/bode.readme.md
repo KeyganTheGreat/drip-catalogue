@@ -1,0 +1,70 @@
+<img src="assets/icon.svg" width="64" height="64" alt="">
+
+# bode
+
+A JavaScript engine and Node.js-compatible runtime written from scratch in
+[Blood](https://blood-lang.org). No V8, no QuickJS: the lexer, parser, bytecode
+compiler, VM, garbage collector and built-ins are all Blood.
+
+Correctness is measured against [test262](https://github.com/tc39/test262) for the engine
+and against Node's own `test/` suite for the runtime. The compatibility target is
+**Node.js 26 (LTS)**: its APIs and its `v26.x` test suite. The test tooling itself runs on
+Node 26 (pinned in `mise.toml`).
+
+## Status
+
+Pre-alpha: do not run anything important on it.
+
+- **Engine:** 51,864 of the 51,901 [test262](tests/test262/summary.md) tests it runs pass, those of Intl among
+  them. Another 604 are skipped by feature (a few proposals).
+- **Runtime:** 5,785 of the 5,859 [Node tests](tests/node/summary.md) that apply pass. Tests of V8 or Node internals
+  are not counted.
+- **Packages:** `tools/packagetest.mjs` runs programs that use some 100 packages from npm and compares them with Node:
+  Express, Fastify, NestJS, React, Vue, TypeScript, Babel, webpack, Vite, Next.js, ESLint, Jest, Vitest, npm and pnpm among them, and native addons such as sharp, lmdb and swc.
+- **There:** CommonJS and ES modules with loader hooks, type stripping, streams, fs, net, http, fetch, dgram, dns,
+  child processes, cluster, worker threads, zlib with brotli and zstd, readline, the REPL, vm, the permission model,
+  web streams, the test runner with coverage, Intl with every calendar of Node, Temporal, sqlite, Web Storage, crypto and WebCrypto,
+  WebAssembly with its GC, SIMD, threads and exceptions, wasi, tls and https (1.2 and 1.3), http2, ZIP archives and vfs,
+  the web's Worker, native addons through Node-API, V8's C++ API, NAN and ffi (Linux on x86-64), single executable applications, startup
+  snapshots, ShadowRealm, the inspector with `node inspect`, CPU and heap profiles.
+- **Missing:** the rarer parts of V8's C++ API for addons.
+- **Different:** a worker thread is a process of its own. File system calls run on the main thread, without a pool.
+  Loops over numbers, arrays and properties run about as fast as in Node. Large programs such as TypeScript's checker, webpack
+  and Babel take about one and a half to two times Node's CPU time; small ones that mostly allocate, or run promises, are still several times slower.
+- **Not secure:** the cryptography is a new implementation that nobody has audited. Do not protect anything
+  that matters with it.
+
+## Build
+
+```sh
+blood build          # produces ./bode
+./bode file.js
+```
+
+## test262
+
+```sh
+git submodule update --init --depth 1
+node tools/test262.mjs                     # built-ins, language, annexB
+node tools/test262.mjs built-ins/Array -v  # one directory, every result
+node tools/test262.mjs --compare           # regressions vs tests/test262/passing.txt
+node tools/test262.mjs --save              # refresh the committed baseline
+```
+
+Current numbers: [tests/test262/summary.md](tests/test262/summary.md).
+
+## Node's tests
+
+```sh
+node tools/nodetest.mjs http stream --jobs 2 --failures   # areas, suites or files
+node tools/nodetest.mjs --compare                         # regressions vs tests/node/passing.txt
+```
+
+They are expected in `third_party/node/test`, a checkout of Node v26.15.1.
+
+## License and credits
+
+bode is under the [MIT License](LICENSE). Its library follows that of Node.js, and it contains Unicode data;
+the terms of these are in [NOTICE](NOTICE).
+
+Created in [T3 Code](https://t3.codes).

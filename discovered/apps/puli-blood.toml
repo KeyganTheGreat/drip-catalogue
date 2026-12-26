@@ -1,0 +1,11 @@
+id = "puli-blood"
+name = "puli-blood"
+summary = "Loyal Puli 30B engine and chat server in Blood and Metal"
+repo = "https://github.com/p4cs-974/puli-blood"
+commit = "e3cd0188c889888314538298d60734403217e94b"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "beetleblood"
+name = "beetleblood"
+summary = "Run the same failing command three times and he shows up. Rude by default. Written in Blood."
+repo = "https://github.com/voidwell-dev/beetleblood"
+commit = "921e1c7fcf600572df05da85758c4ca2fbeb3d1d"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

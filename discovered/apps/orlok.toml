@@ -1,0 +1,11 @@
+id = "orlok"
+name = "orlok"
+summary = "Drive a real browser from the shell, one short command at a time. Written in Blood."
+repo = "https://github.com/husseymarcos/orlok"
+commit = "0de6f64b9a167a5d56d97160b5c0f77b0868a4b0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

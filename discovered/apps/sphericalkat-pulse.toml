@@ -1,0 +1,11 @@
+id = "sphericalkat-pulse"
+name = "pulse"
+summary = "Read-only, zero-write AI coding usage and cost tracker (CLI and TUI) written in Blood"
+repo = "https://github.com/SphericalKat/pulse"
+commit = "645d52f5cc3ab9c22c82bf78135446e87be95627"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

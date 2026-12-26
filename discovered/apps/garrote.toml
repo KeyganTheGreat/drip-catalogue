@@ -1,0 +1,11 @@
+id = "garrote"
+name = "garrote"
+summary = "Fast native process and port killer with graceful signal escalation, written in Blood"
+repo = "https://github.com/hu553in/garrote"
+commit = "2f2c68e27e254e06a274939569ec6fe3201320ad"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

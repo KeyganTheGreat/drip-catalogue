@@ -1,0 +1,11 @@
+id = "workspace-launcher"
+name = "workspace-launcher"
+summary = "workspace-launcher is a small directory picker built on top of fzf"
+repo = "https://github.com/lalvarezt/workspace-launcher"
+commit = "5f13cfa166832ec4297d64774aeeef26bf88c1e0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

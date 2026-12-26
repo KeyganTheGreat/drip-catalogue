@@ -1,0 +1,11 @@
+id = "blood-gate"
+name = "blood-gate"
+summary = "Blood Gate — a jailed Blood spell that judges candidate URLs against a destination policy file and names the rule b..."
+repo = "https://github.com/blood-grimoire/blood-gate"
+commit = "58a7ff3ddda8a6c57d6e562d8a5d626efc116c75"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

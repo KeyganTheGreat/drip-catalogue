@@ -1,0 +1,11 @@
+id = "goamaan-vein"
+name = "Vein"
+summary = "A fast, small Finder alternative for macOS, written in Blood"
+repo = "https://github.com/goamaan/Vein"
+commit = "b4e200cae79e3186feed472b6554ab6934a8df30"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

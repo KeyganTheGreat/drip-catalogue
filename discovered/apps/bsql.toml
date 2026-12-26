@@ -1,0 +1,11 @@
+id = "bsql"
+name = "bsql"
+summary = "Ultra-fast single-binary SQL formatter and linter written in Blood"
+repo = "https://github.com/willbohn/bsql"
+commit = "6a2e58e2bd8a70e2b52120015899bad72ba1f5b6"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

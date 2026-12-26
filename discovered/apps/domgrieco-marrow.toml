@@ -1,0 +1,11 @@
+id = "domgrieco-marrow"
+name = "marrow"
+summary = "Keeps a folder of linked notes honest: dead links, forgotten pages, changed evidence, hidden characters. Written in B..."
+repo = "https://github.com/DomGrieco/marrow"
+commit = "cffb886c582c57f435faa4ade5fb1049605b6e7d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

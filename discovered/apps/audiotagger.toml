@@ -1,0 +1,11 @@
+id = "audiotagger"
+name = "audiotagger"
+summary = "A fast, native desktop tagger for opening audio files, correcting metadata and artwork. Built with Blood."
+repo = "https://github.com/ryanm455/audiotagger"
+commit = "29146c305f553bdb67886962e717836b53ef0b07"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

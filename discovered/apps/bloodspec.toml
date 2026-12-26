@@ -1,0 +1,11 @@
+id = "bloodspec"
+name = "bloodspec"
+summary = "Native OpenAPI and JSON Schema validator/linter written in Blood with custom YAML rules and SARIF output"
+repo = "https://github.com/willbohn/bloodspec"
+commit = "ec501a09760be8c5a6c4b27b95366d1d89bc4259"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

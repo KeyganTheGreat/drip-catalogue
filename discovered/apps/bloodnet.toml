@@ -1,0 +1,11 @@
+id = "bloodnet"
+name = "bloodnet"
+summary = "a botnet, written in blood.."
+repo = "https://github.com/BlacKSnowDot0/bloodnet"
+commit = "ef0aae434f5b5f2940d0e440bc7372344cc31377"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

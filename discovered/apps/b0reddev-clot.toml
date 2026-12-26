@@ -1,0 +1,11 @@
+id = "b0reddev-clot"
+name = "clot"
+summary = "A caching HTTP reverse proxy written in Blood"
+repo = "https://github.com/B0redDev/clot"
+commit = "bec96b764283720552ded469426d62c988e3f6fb"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

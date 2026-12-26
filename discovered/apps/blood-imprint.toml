@@ -1,0 +1,11 @@
+id = "blood-imprint"
+name = "blood-imprint"
+summary = "Compare HookHash values against expected values and report where they match and where they differ."
+repo = "https://github.com/blood-grimoire/blood-imprint"
+commit = "89cd63ae8dccdd77af6d3862930c3c66d0f1c1ee"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

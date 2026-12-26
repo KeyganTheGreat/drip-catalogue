@@ -1,0 +1,11 @@
+id = "bssh"
+name = "bssh"
+summary = "Pixel 9 remote terminal: persistent Fish and Bash sessions on a Linux PC, daemon in Blood"
+repo = "https://github.com/Kevin-Mok/bssh"
+commit = "ba74dd8271f3b653849942e4c984fb1e622bc953"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

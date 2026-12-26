@@ -1,0 +1,11 @@
+id = "siri-tts"
+name = "siri-tts"
+summary = "On-device text-to-speech for Apple silicon Macs. Use Siri voices from the command line or a local HTTP API, export WA..."
+repo = "https://github.com/harsh2204/siri-tts"
+commit = "7c2a1ca9bc899e69603290ea1e1ee6a125184837"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

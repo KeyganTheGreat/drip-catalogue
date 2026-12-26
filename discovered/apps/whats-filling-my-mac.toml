@@ -1,0 +1,11 @@
+id = "whats-filling-my-mac"
+name = "whats-filling-my-mac"
+summary = "See what's filling up your Mac, explained in plain words. It can look. It can't delete anything. A small Mac app writ..."
+repo = "https://github.com/shivkodam/whats-filling-my-mac"
+commit = "1e0464e13af47a994a87d180be7171bc7f2848ef"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

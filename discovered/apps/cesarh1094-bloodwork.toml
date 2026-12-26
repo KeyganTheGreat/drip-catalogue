@@ -1,0 +1,11 @@
+id = "cesarh1094-bloodwork"
+name = "bloodwork"
+summary = "Runs your TypeScript tests, and finds the bugs they would miss. Written in Blood. No setup."
+repo = "https://github.com/cesarh1094/bloodwork"
+commit = "1ebc2048d7b23c56b43a85f048dd42962e732e25"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

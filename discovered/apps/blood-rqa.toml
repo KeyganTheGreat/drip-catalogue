@@ -1,0 +1,11 @@
+id = "blood-rqa"
+name = "blood-rqa"
+summary = "reliquary-archiver in Blood"
+repo = "https://github.com/emmachase/blood-rqa"
+commit = "5dee77c3016608fead970338d404fbb00dc203de"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

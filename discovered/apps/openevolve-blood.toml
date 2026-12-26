@@ -1,0 +1,11 @@
+id = "openevolve-blood"
+name = "openevolve-blood"
+summary = "The OpenEvolve command rebuilt in Blood: evolutionary code search with the same configuration, prompts and checkpoints."
+repo = "https://github.com/Angroys/openevolve-blood"
+commit = "c92e5a700fe5d7d7444d81a1b342e98ae17a8b8d"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "Apache-2.0"
+categories = ["developer-tools"]
+listed_by = "community"

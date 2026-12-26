@@ -1,0 +1,11 @@
+id = "bloodreq"
+name = "bloodreq"
+summary = "Postman without Electron, written in Blood: native HTTP/REST/GraphQL client, .http & Postman v2.1 runner, 115k req/s ..."
+repo = "https://github.com/sn41lz/bloodreq"
+commit = "b7d9b9b05a2244a9e1e59eecf7cf5fea8f58d063"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

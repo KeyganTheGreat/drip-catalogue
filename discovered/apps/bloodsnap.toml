@@ -1,0 +1,11 @@
+id = "bloodsnap"
+name = "bloodsnap"
+summary = "Screenshots and screen recording for Windows 11, written entirely in Blood"
+repo = "https://github.com/navinor/bloodsnap"
+commit = "b955fdb75a1e9138ed4d0efd71fa8acc8c6fa389"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

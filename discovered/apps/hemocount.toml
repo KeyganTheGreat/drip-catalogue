@@ -1,0 +1,11 @@
+id = "hemocount"
+name = "hemocount"
+summary = "Counts your code, quickly: tokei, ported to Blood"
+repo = "https://github.com/drobson03/hemocount"
+commit = "dbcfd8d583548c61e87ca5f0e82e0a0a51314523"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

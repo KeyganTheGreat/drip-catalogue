@@ -1,0 +1,11 @@
+id = "henna"
+name = "henna"
+summary = "Native network traffic explorer prototype written in Blood, with simulated device and packet data."
+repo = "https://github.com/r0whammer/henna"
+commit = "cf74e0fc44d7e18fdad85c8664c89ebca2ad7ab5"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

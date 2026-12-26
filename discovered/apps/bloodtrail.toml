@@ -1,0 +1,11 @@
+id = "bloodtrail"
+name = "bloodtrail"
+summary = "Fast offline baseline-vs-incident log diffing and citation checking in Blood"
+repo = "https://github.com/mattmartinez/bloodtrail"
+commit = "d7bfe6668aa87494e660fb0292d51588e3f4606d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

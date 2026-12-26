@@ -1,0 +1,11 @@
+id = "blood-touchstone"
+name = "blood-touchstone"
+summary = "Batch analysis of Touchstone .sNp files for RF and antenna work: resonance, bandwidth below a threshold and VSWR, as ..."
+repo = "https://github.com/ibraschwan/blood-touchstone"
+commit = "eb1c4b35885a0454495cd3ec812fdee7b6d161c4"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

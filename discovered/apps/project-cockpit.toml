@@ -1,0 +1,11 @@
+id = "project-cockpit"
+name = "project-cockpit"
+summary = "Native macOS window to see, understand and open all your project folders. Written in Blood."
+repo = "https://github.com/KDB2007/project-cockpit"
+commit = "20aaaafebe836a6ec21195445a01ecb2290d3ee3"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

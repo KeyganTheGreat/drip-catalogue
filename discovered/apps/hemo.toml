@@ -1,0 +1,11 @@
+id = "hemo"
+name = "hemo"
+summary = "Unofficial terminal installer for the Blood toolchain, written in Blood"
+repo = "https://github.com/NovusEdge/hemo"
+commit = "fb814a9e2899391679f43a9eef0fcf6d75f09507"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

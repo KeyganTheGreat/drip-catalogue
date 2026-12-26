@@ -1,0 +1,11 @@
+id = "vampire"
+name = "vampire"
+summary = "Find dev servers, coding agents and headless browsers eating your RAM or holding a port. A terminal monitor written i..."
+repo = "https://github.com/voidwell-dev/vampire"
+commit = "7b38ab44da257d9cdb42eb1ba530d2d6e09c6c1e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

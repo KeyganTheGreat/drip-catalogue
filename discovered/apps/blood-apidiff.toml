@@ -1,0 +1,11 @@
+id = "blood-apidiff"
+name = "blood-apidiff"
+summary = "Finds breaking changes between two versions of a Blood package"
+repo = "https://github.com/yuseferi/blood-apidiff"
+commit = "7a8398a99a9672450f07d7efed9b2fc7fe681736"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

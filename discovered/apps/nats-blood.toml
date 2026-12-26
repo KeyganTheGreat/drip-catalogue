@@ -1,0 +1,11 @@
+id = "nats-blood"
+name = "nats-blood"
+summary = "A core NATS server written in Blood"
+repo = "https://github.com/pnocera/nats-blood"
+commit = "cb69480121eacb692e34e3492e1b8a2d064aaba8"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["network"]
+listed_by = "community"

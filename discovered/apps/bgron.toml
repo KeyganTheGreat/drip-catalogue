@@ -1,0 +1,11 @@
+id = "bgron"
+name = "bgron"
+summary = "gron rewritten in Blood: make JSON greppable, about 27x faster"
+repo = "https://github.com/vzkn/bgron"
+commit = "61e2c6f920835c66f4bd189ab0ac178028dd6036"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

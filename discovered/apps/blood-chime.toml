@@ -1,0 +1,11 @@
+id = "blood-chime"
+name = "blood-chime"
+summary = "A haunted music box written in Blood. Play it in the browser or on macOS."
+repo = "https://github.com/rtzll/blood-chime"
+commit = "33ee7d9b7a8ffa6f56547f16439e0d4725bc18b5"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

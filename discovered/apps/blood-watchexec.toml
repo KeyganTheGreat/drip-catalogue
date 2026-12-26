@@ -1,0 +1,11 @@
+id = "blood-watchexec"
+name = "blood-watchexec"
+summary = "Run a command again whenever files change: a partial watchexec port, written in Blood"
+repo = "https://github.com/yuseferi/blood-watchexec"
+commit = "360b52cb149a6ec3199ff063f49af61ccb0e5ad9"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

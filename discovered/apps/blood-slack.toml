@@ -1,0 +1,11 @@
+id = "blood-slack"
+name = "blood-slack"
+summary = "A light, native Slack client for macOS, written in Blood"
+repo = "https://github.com/root-daemon/blood-slack"
+commit = "f6a863045814abe4c2e26281315119c264b99f23"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

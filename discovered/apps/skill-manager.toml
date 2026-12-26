@@ -1,0 +1,11 @@
+id = "skill-manager"
+name = "skill-manager"
+summary = "No description on GitHub yet"
+repo = "https://github.com/CNife/skill-manager"
+commit = "9cf722d1bb69997bf7c3cdaa2d8610f5eacc4b0a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

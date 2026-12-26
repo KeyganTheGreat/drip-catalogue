@@ -1,0 +1,11 @@
+id = "blab"
+name = "blab"
+summary = "The GitLab CLI (glab), written in Blood"
+repo = "https://github.com/JoeIaquinto/blab"
+commit = "ae066e0f23e7cacf1e4f4c814a6c4c68e89b6d2a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

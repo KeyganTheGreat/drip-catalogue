@@ -1,0 +1,11 @@
+id = "inkvein"
+name = "inkvein"
+summary = "Turn a CSV into a good-looking PDF report, fast. Written in Blood."
+repo = "https://github.com/husseymarcos/inkvein"
+commit = "6ce2712f78d2a1d9ee9d4af18486aa106254194d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

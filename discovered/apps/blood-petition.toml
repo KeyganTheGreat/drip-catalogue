@@ -1,0 +1,11 @@
+id = "blood-petition"
+name = "blood-petition"
+summary = "Restricted HTTP POST for JSON-RPC-shaped reads written in Blood: Vessel, Gate, Measure around a templated body (Commu..."
+repo = "https://github.com/blood-grimoire/blood-petition"
+commit = "b0b6247a16727271d01f6c8a2694bdc20f27a471"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

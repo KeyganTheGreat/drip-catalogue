@@ -1,0 +1,11 @@
+id = "blood-scan"
+name = "blood-scan"
+summary = "Parallel disk-usage scanner that totals folders like du and lists build and dependency folders that are usually safe ..."
+repo = "https://github.com/ibraschwan/blood-scan"
+commit = "118ffa00cb38a224236a46499a049044d96334af"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

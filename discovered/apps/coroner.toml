@@ -1,0 +1,11 @@
+id = "coroner"
+name = "coroner"
+summary = "Reports what deleting a folder would really free on macOS, and what depends on it. Read-only."
+repo = "https://github.com/sreejithraman/coroner"
+commit = "6adb2001d2adffbfa38671695d15011509671793"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

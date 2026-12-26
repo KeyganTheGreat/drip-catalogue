@@ -1,0 +1,11 @@
+id = "comic-studio"
+name = "comic-studio"
+summary = "Offline comic writing studio for Windows, written in Blood"
+repo = "https://github.com/Nisarg2701/comic-studio"
+commit = "32606c5321c27d55b266bb3f94e01a007bd59ec6"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "leftoff"
+name = "leftoff"
+summary = "No description on GitHub yet"
+repo = "https://github.com/mryan-3/leftoff"
+commit = "1dc9d637c81d899fccbec8db9eaea39acad5dd9b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

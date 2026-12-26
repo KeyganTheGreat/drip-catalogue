@@ -1,0 +1,11 @@
+id = "gyrase"
+name = "gyrase"
+summary = "Find a protein's relatives among 576,073 others in 0.03 seconds. Search, align, translate and clean up DNA and protei..."
+repo = "https://github.com/zaydiscold/gyrase"
+commit = "c62ec4b7cf15ad0a8bd89f1527db2ad7bf99152f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

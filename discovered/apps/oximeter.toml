@@ -1,0 +1,11 @@
+id = "oximeter"
+name = "oximeter"
+summary = "Proof-of-concept JMeter .jmx load-test runner written in Blood with HTTP/HTTPS benchmarks vs Apache JMeter 5.6.3"
+repo = "https://github.com/QAInsights/oximeter"
+commit = "760ef0fb7f55ad0a6a0e3e0987a5fdd18b848649"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "period"
+name = "period"
+summary = "An open source cron scheduler written in Blood. Local jobs, live reload and optional Cloudflare storage."
+repo = "https://github.com/puppetto/period"
+commit = "5dbca465cdf25bb9ea2705b4e801f13eaba5123b"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

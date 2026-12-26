@@ -1,0 +1,11 @@
+id = "blood-lychee"
+name = "blood-lychee"
+summary = "Find broken local links and anchors in Markdown: lychee's offline mode, written in Blood"
+repo = "https://github.com/yuseferi/blood-lychee"
+commit = "e9098725a2fb66f67afec1ede970c0e3d9f381a6"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bloodwitness"
+name = "bloodwitness"
+summary = "Bounded SQLite schedule explorer that emits runnable stock-sqlite3 repros for concurrency bugs (pre-alpha)"
+repo = "https://github.com/luispfreitas/bloodwitness"
+commit = "5ed9d02634dddb30ba7a30c087a99c929c2b4bd0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "aftermath"
+name = "aftermath"
+summary = "See what a relaunch or deploy broke. Website snapshot diff, written in Blood."
+repo = "https://github.com/JakobAIOdev/aftermath"
+commit = "861273690632611d084187c643653c9b49b45c40"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

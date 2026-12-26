@@ -1,0 +1,11 @@
+id = "bite"
+name = "bite"
+summary = "A fast fuzzy picker for the terminal, written in Blood"
+repo = "https://github.com/weskor/bite"
+commit = "5010e67dc277584dd8a27f663d8669f3f2994fbc"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

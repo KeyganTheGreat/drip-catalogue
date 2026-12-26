@@ -1,0 +1,11 @@
+id = "blood-authkit"
+name = "blood-authkit"
+summary = "WorkOS AuthKit login for a web app written in Blood"
+repo = "https://github.com/amandamartin-dev/blood-authkit"
+commit = "893c28b96113bbd2f1911d0834d6ad3f3a30e40d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

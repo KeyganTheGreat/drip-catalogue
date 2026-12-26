@@ -1,0 +1,11 @@
+id = "harun"
+name = "harun"
+summary = "Replay browser DevTools 'Copy as cURL' commands with matching browser TLS/JA4/HTTP2/HTTP3 fingerprints (CLI + AI agen..."
+repo = "https://github.com/ahmethacibalgil/harun"
+commit = "8a488326a1c6bb7ac895d92394ffe3bd52aacedc"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

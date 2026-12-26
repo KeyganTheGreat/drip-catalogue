@@ -1,0 +1,11 @@
+id = "cloture"
+name = "cloture"
+summary = "Cloture — a first-principles exploration of Forma, an embeddable Lisp, in the Blood programming language."
+repo = "https://github.com/bjacobso/cloture"
+commit = "6e3084ac7c56d945172e34adc5a2b87df91a78cb"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

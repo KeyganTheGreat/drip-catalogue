@@ -1,0 +1,11 @@
+id = "rakt"
+name = "rakt"
+summary = "An agent-first game engine written in Blood. Make games, watch agents play them and replay the bugs."
+repo = "https://github.com/notakshayp/rakt"
+commit = "136c4270ec04e71936315ffd59ab8bd4b206522a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "blood-av"
+name = "blood-av"
+summary = "ffmpeg alternative for WAV, FLAC and Y4M with ffmpeg's command line: sample formats, trims, volume, afade, resampling..."
+repo = "https://github.com/ibraschwan/blood-av"
+commit = "553637222d655bfddebfabadd998861f6c412e9e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

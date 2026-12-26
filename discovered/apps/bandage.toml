@@ -1,0 +1,11 @@
+id = "bandage"
+name = "bandage"
+summary = "Finds dead code, unused dependencies, import cycles, repeated code and tangled functions in Blood workspaces."
+repo = "https://github.com/anveld-dev/bandage"
+commit = "8e2e48f775c563e68579bd033430e0684ea60164"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "adrenalina"
+name = "adrenalina"
+summary = "Windows-only FPS aim trainer built from scratch in Blood 0.0.22 with thin Win32/D3D11 C FFI, high-frequency raw mouse..."
+repo = "https://github.com/gek0v/adrenalina"
+commit = "3344508e8d28e192ecc093683e6bc4928c3fd391"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

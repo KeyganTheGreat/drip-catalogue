@@ -1,0 +1,11 @@
+id = "phig"
+name = "phig"
+summary = "A fast, focused terminal Git history and diff browser — tig's speed of thought for modern terminals."
+repo = "https://github.com/phall1/phig"
+commit = "498654c4c233cfa308a72213e2bde0230e5e9a4d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["developer-tools"]
+listed_by = "community"

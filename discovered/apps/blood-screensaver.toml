@@ -1,0 +1,11 @@
+id = "blood-screensaver"
+name = "blood-screensaver"
+summary = "A native Windows screensaver that drips physics-simulated crimson blood down your monitor, written in the Blood progr..."
+repo = "https://github.com/bnewcomb/blood-screensaver"
+commit = "219204b2c8e8f7902d693915854155434ce13922"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

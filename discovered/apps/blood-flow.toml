@@ -1,0 +1,11 @@
+id = "blood-flow"
+name = "blood-flow"
+summary = "Read an automated market maker's state — its pools, liquidity, and trading fee — and return it in a normalized sh..."
+repo = "https://github.com/blood-grimoire/blood-flow"
+commit = "522d0c2195356fe7698b90ee8cf412d29c9e3ebe"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

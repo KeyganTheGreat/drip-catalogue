@@ -1,0 +1,11 @@
+id = "signal-mono"
+name = "signal-mono"
+summary = "A TrueType font that turns signed digits into inline charts. Built in Blood, with browser and Ghostty demos."
+repo = "https://github.com/cyriltovena/signal-mono"
+commit = "57fe0d7ecdff72a131bcca3100da7c90e8a86329"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "Apache-2.0"
+categories = ["graphics"]
+listed_by = "community"

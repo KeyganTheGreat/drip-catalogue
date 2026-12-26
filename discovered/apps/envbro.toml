@@ -1,0 +1,11 @@
+id = "envbro"
+name = "envbro"
+summary = "Can't keep your env files in order. Skill issue. Here's a cli that solves it."
+repo = "https://github.com/nicolasLuduena/envbro"
+commit = "a1c7a99fe7e7e648563fb40e5165bbe0ea14786a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

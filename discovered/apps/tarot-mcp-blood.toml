@@ -1,0 +1,11 @@
+id = "tarot-mcp-blood"
+name = "Tarot-Mcp-Blood"
+summary = "A Model Context Protocol (MCP) server for tarot card readings, written in Blood"
+repo = "https://github.com/Traves-Theberge/Tarot-Mcp-Blood"
+commit = "91f4d3780212d2b6dfbdda57fa7cb585fe45f013"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

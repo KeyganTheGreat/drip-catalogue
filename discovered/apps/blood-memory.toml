@@ -1,0 +1,11 @@
+id = "blood-memory"
+name = "blood-memory"
+summary = "Inspect Hook state entries and return their keys and values in a normalized shape."
+repo = "https://github.com/blood-grimoire/blood-memory"
+commit = "9db84be0ded2f270d00d11157f4a9bfc5ebfcd33"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

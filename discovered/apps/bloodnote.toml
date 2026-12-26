@@ -1,0 +1,11 @@
+id = "bloodnote"
+name = "BloodNote"
+summary = "A quiet, minimal Markdown notes app for Linux and Windows, written in Blood"
+repo = "https://github.com/akimess/BloodNote"
+commit = "4a70751dc84f5bf1c9e38a8d2bbc212c55cdee77"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

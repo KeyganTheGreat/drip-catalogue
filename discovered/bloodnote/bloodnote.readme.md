@@ -1,0 +1,222 @@
+<h1 align="center">
+  <img src="assets/icon/bloodnote.svg" width="112" alt=""><br>
+  BloodNote
+</h1>
+
+<p align="center">
+  <b>A quiet place to write.</b><br>
+  Plain Markdown notes for Linux and Windows.
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> &nbsp;·&nbsp;
+  <a href="#keys">Keys</a> &nbsp;·&nbsp;
+  <a href="#your-notes-are-just-files">Your notes</a> &nbsp;·&nbsp;
+  <a href="#good-to-know">Good to know</a>
+</p>
+
+<p align="center">
+  <img src="assets/readme/bloodnote.png" width="900" alt="BloodNote with a bread recipe open and the list of notes beside it. The left half shows the dark theme, the right half the light one.">
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <p><b>Only the page</b></p>
+      <p>No toolbars, no buttons, no settings to get lost in. The list of notes appears when you ask for it, and steps aside when the window gets small.</p>
+    </td>
+    <td width="50%" valign="top">
+      <p><b>Saves by itself</b></p>
+      <p>Whenever you pause, switch windows or close the app. If saving ever fails, BloodNote says so and won't close without a warning.</p>
+    </td>
+  </tr>
+  <tr></tr>
+  <tr>
+    <td valign="top">
+      <p><b>Hard to lose anything</b></p>
+      <p>Deleted notes go to a trash folder that is never emptied. If another program changes the note you're writing, both versions are kept.</p>
+    </td>
+    <td valign="top">
+      <p><b>Night and paper</b></p>
+      <p>Two calm themes, one key apart: <kbd>Ctrl</kbd> <kbd>T</kbd>. Headings, lists and quotes take shape as you type, and lists carry on when you press <kbd>Enter</kbd>.</p>
+    </td>
+  </tr>
+</table>
+
+## Find it by any word you remember
+
+Press <kbd>Ctrl</kbd> <kbd>P</kbd> and type. BloodNote looks in names and text, for all your words in any order, and takes you straight to them.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/search-night.png">
+    <img src="assets/readme/search-paper.png" width="900" alt="Searching for bread finds five notes, each with the words around the match.">
+  </picture>
+</p>
+
+## Your notes are just files
+
+Each note is a plain `.md` file in the `Notes` folder in your home folder. There is no account, no cloud and no database, so any other editor can open them too.
+
+```
+Notes/
+├── Sunday bread.md      the first line names the file
+├── Packing list.md
+└── .trash/              deleted notes wait here
+```
+
+<details>
+<summary><b>More about names, the trash and settings</b></summary>
+<br>
+
+- **Names:** a note's file is renamed when its first line changes. Files you named yourself keep their
+  names.
+- **Trash:** <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd> brings back what you deleted since starting the
+  app. For older notes, move the file out of `.trash` yourself.
+- **Another folder:** set `BLOODNOTE_DIR` to its path.
+- **Settings:** BloodNote remembers your theme and whether the list was open. That is kept outside your
+  notes, in `~/.local/state/bloodnote` on Linux and `%LOCALAPPDATA%\bloodnote` on Windows. With
+  `BLOODNOTE_DIR` set, it is kept in that folder instead, in a file called `.bloodnote`.
+
+</details>
+
+## Install
+
+> [!NOTE]
+> BloodNote is an early preview. There are ready-made downloads for Windows and Linux.
+
+<details>
+<summary><b>Windows 10 or 11</b></summary>
+<br>
+
+You need 64-bit Windows 10 or 11 and a processor with AVX2 (roughly 2013 or newer).
+
+**Download it:** get the `.zip` from the [latest release](https://github.com/akimess/BloodNote/releases/latest),
+unpack the whole folder where you want to keep it, and open `BloodNote.exe`. To update, close BloodNote and
+replace the folder. Your notes and settings are kept elsewhere.
+
+- Windows may warn you the first time, because the app isn't signed. Choose **More info**, then **Run anyway**.
+- If `VCRUNTIME140.dll` is missing, install
+  [Microsoft's runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe).
+
+**Or build it yourself**, which also adds it to your Start menu:
+
+1. Install Git, Clang and Microsoft's C++ tools. In PowerShell:
+
+   ```powershell
+   winget install Git.Git
+   winget install LLVM.LLVM --version 21.1.8
+   winget install Microsoft.VisualStudio.2022.BuildTools --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+   ```
+
+   Clang 21.1.8 is the version Blood's interface library has been reported to work with on Windows.
+
+2. Install Blood 0.0.22. Its installer needs no administrator rights:
+
+   ```powershell
+   Invoke-WebRequest https://raw.githubusercontent.com/anomalyco/blood/v0.0.22/tools/install/install.ps1 -OutFile install-blood.ps1
+   powershell -ExecutionPolicy Bypass -File install-blood.ps1 -Version 0.0.22
+   ```
+
+3. In a new PowerShell window, get the code, build it and add it to your Start menu:
+
+   ```powershell
+   git clone https://github.com/akimess/BloodNote.git
+   cd BloodNote
+   powershell -ExecutionPolicy Bypass -File tools\windows.ps1 install
+   ```
+
+   It installs for you alone, in `%LOCALAPPDATA%\Programs\BloodNote`.
+
+To update your own build, close BloodNote, run `git pull` and then the last command again. With `remove`
+instead of `install`, it takes the app away and leaves your notes and settings.
+
+To build without installing, use `build`. The app is then `build\BloodNote.exe`, and needs the `fonts`
+folder beside it. A console window opens with it, unless you add `-NoConsole`.
+
+If the app keeps the processor busy after the mouse moves over it, try software drawing:
+`$env:BLOOD_UI_PREFER_WARP = "1"`, then start it again.
+
+</details>
+
+<details>
+<summary><b>Linux</b></summary>
+<br>
+
+You need a 64-bit Intel or AMD processor with AVX2 (roughly 2013 or newer) and a fairly recent system: Ubuntu
+24.04, Debian 13, Fedora 39, or an up-to-date Arch Linux or Omarchy.
+
+**Download it:** get the `linux-x64.tar.gz` from the
+[latest release](https://github.com/akimess/BloodNote/releases/latest), then:
+
+```sh
+tar -xzf BloodNote-*-linux-x64.tar.gz
+BloodNote/install.sh     # puts it in your app menu; asks for no password
+```
+
+It installs for you alone, in `~/.local`, so you can delete the unpacked folder afterwards. To update, do the
+same with the new version. `BloodNote/install.sh remove` takes the app away and leaves your notes and settings.
+To try it without installing, run `BloodNote/bloodnote`.
+
+**Or build it yourself** on Arch Linux or Omarchy. Install [Blood 0.0.22](https://github.com/anomalyco/blood/releases/tag/v0.0.22), then:
+
+```sh
+git clone https://github.com/akimess/BloodNote.git
+cd BloodNote
+tools/setup-linux.sh       # once: clang, lld and wgpu-native; asks for your password
+tools/install-linux.sh     # builds BloodNote and puts it in your app menu
+```
+
+To update, get the new code and run `tools/install-linux.sh` again, also while BloodNote is open.
+`tools/install-linux.sh remove` takes the app away and leaves your notes and settings.
+
+To build without installing:
+
+```sh
+blood pkg fetch
+BLOOD_CC="$PWD/tools/cc" blood build -o build/bloodnote
+./build/bloodnote
+```
+
+`tools/cc` works around a Blood bug on Linux; the file explains what it does.
+
+</details>
+
+## Keys
+
+| Press | To |
+|---|---|
+| <kbd>Ctrl</kbd> <kbd>N</kbd> | New note |
+| <kbd>Ctrl</kbd> <kbd>P</kbd> | Find a note by any words in it |
+| <kbd>Ctrl</kbd> <kbd>&#92;</kbd> | Show or hide the list of notes |
+| <kbd>Alt</kbd> <kbd>↓</kbd> &nbsp; <kbd>Alt</kbd> <kbd>↑</kbd> | Open the next note in the list, or the one above |
+| <kbd>Ctrl</kbd> <kbd>D</kbd> | Delete the open note, without asking |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd> | Bring back the note deleted last |
+| <kbd>Ctrl</kbd> <kbd>T</kbd> | Switch between night and paper |
+| <kbd>Tab</kbd> &nbsp; <kbd>Shift</kbd> <kbd>Tab</kbd> | Indent or outdent a list item |
+| <kbd>Ctrl</kbd> <kbd>Q</kbd> | Quit |
+
+Undo, redo, copy, cut, paste and select all are where you expect them.
+
+## Good to know
+
+- **Light on your computer:** it uses next to no processor time while you think, and about 100 MB of memory.
+- **Tested on** Omarchy and Windows 11. The Linux download was also tried on bare copies of Ubuntu 24.04,
+  Debian 13, Fedora 43 and Arch Linux. Windows 10 should work, but nobody has tried it yet.
+- **On Linux**, Japanese and Chinese characters and emoji show as empty boxes for now. The file keeps them
+  as they are.
+- **Notes over 8 MB** aren't opened, and are left as they are.
+
+## Made with
+
+- [Blood](https://github.com/anomalyco/blood), the language all of BloodNote is written in
+- [iA Writer Quattro](https://github.com/iaolo/iA-Fonts), the typeface, under the
+  [SIL Open Font License 1.1](assets/fonts/LICENSE.md)
+
+[`CLAUDE.md`](CLAUDE.md) describes the code, and [`WINDOWS.md`](WINDOWS.md) how Claude Code can build and
+test BloodNote on Windows.
+
+## Licence
+
+BloodNote is free to use, change and share under the [MIT License](LICENSE). The typeface in `assets/fonts`
+is not part of that and keeps its [own licence](assets/fonts/LICENSE.md).

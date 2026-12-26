@@ -1,0 +1,11 @@
+id = "stream-buffer-engine-blood"
+name = "stream-buffer-engine-blood"
+summary = "Pause a live stream and keep your place. Made for watch parties: line a streamer up with the match on your screen, an..."
+repo = "https://github.com/elmir39/stream-buffer-engine-blood"
+commit = "4936872fff6bc21127ce86476fb3c9c2a688e938"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "edgepad"
+name = "edgepad"
+summary = "Hold Alt and the touchpad becomes a control pad. For Hyprland, written in Blood"
+repo = "https://github.com/7HR4IZ3/edgepad"
+commit = "4bc64c68269904c231a3061064014ad10e0fbbe4"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

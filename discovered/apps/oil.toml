@@ -1,0 +1,11 @@
+id = "oil"
+name = "oil"
+summary = "A stupidly slow language for building anything."
+repo = "https://github.com/normalityco/oil"
+commit = "9a7568319412c78a804662a6bc4e371d4f3da854"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

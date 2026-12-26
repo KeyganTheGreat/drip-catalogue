@@ -1,0 +1,11 @@
+id = "the-last-elevator"
+name = "the-last-elevator"
+summary = "A 45-second 3D film, path-traced entirely in Blood. One man, one red button, no coffee."
+repo = "https://github.com/Adolanium/the-last-elevator"
+commit = "9d21c353ff78fdd14edee42a3f34f8a662da375e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "blood-census"
+name = "blood-census"
+summary = "Read account information and return it in a normalized shape with provenance."
+repo = "https://github.com/blood-grimoire/blood-census"
+commit = "6b385edae19b0000e8b635d4d5ce1fef5f6cebcc"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

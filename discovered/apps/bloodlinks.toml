@@ -1,0 +1,11 @@
+id = "bloodlinks"
+name = "bloodlinks"
+summary = "A native Blood rewrite of safe_links: decode Microsoft ATP Safe Links URLs from the clipboard and copy the original U..."
+repo = "https://github.com/HaitchNull/bloodlinks"
+commit = "f4bf3bccaddb2c544fb64290ae36f2b28c86197a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

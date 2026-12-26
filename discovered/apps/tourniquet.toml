@@ -1,0 +1,11 @@
+id = "tourniquet"
+name = "tourniquet"
+summary = "A spending cap for programs that pay for each request. Written in Blood."
+repo = "https://github.com/DomGrieco/tourniquet"
+commit = "b53bcf40d103ae06875eb90d5eb79dc919639cda"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

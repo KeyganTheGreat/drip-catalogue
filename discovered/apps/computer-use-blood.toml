@@ -1,0 +1,11 @@
+id = "computer-use-blood"
+name = "computer-use-blood"
+summary = "Ultra-fast Windows desktop automation MCP server written in Blood + AVX2/Win32/COM/WinRT native engine (0.36 MB singl..."
+repo = "https://github.com/Owning01/computer-use-blood"
+commit = "db753552ffd5434b211e970a883ce6bc08451b46"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "ccusage2"
+name = "ccusage2"
+summary = "npx ccusage"
+repo = "https://github.com/aryanranderiya/ccusage2"
+commit = "b4ff6168866639de7f74ab4ce3c9c22cfe3f8438"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

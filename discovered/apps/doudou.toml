@@ -1,0 +1,11 @@
+id = "doudou"
+name = "doudou"
+summary = "Teddy bears in Paris. A complete browser FPS in one 100 KB HTML file, with its game logic written in Blood."
+repo = "https://github.com/ISMAROS130/doudou"
+commit = "3ab6cbbe48a745c7830b808ce4e48803c84f2fb5"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

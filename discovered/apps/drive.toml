@@ -1,0 +1,11 @@
+id = "drive"
+name = "drive"
+summary = "Drive a game or app in-process and diff its frame against the real one. A small standalone take on Marrow's idea (mar..."
+repo = "https://github.com/Noisemaker111/drive"
+commit = "c0502004ca8875b85e87395fbd34336a25d1266e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

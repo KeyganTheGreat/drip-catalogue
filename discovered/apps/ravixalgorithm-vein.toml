@@ -1,0 +1,11 @@
+id = "ravixalgorithm-vein"
+name = "vein"
+summary = "No description on GitHub yet"
+repo = "https://github.com/ravixalgorithm/vein"
+commit = "655c47c299dec2fd1cae9af935f835278964418c"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

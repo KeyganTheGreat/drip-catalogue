@@ -1,0 +1,11 @@
+id = "calculator-blood"
+name = "calculator-blood"
+summary = "A four-operation calculator in Blood, drawn as a terminal UI with pkg/tui"
+repo = "https://github.com/jlmarting/calculator-blood"
+commit = "05fe237f6bf2d8d4d9aa88401d080579111069dd"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

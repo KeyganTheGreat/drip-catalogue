@@ -1,0 +1,11 @@
+id = "claude-clot-engine"
+name = "claude-clot-engine"
+summary = "A pocket-sized 3D engine and scene editor written in Blood. 52 KB of WebAssembly, no GPU, zero imports."
+repo = "https://github.com/TeodorVecerdi/claude-clot-engine"
+commit = "fdbf07f2e3bf3fd79ffde89fb1854507d6936e96"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

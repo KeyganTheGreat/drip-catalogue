@@ -1,0 +1,11 @@
+id = "bloody-apk"
+name = "bloody-apk"
+summary = "A fast way to build Android apps that keeps your Gradle files, written in Blood (experimental)"
+repo = "https://github.com/smolcars/bloody-apk"
+commit = "e2128dae4fca4b6ca109ef20af6b2bd892ce32fe"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

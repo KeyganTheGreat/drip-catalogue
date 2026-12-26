@@ -1,0 +1,11 @@
+id = "blooder"
+name = "blooder"
+summary = "A terminal file explorer written in Blood. An experiment in agentic development."
+repo = "https://github.com/iGusky/blooder"
+commit = "af9f248e1832f4a642d65b4e3edd590d1f26f6da"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "mjackson-tsb"
+name = "tsb"
+summary = "A tiny, fast TypeScript compiler and toolchain"
+repo = "https://github.com/mjackson/tsb"
+commit = "91de9342d7c07ea105517aba2c58c86c7d941334"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "hemoscout"
+name = "hemoscout"
+summary = "Small, limited Radarr and Sonarr searches for missing and upgradable items, written in Blood"
+repo = "https://github.com/bontempa/hemoscout"
+commit = "c6ef96cdd824716d535118ad41ee72977deccbc5"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

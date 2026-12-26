@@ -1,0 +1,11 @@
+id = "blood-scale"
+name = "blood-scale"
+summary = "Convert XRP and drops without floating-point errors. Integer math only."
+repo = "https://github.com/blood-grimoire/blood-scale"
+commit = "b10efd4472bd51c85d1df60a9deec7efce7a4f04"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["science"]
+listed_by = "community"

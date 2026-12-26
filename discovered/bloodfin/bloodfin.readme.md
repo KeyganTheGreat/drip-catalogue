@@ -1,0 +1,118 @@
+<img src="assets/icon.svg" alt="A grinning shark fin made of blood, in a sea of blood" width="144">
+
+# Bloodfin
+
+A native macOS client for a [Jellyfin](https://jellyfin.org) server, written in
+[Blood](https://github.com/anomalyco/blood). Films play through mpv's library; there is no web view.
+It is an unofficial client, not part of the Jellyfin project.
+
+*Written with AI.*
+
+## What it does
+
+- **Sign in** with a password or Quick Connect, or get a new password with a PIN. Several accounts, on one or more
+  servers, are kept in the Keychain.
+- **Home**: what to continue, Next Up, live TV and the latest titles, in the order the server keeps for all your apps.
+- **Libraries** of films, shows, music, music videos, books, photos, collections, playlists and live TV, each with its
+  own tabs, filters, orders and layouts. Search covers all of them.
+- **Pages** for every kind of title. A right click opens a menu with what can be done with it; ⌘-click chooses several.
+- **Player**: resume, audio and subtitle tracks, a second subtitle, their look and timing, speed, quality, chapters,
+  previews on the timeline, intros and credits to skip, the next episode without a gap, trailers, playback info, a window
+  that stays on top, a choice of sound device, media keys.
+- **Music**: a queue to rearrange, shuffle, repeat, lyrics, instant mixes, equal loudness, songs without gaps.
+- **Live TV**: channels, guide, recordings and series to record.
+- **Photos** full screen, as a slideshow too. **Books** open in the app the Mac has for them.
+- **Playlists and collections**: make, fill, sort and share them. **Downloads** go to the Downloads folder.
+- **Other devices**: play on them or let them play here, and watch together with others (SyncPlay).
+- **Editing**, for those who may: names, texts, pictures, subtitles, lyrics, identifying a title, merging versions.
+- **The server**, for administrators: what plays now, users, devices, activity, libraries, transcoding, tuners and guide,
+  recording, plugins, tasks, networking, keys, logs, backups, restart.
+- **Unsteady connections**: it reads up to 20 minutes ahead onto the disk when there is room. A stream that breaks off
+  resumes by itself once, then offers Try Again.
+
+Not there: other languages than English, a light look, Chromecast, reading books and comics in the app itself, screen
+savers, game controllers, finding servers on the network, HDR output. A plugin with settings of its own design opens
+them in the browser as well.
+
+| Keys while a film plays | |
+| --- | --- |
+| Space or K, J L or ← →, ⇧← ⇧→ | pause, back 10 s or forward 30 s, 5 s either way |
+| 0 to 9, Home, End | jump to that tenth, to the start, to the end |
+| Page Up, Page Down, `,` `.` | next and previous chapter, one frame back or on |
+| ↑ ↓, M | volume, mute |
+| < >, S, P N | speed, skip the intro, previous and next |
+| G, I, T | subtitles on or off, playback info, stay on top |
+| F or ⌃⌘F, Esc | full screen, close |
+
+| Keys elsewhere | |
+| --- | --- |
+| ⌘F, ⌘R, ⌘[, ⌘1 to ⌘9 | search, refresh, back, home and libraries |
+| ⌘, | settings and the server |
+| ⌘-click, ⇧-click, ⌘A | choose several titles |
+| Space, ⌘← ⌘→, ⌘↑ ⌘↓ | with music: pause, previous and next, volume |
+
+## How it plays
+
+mpv decodes on the graphics chip and draws straight into a layer of the window that lies behind the interface. The
+interface is drawn only when something in it changes, so a film doesn't redraw the window with each frame. Files are played
+as they are; the server converts only what is above the quality limit.
+
+## Install
+
+For a Mac with Apple silicon and macOS 15 or later.
+
+1. Install mpv with [Homebrew](https://brew.sh): `brew install mpv`. Without it the app doesn't start.
+2. Open the disk image from the [releases](https://github.com/yannkb/bloodfin/releases) and drag Bloodfin to Applications.
+3. Open Bloodfin. macOS blocks it, because Apple hasn't checked it. Go to System Settings → Privacy & Security, scroll
+   down and click Open Anyway. The button is there for about an hour after the attempt.
+
+## Build it yourself
+
+It needs macOS 15, Blood 0.0.19 and Homebrew's mpv (`brew install mpv`), which the app uses in place and
+doesn't contain. Only built and tested on Apple silicon.
+
+```sh
+blood build && ./bloodfin      # dev build
+scripts/bundle.sh              # dist/Bloodfin.app, signed for this Mac only
+scripts/bundle.sh --install    # also replaces /Applications/Bloodfin.app (the old one goes to the Trash)
+scripts/bundle.sh --dmg        # also makes a disk image
+```
+
+After each rebuild macOS asks once whether the app may read its saved session, because a locally signed
+app counts as a new one. Choose Always Allow, or Deny and sign in again.
+
+A server on https needs a certificate from a public authority. With one that is only trusted in your Keychain the pages
+work, but nothing plays: mpv doesn't look there.
+
+Settings are in `~/Library/Application Support/Bloodfin/settings.json`. On disk the app caches pictures and, while
+something plays, what it read ahead.
+
+## Development
+
+`main` holds releases, `dev` what comes next: base changes on `dev`. `scripts/release.sh X.Y.Z` makes a release.
+
+```sh
+blood test                                       # state, replies, playback rules
+JF_STEPS=steps.txt blood test -k drive           # the real app, offscreen, against a real server
+```
+
+`src/drive_tests.blood` explains the steps: click, type, press keys, wait for something, save a picture. Use a
+throwaway server: playing changes the watch history of the account.
+
+| Folder | What it does |
+| --- | --- |
+| `src/state/` | Decides, without any I/O: `app` holds the state and what changes it, `replies` what the server's answers do, `api` and `items` the requests and the shape of titles, the rest one subject each |
+| `src/play/` | The same for playing: `player`, `queue`, `streams` (which file and tracks), `wire` (the live connection), `remote` (other devices), `party` (watching together) |
+| `src/panels/` | Settings, management and editing: pages of rows made from the server's JSON documents. `panel` is the machinery, `pages` says which documents a page needs, the rest are the pages |
+| `src/ui/` | Draws the state: `pages`, `library`, `title`, `music`, `photos`, `panel`, `stage` (the player) and `look` (shared parts) |
+| `src/io/` | Everything with an effect: `outside` (network, pictures, settings, Keychain), `mpv` (the player core) and `native` (bindings to `native/`) |
+| `native/` | C and Objective-C: `mpv.c` runs the player and draws its picture, `net.m` does HTTP, downloads and the live connection through URLSession, `mac.m` media keys, full screen, right clicks, dialogs for long texts, display sleep |
+
+`src/main.blood` ties them to a window. The state queues jobs, `outside.blood` carries them out once per turn
+of the loop, and native threads wake that loop with an event of the app.
+
+Tests sit next to what they test. Every file is in `namespace bloodfin`, whatever its folder.
+
+## Licence
+
+[MIT](LICENSE). mpv, which the app uses but does not contain, has its own: GPL, as Homebrew builds it.

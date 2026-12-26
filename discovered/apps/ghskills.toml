@@ -1,0 +1,11 @@
+id = "ghskills"
+name = "ghskills"
+summary = "No description on GitHub yet"
+repo = "https://github.com/jamesward/ghskills"
+commit = "6fb66cbb35d8e83ebc587f32dd527eadcf62feff"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

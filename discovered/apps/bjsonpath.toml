@@ -1,0 +1,11 @@
+id = "bjsonpath"
+name = "bjsonpath"
+summary = "RFC 9535 JSONPath in Blood — 753/753 compliance, 2.75× faster than Rust serde_json_path"
+repo = "https://github.com/vedantdadhich21/bjsonpath"
+commit = "14fac08c87dc1493474574ee34c7d53a1ff6ef7b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

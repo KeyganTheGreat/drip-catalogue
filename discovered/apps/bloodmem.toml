@@ -1,0 +1,11 @@
+id = "bloodmem"
+name = "bloodmem"
+summary = "Permanent, append-only memory CLI for AI agents written in Blood with embedded SQLite FTS5 and pure-Blood SIMD BERT"
+repo = "https://github.com/VanTanev/bloodmem"
+commit = "4262a221d751082ebed5190585a17a67ebfe5a94"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

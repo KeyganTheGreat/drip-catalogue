@@ -1,0 +1,11 @@
+id = "docfuse"
+name = "docfuse"
+summary = "A simple markdown documentation generator written in Go."
+repo = "https://github.com/lukeshay/docfuse"
+commit = "2d2328d2493d590248385f9d28204b09cb34780a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["text"]
+listed_by = "community"

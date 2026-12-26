@@ -1,0 +1,11 @@
+id = "blood-sigil"
+name = "blood-sigil"
+summary = "Validate an XRPL account address. Pure check: shape, checksum, no network."
+repo = "https://github.com/blood-grimoire/blood-sigil"
+commit = "231473e606904a8d4cdad21937b8099752eb77af"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

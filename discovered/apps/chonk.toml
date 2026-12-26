@@ -1,0 +1,11 @@
+id = "chonk"
+name = "chonk"
+summary = "No description on GitHub yet"
+repo = "https://github.com/GabeDuarteM/chonk"
+commit = "28446329633ab03fd63ef44d27de158085bf78b9"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

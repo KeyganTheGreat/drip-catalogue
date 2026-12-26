@@ -1,0 +1,11 @@
+id = "wtdu"
+name = "wtdu"
+summary = "WorkTree Disk Usage: A helper tool to help clean leftover git worktrees - written in https://blood-lang.org/"
+repo = "https://github.com/XenonIsAwesome/wtdu"
+commit = "6702a5de4a76aa1cfebf49a85366cba11d6c772b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

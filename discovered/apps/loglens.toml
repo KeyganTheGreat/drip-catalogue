@@ -1,0 +1,11 @@
+id = "loglens"
+name = "loglens"
+summary = "Group repeated log messages and retain distinct stack traces. A stdin filter written in Blood."
+repo = "https://github.com/iarmankhan/loglens"
+commit = "bc0af11ce4ebe53c01522ca44cf3ff6b6c9f7d6e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

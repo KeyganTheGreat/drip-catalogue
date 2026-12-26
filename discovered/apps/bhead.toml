@@ -1,0 +1,11 @@
+id = "bhead"
+name = "bhead"
+summary = "GNU head in Blood for bounded file and pipeline previews"
+repo = "https://github.com/iarmankhan/bhead"
+commit = "271f827402cc4c17ca9f08050148526a97e12dc4"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "portwho"
+name = "portwho"
+summary = "Find which local process and project owns a listening TCP port. Written in Blood."
+repo = "https://github.com/iarmankhan/portwho"
+commit = "84dc258f990cec9872ecd26bb376d29c7b9b3ecb"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

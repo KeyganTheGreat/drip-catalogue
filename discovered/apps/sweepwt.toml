@@ -1,0 +1,11 @@
+id = "sweepwt"
+name = "sweepwt"
+summary = "Read-only scanner for reclaimable build folders and git worktrees with unsaved work. Written in Blood."
+repo = "https://github.com/winterrx/sweepwt"
+commit = "625b3d394d14e42787b72be6b1c659224283756a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "sanguine-core"
+name = "sanguine-core"
+summary = "The Sanguine server, written in Blood"
+repo = "https://github.com/vasilvestre/sanguine-core"
+commit = "23ab4214d13a99fde7ddd60b2683694dd847ffa1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

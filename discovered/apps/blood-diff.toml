@@ -1,0 +1,11 @@
+id = "blood-diff"
+name = "blood-diff"
+summary = "Line diff with unified output that patch and git apply accept, plus statistics, JSON hunks and a standalone HTML page."
+repo = "https://github.com/ibraschwan/blood-diff"
+commit = "0e29d06bba6101fe13bfbbc8e07ead91e4179da1"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bhex"
+name = "bhex"
+summary = "Streaming terminal hex viewer in Blood, tested against hexyl"
+repo = "https://github.com/iarmankhan/bhex"
+commit = "ddb3ce5e45213d36c982b3acdfb9b5ec5a8be139"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

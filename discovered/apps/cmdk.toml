@@ -1,0 +1,11 @@
+id = "cmdk"
+name = "cmdk"
+summary = "Command Prompt (Kids) - a natural-language Windows command prompt written in Blood and cmd.exe"
+repo = "https://github.com/ruletz/cmdk"
+commit = "5d98442d48ab5ac445754981a4e79e7fedae3759"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

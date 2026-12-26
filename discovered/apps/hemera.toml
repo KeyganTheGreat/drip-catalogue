@@ -1,0 +1,11 @@
+id = "hemera"
+name = "hemera"
+summary = "A small tensor and autograd engine written in Blood, with a Python 3.15+ API, optional Metal and WebGPU acceleration,..."
+repo = "https://github.com/aahmed-se/hemera"
+commit = "37939bb591a6d6c284ab4bff90dd5f86fe71d146"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

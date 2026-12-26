@@ -1,0 +1,11 @@
+id = "kestrel"
+name = "kestrel"
+summary = "Kestrel — fast, local-first Linux voice layer, written in Blood"
+repo = "https://github.com/Peter5235252/kestrel"
+commit = "206a2a1dde727ca81eb6ffbe04a1f51fc090e460"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

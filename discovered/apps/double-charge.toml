@@ -1,0 +1,11 @@
+id = "double-charge"
+name = "double-charge"
+summary = "Can this checkout charge a card twice? A model-checked checkout written in Blood, running in the browser as WebAssembly."
+repo = "https://github.com/itsnjz/double-charge"
+commit = "043ce41ce7f8202cea1287e65c61ad547e17b3ac"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

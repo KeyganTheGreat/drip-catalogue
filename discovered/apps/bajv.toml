@@ -1,0 +1,11 @@
+id = "bajv"
+name = "bajv"
+summary = "Drop-in AJV 8.20.0 replacement in pure Blood with a Node cdylib shim"
+repo = "https://github.com/graffhyrum/bajv"
+commit = "345872fb2dffed9586ba3818adbe22a339f30f2f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

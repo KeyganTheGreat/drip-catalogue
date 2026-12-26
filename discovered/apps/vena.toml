@@ -1,0 +1,11 @@
+id = "vena"
+name = "vena"
+summary = "A compact, keyboard-driven file explorer for Windows, Linux and macOS, written in Blood. Split panes, media previews ..."
+repo = "https://github.com/Mohatje/vena"
+commit = "b48187ea6c5722e5b533d40c7c4c2749dbdd81a2"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

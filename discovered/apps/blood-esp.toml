@@ -1,0 +1,11 @@
+id = "blood-esp"
+name = "blood-esp"
+summary = "No description on GitHub yet"
+repo = "https://github.com/alvroble/blood-esp"
+commit = "1aaecced83363bf33a5c42bca698664e10680d59"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

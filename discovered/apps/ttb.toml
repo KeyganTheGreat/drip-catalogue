@@ -1,0 +1,11 @@
+id = "ttb"
+name = "ttb"
+summary = "Bloody Terminal Teletype: a terminal workbench whose shells outlive its windows, written in Blood"
+repo = "https://github.com/nathabonfim59/ttb"
+commit = "53edc6f0869956f923e5896c5924521544b0a237"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

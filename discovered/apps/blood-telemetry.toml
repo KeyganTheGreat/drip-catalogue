@@ -1,0 +1,11 @@
+id = "blood-telemetry"
+name = "blood-telemetry"
+summary = "Read-only Linux agent process-presence telemetry written in Blood."
+repo = "https://github.com/Beterbeterpumpkineater/blood-telemetry"
+commit = "7967d9b3c42e74691d58c2950a1c0514c0c902df"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

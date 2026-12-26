@@ -1,0 +1,11 @@
+id = "blood-ward"
+name = "blood-ward"
+summary = "Reject prohibited transaction fields before a transaction moves further."
+repo = "https://github.com/blood-grimoire/blood-ward"
+commit = "d05be2ad727440baec78881fc90351f48b1aa332"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

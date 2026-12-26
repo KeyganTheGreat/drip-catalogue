@@ -1,0 +1,11 @@
+id = "potion"
+name = "potion"
+summary = "A native Notion client for the Mac, written in Blood"
+repo = "https://github.com/pranavkarthik10/potion"
+commit = "7751c8641beca99ce4c64eb3fd12f25ab0c4e4fd"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

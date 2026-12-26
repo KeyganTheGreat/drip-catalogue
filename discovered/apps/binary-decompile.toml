@@ -1,0 +1,11 @@
+id = "binary-decompile"
+name = "binary-decompile"
+summary = "Symbols, struct layouts and Ghidra-decompiled C for x86-64 PE and ELF binaries from the command line, no Java. Writte..."
+repo = "https://github.com/Noisemaker111/binary-decompile"
+commit = "76eddc78b1b026a4c1e1b68a2ba9f650e0d4e58a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

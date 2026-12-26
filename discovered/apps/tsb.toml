@@ -1,0 +1,11 @@
+id = "tsb"
+name = "tsb"
+summary = "A TypeScript 7.1.2 compiler written in Blood"
+repo = "https://github.com/pc-style/tsb"
+commit = "77cf55771aa8366ffafd8390d0506a9306a97c55"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["developer-tools"]
+listed_by = "community"

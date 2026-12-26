@@ -1,0 +1,11 @@
+id = "reelterm"
+name = "reelterm"
+summary = "Record a terminal session once. Film it as often as you like."
+repo = "https://github.com/AksharP5/reelterm"
+commit = "70df1d70e85f38f8459aa565d77e60066d4cf68a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

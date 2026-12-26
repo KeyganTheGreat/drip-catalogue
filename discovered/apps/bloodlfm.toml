@@ -1,0 +1,11 @@
+id = "bloodlfm"
+name = "BloodLFM"
+summary = "Pure-Blood LiquidAI/LFM3-1.7B inference engine, interactive UI, procedural skull/blood PNGs & 12 synthesized horror W..."
+repo = "https://github.com/shanmukh05/BloodLFM"
+commit = "185dd91bb4b3cd848e683a140936ec7703f116c5"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

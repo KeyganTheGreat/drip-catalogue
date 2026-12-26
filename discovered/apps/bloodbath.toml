@@ -1,0 +1,11 @@
+id = "bloodbath"
+name = "bloodbath"
+summary = "Rustlings-style interactive exercises for the Blood programming language."
+repo = "https://github.com/akshat-OwO/bloodbath"
+commit = "07ceafea477fc12f219ded619ebe0a0854799980"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "drawblood"
+name = "drawblood"
+summary = "No description on GitHub yet"
+repo = "https://github.com/mateussfernandess/drawblood"
+commit = "aef9346cfc33349b73c2156d4504f7060f94d9eb"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

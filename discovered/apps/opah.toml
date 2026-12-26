@@ -1,0 +1,11 @@
+id = "opah"
+name = "opah"
+summary = "A fast file manager with previews, tags and a dock, written in Blood"
+repo = "https://github.com/regueiroangel/opah"
+commit = "77ca4406a55c5ce75fedccafb5515170836ed819"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "fondasi-blood"
+name = "fondasi-blood"
+summary = "Production-shaped Blood starter: auth + todos CRUD + SQLite in one static binary (fondasi-rust sibling)"
+repo = "https://github.com/maulanashalihin/fondasi-blood"
+commit = "6b86d0849291941af2d3587caabce7385fd230a7"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

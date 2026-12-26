@@ -1,0 +1,11 @@
+id = "sbar-blood"
+name = "sbar-blood"
+summary = "Experimental Blood port of sbar, the status bar for macOS."
+repo = "https://github.com/starkwm/sbar-blood"
+commit = "9547add7627ecbed6b8d534ab478c064acf4a142"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "BSD-3-Clause"
+categories = ["system"]
+listed_by = "community"

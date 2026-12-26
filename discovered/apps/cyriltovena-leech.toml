@@ -1,0 +1,11 @@
+id = "cyriltovena-leech"
+name = "leech"
+summary = "A native macOS disk explorer built with Blood and Metal. Find large files, review worktrees and clear build caches."
+repo = "https://github.com/cyriltovena/leech"
+commit = "83f89499af33a671d0af0fe3e1744570959763e8"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

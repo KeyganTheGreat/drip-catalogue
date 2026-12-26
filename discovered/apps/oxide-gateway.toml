@@ -1,0 +1,11 @@
+id = "oxide-gateway"
+name = "oxide-gateway"
+summary = "Oxide Gateway - API gateway for OxidePHP microservices"
+repo = "https://github.com/goncalosoaresdev/oxide-gateway"
+commit = "bf62fb1887b8029a96f5faa83ed2bfc54d639e8e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

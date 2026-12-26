@@ -1,0 +1,11 @@
+id = "dhampir"
+name = "dhampir"
+summary = "Plain-English local AI model finder, installer, and chat app for Omarchy — written in Blood"
+repo = "https://github.com/ArchDaemon87/dhampir"
+commit = "7b815361d17c373bd66597a38b15b47450aef321"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

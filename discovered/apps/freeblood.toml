@@ -1,0 +1,11 @@
+id = "freeblood"
+name = "freeblood"
+summary = "Freeblood (fhb): FreeHand rewritten in Blood — agent harness with TUI, streaming, plugins, MCP, skills, web search/..."
+repo = "https://github.com/darshanlarekal/freeblood"
+commit = "d8ae216a15c68f1211ecf7d3574bc4725ce74b34"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

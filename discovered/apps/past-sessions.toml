@@ -1,0 +1,11 @@
+id = "past-sessions"
+name = "past-sessions"
+summary = "Search what Claude Code and Codex said, ran and changed in past sessions, with one small program"
+repo = "https://github.com/MaxFabian25/past-sessions"
+commit = "6f8256294fa8e1c75ac333d80524f6cafe09a8f0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

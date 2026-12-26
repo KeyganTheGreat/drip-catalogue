@@ -1,0 +1,11 @@
+id = "scent-of-blood"
+name = "scent-of-blood"
+summary = "Scent of Blood — a spell of the Blood Grimoire. A detection sniffer."
+repo = "https://github.com/blood-grimoire/scent-of-blood"
+commit = "a63774b9074aa9a8232d0ce676a84c0177a0e6c9"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

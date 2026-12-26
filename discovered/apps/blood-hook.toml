@@ -1,0 +1,11 @@
+id = "blood-hook"
+name = "blood-hook"
+summary = "Single-binary local webhook and HTTP request inspector with SQLite and localhost replay, written in Blood"
+repo = "https://github.com/juanbeniteza/blood-hook"
+commit = "92dd06502ea1a49845ffebaf60457c36f74599bc"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

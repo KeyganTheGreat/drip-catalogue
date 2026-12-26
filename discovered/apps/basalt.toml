@@ -1,0 +1,11 @@
+id = "basalt"
+name = "basalt"
+summary = "A CPU-based 3D terrain engine written entirely in Blood."
+repo = "https://github.com/osfv/basalt"
+commit = "6467d20dc1b83bf5966b9f2b8cfbd0b2253afdad"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "sap"
+name = "sap"
+summary = "Lightweight Git worktrees for Apple Silicon Macs. Written in Blood, with copy-on-write file sharing on APFS."
+repo = "https://github.com/rtzll/sap"
+commit = "20e6015cfb496de9fc96e2bc7d61c23a8bcf5eef"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

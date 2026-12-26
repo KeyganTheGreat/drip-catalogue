@@ -1,0 +1,11 @@
+id = "paint2blood"
+name = "paint2blood"
+summary = "Paint your code in Blood. Check every function. Benchmark it. Port Python, Go, TypeScript and Rust to Blood, checked ..."
+repo = "https://github.com/haalp/paint2blood"
+commit = "364a5b198c9100afb915289ce8f6ee48eba0f7b4"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

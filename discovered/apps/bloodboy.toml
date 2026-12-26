@@ -1,0 +1,11 @@
+id = "bloodboy"
+name = "bloodboy"
+summary = "Game Boy (DMG) emulator written in Blood 0.0.22 — LR35902 CPU, PPU, APU, MBC mappers, CLI, tests, benchmarks, WASM ..."
+repo = "https://github.com/Markgatcha/bloodboy"
+commit = "89f21dc964efe10a380de61711ae19b1a8dc8b26"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

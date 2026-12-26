@@ -1,0 +1,11 @@
+id = "worklog"
+name = "worklog"
+summary = "No description on GitHub yet"
+repo = "https://github.com/toonketels/worklog"
+commit = "bdcf4dab470672ca6dcf5d0191d7f49a8c5d1156"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

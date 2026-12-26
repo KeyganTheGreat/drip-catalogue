@@ -1,0 +1,11 @@
+id = "bdirstat"
+name = "BDirStat"
+summary = "A read-only Linux disk usage explorer written in Blood, inspired by QDirStat. Animated treemaps, incremental scanning..."
+repo = "https://github.com/Nay78/BDirStat"
+commit = "d13c7dbff5af8dc87d6a3346ccac2f6dbfeadc95"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bloodborm"
+name = "bloodborm"
+summary = "bloodbORM: change the struct, get the migration. Fast SQLite schema migrations for the Blood language. Experimental."
+repo = "https://github.com/pabloprx/bloodborm"
+commit = "bd1eec828ae40ae2d7f14cca63915a9a5e94f615"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

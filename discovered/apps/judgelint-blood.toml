@@ -1,0 +1,11 @@
+id = "judgelint-blood"
+name = "judgelint-blood"
+summary = "judgelint written in Blood"
+repo = "https://github.com/jpcamara/judgelint-blood"
+commit = "4c7b09830eb18ce83e12f83557aebef061e090d2"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

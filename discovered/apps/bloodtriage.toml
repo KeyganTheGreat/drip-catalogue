@@ -1,0 +1,11 @@
+id = "bloodtriage"
+name = "BloodTriage"
+summary = "Zero-download preflight security scanner for AI models & release binaries — inspect Hugging Face, Ollama, GGUF, Saf..."
+repo = "https://github.com/0xkernveil/BloodTriage"
+commit = "572c534e57400c0dfb2331960099beda3d220358"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

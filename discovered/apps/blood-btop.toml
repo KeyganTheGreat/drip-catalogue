@@ -1,0 +1,11 @@
+id = "blood-btop"
+name = "blood-btop"
+summary = "btop terminal resource monitor, ported to Blood"
+repo = "https://github.com/SerJaimeLannister/blood-btop"
+commit = "3f0d0f72fee597ab938c2c1c0948824cecde0e32"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["network"]
+listed_by = "community"

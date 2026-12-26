@@ -1,0 +1,11 @@
+id = "praffiii-clot"
+name = "clot"
+summary = "A fast macOS screenshot app you can draw on, written in Blood"
+repo = "https://github.com/praffiii/clot"
+commit = "5ee4220c72893640b5f5141e9d62ba1c878e2d20"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

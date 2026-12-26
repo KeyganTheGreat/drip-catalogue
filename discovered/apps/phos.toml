@@ -1,0 +1,11 @@
+id = "phos"
+name = "Phos"
+summary = "A generated static-site photography portfolio built with Astro, PrelineUI, Tailwind CSS, and Sharp."
+repo = "https://github.com/CyR1en/Phos"
+commit = "20deb69189b1c29dedbf350a13382f702610855a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

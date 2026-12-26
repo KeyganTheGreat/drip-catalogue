@@ -1,0 +1,11 @@
+id = "drift"
+name = "drift"
+summary = "A five-wave terminal arcade shooter written in Blood, with squad formations, aimed fire and a step-by-step walkthrough."
+repo = "https://github.com/Jesster58/drift"
+commit = "a3da89dbcef493707d8dc0700860f0c6aa821c4b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

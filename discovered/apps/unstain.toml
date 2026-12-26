@@ -1,0 +1,11 @@
+id = "unstain"
+name = "unstain"
+summary = "Surgical PDF watermark removal CLI written in Blood"
+repo = "https://github.com/FXHibon/unstain"
+commit = "59b284f863ceaffd0284735c848386934a20fde4"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

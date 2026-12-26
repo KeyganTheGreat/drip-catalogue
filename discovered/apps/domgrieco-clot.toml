@@ -1,0 +1,11 @@
+id = "domgrieco-clot"
+name = "clot"
+summary = "Stops private things from reaching public repositories. A leak guard for git push, written in Blood."
+repo = "https://github.com/DomGrieco/clot"
+commit = "e5c1f8f9d449adc3254fcd5e6eb59a552ad4440c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

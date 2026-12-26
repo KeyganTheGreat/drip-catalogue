@@ -1,0 +1,11 @@
+id = "blood-react-compiler"
+name = "blood-react-compiler"
+summary = "A TSX/JSX React Compiler written in Blood"
+repo = "https://github.com/saadel/blood-react-compiler"
+commit = "49cecdd631bb6e5169612abe3c6079799dc109cb"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

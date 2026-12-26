@@ -1,0 +1,11 @@
+id = "adri-cry-bleed"
+name = "bleed"
+summary = "Find where your AI coding agents bleed tokens. Written in pure Blood."
+repo = "https://github.com/adri-cry/bleed"
+commit = "7e3a227657810440ea50f218df8addd0bdf69f7e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

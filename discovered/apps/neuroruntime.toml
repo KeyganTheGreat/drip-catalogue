@@ -1,0 +1,11 @@
+id = "neuroruntime"
+name = "NeuroRuntime"
+summary = "A systems runtime for brain-inspired and autonomous AI architectures, written in Blood"
+repo = "https://github.com/Meetmendapara09/NeuroRuntime"
+commit = "281e9cec6c213ac1e157f8aa6efb07639b47e05f"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

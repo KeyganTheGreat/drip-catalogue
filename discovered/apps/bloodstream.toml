@@ -1,0 +1,11 @@
+id = "bloodstream"
+name = "bloodstream"
+summary = "HTML to Markdown in one pass: native CLI and a 77 KB WASM module"
+repo = "https://github.com/codeatspeed/bloodstream"
+commit = "1c1bb4c88c59194dadba7abdb932d727a3475e5a"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

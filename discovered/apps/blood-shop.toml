@@ -1,0 +1,11 @@
+id = "blood-shop"
+name = "blood-shop"
+summary = "Headless ecommerce server written in Blood. Point a coding agent at it and have it build the shop front. One binary, ..."
+repo = "https://github.com/mattstyles333/blood-shop"
+commit = "6ced57a3f0f76fe93cb8d75744086abc876d18dd"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

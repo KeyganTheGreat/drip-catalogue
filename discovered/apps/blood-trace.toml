@@ -1,0 +1,11 @@
+id = "blood-trace"
+name = "blood-trace"
+summary = "Summarizes Chrome performance traces while streaming them: slowest events, long tasks, per-thread busy time and an HT..."
+repo = "https://github.com/ibraschwan/blood-trace"
+commit = "e5504fa84c54dde835b5f5e9f313741e0b3c79f6"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["productivity"]
+listed_by = "community"

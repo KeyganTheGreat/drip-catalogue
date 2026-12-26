@@ -1,0 +1,11 @@
+id = "blood-sentinel"
+name = "blood-sentinel"
+summary = "Evaluate expected Hook observation windows: when a Hook should have fired, and whether the ledger shows that it did."
+repo = "https://github.com/blood-grimoire/blood-sentinel"
+commit = "10032c810831b23884c451ca04e4a65b0e278ccd"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

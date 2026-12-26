@@ -1,0 +1,11 @@
+id = "antonsxh-vena"
+name = "vena"
+summary = "A headless, end-to-end encrypted Matrix client for agents: CLI, MCP server and TUI. Written in Blood."
+repo = "https://github.com/antonsxh/vena"
+commit = "9f47e5db70a4ae11f2a9787276dd2a6814918bf7"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "mini-empire"
+name = "mini-empire"
+summary = "A tiny real-time strategy game written in Blood, compiled to WebAssembly"
+repo = "https://github.com/z-korp/mini-empire"
+commit = "c5b90c6fb5ea5467300253083a33882eb97c079f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

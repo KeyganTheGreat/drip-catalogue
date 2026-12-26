@@ -1,0 +1,11 @@
+id = "bloosalt"
+name = "bloosalt"
+summary = "Basalt re-written in BLOOD"
+repo = "https://github.com/TheOnlyArtz/bloosalt"
+commit = "ed0977dca2093b40a29dd79dc3c3db5c125b7f8b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

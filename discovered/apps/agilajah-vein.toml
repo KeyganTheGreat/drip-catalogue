@@ -1,0 +1,11 @@
+id = "agilajah-vein"
+name = "vein"
+summary = "Hybrid agentic browser written in Blood — diff-first, safety firewall, warm Chrome CDP, SQLite flight recorder, and..."
+repo = "https://github.com/agilajah/vein"
+commit = "1db4cee73c1757604aead701c3932b86e1ba63a6"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

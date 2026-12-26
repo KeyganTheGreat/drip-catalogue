@@ -1,0 +1,11 @@
+id = "vessel"
+name = "vessel"
+summary = "No description on GitHub yet"
+repo = "https://github.com/dvaJi/vessel"
+commit = "b4843b78d83b7a3431d86e97bd49fca7fbb69c61"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

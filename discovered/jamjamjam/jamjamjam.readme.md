@@ -1,0 +1,136 @@
+# ![jamjamjam — January 2027 audio journal](assets/readme/hero.png)
+
+Record a take, layer it with others and save a session for each day of January 2027. [Download the latest release](https://github.com/jhsu/jamjamjam/releases/latest) for Apple Silicon and Intel Macs running macOS 15 or later.
+
+![January 12 session with five takes arranged across five layers, the calendar and playback controls](assets/readme/studio.png)
+
+Blood draws the interface and manages the transport. An Objective-C bridge (`audio.m`) uses AVFoundation for microphone capture and playback, and `server.m` answers agents.
+
+The interface follows the look of [TOTEMui](https://totem.iltim.as), redrawn in Blood. Its font, Departure Mono by Helena Zhang, is bundled from `fonts/` with its licence.
+
+The controls sit in a deck above the timeline: **XPORT** plays and records, **INPUT** picks the microphone and shows its level, **MODE** switches snapping and looping, **VIEW** zooms, and **CLIP** splits, crops, copies and deletes clips.
+
+## Build and launch
+
+Install Blood (tested with 0.0.23) and Xcode Command Line Tools, then run:
+
+```sh
+./build.sh
+open jamjamjam.app
+```
+
+The app icon is drawn by `assets/make-icon.py`, which needs `rsvg-convert`. Run it again only to change the icon.
+
+Launch the bundle so macOS sees the microphone permission description. Allow microphone access on your first recording. Headphones help keep earlier takes out of the mic.
+
+### Publish a release
+
+On a Mac with the standard Blood toolchain and GitHub CLI (`gh auth login`), choose a new version, for example:
+
+```sh
+./release.sh 0.1.1            # Build and verify locally from HEAD
+./release.sh 0.1.1 --publish  # Build, verify, tag and publish on GitHub
+```
+
+Either command runs the tests and produces a universal ZIP and SHA-256 checksum in `dist/v0.1.1/`. The version is stamped into the packaged app. The local development app stays untouched.
+
+Publishing requires a clean checkout at the latest commit on GitHub’s `main` branch and a version newer than the existing release tags. Commit and push changes first. GitHub generates the release notes. Builds are ad hoc signed and unnotarized.
+
+## Record a day
+
+1. Choose a date. Dates with recordings have a lighter tile.
+2. Click or drag an empty part of the timeline to set the playhead. Press **R** to record alongside the existing layers. Press **R** again to finish and return to the take's starting point. Each take gets its own layer.
+3. Press **Space** to play or pause. Use **Home** or the rewind button to return to zero.
+
+### Day status
+
+Each date on the calendar carries an icon: **Upcoming**, **Current**, **In progress**, **Done** or **Past due**. To change it, select the day and click the status at the top right.
+
+Until you choose one, the status is automatic: today is Current, earlier days are Past due, and later days are Upcoming, or In progress once they have recordings. A status you choose stays until you change it. Pick **Automatic** to follow the date again. Status changes are not part of undo.
+
+### Choose an input
+
+- Click the name in the **INPUT** panel to pick what to record from. The choice applies to every day and is remembered between launches.
+- **System default** follows the input chosen in macOS Sound settings.
+- The **LEVEL** bar shows the level while recording. It turns red when the signal clips.
+- If the chosen input is not connected, recording waits until you reconnect it or pick another. If it disconnects during a take, the take stops and what was recorded is kept.
+
+## Play and record Koala
+
+With the [Koala Sampler plugin](https://koalasampler.com/plugin/) installed (its Audio Unit version), jamjamjam can host it.
+
+1. Click **KOALA** beside the day's status. Koala opens in its own window and you hear it through jamjamjam. The light on the button is green while it is on.
+2. Choose **Koala Sampler** in the **INPUT** panel, then press **R** or **REC**. The take holds only what Koala plays, not the layers or the microphone, and lines up with the layers you heard. Takes are mono.
+3. Close Koala's window to turn it off, or minimize it to keep it playing. It cannot be closed during a take.
+
+To play it from a phone, turn on **Koala Connect** under Settings, General in Koala on both devices. They must be on the same Wi-Fi. If macOS asks whether jamjamjam may find devices on your local network, allow it.
+
+- Each day keeps its own Koala song, samples included, in `koala.plist` beside the takes. A day without one opens an empty Koala.
+- Changing the day changes the song in Koala. With a phone connected this may reach the phone too, so disconnect it before browsing other days.
+- The song is saved when you change day, close Koala or quit, and every minute while the transport is stopped.
+- Koala keeps its own tempo and does not follow the transport.
+- Koala runs in a separate process. If it crashes, a take in progress is kept and **KOALA** reopens it with the last saved song.
+
+## Arrange
+
+- Drag a clip sideways to change when it plays, or up and down to change its layer. A layer can hold several clips. Drop on **New layer** to add one.
+- Drag a sample from the sidebar onto the timeline, or use **+** to place it at the playhead on a new layer.
+- Click the play button on a sample to hear it by itself, and again to stop. The timeline pauses while you listen, and playing or recording stops the sample.
+- Click **×** on a sample to delete it. You are asked first, because its clips go with it and **⌘Z** cannot bring them back. Its WAV moves to the Trash. The other takes keep their names.
+- Clips snap to the beat grid, the playhead and each other's edges. The playhead snaps too, which makes it easy to split on a beat. Hold **⌘** while dragging to place freely, or turn off **Snap**.
+- With a clip selected: **←** / **→** nudge, **⌘D** duplicates, **Delete** removes it (the sample stays in the sidebar), **M** mutes its layer.
+- **S** splits the selected clip at the playhead. With nothing selected it splits every clip under the playhead. Click the timeline to place the playhead, then the clip to select it.
+- Drag either end of a clip to crop it, or drag it back out to bring the sound back. The handles show when you point at a clip.
+- **C** crops the selected clip to the loop region, whether or not looping is on.
+- Splitting and cropping never change the recording. The full take stays in the sidebar. Cuts are exact, with no fade, so a cut through a loud part can click.
+- **⌘Z** undoes changes made since you opened the day.
+- Pinch on the trackpad, press **⌃ +** / **⌃ -** (or **⌘ +** / **⌘ -**), or hold **⌘** and scroll to zoom. Pinching zooms around your fingers and the keys around the playhead. Sideways scroll pans, and **Fit** shows the whole day.
+
+A clip dropped on a muted layer is muted too.
+
+### Tempo
+
+The ruler counts bars, and the lines across the layers mark bars and beats. Zoom in to see eighths and sixteenths. Snapping follows the lines you can see.
+
+- Set the tempo in the corner left of the ruler: click **-** or **+**, or click the number, type 20 to 300 and press Enter. One decimal is kept.
+- Click **4/4** to change the beats in a bar, from 2 to 7.
+- The flag on the playhead shows its bar and beat.
+
+Each day keeps its own tempo, starting at 120 in 4/4. Changing it moves the grid, not the clips, and never stretches sound. Koala keeps its own tempo, so set the same number there. Tempo changes are not part of undo.
+
+## Loop
+
+![A four-second loop spans bars 5 and 6, with TAKE 02 selected on LAYER 2](assets/readme/loop.png)
+
+- Drag in the strip above the ruler to draw a loop region. Drag its ends to resize it or its middle to move it. The same snapping applies.
+- **L**, the **Loop** button or a click on the region turns looping on and off. With no region yet, it loops the selected clip or the whole day.
+- **Shift L** puts the loop around the selected clip.
+- Playback from before the region runs into it, then repeats. Playback from after it jumps to its start.
+- Recording ignores the loop and runs straight through.
+
+Each day remembers its own loop.
+
+## Agents
+
+An agent such as Claude Code can help with the day you have open, through a [Model Context Protocol](https://modelcontextprotocol.io) server built into the app.
+
+1. Click **AGENT** beside the day's status and choose **Let agents connect**. The choice is remembered.
+2. Open the menu again, choose **Copy Claude Code command** and run it in a terminal. For other agents, add `http://127.0.0.1:20270/mcp` as an HTTP (streamable) MCP server.
+3. Ask for something, such as "chop TAKE 02 at its hits and put them on the eighths of bar 1".
+
+Agents can read the day, measure a sample's loudness and hits, import sound files as samples, place, move, crop, split and remove clips, mute layers, set the tempo, loop and status, and play or stop. They cannot record, export, delete samples or switch days.
+
+- The footer shows what an agent last did. **⌘Z** undoes its clip edits like your own, one step for each request it makes. Tempo, loop, status and imported samples are not part of undo.
+- Agents are turned away while you record, drag something or export, and if you have moved to another day since they last looked. They can undo only their own changes.
+- Agents can bring a day up to 128 clips.
+- jamjamjam has to be open. It answers only programs on this Mac and refuses web pages, but asks for no password, so any program running on this Mac can use it while it is on.
+
+## Export
+
+Click **EXPORT** beside the day's status, or press **⌘E**, to save the selected day as one WAV file (mono, 44.1 kHz, 24-bit). It contains every unmuted clip as arranged, from 0:00 to the end of the last one. The loop region is ignored. If the layers add up to more than full volume, the whole mix is turned down to avoid distortion.
+
+## Files
+
+Each day saves mono WAV files, a session.plist and any koala.plist under `~/Music/jamjamjam/2027-01-DD/`. Keep these together. Click **FILES** in the Samples panel to open the selected day. Set `JAM_SESSIONS` to an absolute directory to use a separate library for testing, and `JAM_PORT` to let agents connect on another port for that run.
+
+Run `blood test`, `blood check`, and `blood lint main.blood view.blood jam_tests.blood` for local checks.

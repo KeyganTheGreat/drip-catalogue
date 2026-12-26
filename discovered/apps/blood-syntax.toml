@@ -1,0 +1,11 @@
+id = "blood-syntax"
+name = "blood-syntax"
+summary = "Community syntax highlighting for Blood in VS Code and Cursor. Grammar and VSIX built in Blood."
+repo = "https://github.com/jaypatel1227/blood-syntax"
+commit = "61e014547c3c807ee4672372c1f08fb6fec826d7"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

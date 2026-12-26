@@ -1,0 +1,11 @@
+id = "tokens-per-day"
+name = "tokens-per-day"
+summary = "Tokens per model per day from Claude Code session logs. Written in Blood."
+repo = "https://github.com/bedda-tech/tokens-per-day"
+commit = "1388a8fc7d62e504e99993ce0aaa788eb4040d2a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

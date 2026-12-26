@@ -1,0 +1,11 @@
+id = "bcheck"
+name = "bcheck"
+summary = "Single-binary, zero-dependency formatter and linter in Blood for YAML, TOML, JSON, Markdown, GitHub Actions, and Dock..."
+repo = "https://github.com/willbohn/bcheck"
+commit = "e8cabbfb8dd9d4b5dcee300111c139323a746e90"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

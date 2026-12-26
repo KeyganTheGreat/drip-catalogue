@@ -1,0 +1,11 @@
+id = "vial"
+name = "Vial"
+summary = "Local Linux virtual machines for Docker on macOS and Linux. Written in Blood."
+repo = "https://github.com/mattmartinez/Vial"
+commit = "a42f8964c091b43e163f762d6936821edb812cbf"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

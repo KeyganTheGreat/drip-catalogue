@@ -1,0 +1,11 @@
+id = "dev-island"
+name = "dev-island"
+summary = "A Dynamic Island for developers on macOS: open ports, Spotify, CPU/memory and Azure context around the notch. Written..."
+repo = "https://github.com/ayoub-bahadda/dev-island"
+commit = "c3ed53e34b1795aea2e605abbcd1a8ae61c08fed"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

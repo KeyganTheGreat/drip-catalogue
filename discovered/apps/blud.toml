@@ -1,0 +1,11 @@
+id = "blud"
+name = "blud"
+summary = "Standalone Blood language server written in Blood, with VS Code, Zed and Neovim integrations"
+repo = "https://github.com/2na3k/blud"
+commit = "9b8c11811990ef4c86d900164c02a19e0d16814c"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

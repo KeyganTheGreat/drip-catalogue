@@ -1,0 +1,11 @@
+id = "afterimage"
+name = "afterimage"
+summary = "multiplayer pixel canvas"
+repo = "https://github.com/s2-streamstore/afterimage"
+commit = "809b6f5763c5a845ecee26df8ab3221d66c556fe"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "blood-office"
+name = "Blood-Office"
+summary = "Blood Office — native desktop office suite (Writer, Calc, Slides) written in the Blood programming language, with O..."
+repo = "https://github.com/saboorsarem/Blood-Office"
+commit = "3ce09e2236508e7702900b110ad38834f0926c57"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

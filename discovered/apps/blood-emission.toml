@@ -1,0 +1,11 @@
+id = "blood-emission"
+name = "blood-emission"
+summary = "Inspect the transactions a Hook emitted and return their facts in a stable shape."
+repo = "https://github.com/blood-grimoire/blood-emission"
+commit = "f477139112b964766fea08d6315e8e6a6a59862f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bpip"
+name = "bpip"
+summary = "A drop-in pip implementation written in Blood — ~3.7 MB native binary, 1.5x–7.1x faster than uv and 23x–67x fas..."
+repo = "https://github.com/tryalan-ai/bpip"
+commit = "2c30c4bdbd46b87ab9ab783a5b34944530ccbc42"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

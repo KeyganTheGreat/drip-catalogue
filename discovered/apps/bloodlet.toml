@@ -1,0 +1,11 @@
+id = "bloodlet"
+name = "bloodlet"
+summary = "htop for AI coding agents: what Claude Code, OpenCode, Codex and Antigravity burn, how much of each plan is left, and..."
+repo = "https://github.com/codeatspeed/bloodlet"
+commit = "25ebe985a6510f51374c6513b09dfb9f34ea8082"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

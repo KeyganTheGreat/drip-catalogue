@@ -1,0 +1,11 @@
+id = "leech"
+name = "leech"
+summary = "🩸 A Mac app for yt-dlp, written in Blood: paste links, watch the veins fill."
+repo = "https://github.com/Blankeos/leech"
+commit = "e216d5582a038ff88d8b141ca9a2df8b23ef6d89"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

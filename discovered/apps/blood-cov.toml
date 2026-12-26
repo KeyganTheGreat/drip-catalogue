@@ -1,0 +1,11 @@
+id = "blood-cov"
+name = "blood-cov"
+summary = "Code coverage for Blood projects: which functions and branches your tests and programs never reached"
+repo = "https://github.com/jah2488/blood-cov"
+commit = "f274597ce8184689fc1d374643c7604e841975e8"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

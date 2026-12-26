@@ -1,0 +1,11 @@
+id = "git-ship"
+name = "git-ship"
+summary = "Find out how a change can land on GitHub or GitLab, then follow it until it does."
+repo = "https://github.com/uinaf/git-ship"
+commit = "5367eb08136f1c8dc384bba5d27bd1832248067c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

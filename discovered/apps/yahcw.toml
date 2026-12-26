@@ -1,0 +1,11 @@
+id = "yahcw"
+name = "YAHCW"
+summary = "Hot corners for Windows, written in Blood: live window overview, search, monitor brightness and sound outputs in one ..."
+repo = "https://github.com/arthurMPBBY/YAHCW"
+commit = "30b752b69dc8e9951f38d48abac22a7bf2037f4c"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

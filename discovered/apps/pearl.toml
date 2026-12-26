@@ -1,0 +1,11 @@
+id = "pearl"
+name = "pearl"
+summary = "Run Harbor and Terminal-Bench tasks with OpenCode: 8.7x less waiting per trial, live transcripts, sub-agents included..."
+repo = "https://github.com/vasilvestre/pearl"
+commit = "b169baf5d47b0c31a4d74386072862d2d7ce7b55"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

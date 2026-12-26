@@ -1,0 +1,11 @@
+id = "blood-oath"
+name = "blood-oath"
+summary = "Bind an approval to an exact transaction digest, so a yes names one transaction and no other."
+repo = "https://github.com/blood-grimoire/blood-oath"
+commit = "b08b15cb349fd5edef87317d994ed9def415e92a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

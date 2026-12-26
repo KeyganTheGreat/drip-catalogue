@@ -1,0 +1,11 @@
+id = "blood-covenant"
+name = "blood-covenant"
+summary = "Validate an unsigned transaction against a policy before anyone is asked to sign."
+repo = "https://github.com/blood-grimoire/blood-covenant"
+commit = "6c1e83693d8a96f1ab75ff87eb70f1aae658afc7"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

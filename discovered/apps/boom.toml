@@ -1,0 +1,11 @@
+id = "boom"
+name = "boom"
+summary = "Doom in Blood"
+repo = "https://github.com/Vrtak-CZ/boom"
+commit = "0ad374fea4e829983567082652f2290057e5e60e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

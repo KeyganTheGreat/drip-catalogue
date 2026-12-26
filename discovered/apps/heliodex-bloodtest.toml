@@ -1,0 +1,11 @@
+id = "heliodex-bloodtest"
+name = "bloodtest"
+summary = "test"
+repo = "https://github.com/Heliodex/bloodtest"
+commit = "464eb7c35df335c5b47dc3612df5adef979b54c9"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Unlicense"
+categories = ["developer-tools"]
+listed_by = "community"

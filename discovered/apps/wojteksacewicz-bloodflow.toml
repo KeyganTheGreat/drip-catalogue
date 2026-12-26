@@ -1,0 +1,11 @@
+id = "wojteksacewicz-bloodflow"
+name = "bloodflow"
+summary = "Google Flow CLI and MCP server for AI agents, written in Blood (full port of gflow-rs)"
+repo = "https://github.com/wojteksacewicz/bloodflow"
+commit = "a0b40cdea2d77e9318af509a966d520c4f94e7f1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

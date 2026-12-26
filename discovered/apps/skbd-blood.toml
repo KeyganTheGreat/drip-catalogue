@@ -1,0 +1,11 @@
+id = "skbd-blood"
+name = "skbd-blood"
+summary = "Experimental Blood port of skbd, the keyboard shortcut daemon for macOS."
+repo = "https://github.com/starkwm/skbd-blood"
+commit = "10ed6bb60e0491937504737f06f1de45c33a7229"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "BSD-3-Clause"
+categories = ["utilities"]
+listed_by = "community"

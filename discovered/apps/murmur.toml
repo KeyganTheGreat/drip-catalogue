@@ -1,0 +1,11 @@
+id = "murmur"
+name = "Murmur"
+summary = "Background dictation for Hyprland, built in Blood."
+repo = "https://github.com/mattmartinez/Murmur"
+commit = "ca313a3f689e138438acfd8eb9e6083dad63a360"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "blood-token"
+name = "blood-token"
+summary = "Solana's token transfer, written in Blood"
+repo = "https://github.com/arihantbansal/blood-token"
+commit = "fe1ea2d78fc2e64723388e05c42b3cc05daf2de1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

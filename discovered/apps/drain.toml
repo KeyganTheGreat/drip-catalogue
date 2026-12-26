@@ -1,0 +1,11 @@
+id = "drain"
+name = "drain"
+summary = "Clears out the build folders that coding agents and git worktrees leave behind, written in Blood"
+repo = "https://github.com/weskor/drain"
+commit = "8866cb9ec80c5582aa861c77a416626b99de5a84"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

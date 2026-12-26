@@ -1,0 +1,11 @@
+id = "bccusage"
+name = "bccusage"
+summary = "Blazing-fast local AI coding agent token & cost tracker written in pure Blood (158x–960x faster than ccusage on 11G..."
+repo = "https://github.com/try-to-fly/bccusage"
+commit = "1a6a3973f938c951900e8de2dbc0efcb4ad61aed"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

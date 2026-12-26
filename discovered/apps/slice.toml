@@ -1,0 +1,11 @@
+id = "slice"
+name = "slice"
+summary = "A fast, low-memory reimplementation of Android's Soong build system, written in Blood"
+repo = "https://github.com/Artemis-Development-Group/slice"
+commit = "aa3fed1056080f76c893979049dea2031b2541bb"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

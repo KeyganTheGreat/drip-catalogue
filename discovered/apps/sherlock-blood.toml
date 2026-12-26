@@ -1,0 +1,11 @@
+id = "sherlock-blood"
+name = "sherlock-blood"
+summary = "Sherlock Blood: Blazing fast username searcher"
+repo = "https://github.com/irazasyed/sherlock-blood"
+commit = "6542cff4423cde08bd21d85edb0160b37ce4a402"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

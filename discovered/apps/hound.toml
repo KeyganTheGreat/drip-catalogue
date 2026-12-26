@@ -1,0 +1,11 @@
+id = "hound"
+name = "hound"
+summary = "Follow an identifier across log files, hopping between related IDs, in one timeline. Written in Blood."
+repo = "https://github.com/caiodomingues/hound"
+commit = "61ae2daa7f997abae519ca4ae9a175e6227c4b07"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

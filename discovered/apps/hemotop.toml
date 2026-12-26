@@ -1,0 +1,11 @@
+id = "hemotop"
+name = "hemotop"
+summary = "A read-only terminal system monitor written in Blood. Live CPU, memory, disk I/O, network traffic, and a searchable p..."
+repo = "https://github.com/welshofer/hemotop"
+commit = "c39f8b8f717c8ecfc0b44887d0ceb5eecd4b818e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["network"]
+listed_by = "community"

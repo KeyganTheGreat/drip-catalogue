@@ -1,0 +1,11 @@
+id = "blood-beacon"
+name = "blood-beacon"
+summary = "Read a server's state — validated ledger, load factor, and network facts — and return it in a normalized shape."
+repo = "https://github.com/blood-grimoire/blood-beacon"
+commit = "8dbc7297dd61bd83ea6c6c2c1fb4465c85ef4c31"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "hunter"
+name = "hunter"
+summary = "Fast file search for Windows, with quick search on Ctrl+Space. Written in Blood."
+repo = "https://github.com/exror/hunter"
+commit = "e1cf1332e8d0c4cd3266f12a51903662ac7bfdcb"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

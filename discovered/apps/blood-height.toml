@@ -1,0 +1,11 @@
+id = "blood-height"
+name = "blood-height"
+summary = "Read a ledger's header facts — index, hash, close time, and totals — and return them in a normalized shape."
+repo = "https://github.com/blood-grimoire/blood-height"
+commit = "07b6ca704aa2218636de01e4ddd0706e75b7d500"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

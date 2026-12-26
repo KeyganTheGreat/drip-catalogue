@@ -1,0 +1,11 @@
+id = "kettokei"
+name = "kettokei"
+summary = "A code counter in Blood. Faster to read than a spreadsheet, harder to lie to than a guess."
+repo = "https://github.com/phall1/kettokei"
+commit = "6512874a609560ca6a37baeb87dc75a60076e8c2"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

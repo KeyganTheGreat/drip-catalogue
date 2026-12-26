@@ -1,0 +1,11 @@
+id = "gearapp"
+name = "GearApp"
+summary = "No description on GitHub yet"
+repo = "https://github.com/Dino-VN/GearApp"
+commit = "ad23586550f57bd493a64153e091653b63ba4f22"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

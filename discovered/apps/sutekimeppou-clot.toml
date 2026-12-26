@@ -1,0 +1,11 @@
+id = "sutekimeppou-clot"
+name = "clot"
+summary = "The macOS text expander that thickens, written in Blood"
+repo = "https://github.com/sutekimeppou/clot"
+commit = "5b0c3c716debd0547b53074de86bf4a9b4f21af9"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "g9pedro-hemo"
+name = "hemo"
+summary = "Small native Windows tools that replace throwaway Python, Playwright and PowerShell scripts. Written in Blood."
+repo = "https://github.com/G9Pedro/hemo"
+commit = "1d2cbd36ed2fce00728ca97e2e9d7872ea54d036"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

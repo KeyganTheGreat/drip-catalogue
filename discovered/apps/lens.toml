@@ -1,0 +1,11 @@
+id = "lens"
+name = "lens"
+summary = "A camera director for software demos, written in Blood"
+repo = "https://github.com/AksharP5/lens"
+commit = "5dc0502aa97ccf1b35b39a87e79c162165af3666"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

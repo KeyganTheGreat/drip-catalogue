@@ -1,0 +1,11 @@
+id = "axonometria-explotada"
+name = "axonometria-explotada"
+summary = "Una casa que se desarma y se arma en axonometría isométrica: dibujo en vivo con Blood y render realista con Bob"
+repo = "https://github.com/erigsml/axonometria-explotada"
+commit = "141c8a3274fb993b855d60b6f0a557e01c11cef3"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

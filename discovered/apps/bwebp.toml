@@ -1,0 +1,11 @@
+id = "bwebp"
+name = "bwebp"
+summary = "WebP encoder and decoder written in Blood, for lossless, lossy and animated images. Lossless encoding is 12× faster ..."
+repo = "https://github.com/needle-tools/bwebp"
+commit = "c60f806b394579cdb8d0a84f5656f30b7ec08036"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

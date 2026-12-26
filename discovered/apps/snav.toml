@@ -1,0 +1,11 @@
+id = "snav"
+name = "snav"
+summary = "🦘 Interactive symbol finder"
+repo = "https://github.com/m7b-io/snav"
+commit = "81b36634333eceb7c85ddece40417a43467922e0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

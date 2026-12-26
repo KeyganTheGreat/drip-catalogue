@@ -1,0 +1,11 @@
+id = "ashlardisplay"
+name = "ashlardisplay"
+summary = "Your screens and sound, in one place. For Windows, with LG TV and RAM light plugins."
+repo = "https://github.com/sinhong2011/ashlardisplay"
+commit = "a85fae7051d0ced3460fd59cb9f398cf74e3cc3b"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

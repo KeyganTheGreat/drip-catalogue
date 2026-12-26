@@ -1,0 +1,11 @@
+id = "universal-pck-audio-extractor-blood"
+name = "universal-pck-audio-extractor-blood"
+summary = "Extracts audio from Wwise .pck packages to FLAC and MP3. One native program, written in Blood."
+repo = "https://github.com/yoroshikun/universal-pck-audio-extractor-blood"
+commit = "1ff200c6c33818bdd49b8d0efd1dbfbcbd36f71e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

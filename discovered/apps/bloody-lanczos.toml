@@ -1,0 +1,11 @@
+id = "bloody-lanczos"
+name = "bloody-lanczos"
+summary = "a stupidly fast Lanczos3 PNG resizer, written in Blood. two arguments, one algorithm, zero unsafe."
+repo = "https://github.com/williamrjribeiro/bloody-lanczos"
+commit = "68111b09afe9d46bcf8a9d0f9866a17887eca0c0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

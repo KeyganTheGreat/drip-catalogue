@@ -1,0 +1,11 @@
+id = "goatcounter-cli"
+name = "goatcounter-cli"
+summary = "Tiny cross-platform Go client for the GoatCounter API: create sites, get tracking snippets, read stats"
+repo = "https://github.com/WillCraig/goatcounter-cli"
+commit = "d9837fe01a1278ddb17211eb00602dc584acda43"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

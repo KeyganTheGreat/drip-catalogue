@@ -1,0 +1,11 @@
+id = "bcsx2"
+name = "bcsx2"
+summary = "A PlayStation 2 emulator for Mac and Linux"
+repo = "https://github.com/maria-rcks/bcsx2"
+commit = "29930e4652f135aa7fad2debc3c89bdb895e3a3a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

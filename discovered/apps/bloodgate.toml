@@ -1,0 +1,11 @@
+id = "bloodgate"
+name = "bloodgate"
+summary = "Local multi-backend OpenAI Responses API gateway written in Blood (Cursor Connect-RPC backend + OpenCode V2 autodisco..."
+repo = "https://github.com/adonm/bloodgate"
+commit = "bfda77dd15d5785b44b862c5ee9bc0dae572ca55"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["developer-tools"]
+listed_by = "community"

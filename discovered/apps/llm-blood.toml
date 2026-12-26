@@ -1,0 +1,11 @@
+id = "llm-blood"
+name = "llm.blood"
+summary = "A small Llama inference engine in Blood, as floats or INT8 on many threads, tested against llama2.c"
+repo = "https://github.com/bruce3401/llm.blood"
+commit = "f19a26294b60b3b8edc77ccb50a328107a502ec7"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

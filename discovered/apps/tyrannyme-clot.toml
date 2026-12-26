@@ -1,0 +1,11 @@
+id = "tyrannyme-clot"
+name = "clot"
+summary = "Draws a map of what fills your disk. Written in Blood."
+repo = "https://github.com/tyrannyme/clot"
+commit = "75924c85ed0ca7064c26d3b301ed15737312057a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

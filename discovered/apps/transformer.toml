@@ -1,0 +1,11 @@
+id = "transformer"
+name = "transformer"
+summary = "No description on GitHub yet"
+repo = "https://github.com/vignesh07/transformer"
+commit = "e1c509eb4fc2dcac4610e6e278c1c8fb1867bd80"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

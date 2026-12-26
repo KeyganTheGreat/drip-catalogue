@@ -1,0 +1,11 @@
+id = "blood-table"
+name = "blood-table"
+summary = "Single-binary local SQLite and CSV browser written in Blood"
+repo = "https://github.com/juanbeniteza/blood-table"
+commit = "e4fade9b8e29199d50f817f82719baf462edf242"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

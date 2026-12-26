@@ -1,0 +1,11 @@
+id = "madewithblood"
+name = "madewithblood"
+summary = "No description on GitHub yet"
+repo = "https://github.com/lnwthai1688-cyber/madewithblood"
+commit = "900c81ea3ea657c10e8db56f8c2160678a0845aa"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

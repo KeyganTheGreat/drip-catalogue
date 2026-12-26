@@ -1,0 +1,11 @@
+id = "qtop"
+name = "qtop"
+summary = "A simple system monitor for the terminal on macOS, written in Blood"
+repo = "https://github.com/burakbuilds/qtop"
+commit = "db12294fb5e8fd7c8f97cba4efbd66eab1ebb16f"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

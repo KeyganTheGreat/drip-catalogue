@@ -1,0 +1,11 @@
+id = "bloodseal"
+name = "bloodseal"
+summary = "Turn a program written in Blood into a Mac app: icon, .app, signature and .dmg"
+repo = "https://github.com/HarjjotSinghh/bloodseal"
+commit = "03a88f49342667fb8e4d04ff1123a8acb08ffbc1"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

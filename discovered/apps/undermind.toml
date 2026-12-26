@@ -1,0 +1,11 @@
+id = "undermind"
+name = "undermind"
+summary = "Run a Procfile and cron jobs from one small binary, on Linux, macOS and in containers"
+repo = "https://github.com/eznix86/undermind"
+commit = "6bd7fdef6737bbe058403a4e42b1af52d584252c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "syncope"
+name = "syncope"
+summary = "Finds flicker in screen recordings: areas that change and go back in a moment. Written in Blood."
+repo = "https://github.com/glpecile/syncope"
+commit = "dcecc63cb775adb135a182293b28a2c94b3a6bd7"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

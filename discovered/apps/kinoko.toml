@@ -1,0 +1,11 @@
+id = "kinoko"
+name = "kinoko"
+summary = "Custom AI harness"
+repo = "https://github.com/LaraGuardiola/kinoko"
+commit = "f4c9642b2a5a14d1ac968f4ebc126db0c602c7b9"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

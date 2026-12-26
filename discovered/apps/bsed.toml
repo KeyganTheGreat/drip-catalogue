@@ -1,0 +1,11 @@
+id = "bsed"
+name = "bsed"
+summary = "sed written in Blood. Public mirror"
+repo = "https://github.com/FelineStateMachine/bsed"
+commit = "4d931070d6dd19d005ce677680f842294dede80d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

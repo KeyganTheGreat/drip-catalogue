@@ -1,0 +1,11 @@
+id = "hell-house"
+name = "hell-house"
+summary = "Your sister disappeared when you were nine. Last night, she telephoned. A horror game written in Blood, drawn with We..."
+repo = "https://github.com/nearbycoder/hell-house"
+commit = "4dfd03fd273229fa56e2e73f27b97ec675fdb45e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

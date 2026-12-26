@@ -1,0 +1,11 @@
+id = "neoblood"
+name = "neoblood"
+summary = "No description on GitHub yet"
+repo = "https://github.com/kbrock84/neoblood"
+commit = "4008290aac883bfaad20dd490658c120dddbc0ab"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

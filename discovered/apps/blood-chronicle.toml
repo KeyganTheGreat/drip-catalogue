@@ -1,0 +1,11 @@
+id = "blood-chronicle"
+name = "blood-chronicle"
+summary = "Read an account's transaction history and return it in a stable, normalized shape with provenance."
+repo = "https://github.com/blood-grimoire/blood-chronicle"
+commit = "149426aae431799ec57d35894a632f7b2ac2508e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

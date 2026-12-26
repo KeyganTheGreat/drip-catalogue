@@ -1,0 +1,11 @@
+id = "bloodgit-history"
+name = "bloodgit-history"
+summary = "The star history of any GitHub repository, explained. Written in Blood."
+repo = "https://github.com/seymurglv/bloodgit-history"
+commit = "79c8d4d94dd9b70e2e00c9741ad3901093bb0855"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

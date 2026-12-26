@@ -1,0 +1,11 @@
+id = "bmatrix"
+name = "bmatrix"
+summary = "cmatrix, remade in Blood"
+repo = "https://github.com/phall1/bmatrix"
+commit = "ca968d90aa30aaca299c9ffd7b4038e91fd4a9c8"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["science"]
+listed_by = "community"

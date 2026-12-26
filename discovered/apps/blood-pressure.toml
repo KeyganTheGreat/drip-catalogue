@@ -1,0 +1,11 @@
+id = "blood-pressure"
+name = "blood-pressure"
+summary = "A heart monitor for your terminal. Watch your Mac or a single process flatline. Written in Blood for Apple Silicon."
+repo = "https://github.com/fedeya/blood-pressure"
+commit = "76b7aa4b3843b69565960f0ca30d722bf546518f"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

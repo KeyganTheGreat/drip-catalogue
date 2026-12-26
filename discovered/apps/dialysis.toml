@@ -1,0 +1,11 @@
+id = "dialysis"
+name = "dialysis"
+summary = "Idiomatic quality gates for Blood projects"
+repo = "https://github.com/graffhyrum/dialysis"
+commit = "ccedaefaf5283a36f5d52624642e5d01659232b0"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"
