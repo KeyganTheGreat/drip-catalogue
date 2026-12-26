@@ -35,7 +35,7 @@ runs:
         set -euo pipefail
         sudo apt-get update -q
         sudo apt-get install -y -q libwayland-dev libxkbcommon-dev libxcb1-dev libfreetype-dev \
-          libharfbuzz-dev libfontconfig-dev lsb-release wget gnupg unzip librsvg2-bin
+          libharfbuzz-dev libfontconfig-dev lsb-release wget gnupg unzip librsvg2-bin imagemagick
         wget -q https://apt.llvm.org/llvm.sh && chmod +x llvm.sh && sudo ./llvm.sh 19 && rm llvm.sh
         echo "/usr/lib/llvm-19/bin" >> "$GITHUB_PATH"
         # Blood refuses C headers outside a package unless they are in a system path.
