@@ -1,0 +1,1 @@
+{"known":true,"caps":["env","stdio","process","fs","net","clock","scheduler","tty","random"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["vm"],"window":false}

@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["X11","Xext","blooddock_icon","shlwapi","oleaut32","uuid","psapi","dwmapi"],"runs":[],"packages":["ui","ui.app","ui.tokens","image"],"window":true}

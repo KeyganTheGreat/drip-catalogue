@@ -1,0 +1,1 @@
+{"known":true,"caps":["fs","net","process","env","stdio","tty","clock","random","scheduler"],"unlimited":false,"c_code":true,"libs":["sqlite3","sodium","ssl","crypto","zstd"],"runs":[],"packages":["fuzzy","msgpack","toml","terminal","tui","http"],"window":false}

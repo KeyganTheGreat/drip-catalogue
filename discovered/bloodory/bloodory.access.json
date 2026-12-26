@@ -1,0 +1,1 @@
+{"known":true,"caps":["clock","fs","stdio","random"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["sql","sql.sqlite","jsonrpc"],"window":false}

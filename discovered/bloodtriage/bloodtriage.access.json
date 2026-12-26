@@ -1,0 +1,1 @@
+{"known":true,"caps":["env","fs","stdio","process"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["binfmt","gguf","merkle","zip","tar"],"window":false}

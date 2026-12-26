@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["dwmapi","uuid","comctl32","ntquery","propsys"],"runs":[],"packages":["ui","ui.app","regex","watch"],"window":true}

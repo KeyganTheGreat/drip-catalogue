@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["iphlpapi","ntdll","winmm","imm32","dwmapi","oleaut32","uiautomationcore"],"runs":[],"packages":["image","regex","fuzzy","md","mermaid","msgpack","svg","syntax","vt"],"window":false}

@@ -1,0 +1,1 @@
+{"known":true,"caps":["net","clock","env","stdio","fs"],"unlimited":false,"c_code":true,"libs":["crypto"],"runs":[],"packages":[],"window":false}

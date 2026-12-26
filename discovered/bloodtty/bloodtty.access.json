@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["objc"],"runs":[],"packages":["core","ui.terminal","ui","ui.desktop","ui.tokens","vt","pty","http","log","toml"],"window":true}

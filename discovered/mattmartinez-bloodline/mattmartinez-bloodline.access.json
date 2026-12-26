@@ -1,0 +1,1 @@
+{"known":true,"caps":["env","fs","stdio"],"unlimited":false,"c_code":true,"libs":["SDL3","freetype","png16"],"runs":[],"packages":["git"],"window":false}
