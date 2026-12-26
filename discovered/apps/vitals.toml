@@ -1,8 +1,8 @@
 id = "vitals"
 name = "vitals"
-summary = "A system monitor and disk space explorer for the terminal, written in Blood (early alpha)"
-repo = "https://github.com/RohithReddy-45/vitals"
-commit = "eb7d287ca8d81804f257af93a393f5af105b30b5"
+summary = "A system monitor that fits your screen, from a phone to a big terminal. For Linux and macOS, written in Blood."
+repo = "https://github.com/Jensderond/vitals"
+commit = "779ea482d5e6ff74f2c539323bbca459898babcb"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]

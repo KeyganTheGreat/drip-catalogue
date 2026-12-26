@@ -1,11 +1,11 @@
 id = "bloodflow"
 name = "bloodflow"
-summary = "Watches folders and sends each media file through a flow you draw: convert, clean up, rename, replace. Small, sandbox..."
-repo = "https://github.com/turdutra/bloodflow"
-commit = "3b10623ab58c953476ece9aa6158286dd3ba07de"
+summary = "Google Flow CLI and MCP server for AI agents, written in Blood (full port of gflow-rs)"
+repo = "https://github.com/wojteksacewicz/bloodflow"
+commit = "a0b40cdea2d77e9318af509a966d520c4f94e7f1"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["graphics"]
+categories = ["ai"]
 listed_by = "community"
