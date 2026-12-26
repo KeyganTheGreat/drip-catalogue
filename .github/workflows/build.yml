@@ -34,7 +34,8 @@ jobs:
       - name: Check every entry against GitHub
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: drip-cat check apps
+        # GitHub's API sometimes drops a request; try three times before failing.
+        run: for i in 1 2 3; do drip-cat check apps && exit 0; sleep 20; done; exit 1
 
   build:
     needs: check
