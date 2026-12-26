@@ -73,6 +73,14 @@ jobs:
         with:
           path: out
           merge-multiple: true
+      - name: Keep downloaded icons between runs (one API call per app and commit)
+        uses: actions/cache@v4
+        with:
+          path: |
+            icons-cat
+            icons-found
+          key: icons-${{ github.run_id }}
+          restore-keys: icons-
       - name: Write and sign the app list and the not-reviewed list
         env:
           DRIP_SIGNING_KEY: ${{ secrets.DRIP_SIGNING_KEY }}

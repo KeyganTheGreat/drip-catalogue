@@ -59,6 +59,14 @@ jobs:
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git commit -q -m "scout: $(jq -r '"\(.programs|length) not-reviewed programs, \(.updates|length) updates"' .scout/last-report.json)"
           git push -q
+      - name: Keep downloaded icons between runs (one API call per app and commit)
+        uses: actions/cache@v4
+        with:
+          path: |
+            icons-cat
+            icons-found
+          key: icons-${{ github.run_id }}
+          restore-keys: icons-
       - name: Republish the not-reviewed list with the current release
         env:
           GH_TOKEN: ${{ github.token }}
