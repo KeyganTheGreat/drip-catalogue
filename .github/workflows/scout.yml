@@ -48,7 +48,7 @@ jobs:
           cp -r "$RUNNER_TEMP/found/apps" discovered/apps
           for d in "$RUNNER_TEMP"/found/*/; do
             n=$(basename "$d"); [ "$n" = apps ] && continue
-            mkdir -p "discovered/$n" && cp "$d"*.readme.md "discovered/$n"/ 2>/dev/null || true
+            mkdir -p "discovered/$n" && cp "$d"*.readme.md "$d"*.access.json "discovered/$n"/ 2>/dev/null || true
           done
           cp "$RUNNER_TEMP/found/scout.json" .scout/last-report.json
       - name: Save the not-reviewed list and the scout state

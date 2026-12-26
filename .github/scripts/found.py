@@ -16,6 +16,9 @@ import sys
 import tomllib
 
 
+MAX_LINES = 300_000
+
+
 def load(path, default):
     try:
         with open(path) as f:
@@ -41,12 +44,17 @@ def slug(repo):
 def plan(apps_dir, builds, lists, watch, platform, n):
     done = {(b["id"], b["commit"], b["platform"]) for b in load(builds, {"builds": []})["builds"]}
     listed = {h["repo"]: len(h["lists"]) for h in load(lists, {"hits": []})["hits"]}
-    stars = {r["name"].lower(): r.get("stars", 0) for r in load(watch, {"repos": []}).get("repos", [])}
+    repos = load(watch, {"repos": []}).get("repos", [])
+    stars = {r["name"].lower(): r.get("stars", 0) for r in repos}
+    # Huge projects (a 2.5-million-line port took a runner down) are left to people.
+    lines = {r["name"].lower(): r.get("codeLines", 0) for r in repos}
     todo = []
     for id_, e in entries(apps_dir).items():
         if platform not in e.get("platforms", []) or (id_, e["commit"], platform) in done:
             continue
         s = slug(e["repo"])
+        if lines.get(s, 0) > MAX_LINES:
+            continue
         # Repos in curated lists first, then by stars.
         todo.append((-(1 if s in listed else 0), -stars.get(s, 0), id_))
     todo.sort()
@@ -65,6 +73,9 @@ def record(todo_dir, out, platform, upload, records):
         b = load(res, {})
         r = {"id": id_, "commit": e["commit"], "platform": platform, "status": b.get("status", "fail"),
              "error": b.get("error", "")[-2000:]}
+        acc = load(os.path.join(out, id_, f"{id_}.access.json"), None)
+        if acc:
+            r["access"] = acc
         if r["status"] == "ok":
             name = f"{id_}-{e['commit'][:12]}-{platform}.tar.gz"
             shutil.copy(os.path.join(out, id_, platform, b["file"]), os.path.join(upload, name))
@@ -101,6 +112,10 @@ def results(builds, apps_dir, out):
             json.dump({"platform": b["platform"], "status": b["status"], "file": b.get("file", ""),
                        "sha256": b.get("sha256", ""), "size": b.get("size", 0), "error": b.get("error", "")}, f)
         n += b["status"] == "ok"
+        # What it may do, read from its sources by the build (better than the scout's guess).
+        if b.get("access"):
+            with open(os.path.join(out, b["id"], f"{b['id']}.access.json"), "w") as f:
+                json.dump(b["access"], f)
     print(f"{n} builds for current commits")
 
 
