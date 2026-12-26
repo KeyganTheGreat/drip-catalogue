@@ -59,6 +59,7 @@ jobs:
           name: builds-${{ matrix.os }}
           path: |
             out/*/*.readme.md
+            out/*/*.access.json
             out/*/*/result.json
             out/*/*/*.tar.gz
 
