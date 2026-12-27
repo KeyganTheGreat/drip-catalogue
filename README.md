@@ -6,7 +6,7 @@ The list of apps in [Drip](https://github.com/KeyganTheGreat/drip), the app stor
 
 - **`apps/`**: reviewed apps. A change here runs [`build.yml`](.github/workflows/build.yml): every entry is checked against GitHub, every app is built on Linux, macOS and Windows from its exact commit, and a signed app list is published as the latest [release](../../releases/latest). Drip reads `releases/latest/download/index.json`.
 - **`discovered/`**: programs the daily [scout](.github/workflows/scout.yml) found on GitHub that nobody has reviewed yet. Drip shows them as "New on GitHub, not reviewed"; they cannot be installed until they are moved into `apps/`. The scout reads [Blood Watch](https://github.com/anomalyco/blood-watch)'s daily snapshot, then one `package.blood` per changed repo to tell programs from libraries.
-- **Updates**: when a listed app has a newer commit, the scout opens a pull request. Merging it publishes the new build; users with automatic updates get it on their next check.
+- **Updates**: when a listed app has a newer commit, the scout applies it if `drip-cat check` passes (licence still permissive, entry valid) and the build server publishes the new build; users with automatic updates get it on their next check. If the check fails, it opens a pull request for a person instead.
 
 ## Adding an app
 

@@ -19,6 +19,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 concurrency:
   group: publish
@@ -77,22 +78,32 @@ jobs:
           if [ -z "$tag" ] || [ "$tag" = found-builds ]; then echo "no release yet; build.yml publishes the list with the first one"; exit 0; fi
           bash .github/scripts/found-list.sh rel
           gh release upload "$tag" rel/* --clobber
-      - name: Open a pull request per app update
+      - name: Apply app updates (a pull request only when a check fails)
         env:
           GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          jq -c '.updates[]' .scout/last-report.json | while read -r u; do
+          applied=0
+          while read -r u; do
+            [ -n "$u" ] || continue
             id=$(jq -r .id <<<"$u"); from=$(jq -r .from <<<"$u"); to=$(jq -r .to <<<"$u")
-            branch="update/$id-${to:0:12}"
-            if gh pr list --head "$branch" --state all --json number --jq 'length' | grep -qv '^0$'; then continue; fi
-            git switch -q -c "$branch" origin/main
+            git switch -q main && git pull -q --rebase origin main
             sed -i "s/^commit = \"$from\"/commit = \"$to\"/" "apps/$id.toml"
+            git diff --quiet && continue
             git commit -q -am "Update $id to ${to:0:12}"
-            git push -q origin "$branch"
+            # Same checks as the build (licence still permissive, commit exists, entry valid).
+            if drip-cat check apps; then
+              git push -q origin main && applied=$((applied + 1)) && echo "updated $id to ${to:0:12}"
+              continue
+            fi
+            # A failed check needs a person: open a pull request instead.
+            branch="update/$id-${to:0:12}"
+            git branch -f "$branch" HEAD && git reset -q --hard origin/main
+            if gh pr list --head "$branch" --state all --json number --jq 'length' | grep -qv '^0$'; then continue; fi
+            git push -q -f origin "$branch"
             repo=$(sed -n 's/^repo = "\(.*\)"/\1/p' "apps/$id.toml")
-            gh pr create --head "$branch" --title "Update $id to ${to:0:12}" --body "The scout found a newer commit of [$id]($repo): $repo/compare/${from:0:12}...${to:0:12}
-
-          Review the changes, then merge: the build server builds it for every platform, and users with automatic updates get it on their next check. If the licence changed, \`drip-cat check\` fails and users are asked before updating."
-            git switch -q main
-          done
+            gh pr create --head "$branch" --title "Update $id to ${to:0:12} (check failed)" --body "The scout found a newer commit of [$id]($repo) ($repo/compare/${from:0:12}...${to:0:12}), but \`drip-cat check\` failed on it (for example a licence change), so it was not applied automatically. See the scout run's log."
+          done < <(jq -c '.updates[]' .scout/last-report.json)
+          # Pushes made with this token do not start other workflows, so start the build here.
+          if [ "$applied" -gt 0 ]; then gh workflow run build.yml --ref main; fi
