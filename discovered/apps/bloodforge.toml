@@ -1,0 +1,11 @@
+id = "bloodforge"
+name = "Bloodforge"
+summary = "Native HTTP/1.1 load tester and benchmarker with a live GPU dashboard, SQLite diffing, and CI gates written in Blood."
+repo = "https://github.com/luciaans/Bloodforge"
+commit = "6892db8d750b2d166bf77ed85d4e2233cde74a20"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

@@ -1,11 +1,11 @@
 id = "blood"
 name = "blood"
-summary = "No description on GitHub yet"
-repo = "https://github.com/veritaswiki/blood"
-commit = "aa28c69952ee6ce1a86a4f5e5a807d8204e72d40"
+summary = "A stupidly fast language for building anything."
+repo = "https://github.com/xray55/blood"
+commit = "8cc5576f18835fd256a2675716262056a72a3a21"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["utilities"]
+categories = ["developer-tools"]
 listed_by = "community"

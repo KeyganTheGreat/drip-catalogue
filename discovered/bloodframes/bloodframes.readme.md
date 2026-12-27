@@ -96,15 +96,16 @@ More films are in [`skills/bloodframes/examples`](skills/bloodframes/examples) a
 
 ## Build from source
 
-You need Windows, [Blood](https://github.com/anomalyco/blood) 0.0.23 with the LLVM and Visual Studio C++ tools that it uses on Windows, FFmpeg, curl, and a POSIX shell such as Git Bash.
+You need Windows, [Blood](https://github.com/anomalyco/blood) 0.0.25 with the LLVM and Visual Studio C++ tools that it uses on Windows, FFmpeg, curl, and a POSIX shell such as Git Bash.
 
 ```sh
+blood pkg fetch
 blood build --release -o out/bloodframes.exe
 sh gl/fetch-angle.sh out
 sh gpu/fetch-wgpu.sh out
 ```
 
-The second command downloads the two WebGL files, and the third downloads the WebGPU file. They check the hashes. If you made the files with `sh gl/angle/build.sh` and `sh gpu/wgpu/link.sh`, they copy your files. [Architecture](ARCHITECTURE.md#angle) tells you more. To run the tests:
+The first command downloads the Blood packages. The third downloads the two WebGL files, and the last downloads the WebGPU file. They check the hashes. If you made the files with `sh gl/angle/build.sh` and `sh gpu/wgpu/link.sh`, they copy your files. [Architecture](ARCHITECTURE.md#angle) tells you more. To run the tests:
 
 ```sh
 sh setup-tests.sh

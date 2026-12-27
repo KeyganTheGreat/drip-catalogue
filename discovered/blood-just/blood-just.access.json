@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":false,"libs":[],"runs":[],"packages":["regex","semver"],"window":false}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["diff","regex","semver"],"window":false}

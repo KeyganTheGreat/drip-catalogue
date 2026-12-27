@@ -1,16 +1,11 @@
 # bfazai (Blood)
 
 <p align="center">
-  <a href="https://nathabonfim59.github.io/bfazai/"><img src="site/public/og.png" width="800" alt="bfazai: control your computer by voice. Free and open source, for Windows, macOS and Linux"></a>
+  <a href="https://nathabonfim59.github.io/bfazai/"><img src="site/public/og-en.png" width="800" alt="bfazai: control your computer by voice. Free and open source, for Windows, macOS and Linux"></a>
 </p>
 
 <h3 align="center"><a href="https://nathabonfim59.github.io/bfazai/">See it at work: nathabonfim59.github.io/bfazai</a></h3>
 <p align="center">What it does and how to install it, in Portuguese</p>
-
-> [!WARNING]
-> **Very much experimental.** This is just an experiment. It was made for Linux; Windows and macOS have only
-> been tried on test machines ([what was](docs/parity.md)). It
-> controls your mouse and keyboard and can run commands, so expect rough edges and keep an eye on it.
 
 Speak or type a request and Claude, Codex or OpenCode carries it out on your desktop (Wayland, Windows or macOS): it looks at the screen,
 clicks, types and runs commands, and stops the moment you touch the mouse or keyboard.
@@ -25,8 +20,8 @@ all in this repository.
 
 ## Install it
 
-**[nathabonfim59.github.io/bfazai](https://nathabonfim59.github.io/bfazai/instalar)** has the steps for each system, in
-Portuguese. In short:
+**[nathabonfim59.github.io/bfazai/en](https://nathabonfim59.github.io/bfazai/en/install)** has the steps for each system, also
+[in Portuguese](https://nathabonfim59.github.io/bfazai/instalar). In short:
 
 1. Log in to one [agent](#agents): Claude Code, Codex or OpenCode.
 2. Install [Hex](https://github.com/anomalyco/hex/releases/latest) and leave it running, to talk. Without it you can type.
@@ -207,10 +202,16 @@ capsule is always dark.
 **Conversation language** in the settings is the language you and the agent speak: English, Portuguese,
 or **Automatic**, the default, where the agent answers in the language you speak. A chosen language is
 part of the agent's instructions from the next request on, picks the voice that reads the answers, and is what
-plugins take for your language. In the settings file it is `language`: `en`, `pt-BR` or empty. bfazai's own window, capsule and
-spoken steps are in English.
+plugins take for your language. In the settings file it is `language`: `en`, `pt-BR` or empty.
 
-Dictation isn't changed by it: Hex's local API takes no language for a recording, so set that in Hex.
+**Interface language** is the language of the window, the capsule and the tray's menu: **Automatic**, the default, which
+follows the system, English or Portuguese. It changes at once. In the settings file it is `interface_language`: `en`, `pt-BR` or empty.
+Commands, your requests, the agent's answers and the words of plugins you installed are never translated. The steps read aloud, the
+terminal commands and a few rare errors are in English.
+
+The words are in `words.blood`, one `English|Portuguese` per line; a text without a line stays in English.
+
+Dictation isn't changed by either: Hex's local API takes no language for a recording, so set that in Hex.
 
 ## Speaking aloud
 
@@ -262,7 +263,8 @@ A tag like `v0.5.1` builds every package on GitHub, starts each one and makes a 
 Tests named `live:` drive a real compositor and run only when `BFAZAI_LIVE_WAYLAND` equals
 `WAYLAND_DISPLAY` and niri is not around: use a headless or nested sway, never your own session.
 `BFAZAI_SHEET=/tmp/sheet.png blood test hud/view_tests.blood` draws every state of the capsule;
-`BFAZAI_WINDOW_SHEETS=/tmp blood test hud/pages_tests.blood` draws every page of the window,
+`BFAZAI_WINDOW_SHEETS=/tmp blood test hud/pages_tests.blood` draws every page of the window
+(with `BFAZAI_SHEET_LANG=pt` both are in Portuguese),
 and the same with `speech/page_tests.blood` every state of its Voice settings. No test makes a sound,
 downloads anything or talks to your speech-dispatcher.
 

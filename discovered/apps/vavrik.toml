@@ -1,0 +1,11 @@
+id = "vavrik"
+name = "vavrik"
+summary = "A frog who sings from equations: a singing voice with no recordings, voicebanks or trained models, written in Blood"
+repo = "https://github.com/yakikotori/vavrik"
+commit = "299ef6e822a38d310f50c578ba9460f891856ea5"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

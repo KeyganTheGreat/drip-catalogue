@@ -21,7 +21,7 @@
 ## Install on Windows
 
 ### Option 1: Windows Installer (`Setup.exe`) — Recommended
-Download **`Bloodman-Setup-v0.3.0-win64.exe`** from the [Releases](https://github.com/javadroid/Bloodman/releases) page and run it. No admin rights required — installs to `%LOCALAPPDATA%\Programs\Bloodman`, adds `bloodman` and `bloodman-cli` to your User `PATH`, creates Start Menu & Desktop shortcuts with the Bloodman icon, and registers an uninstaller in Windows **Settings → Apps**.
+Download **`Bloodman-Setup-v0.3.1-win64.exe`** from the [Releases](https://github.com/javadroid/Bloodman/releases) page and run it. No admin rights required — installs to `%LOCALAPPDATA%\Programs\Bloodman`, adds `bloodman` and `bloodman-cli` to your User `PATH`, creates Start Menu & Desktop shortcuts with the Bloodman icon, and registers an uninstaller in Windows **Settings → Apps**.
 
 ### Option 2: PowerShell One-Liner (SHA-256 Verified)
 ```powershell
@@ -29,7 +29,7 @@ irm https://raw.githubusercontent.com/javadroid/Bloodman/main/installer/install.
 ```
 
 ### Option 3: Portable ZIP
-Download **`Bloodman-v0.3.0-win64.zip`** from [Releases](https://github.com/javadroid/Bloodman/releases), extract it anywhere, and launch `bloodman.exe` directly — or double-click `Install-Bloodman.cmd` to install it properly with shortcuts and `PATH`.
+Download **`Bloodman-v0.3.1-win64.zip`** from [Releases](https://github.com/javadroid/Bloodman/releases), extract it anywhere, and launch `bloodman.exe` directly — or double-click `Install-Bloodman.cmd` to install it properly with shortcuts and `PATH`.
 
 ### Uninstall
 Open **Settings → Apps → Bloodman → Uninstall**, or run:
@@ -43,7 +43,7 @@ Your saved collections and environments in `%USERPROFILE%\.bloodman` are preserv
 - **Native Desktop GUI** (`bloodman.exe`) — Obsidian Dark developer-workbench UI with **6 dedicated protocol workbenches**:
   - **HTTP/HTTPS** — Method dropdown, URL bar, Query Params, Auth (`None`, `Bearer`, `Basic`, `API Key`), Headers, Body (`JSON` formatter, `Raw Text`, `Form URL-Encoded`, `Multipart Form`), Assertions, line-numbered Pretty/Raw response viewer, and concurrent Collection Runner
   - **WebSocket (`ws://`/`wss://`)** — Dedicated live workbench with subprotocol support, Connect/Disconnect/Ping, Text/JSON/Hex frame composer, **saved message presets**, TX/RX counters, filterable message stream (`All`/`In`/`Out`/`Sys`) with search, and **Frame Inspector** (raw hex dump + byte size)
-  - **Socket.IO v4 (Listen & Emit)** — Dedicated Socket.IO workbench with Namespace & Path, Connect/Disconnect, live SID badge, **Emit** tab (named event, JSON/Text toggle, Ack toggle, payload), **Listeners** tab (`Listen All` toggle + add/toggle/remove per-event listeners), and filterable event log with Event Inspector
+  - **Socket.IO (Listen & Emit)** — Dedicated Socket.IO workbench with `v4`/`v3`/`v2` Engine.IO support, query-string-preserving handshake URL + `Params` tab, **multi-argument emit** (`+ Arg`, `Arg 1`, `Arg 2`, ...), `Text`/`JSON`/`Base64`/`Hex` format selector with JSON validation, `Ack` toggle, default `'message'` event name, **Events** tab (`Listen All` + per-event `ON`/`OFF` + descriptions + duplicate check + live `Listening to` / `Stopped listening to` logs), **Settings** tab (client version, path, namespace, timeout, reconnect), `Listening to N events` badge, `Connected`/`Disconnected` pill, deterministic color-coded event pills, `HH:MM:SS.mmm` timestamps, and Message Inspector
   - **Raw TCP/TLS Sockets** — Dedicated raw socket workbench with TCP/TLS toggle (`std.sys.Net` + `tls.io`), `host:port`, **Listen ON/OFF** pause/resume, TX/RX byte counters, Text/Hex composer with `None`/`LF`/`CRLF` line endings, quick snippets (`PING`, `HTTP GET`, `HEX 00..03`), and UTF-8/Hex log + Packet Inspector
   - **Server-Sent Events (SSE)** — Dedicated EventStream workbench with parsed `event_type` / `id` / `data` event cards
   - **gRPC Studio** — Dedicated gRPC workbench supporting **Unary, Server Stream, Client Stream, and Bidi Stream**, TLS toggle, compression (`Identity`/`Gzip`), **`.proto` Schema parser** with clickable RPC picker, **Proto Fields wire builder**, JSON↔Protobuf encoder, raw Hex mode, **Wire Inspector** (decoded + wire summary + raw hex), metadata, headers & trailers, and assertions

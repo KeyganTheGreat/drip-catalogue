@@ -1,0 +1,1 @@
+{"known":true,"caps":["env","fs","process","stdio"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["semver"],"window":false}

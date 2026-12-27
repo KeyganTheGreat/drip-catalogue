@@ -1,0 +1,11 @@
+id = "bb"
+name = "bb"
+summary = "A gh-style CLI for Bitbucket Cloud, written in Blood"
+repo = "https://github.com/davidmaniliuc/bb"
+commit = "d92329720f6554d8192324a55f748fdb22b81b3e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "0BSD"
+categories = ["utilities"]
+listed_by = "community"

@@ -168,8 +168,9 @@ found six: five in Python whose numbers outgrow 64 bits, where Blood stops inste
 Floats have to match to the last digit. For `**`, `math.exp` and `math.log`, `draft` uses the same steps as the C library Python
 gets them from on Linux ([`libm.blood`](adapters/helpers/src/libm.blood): no difference in 18 million inputs), after testing that your machine's
 library gives those digits. If it doesn't, as with other C libraries, and for sines and the like, a function is left out unless `paint.json` sets a
-`tolerance`. Sums follow your Python, as 3.12 and later round them better. A function inside another is written next to it, with its cache if it has one; when its types aren't written, its calls tell. A `deque` is a list, so taking from its front costs more. Classes and regular
-expressions aren't translated.
+`tolerance`. Sums follow your Python, as 3.12 and later round them better. A function inside another is written next to it, with its cache if it has one; when its types aren't written, its calls tell. A `deque` is a list, so taking from its front costs more. The nodes of
+trees and linked lists, classes with `left: Node | None` or the like, are kept in one list, and a reference is a place in it. Functions that read such a structure or build one are
+translated, not those that change the one they are given. Other classes and regular expressions aren't translated.
 
 In Go:
 
@@ -180,13 +181,14 @@ In Go:
 | [Masterminds/semver](https://github.com/Masterminds/semver) at `dd2b995` | 62 | 48 | 40 | 3 |
 | [dustin/go-humanize](https://github.com/dustin/go-humanize) at `40bf541` | 40 | 19 | 12 | 0 |
 
-`math.Log`, `Exp` and `Pow` take the same steps as Go on x86-64. Sines and the like, regular expressions, `any`, functions that arrive as arguments or in fields, and slices shared under two names are left out.
+`math.Log`, `Exp` and `Pow` take the same steps as Go on x86-64. Sines and the like, regular expressions for more than one kind of character, `any`, functions that arrive as arguments or in fields, and slices shared under two names are left out.
 
 - A method is a function with its type in front: `func (v *Version) Compare(o *Version) int` is `version_compare(this: Version, o: Version) -> i64`.
 - What a function changes behind a pointer, or inside a slice or map it is given, it gives back: `func (s *Stack) Pop() (int, error)` is
   `stack_pop(this: Vec<i64>) -> (i64, Vec<i64>)`, around a function that works in place, which other drafts call without a copy.
   What it changed before an error isn't compared.
-- A pointer that comes back is an `Option`. One that goes in is never nil, unless its type leads back to itself.
+- A pointer that comes back is an `Option`. One that goes in is never nil, unless its type leads back to itself. A field
+  that is nil, handed on to a function that may not look at it, gets that function a second time, as it works for nil.
 - Lists and trees, whose pointers lead to their own type, are `Option<Box<Node>>`. Inside the drafts every node has a place in one list, in the generated
   `src/linked.blood`, so two pointers to one node stay one node. Inputs are trees or nil. An input whose result leads
   back to itself is skipped, and a node that a result holds twice is compared as two.
@@ -204,7 +206,12 @@ In TypeScript:
 A `Set`, a `Map` and an object used as one keep JavaScript's order and its rules for `NaN` and -0. Other objects are read when they are
 arguments and written when they are the result. A function that takes a function is handed a few simple ones, the same on both sides.
 What it changes in an array, `Map` or `Set` that it was handed is given back after its result, as in Python.
-Classes, `try`, `normalize`, lookaheads and arrays shared under two names are left out.
+One that gives back a function, `add = a => b => a + b`, takes the arguments of both in its port, `add(a, b)`, when nothing is kept from one call of
+the second to the next. Properties that are put on the function given back aren't compared.
+Regular expressions may have the flags `g`, `i`, `m`, `s` and `u`, `\p{...}` for letters, numbers, punctuation, symbols and emoji, and look ahead, but not back.
+A method of a class is a function `Stack_push(this, x)` that gives `this` back when it changes it, and `new Stack(n)` is `Stack_new(n)`. `private` fields are filled in
+like any others, also with values that the class itself never has. Classes that extend another or have `#` names are left out, and so are `try`, `normalize` and
+arrays shared under two names.
 
 In Rust, functions and methods:
 
@@ -286,13 +293,13 @@ on 3, with a median of 1.3x. Run it yourself with `ports/es-toolkit/run.sh`.
 
 | From | Types | A failure is | Needs |
 |---|---|---|---|
-| Python 3.10+ | `int`, `float`, `str`, `bool`, `list`, `dict`, `tuple`, `set`, `Sequence`, `Iterable`, optional, string `Literal`, type variables as `int` where they allow one, names for types, `NewType`, `int \| float`, dataclasses, `NamedTuple`, `TypedDict` | the exception's class | `python3` |
+| Python 3.10+ | `int`, `float`, `str`, `bool`, `list`, `dict`, `tuple`, `set`, `Sequence`, `Iterable`, optional, string `Literal`, type variables as `int` where they allow one, names for types, `NewType`, `int \| float`, dataclasses, `NamedTuple`, `TypedDict`, trees and linked lists of them | the exception's class | `python3` |
 | Go | all integers, floats, `string`, `bool`, slices, maps, `...T`, several results, structs and pointers to them, lists and trees, `map[K]struct{}` as a set, methods, generic functions | `error`, or a panic | `go` |
-| TypeScript | `number`, `string`, `boolean`, arrays, tuples, `Record`, `Map`, object types, string unions, `null` and `undefined` | the error's class | `node` 20+ |
+| TypeScript | `number`, `string`, `boolean`, arrays, tuples, `Record`, `Map`, `Set`, object types, methods, generic functions, string unions, `null` and `undefined` | the error's class | `node` 20+ |
 | Rust | all integers, floats, `&str`, `String`, `char`, `bool`, `Vec`, `VecDeque`, slices, arrays, tuples, ranges, maps, sets, structs, enums, `Box`, `Option`, `Result`, `Ordering` | `Err`, or a panic | `cargo` |
 
 A generic function, and in Go and Rust a generic type, is taken for one type that its constraint allows, `int` before the others in Go and Python and `number` in
-TypeScript: `Max[T cmp.Ordered](xs []T)` is `max(xs: Vec<i64>)`, and `head<T>(xs: T[])` is `head(xs: Vec<f64>)`. Classes with behavior and functions with side effects are left out, and `scan`
+TypeScript: `Max[T cmp.Ordered](xs []T)` is `max(xs: Vec<i64>)`, and `head<T>(xs: T[])` is `head(xs: Vec<f64>)`. Python's classes with behavior and functions with side effects are left out, and `scan`
 says so for each one.
 
 In Python, `int | float` is taken as a float when whole numbers and the same floats give equal results; `check` calls the original with both.
@@ -320,6 +327,9 @@ Blood from another language costs extra and isn't included. For larger pieces of
   one length, and numbers that are places in them. For Rust, some are made from the texts and numbers in the original's own source.
 - An input that hangs or stops the original is left out, twice at most. After that the function is tried again with small numbers and short lists
   only, and its line says so. `--seed` repeats a run.
+- A Python draft that outgrows 64 bits, where Python's own numbers can't, is tried with smaller numbers. When it matches on those, `draft` keeps it and
+  writes them into `paint.json` as the function's domain, and its line says so. An input that takes the original more memory than there is says nothing.
+- A Python function that calls itself fails with `RecursionError` at the same depth as in Python, 1000 calls, instead of ending the process.
 - Failures count: if Python raises `ValueError`, the port must fail with `ValueError`. Messages aren't compared. A panic in Go or Rust matches a trap in Blood.
 - A crash or a hang is reported with the input that caused it.
 - Fewer than 16 usable inputs, or the same answer for all of them, isn't called painted. A function without input needs only its one

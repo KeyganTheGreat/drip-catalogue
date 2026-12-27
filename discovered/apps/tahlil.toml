@@ -1,0 +1,11 @@
+id = "tahlil"
+name = "tahlil"
+summary = "A blood test for your Blood project: known vulnerabilities, and what your packages are allowed to do."
+repo = "https://github.com/AhmetSIRIM/tahlil"
+commit = "342af9efee899beb08d6209c61058a8b129885f2"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

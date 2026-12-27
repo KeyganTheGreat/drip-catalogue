@@ -1,0 +1,11 @@
+id = "bloo3d-ray"
+name = "bloo3D-ray"
+summary = "Hyper realism for .3draft written in blood"
+repo = "https://github.com/Pengeszikra/bloo3D-ray"
+commit = "e233bfc4d78a8daa3e40459420d6a59ac5fbc2ca"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

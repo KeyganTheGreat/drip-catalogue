@@ -1,3 +1,5 @@
+<img align="right" width="112" src="assets/icon.png" alt="Hopalong Orbits app icon">
+
 # Bloody Hopalong
 
 A real-time Barry Martin Hopalong orbit visualizer written in Blood. It is a remake of [Hopalong Visoxide](https://github.com/Aditeya/hopalong-visoxide) (Rust, eframe/egui, wgpu).
@@ -43,6 +45,8 @@ blood build
 ```
 
 `blood build` writes the executable `bloody_hopalong` in the package directory.
+
+The app icon is a glowing four-petal Hopalong rose with a dark tunnel core, drawn in `assets/icon.svg`. `assets/icon.png` is the 512 px raster, and `assets/icon.icns` is the macOS icon bundle. On macOS, the window sets its Dock icon from the embedded icon at startup.
 
 On macOS with a Metal device, the application starts in GPU mode and uses the CPU path as an automatic fallback. On other targets, the application starts in CPU mode. Use `--cpu` to force CPU mode, or `--gpu` to request GPU mode.
 
@@ -183,6 +187,8 @@ The settings window has a sidebar of pages. Click a sidebar item to switch pages
 | `raster.blood` | Parallel software particle rasterizer: chunked projection, band buckets, linear fixed-point accumulation, and tone mapping |
 | `theme.blood` | System appearance probe and the light/dark neutral palette |
 | `hex_ui.blood` | Hex-style UI primitives: sidebar items, cards, sliders, switches, segmented pickers, buttons, and chips |
+| `assets/icon.svg`, `assets/icon.png`, `assets/icon.icns` | App icon: vector source, 512 px PNG, and macOS icon bundle |
+| `icon_data.blood` | Embedded `assets/icon.png` bytes for the macOS Dock icon |
 | `app.blood` | Event loop, CLI parsing, screenshot capture, settings window pages, input messages, and FPS overlay |
 | `preset.blood` | Versioned preset text format and validated import/export |
 | `bench.blood` | Frame pipeline benchmark with percentiles and sweeps (`--bench`) |
@@ -191,8 +197,8 @@ The settings window has a sidebar of pages. Click a sidebar item to switch pages
 | `ffi/gpu_stub.c` | GPU stub for Linux and Windows |
 | `docs/performance.md` | Measurements, roofline bounds, and the speedup proof |
 | `galaxy_data.blood` | Embedded `assets/galaxy.png` bytes |
-| `ffi/theme_mac.m` | AppKit probe for the macOS system appearance |
-| `ffi/theme_linux.c`, `ffi/theme_windows.c` | Dark-theme stubs for other targets |
+| `ffi/theme_mac.m` | AppKit probe for the macOS system appearance and Dock icon setter |
+| `ffi/theme_linux.c`, `ffi/theme_windows.c` | Dark-theme and icon stubs for other targets |
 | `sim_tests.blood` | Tests for the simulation, colors, history, and shared snapshots |
 | `render_tests.blood` | Test for the camera uniforms |
 | `sprite_tests.blood` | Tests for sprite decode, sampling, kernels, and embedded data equality |
@@ -280,14 +286,14 @@ The GPU prototype sends a frame in 0–1 µs when no set wraps. Orbit points liv
 blood test
 ```
 
-The test suite has 114 tests:
+The test suite has 115 tests:
 
 - 36 simulation tests, ported from the Rust unit tests plus snapshot, history, formula, look, hue, determinism, timing, reset, soak, and SeaLook tests
 - 1 camera-uniform test
 - 8 rasterizer tests, including tone mapping, bucket equality, and particle size scaling
 - 6 sprite tests
 - 6 GPU glue tests
-- 6 theme tests, including theme modes
+- 7 theme tests, including theme modes and the embedded app icon data
 - 1 benchmark host-reliability test
 - 50 application tests, including CLI help/version, version-manifest check, full-frame CPU/GPU parity, pacing, presets, file save/load, screenshots, determinism, look controls, theme modes, orbit status, renderer status, reset, page navigation and pointer controls, and headless Metal frame checks for both themes, the GPU post pass, and adaptive-resolution accumulation
 

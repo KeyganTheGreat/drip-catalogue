@@ -21,6 +21,48 @@ requires HOME for default paths.
 temporary homes, including invalid overrides, dangling links, repeated
 use, config permissions and exact link targets. It uses synthetic data.
 
+## Build identity
+
+`cib build-info` prints JSON with the package version, build commit, target,
+display strings and optional build ID. The ID identifies a commit and target
+pair. It cannot verify executable contents. Source builds use version
+`0.0.0` unless the executable is inside a package with a valid manifest.
+Reading the metadata does not create a configuration directory.
+
+* `cib build-info --from-version VERSION` interprets historical version text.
+* `cib build-info --from-json JSON` reads persisted build metadata. Invalid
+  records return JSON null. Missing historical targets remain absent.
+* `cib build-info --id COMMIT TARGET` computes the same ID as Rust. Supply
+  the full 40-character hexadecimal commit and a nonempty target triple.
+
+`make apple-release` stamps the final binary with the CIB commit from a
+clean checkout. Dirty or unversioned trees and direct Blood builds use
+`dev`. CI may set `STABLE_GIT_COMMIT` to a full commit or `dev` at build
+time. The release script validates the stamp and ID before replacing
+`cib`. It leaves checked-in Blood sources unchanged.
+
+The generated library records the Rust translation host, currently
+`aarch64-apple-darwin`. Regenerate libraries on the intended host before
+reporting build metadata for another architecture or OS. Cross-compiling
+the checked-in sources does not change that stamp. `make build-info-parity`
+compares 250 cases with Rust, including executable layouts, legacy metadata,
+prerelease versions and IDs for multiple targets.
+
+## Inspect an installation
+
+`cib install-info [EXECUTABLE]` reports the installation method, package
+layout, manifest version, executable size and modification time, and paths
+chosen for ripgrep and the code mode host. It defaults to the running CIB
+binary. The diagnostic reads local metadata without running the supplied
+executable or migrating a home directory. Launcher overrides come from the
+current environment. A missing or invalid manifest version appears as null.
+
+The generated POSIX adapter uses UTF-8 paths, Unix timestamps in signed
+nanoseconds and a startup snapshot passed to consumers. It recognizes
+standalone releases, macOS bundles, Homebrew and package-manager shims.
+`make install-parity` compares 154 reports with the original Rust source
+using temporary packages, including symlinks and malformed manifests.
+
 ## Inspect paths locally
 
 `cib path` uses the generated POSIX path library. It runs offline without
@@ -72,6 +114,28 @@ checked against Rust at 854 split points in plain and plan modes.
 
 Use `cib exec --stream` to print text as it arrives. A missing completion event returns a failure status even after partial output. Run `cib exec -m MODEL "Explain recursion"` or `cib chat -m MODEL` with OPENAI_API_KEY and curl 8.3+. These commands send text to the OpenAI Responses API and may incur charges. Use `/plan` and `/default` to switch collaboration modes for the current chat process. The built-in templates are loaded independently of saved turns. Use `/compact` in chat to summarize prior turns while retaining the initial prompt. A failed summary leaves history unchanged. By default, chat keeps history in memory. To save and resume a native conversation, use `cib chat --session DIR` with a dedicated private directory. The CLI creates it with mode 0700 and writes plaintext JSON after each turn. Reopen with the same directory to resume. One process can use a session at a time. /clear resets saved turns. This format is separate from Rust Codex rollouts. Plain text output strips terminal controls and Codex memory citation tags, including across streamed chunks. Use `cib exec --raw-response` for JSON. Run `cib agent exec` for Rust agent behavior.
 
+Native requests default to `https://api.openai.com/v1/responses`. To select
+a regional API host, set `CIB_OPENAI_REGION` to one of `ae`, `au`, `ca`,
+`eu`, `gb`, `in`, `jp`, `kr`, `sg` or `us`. For example, `eu` selects
+`https://eu.api.openai.com/v1/responses`. An empty value restores the
+default. CIB checks the selected host against the generated Rust allowlist
+before launching curl. Unknown codes and arbitrary URLs stop the request.
+This setting affects native exec, chat and edit. Availability depends on the
+account and deployment. Tests use a mock transport and a loopback server.
+
+Run `cib provider endpoint https://eu.api.openai.com/v1` offline to see
+the destination classification and both URL validation results. The general
+validator allows loopback HTTP. The HTTPS validator excludes userinfo and
+fragments but accepts third-party HTTPS URLs. Neither result alone authorizes
+API key transmission. The diagnostic never prints the supplied URL.
+Use synthetic values because shell history may retain command arguments.
+
+`make endpoint-parity` compares classification, canonical URLs, errors and
+combined HTTPS checks for 1,247 cases with Rust. It includes malformed
+Punycode, IPv4 shorthand, IPv6 loopback, ports and trailing dots. Blood's
+IDNA support has limitations for bidirectional and contextual characters.
+Regional routing constructs only exact ASCII API hosts from two-letter codes.
+
 Native requests cap each response at 16 MiB. curl checks the declared
 length and the Blood reader counts received bytes before buffering or
 decoding a chunk. Streamed text already displayed can remain visible if
@@ -84,6 +148,42 @@ against deterministic chunks. It checks the generated Blood budget for
 The CLI tests also exercise the 16 MiB boundary with a transport that ignores
 curl's limit. The loopback tests exercise real curl on oversized responses
 with both Content-Length and chunked encoding.
+
+### Custom certificate authorities
+
+For native requests, `CODEX_CA_CERTIFICATE` selects a PEM file, falling
+back to `SSL_CERT_FILE` when unset or empty. A selected file must be a
+regular file of at most 16 MiB. Symlinks to regular files are allowed.
+A read or parse error stops the request. Use only trusted CA files.
+CIB extracts certificate blocks and removes auxiliary metadata from
+OpenSSL trusted certificates. Other sections, including CRLs, are omitted.
+The generated parser checks framing and lengths. curl handles X.509
+validation and hostname verification.
+
+CIB stages the normalized roots in a private directory for the lifetime
+of each request and removes it on normal completion or error. It passes
+`--ca-native` and `--cacert` to curl. The underlying curl TLS backend
+determines how native roots and environment settings are combined.
+With neither variable set, curl retains its default trust configuration.
+
+`make ca-parity` compares 917 PEM and DER fixtures and 60 environment
+combinations with the original Rust functions. It then runs 26 local TLS
+checks with synthetic credentials and temporary OpenSSL certificates.
+They cover buffered and streamed requests, a wrong root, a hostname
+mismatch, file errors and cleanup. No system trust settings are changed.
+
+`make ca-bench` compares borrowing each line with splitting the entire
+input. The M4 results below are medians from nine runs after warm-up,
+alternating order and verifying identical output. Both probes use
+optimization level 3 and thin LTO. Times include process launch and
+file I/O. They exclude TLS and other CLI work.
+
+| Synthetic PEM input | Split time | Borrowed time | Split peak RSS | Borrowed peak RSS |
+|---|---:|---:|---:|---:|
+| 224 blocks, 323,456 bytes | 5.33 ms | 5.07 ms | 3.66 MiB | 3.42 MiB |
+| Same plus 1,048,576 blank lines | 10.66 ms | 7.37 ms | 31.34 MiB | 5.44 MiB |
+
+### Request headers
 
 Native requests honor `OPENAI_ORGANIZATION` and `OPENAI_PROJECT` when
 set. They can change which organization or project receives usage.
@@ -215,7 +315,7 @@ the 30 continuation prompts.
 
 ```sh
 git clone https://github.com/lee101/rust2blood.git ../rust2blood
-git -C ../rust2blood checkout --detach 61ee4185cb2dc61f7d446c6ace8295915ce2ef73
+git -C ../rust2blood checkout --detach d6ffc91ad3977e4c2eba57a1841da918b17c8db7
 git clone --filter=blob:none https://github.com/lee101/codex-infinity.git ../codex-infinity
 git -C ../codex-infinity checkout --detach 4ec2de16db526d43d6f3487590b404b21714dd7d
 cargo build --locked --release --manifest-path ../rust2blood/Cargo.toml
@@ -325,22 +425,23 @@ downloads tiktoken and the encoding data.
 The first 30 strategies are compiled into both CLIs. The last nine are
 Rust TUI prompts. The [measurements](benchmarks/prompt-tokens.json)
 also cover three offline CIB chats. The first follow-up states the full
-rules for the run. Later prompts refer to those rules and retain the scope,
-permissions, text-only reminder and stop marker. Each request includes the
-previous turns unchanged. The replay checks that prefix and matches each
-new task to the Rust prompts.
+rules for the run, including scope, permissions and when to stop. Later
+prompts keep the text-only reminder and stop marker. Each request includes
+the previous turns unchanged. The replay checks that prefix and matches
+each new task to the Rust prompts. If history is truncated, send the full
+rules again before continuing.
 
-| Scripted chat | Original | Full rules every turn (c34dd98) | Previous (0268ac1) | Current |
+| Scripted chat | Original | Full rules every turn (c34dd98) | ad18f81 | Current |
 | --- | ---: | ---: | ---: | ---: |
-| Priority cycle, 7 requests | 2,082 | 1,670 | 1,325 | 1,212 |
-| Four recoveries, 6 requests | 1,447 | 1,223 | 993 | 918 |
-| Maximum 24 follow-ups, 25 requests | Unmeasured | 23,315 | 16,967 | 15,539 |
+| Priority cycle, 7 requests | 2,082 | 1,670 | 1,212 | 1,122 |
+| Four recoveries, 6 requests | 1,447 | 1,223 | 918 | 858 |
+| Maximum 24 follow-ups, 25 requests | Unmeasured | 23,315 | 15,539 | 13,883 |
 
 Totals count each message's content on every request, including prior
-scripted replies. Across 24 follow-ups, new user text fell from
-1,300 to 1,188 tokens compared with 0268ac1. Shorter strategy instructions
-and reminders saved 1,428 cumulative input tokens (8.4%). Against the
-full rules on every turn, cumulative input fell by 33.4%. To replay
+scripted replies. Across 24 follow-ups, new user text fell from 1,188 to
+1,050 tokens compared with ad18f81. Shorter reminders saved 1,656 cumulative
+input tokens (10.7%). Against full rules on every turn, cumulative input fell
+by 40.5%. To replay
 the full rules and current versions, build c34dd98 separately, keep Rust revision 9b1ef4f available in the local Git history and run
 `uv run --script tools/prompt_tokens.py ../codex-infinity/codex-rs --reference-binary /path/to/old/cib --check`.
 These tests measure text size. They cannot establish model quality, cache
@@ -352,17 +453,38 @@ strategies, new user text and all three replay totals. `make idea-parity` retain
 and set `CODEX_INFINITY_LOCAL_NEXT=1` with both auto-next flags to skip the
 separate continuation-generation request.
 
+### File-tool token budgets
+
+`make prompt-tokens` replays the same synthetic 48-item question through
+a local curl substitute. Each send counts the tool description, all message
+text, function arguments and tool outputs using o200k_base. Structural JSON
+and provider framing are excluded. The full question stays in the original
+user turn. The last request asks for an answer without quoting it again.
+
+| Offline file run | c9d92fa | Current | Reduction |
+| --- | ---: | ---: | ---: |
+| Repeated reads, 4 requests | 1,463 | 1,145 | 21.7% |
+| Two files, 8 requests | 3,401 | 2,995 | 11.9% |
+
+These fixture-specific measurements depend on the question length.
+`cib exec --usage --file input.txt "Summarize the evidence"` prints actual
+provider token counts per response on stderr when supplied. A final timing
+line covers the request loop after snapshot loading. Request time includes
+network and inference. Tool time includes decoding, validation and formatting
+of accepted calls. Other time is recorded as overhead. The answer alone
+goes to stdout.
+
 ### Library translation time
 
-`make library-bench` compares separate compiler invocations for 11 roots
+`make library-bench` compares separate compiler invocations for 12 roots
 against a single `rust2blood libraries` invocation. Both produce the same
-12 library sources and dependency lists. The home resolver brings in the
-absolute-path library. Generation writes the dependencies into individual
+16 library sources and dependency lists. Build metadata pulls in installation
+detection, home and absolute-path handling. Generation writes individual
 Blood package manifests and verifies them again in `make workspace`.
 
 On an Apple M4 with Cargo 1.100.0 and the release compiler, median elapsed
-time over five warm runs was **1.922 s separately and 0.190 s batched**
-(10.1× faster). The benchmark alternates run order and checks output
+time over five warm runs was **2.078 s separately and 0.192 s batched**
+(10.8× faster). The benchmark alternates run order and checks output
 equality. This measures Rust-to-Blood library generation, excluding the
 Blood build, linking, and CLI execution.
 
@@ -371,14 +493,32 @@ Blood build, linking, and CLI execution.
 `make workspace` uses Cargo metadata and the host release settings to
 translate supported Cargo packages into a separate check package. See
 `.migration/packages.tsv` for reasons a package was skipped. On the
-reference checkout, 17 of 182 packages pass, including the fuzzy matcher
+reference checkout, 21 of 182 packages pass, including the fuzzy matcher
 with a generated character table and the rustls provider with an external
-library. The 16 local libraries are
-codex-network-policy-types, codex-app-server-protocol-noop-macros, codex-tool-call-id, codex-utils-absolute-path, codex-utils-elapsed, codex-utils-fuzzy-match, codex-utils-head-tail-buffer, codex-utils-home-dir, codex-utils-json-equality, codex-utils-json-to-toml, codex-utils-process, codex-utils-redacted-string, codex-utils-stream-parser, codex-utils-string, codex-utils-template and codex-collaboration-mode-templates
+library. The 20 local libraries are
+codex-build-info, codex-direct-tool-timing, codex-install-context, codex-network-policy-types, codex-app-server-protocol-noop-macros, codex-tool-call-id, codex-utils-absolute-path, codex-utils-critical-path, codex-utils-elapsed, codex-utils-fuzzy-match, codex-utils-head-tail-buffer, codex-utils-home-dir, codex-utils-json-equality, codex-utils-json-to-toml, codex-utils-process, codex-utils-redacted-string, codex-utils-stream-parser, codex-utils-string, codex-utils-template and codex-collaboration-mode-templates
 under `crates/`. The generated `codex-utils-rustls-provider` in
 `bindings/` runs in the linked workspace probe. This count excludes
 partial ports and treats development-only targets separately.
 The main agent still requires Rust.
+
+`make critical-path-parity` compares 4,132 duration breakdowns with the
+original Rust timing library. Cases include a branch tie, overlapping
+reviews, dropped submissions, partial engine measurements and history
+collapse after 16,384 segments. Blood uses one timeline per turn, with
+nanoseconds measured from the same origin. Keep handles within that
+timeline. Branches share prefixes, and discarded branches retain their
+storage until the timeline is released. Callers must finish or cancel
+each linear review attempt. The concurrency test uses a mutex around
+the timeline and checks the union of two workers' review intervals.
+
+`make tool-timing-parity` compares 1,920 windows across 32 schedules with
+the Rust direct-tool recorder. The test substitutes a deterministic clock at
+the four Rust observation sites, including cleanup. It covers overlapping
+human waits, admission after parallel and exclusive work, incomplete
+history, duplicate IDs and late callbacks. The Blood recorder requires one
+owner per invocation. Close it on every exit and release admission before
+unlocking the gate.
 
 The generated `codex-utils-string` library supplies the CLI's truncation
 and token estimates. Chat session saves measure serialized UTF-8 before
@@ -594,3 +734,27 @@ with Python 3.10+, rustc, Blood and Git history containing `ceec66ac1`.
 The harness compares both implementations with Rust on 74 cases, warms up
 each version, then alternates order across ten timed trials per version.
 Each call contributes its length and a sampled byte to a checksum.
+
+### Request preparation and local memory
+
+CIB serializes borrowed conversation turns directly into a byte buffer.
+The generated request adapter supplies JSON headers and keeps wire data
+out of diagnostics. API key calls still use curl and send uncompressed JSON.
+The Codex backend compression path is exercised offline. Run
+`make request-body-parity` with zstd and cached Cargo dependencies to
+compare 48 combinations of body kind, privacy, compression and existing
+headers with Codex request.rs. It checks retry bytes within each implementation
+and decompresses frames before comparing across encoders.
+
+Run `python3 tools/request_bench.py /path/to/ad18f81/cib ./cib` to compare
+Apple release builds on synthetic input. A local curl substitute captured
+byte-identical requests in both versions. Medians on an Apple M4 across nine
+alternating measured runs per binary after one warm-up follow below.
+
+| Workload | Peak RSS before → after | Wall time before → after |
+| --- | ---: | ---: |
+| 2 MiB stdin, exec | 10.05 → 8.03 MiB | 14.66 → 14.75 ms |
+| Eight Unicode chat turns | 10.55 → 8.28 MiB | 69.70 → 67.62 ms |
+
+RSS measures the CIB process. Wall time includes process startup and local
+capture. Neither test measures network or model latency.

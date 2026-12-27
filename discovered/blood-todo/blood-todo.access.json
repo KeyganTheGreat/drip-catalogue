@@ -1,1 +1,1 @@
-{"known":true,"caps":["clock","env","fs","net","process","random","scheduler","stdio"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["oath","oath.http","http","jsonrpc","log","sql","sql.sqlite"],"window":false}
+{"known":true,"caps":["clock","env","fs","net","process","random","scheduler","stdio"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["oath","oath.http","http","jsonrpc","sql","sql.sqlite"],"window":false}
