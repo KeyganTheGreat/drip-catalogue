@@ -1,0 +1,11 @@
+id = "bloodfetch"
+name = "bloodfetch"
+summary = "Minimal system info tool for Windows, Linux and macOS, written in Blood"
+repo = "https://github.com/mortezaom/bloodfetch"
+commit = "0485d5fc69bd8f332af0cae9c234d1d60c99bad9"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

@@ -1,10 +1,10 @@
 id = "vein"
 name = "vein"
-summary = "A tiny, keyboard-first Windows launcher written in pure Blood (1.6 MiB exe, 4-8 MB RAM, 37 ms startup)"
-repo = "https://github.com/p-otero/vein"
-commit = "c7a69f8c60dc623a4a2b797e6e5b126ffe76de75"
+summary = "盘脉 · Vein — Windows disk space visualizer (Blood port of Leech)"
+repo = "https://github.com/TryWorld2026/vein"
+commit = "df225c2d6c3a1de2dce2da28913d682582ab8a16"
 entry = ""
-kind = "terminal"
+kind = "desktop"
 platforms = ["windows-x64"]
 licence = "MIT"
 categories = ["files"]

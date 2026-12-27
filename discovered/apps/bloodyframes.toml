@@ -1,0 +1,11 @@
+id = "bloodyframes"
+name = "bloodyframes"
+summary = "Videos from code, written in Blood: SVG, captions, footage, sound, shaders and 3D. Light enough to keep working while..."
+repo = "https://github.com/tuancookiez-hub/bloodyframes"
+commit = "d9975b5b78e97847e0714192a98790fc16fc3574"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

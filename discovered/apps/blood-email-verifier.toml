@@ -1,0 +1,11 @@
+id = "blood-email-verifier"
+name = "blood-email-verifier"
+summary = "Open-source email verification engine written in Blood"
+repo = "https://github.com/coreyhaines31/blood-email-verifier"
+commit = "4f0884fe23edc8efb6ca294b09d68bb751cccefc"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

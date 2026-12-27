@@ -15,6 +15,24 @@
 
 Every picture is a frame of the 90-second reel. It was made in Crimson, voices and music included, for about $6.50.
 
+## New in 1.5
+
+Crimson is now a fully native Blood desktop app with a **Workshop** for 1.5: a story workspace (acts, scenes, beats, cast, dialogue, Fountain import/export and offline animatics), typed edit plans with dry-run, preview and undo, a persistent background job ledger, a motion-graphics template and preset library, text-based cuts, transitions and audio tools, continuity checks and shot lists, reusable shorts and verticals, named checkpoints with compare/restore, content-hash relinking, checksum export manifests, local publish staging and a render cache. Everything is also on the command line and MCP. See the [1.5 scope](docs/1.5.md) and [story workspace](docs/1.5-story.md).
+
+The old Web Studio and WebKit views are gone. The Windows, Mac and Linux desktop UI is native Blood only. Older project folders migrate automatically to `.crimson` packages when Home opens; `crimson migrate` does the same from the terminal.
+
+## New in 1.5.3
+
+In **Settings → Choose providers & models**, click a model to browse the list or search by name. Use **↑** and **↓** to move through matches, **Enter** to choose, and **Esc** to go back. Search works offline. **Refresh models** checks your linked providers. Choose **Save** to apply your changes.
+
+## New in 1.5.2
+
+Crimson uses Baku 0.7.5 for local sets and ships Bloodshot 0.1.1 on Apple silicon. Small 3D previews keep their original size and frame rate when below the preview limits. Interrupted Baku renders start fresh after a renderer upgrade. Finished takes stay available. The native editor now uses Blood 0.0.24, including its mouse handling on Windows, X11 and Wayland.
+
+## New in 1.5.1
+
+The guided `/crimson` flow is now a portable skill, [skills/crimson/SKILL.md](skills/crimson/SKILL.md). `crimson setup` writes it to `~/.agents/skills/crimson/SKILL.md`, links it into every detected OpenCode, Claude Code, Codex, Cursor and other local harness, refreshes the OpenCode `/crimson` command, and prints every link. T3 Code already scans `~/.agents/skills`; use `--skill-dir PATH` for another location. MCP setup stays separate: register Crimson's server or keep the `crimson` CLI available.
+
 ## New in 1.1
 
 The Apple silicon app includes [Bloodshot](bridges/bloodshot/README.md) for local 3D shots. Set a running time before planning, compare two takes side by side, and jump to moments flagged during export. See [storyboard and rendering controls](#storyboard-and-rendering-controls).
@@ -27,12 +45,12 @@ Crimson runs on Windows and Linux, too. The tools now run down the whole left si
 
 ![Motion, open on a perfume ad. A glass drop fills the canvas beside the words Eau de Render, with keyframes for opacity and tracking on the timeline below.](docs/images/motion.png)
 
-- **Motion works like After Effects.** Property rows with keyframes, a graph editor, text animations, parents, mattes and motion blur.
+- **Motion works like After Effects.** Native layers, property rows with keyframes and easing, text animations, parents, mattes and motion blur.
 - **A timeline with room.** Move several clips at once, lay films over films, drag fades, and fold a pile of layers into one bar.
 - **Cut by the words.** Crimson writes down what is said. Delete a sentence and it is gone from the video.
 - **Several timelines in one project,** and Media to collect footage before you need it.
 - **Two to four takes at once.** Set it for the whole video and pick the best. The price shows first.
-- **One download.** Crimson brings FFmpeg along and gets Chrome, Blender and the rest by itself.
+- **One download.** Crimson includes FFmpeg. It fetches Baku with its headless runtime for local sets, and Chrome for web shots.
 
 All of it is in the [release notes](https://github.com/designxdevelop/dxd-crimson/releases).
 
@@ -69,13 +87,19 @@ Everything you make lands on [one timeline](docs/editing.md). Trim it, split it,
 
 ## Storyboard and rendering controls
 
-Leave **From the brief** selected to let the planner develop a direction for your video. Review the direction in **Ideas** and the shots on the timeline before **Make all**. See the [latest changes and 1.2.0 roadmap](docs/roadmap.md).
+Leave **From the brief** selected to let the planner develop a direction for your video. Review the direction in **Ideas** and the shots on the timeline before **Make all**. See the [latest changes and roadmap](docs/roadmap.md).
 
-In 1.1.2, choose **Cinemify my prompt** below the brief to get a suggested camera direction and a short explanation. Edit the suggestion, then choose **Add to brief** or **Discard**. This uses one request to your storyboard text model. **Prefer local 3D** works independently and asks the planner to favor local renders where they fit. See [how to write a shot](docs/cinematography.md).
+Open **Ideas**, describe the film in **Creative direction** and choose **Cinemify Storyboard**. Review the proposed creative bible, individual shots and local setups. Keep a shot as it is by clearing **Apply to this shot**. The original prompt stays editable. [Direct a whole film](docs/storyboard-direction.md) or [open the example projects](examples/direction/README.md).
 
-In **Ideas**, pick a target of **1:30**, **3:00**, **5:00** or **30:00**, or type any duration up to one hour in **Minimum**, **Target** or **Maximum**. Leave a field empty to give the planner room. **Auto** clears the three fields. **Timed outline** makes an editable timeline locally at no charge. AI storyboards longer than two minutes use several planning requests. The window shows how many before you start.
+Select **Local 3D** on desktop. **Preview film** plays a moving cut from local scenes without buying generated media. Use **Convert shot** to change a clip’s type and restore its earlier version later. Crimson flags clips that still need a setup before media generation. **Keep method** on a shot allows that shot to use its existing provider. Writing a plan or a revision still uses the selected text model and may incur fees. Local scene checks, manual lens controls and rendering prepared 3D scenes need no model request.
 
-On Apple silicon builds with [Bloodshot](bridges/bloodshot/README.md), **3D** opens a local Product shot. Lettering and Screen also use Bloodshot. Set the camera orbit, light, material roughness and samples, then choose **Quick preview**. Worlds and cinematic titles use Baku. Keep using Blender for custom scenes. Existing edits keep their renderer.
+You can [import a textured GLB](docs/mesh-import.md), use a real lighting panorama or bring your own material maps. Name the model in your brief to reuse it through the film. **Media → +** beside a model adds a moving local shot without contacting a provider.
+
+**Cinemify my prompt** remains available below the brief. Edit its suggestion, then choose **Add to brief** or **Discard**. See [how to write a shot](docs/cinematography.md).
+
+In **Ideas**, pick a target of **1:30**, **3:00**, **5:00** or **30:00**, or type any duration up to one hour in **Minimum**, **Target** or **Maximum**. Leave a field empty to give the planner room. **Auto** clears the three fields. **Timed outline** makes an editable timeline locally at no charge. A two-minute storyboard with automatic shot count uses four writing requests for [Local 3D](docs/storyboard-direction.md#local-rendering-and-provider-costs) or one for AI video. Check the request count before you start.
+
+On Apple silicon builds with [Bloodshot](bridges/bloodshot/README.md), **3D** opens a local Product shot. Lettering and Screen also use Bloodshot. Set the camera orbit, light, material roughness and samples, then choose **Preview shot**. [Baku](docs/baku-scenes.md) handles custom geometry, materials, animated lighting and environments through its own headless runtime. [Existing standalone scenes](docs/blender-scenes.md) retain their renderer.
 
 Choose **Compare takes** on a clip with two renders. Drag the divider or watch side by side, reveal the names and keep your favorite. After export, [review the checks](docs/exports.md#check-the-export) and jump to any moment you want to inspect.
 
@@ -97,7 +121,7 @@ claude mcp add crimson -- /Applications/Crimson.app/Contents/MacOS/Crimson mcp
 codex mcp add crimson -- /Applications/Crimson.app/Contents/MacOS/Crimson mcp
 ```
 
-Any other MCP client can start the same command. Then say what you want, and give notes in the same chat:
+Any other MCP client can start the same command. In OpenCode, type `/crimson` to riff on any kind of video: it asks what you want to make, suggests directions, then builds a storyboard with whatever Crimson tools fit. You can also start with an idea, such as `/crimson a 20-second film about a lighthouse in a storm`. Or just say what you want, and give notes in the same chat:
 
 > A 30-second trailer for my podcast. Cinematic, deep voice, big ending.
 
@@ -107,7 +131,7 @@ Any other MCP client can start the same command. Then say what you want, and giv
 
 The agent plans the shots, makes them, picks the voice and the music and exports an MP4. What you get is a normal project. If it is open in the app, you watch the changes arrive.
 
-Your agent asks before a video costs more than $2. The [Crimson skill](.opencode/skills/crimson-video/SKILL.md) teaches it every tool. No agent? The [command line](docs/command-line.md) turns a brief into an MP4 with three commands.
+Your agent asks before a video costs more than $2. The [Crimson skill](skills/crimson/SKILL.md) teaches it the guided `/crimson` flow and every tool. `crimson setup` writes it to `~/.agents/skills/crimson/SKILL.md`, links it into detected OpenCode, Claude Code, Codex, Cursor and other local harness skill folders, and updates the OpenCode `/crimson` command; T3 Code reads `~/.agents/skills` directly. Use `crimson setup --skill-dir PATH` for another harness. Keep the [MCP server](#ask-your-agent-for-a-video) or the `crimson` CLI available beside the skill so it can make the video. No agent? The [command line](docs/command-line.md) turns a brief into an MP4 with three commands.
 
 ## What it costs
 
@@ -137,11 +161,10 @@ Crimson is written in [Blood](https://blood-lang.org/). For [Windows and Linux](
 ./scripts/build-macos-app.sh            # bundles dist/Crimson.app with Bloodshot on Apple silicon
 ./scripts/build-macos-app.sh --preview  # separate Studio Preview app and workspace
 python3 tests/test_color.py             # HDR, alpha, playback and framing
-python3 tests/test_studio.py            # command line and web editor
+python3 tests/test_studio.py            # command line and local automation API
 python3 tests/test_story_length.py --with-mock  # timing and section continuity
 python3 tests/test_bloodshot.py          # GPU smoke test on Apple silicon
 python3 tests/test_films.py             # short films, with a stand-in for the paid models
-./tests/test_panels.sh                  # Mac editor sheets
 ```
 
 [Architecture](ARCHITECTURE.md) describes the project format, the native parts, the bridges and the API. To look inside finished projects, copy a folder from [examples](examples) into `~/Movies/Crimson/projects/`, or make a small one with editable layers: `python3 examples/motion-study/create.py "$HOME/Movies/Crimson"`.

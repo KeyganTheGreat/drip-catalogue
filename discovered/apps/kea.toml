@@ -1,0 +1,11 @@
+id = "kea"
+name = "kea"
+summary = "Terminal workbench for working alongside coding agents in shared rooms, written in Blood"
+repo = "https://github.com/kitfre/kea"
+commit = "5c54be23b841e6007650a16968271c978012cf9e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

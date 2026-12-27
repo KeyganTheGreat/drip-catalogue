@@ -1,0 +1,11 @@
+id = "bsynth"
+name = "bsynth"
+summary = "Deterministic chaos prover & minimal race-reproducer synthesizer, written in Blood"
+repo = "https://github.com/vilmerfrost/bsynth"
+commit = "5230f9305df72109a3d95cdedb506bf42afc8ab5"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bgifsicle"
+name = "bgifsicle"
+summary = "A from-scratch gifsicle rewrite in Blood"
+repo = "https://github.com/NandkishorJadoun/bgifsicle"
+commit = "41784269950cf17bf3fed4b8eac37ede55e11a94"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

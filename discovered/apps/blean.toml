@@ -1,0 +1,11 @@
+id = "blean"
+name = "blean"
+summary = "An experimental implementation of Lean 4 in Blood"
+repo = "https://github.com/querygraph/blean"
+commit = "de1f9eed060e1c4de5482b9c1c1fb59915f5ad7e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

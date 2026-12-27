@@ -11,7 +11,9 @@ Your screens and sound, in one place. For Windows.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Windows 11](https://img.shields.io/badge/Windows-11-0078D4)](#install)
 
-[Download](https://github.com/sinhong2011/ashlardisplay/releases/latest) · [Film (28 s)](docs/media/ashlardisplay.mp4) · [What's new](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Issues](https://github.com/sinhong2011/ashlardisplay/issues)
+[![Download for Windows (x64)](docs/media/download-windows.svg)](https://github.com/sinhong2011/ashlardisplay/releases/latest/download/ashlardisplay.exe)
+
+[ARM64 &amp; checksums](https://github.com/sinhong2011/ashlardisplay/releases/latest) · [Film (28 s)](docs/media/ashlardisplay.mp4) · [What's new](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Issues](https://github.com/sinhong2011/ashlardisplay/issues)
 
 **English** · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md)
 
@@ -19,7 +21,9 @@ Your screens and sound, in one place. For Windows.
 
 AshlarDisplay is free and open source under the [MIT license](LICENSE). It puts brightness, display settings, and the volume and output of every app in one small window, with the everyday controls in a tray panel. Plugins add an LG TV remote and RAM lighting. The source, releases and issue tracker live on [GitHub](https://github.com/sinhong2011/ashlardisplay).
 
-<p align="center"><a href="docs/media/ashlardisplay.mp4"><img src="docs/media/demo.gif" width="860" alt="Preview: dimming a screen to black, sending an app to headphones, an LG TV and RAM lights"></a></p>
+<p align="center"><a href="docs/media/ashlardisplay.mp4"><img src="docs/media/demo.gif" width="960" alt="Full tray panel, per-display controls, sound, scenes and RGB lighting"></a></p>
+
+<sub>The demo uses sample apps and scenes.</sub>
 
 ## Contents
 
@@ -37,10 +41,13 @@ AshlarDisplay is free and open source under the [MIT license](LICENSE). It puts 
 
 ![Displays page](docs/media/displays.png)
 
-- **Brightness down to black.** Above 30% the slider moves the monitor itself, or Windows' SDR brightness in HDR. Below that it keeps dimming, to black at 0%.
+- **Brightness.** The minimum is 1%. Turn on *Allow 0% brightness* in Settings to dim to black and enable the blackout button.
+- **HDR.** The main slider dims the desktop across its full range. *SDR brightness* adjusts Windows' SDR content separately when available. Its 0% is the lowest white level. For monitors that report a hardware brightness control, look under *Picture* for *Monitor (DDC/CI)*.
 - **Modes.** Resolution, refresh rate, scale, rotation, HDR, mirroring, and which screens are on. A risky change goes back by itself after 15 seconds unless you keep it.
 - **Arrangement.** Drag the displays into place.
 - **Picture.** Contrast, warmth, gamma and image contrast for each display.
+
+- **Brightness curve.** In Picture, choose how bright each monitor should look at the slider midpoint. A 50% input maps to 30–70% output. Reset returns to a straight line. The curve applies after sync ratios and stays with the monitor when scenes change.
 
 ### Sound
 
@@ -53,22 +60,58 @@ AshlarDisplay is free and open source under the [MIT license](LICENSE). It puts 
 
 ### Scenes
 
+![Scenes and sunrise settings](docs/media/scenes.png)
+
 Set everything the way you like it and keep it under a name, such as *Work* or *Movie*. One click on the Scenes page or in the tray brings it all back.
 
-- **What it remembers.** Which screens are on, brightness, contrast, HDR and picture; the sound output, its volume and mute; and what the plugins offer, such as TV power and light colours.
+- **What it remembers.** Which screens are on, brightness, SDR brightness in HDR, contrast and picture settings, plus the sound output, volume, mute and plugin settings such as TV power and light colours.
 - **What it leaves alone.** Resolution, arrangement and the volume of single apps. You can also leave out displays, sound or plugins for each scene.
+
+Enter a filename such as `vlc.exe` in the scene editor and save. After half a second in the foreground the app triggers its scene once. Each scene takes one unique filename. Clear the field and save to remove the rule. Other apps leave the current settings in place. Only the executable name is matched, locally.
 
 ### Tray panel
 
 ![Tray panel](docs/media/tray.png)
 
 Click the tray icon for scenes, brightness, HDR, sound, each app's volume and output, the TV and the lights. Double-click it for the full window.
+Scroll over either brightness slider in the panel to adjust it by one percentage point per notch.
+
+![Four tray wheel targeting modes](docs/media/wheel.png)
 
 Shortcuts can be turned on in Settings: `Ctrl`+`Alt`+`Page Up` or `Page Down` changes brightness, and `Ctrl`+`Alt`+`M` mutes sound.
 
+In Settings, choose the primary display, a specific display, all displays, or one tray icon per active display. Hover to see the name and scroll one percentage point per notch. All displays shows the rounded average and adjusts each display relative to its own brightness. Tray targeting is independent of brightness sync. An unavailable target pauses wheel control until it reconnects. Windows may put additional icons under the hidden icons arrow. Drag them onto the taskbar to keep them visible.
+
+The same modes are available with `ashlardisplay.exe tray-mode primary`, `tray-mode ID` (use a display ID from `list`), `tray-mode all` and `tray-mode each`.
+
+### Command line
+
+Start the same executable once. Replace the filename below with your copy's name. `--tray` loads the full window only when requested. Add `--portable` at startup to keep settings.ini next to the executable in a writable folder.
+
+```powershell
+Start-Process .\AshlarDisplay.exe -ArgumentList "--tray" -WindowStyle Hidden
+```
+
+```powershell
+.\AshlarDisplay.exe list | Out-Host
+.\AshlarDisplay.exe brightness +5 primary
+.\AshlarDisplay.exe brightness 60 all
+.\AshlarDisplay.exe sdr 45 primary
+.\AshlarDisplay.exe scenes | Out-Host
+.\AshlarDisplay.exe scene "Movie"
+```
+
+Use `--help` for all commands. After startup, address `primary` (default), `all`, or a numeric ID from `list`. Explicit targets ignore sync. Percentages accept absolute or signed relative values. `volume` adjusts monitor speakers. `curve` takes 0–100 with 50 for linear. `input` takes a supported decimal code on one monitor. Use `scene '#2'` for a scene by ID. `show` and `hide` control the window. Exit codes are 0 for accepted, 2 for invalid arguments, 3 for no running instance or reply, and 4 for a missing, ambiguous or unsupported target. Hardware changes are asynchronous.
+
+The same executable runs the main window in a separate process. Hiding the window ends that process, releasing the renderer and Shell image providers. The tray keeps the hardware and audio sessions alive. The measurement adds the working sets of both processes while open, including shared pages in each, and checks that only the tray remains after hiding. No working-set trimming is requested.
+
+Run `./tools/measure.ps1 -Exe .\AshlarDisplay.exe -Runs 3 -Seconds 5 -CheckWindow -Cycles 5 -AfterSeconds 65 -MaxAfterHideMiB 30` in PowerShell 7 to measure an isolated copy without plugins. Startup ends when the tray thread answers a message. After the idle sample, the script opens and hides the window five times. It verifies that each window is visible, then released, and that the tray stays responsive. It reports working set and private bytes three seconds after each hide, then samples for 65 more seconds. The optional 30 MiB limit applies to the sampled working set after hiding.
+
+Use `-MinReleasedPrivateMiB 50` to require a drop of at least 50 MiB in private commit on **every** hide and `-MaxFinalPrivateMiB 30` to check the final idle sample. These checks are independent of working-set trimming. `WindowSamples` includes private commit, working set and GDI and USER object counts before and after each hide.
+
 ### Plugins
 
-![LG TV and RAM lights plugins](docs/media/plugins.png)
+![RAM lighting effects in OpenRGB](docs/media/effects.png)
 
 | Plugin | Gives you | Needs |
 |---|---|---|
@@ -107,7 +150,7 @@ scoop install ashlardisplay
 3. The program is not code-signed, so Windows SmartScreen may warn the first time. To check the download, compare its hash with `SHA256SUMS.txt` from the same release:
 
    ```powershell
-   Get-FileHash .\AshlarDisplay-*-win-*.exe
+   Get-FileHash .\ashlardisplay*.exe -Algorithm SHA256
    ```
 
 Scoop keeps installed plugins when it updates the app. After a winget upgrade, install a missing plugin again from Settings.
@@ -123,7 +166,7 @@ The app has no account and no telemetry. It contacts GitHub only when you check 
 ## Things to know
 
 - Some monitors answer a locked control with their previous reply, so `display.c` cross-checks every DDC/CI reading before showing or writing it.
-- Below 30% brightness, a click-through black window does the dimming. It cannot cover exclusive full-screen games or the mouse pointer.
+- With HDR off, the main slider uses monitor brightness above 30% and a click-through overlay below it. In HDR or without DDC/CI, the overlay covers the full range. It cannot cover exclusive full-screen games or the mouse pointer.
 - A change to resolution, refresh rate, rotation, main display, mirroring or which screens are on goes back after 15 seconds unless you keep it. Quitting also goes back.
 - A scene that turns a screen on or off asks the same question. It turns on the screens it needs before it turns others off, and waits up to 45 seconds for a TV that has to wake up.
 - Warmth, gamma and image contrast use the graphics card's gamma ramp. The original is restored on exit.
@@ -175,9 +218,12 @@ The default clone is `develop`. Released versions are on `main` and in [Releases
 | `plugins/ram/` | The RAM lights plugin: RAM lighting through a local OpenRGB server |
 | `native/panel.c` | The panel that opens from the tray icon, and the icons |
 | `native/tray.c` | Tray icon, shortcuts, power events, Start with Windows, the window's Mica material |
+| `native/window.c` | Window process lifetime and communication with the resident tray |
 | `packaging/scoop/`, `packaging/winget/` | The Scoop and winget manifests for the current release |
 
-Each native module has a worker thread and a locked snapshot. The UI reads the snapshot twice a second and never waits on hardware.
+Each native module has a worker thread and a locked snapshot. The idle window checks for changes every half second and wakes on input. Audio meters run only while the Sound page or tray panel is visible. The window uses WARP software rendering by default. Set `software_rendering=0` under `[app]` to prefer hardware acceleration on the next open.
+
+Run `./tools/measure-idle.ps1` against the running app to compare idle CPU, summed GPU engine counters, working set and private commit with the window open and hidden. This includes enabled plugins and leaves the app in the tray.
 
 ### Write a plugin
 

@@ -1,0 +1,11 @@
+id = "blood-edit"
+name = "blood-edit"
+summary = "Terminal text editor in Blood for code, logs and very big files, on Windows and Linux"
+repo = "https://github.com/msalexms/blood-edit"
+commit = "3865a46236008c37f5523f37ba893da0389fe4db"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

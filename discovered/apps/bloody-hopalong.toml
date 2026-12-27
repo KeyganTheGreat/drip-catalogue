@@ -1,0 +1,11 @@
+id = "bloody-hopalong"
+name = "bloody-hopalong"
+summary = "Real-time Barry Martin Hopalong orbit visualizer written in Blood (parallel CPU and Metal GPU particle renderers)"
+repo = "https://github.com/Aditeya/bloody-hopalong"
+commit = "fcfc89ac8b98b1704d7c5f469e85e3148df0ca8a"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

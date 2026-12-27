@@ -1,0 +1,11 @@
+id = "pi-blood"
+name = "pi-blood"
+summary = "pi, a coding agent for the terminal, ported to Blood. Alpha."
+repo = "https://github.com/arhen/pi-blood"
+commit = "4ba0370501d43be93200d7228fe3404ccf73fa81"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

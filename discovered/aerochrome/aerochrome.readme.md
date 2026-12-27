@@ -15,6 +15,14 @@ full-resolution results. Batch conversion is supported. Photos never leave
 the device and are never uploaded to any server: conversion runs in a Web
 Worker. No account, backend or toolchain is needed.
 
+Try **Classic**, **Scarlet**, **Magenta** or **Soft** on the sample or your own
+photos. Move **Red to magenta** left for red foliage and right for magenta.
+**Color pop** sets how vivid the print is.
+**Foliage glow** changes the infrared response. **Film strength** blends with
+the original. Open **Thresholds & sky** to include more yellow leaves, exclude
+muted colors or darken blue skies. Click a value to reset just that control.
+**Reset** restores Classic. Settings apply to every photo in a batch.
+
 Source and deployment instructions: [`web/`](web/README.md).
 
 ## Install
@@ -59,12 +67,21 @@ contains the engine, so no other install is needed. See
 
 ```sh
 aerochrome photo.jpg              # writes photo-aero.jpg
+aerochrome --hue -78 --glow 12 --sky 15 photo.jpg  # Scarlet
+aerochrome --hue 72 --glow 20 --threshold 40 --sky 30 photo.jpg  # Magenta
 aerochrome -o infrared trip/*.JPG # writes to infrared/
 aerochrome -q 90 -f photo.jpg     # choose quality and replace derived file
 ```
 
 | Option | |
 |---|---|
+| `--hue N` | red (−100) to magenta (100), default 0 |
+| `--pop N` | color and local contrast, 0 to 100, default 60 |
+| `--glow N` | foliage brightness, −100 to 100, default 0 |
+| `--strength N` | film strength, 0 to 100%, default 100 |
+| `--threshold N` | start of the green hue range, 20 to 100°, default 42 |
+| `--saturation N` | minimum foliage saturation, 0 to 65%, default 6 |
+| `--sky N` | blue sky depth, −100 to 100, default 0 |
 | `-o DIR` | write the new photos to `DIR` |
 | `-q QUALITY` | JPEG quality, 1 to 100 (default 95) |
 | `-f` | replace derived files that already exist |
@@ -78,18 +95,23 @@ Aerochrome records **near infrared, visible red and visible green**, printed
 as **red, green and blue** behind a yellow Wratten 12 filter. The transform
 simulates those layers rather than merely rotating green hues:
 
-- Vegetation's infrared reflectance produces scarlet, pink and magenta
-  foliage, with hue-dependent variation and a highlight shoulder that retains
-  leaf texture. Blue-green conifers stay dark crimson.
-- Clear sky keeps a deep blue response; bright neutral fabric and teeth stay
-  neutral instead of inheriting the cloud-shadow tint.
-- A spatial skin model distinguishes faces from red clothing. Nearby skin
-  supplies context for magenta lips and olive or shaded skin; pale red and
-  magenta-lit faces are detected directly. A gentler portrait tone curve opens
-  deep-skin shadows while protecting fair highlights. Facial texture, eyes and
-  hair are not smoothed.
-- A shadow-lift curve recovers forest interiors, fog and backlit scenes,
-  followed by gentle slide-film contrast. True black stays black.
+- Infrared is extrapolated from each surface's spectral slope between blue and
+  red. Haze, water and sky fall away into deep blue; warm surfaces never record
+  less infrared than red, so sunsets, bark and shadows cannot turn green.
+- Vegetation adds the strong leaf reflectance of real infrared. Deep green
+  leaves print magenta, yellow-green leaves scarlet, autumn leaves salmon and
+  gold. An exposure shoulder keeps leaf texture instead of clipping.
+- Materials are classified by color ratio, so a surface and its shadow get the
+  same treatment. An edge-aware filter removes compression blocks and noise
+  from that classification without blurring the photo or leaving halos.
+- Haze, sky and painted walls can share a leaf's hue. Local texture tells them
+  apart, and green neighbors identify leaves browned by golden light.
+- The print stage works in OKLab, a perceptual color space. **Color pop** raises
+  chroma and edge-aware local contrast without shifting hue, and colors beyond
+  the display lose chroma instead of clipping.
+- Skin, wood, sand and fur keep natural color. Nearby skin supplies context for
+  lips. Every material shares one tone curve, so no patch stands out. Neutral
+  grays stay neutral.
 
 A normal photograph contains no infrared measurement, so NIR is estimated
 from visible color. Green paint and green water can change like leaves, and

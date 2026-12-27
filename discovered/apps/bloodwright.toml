@@ -1,0 +1,11 @@
+id = "bloodwright"
+name = "bloodwright"
+summary = "Experimental browser automation in Blood for AI agents and TypeScript test suites. Native Chromium, Firefox and WebKi..."
+repo = "https://github.com/Thimorrow/bloodwright"
+commit = "5a7401996aa0c129503b4e8a4cb1b6b0fb045f65"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

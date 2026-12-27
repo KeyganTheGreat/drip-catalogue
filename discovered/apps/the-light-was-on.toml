@@ -1,0 +1,11 @@
+id = "the-light-was-on"
+name = "the-light-was-on"
+summary = "A moth puzzle game written in Blood"
+repo = "https://github.com/natevick/the-light-was-on"
+commit = "0866dae514c81c69e44e181210a87c9e98876f50"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

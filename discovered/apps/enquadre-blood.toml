@@ -1,0 +1,11 @@
+id = "enquadre-blood"
+name = "enquadre-blood"
+summary = "Fast Wayland/Hyprland screenshot and annotation tool written in Blood (inspired by Microck/enquadre)"
+repo = "https://github.com/Volkax21/enquadre-blood"
+commit = "5080fc2eeee3f376ae1aacc749b42466ba20f982"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

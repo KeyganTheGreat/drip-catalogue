@@ -1,0 +1,11 @@
+id = "bcpd"
+name = "bcpd"
+summary = "No description on GitHub yet"
+repo = "https://github.com/YukioTheSage/bcpd"
+commit = "e23f8f80552f02b30a5dc6a5589c54028b9e8bb1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

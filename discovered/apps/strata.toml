@@ -1,0 +1,11 @@
+id = "strata"
+name = "strata"
+summary = "Indexed, multithreaded git log -S, written in Blood"
+repo = "https://github.com/natevick/strata"
+commit = "fa6ef51ca3301c049bf055571c59b23c8a5b4c90"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "witness"
+name = "witness"
+summary = "Chatterbox text to speech as one standalone program, written in Blood. No Python, no PyTorch."
+repo = "https://github.com/chris9154/witness"
+commit = "553a00a9a4660e5d14935f21eb5363264f68306c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

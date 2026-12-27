@@ -1,0 +1,11 @@
+id = "blood-supercluster"
+name = "blood-supercluster"
+summary = "Supercluster rewritten in Blood: the same map clusters, with much faster loading"
+repo = "https://github.com/y0u-0/blood-supercluster"
+commit = "7d6986b2fc484ad39fe88b9a96b591898282a674"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

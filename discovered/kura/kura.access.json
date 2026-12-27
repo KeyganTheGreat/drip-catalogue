@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["pulse-simple","pulse","xkbcommon","pangocairo-1.0","pango-1.0","cairo","gobject-2.0","glib-2.0","sqlite3","gdiplus","winmm","hid","setupapi","urlmon","dxva2"],"runs":[],"packages":[],"window":false}

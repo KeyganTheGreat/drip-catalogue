@@ -1,0 +1,11 @@
+id = "bcomp"
+name = "bcomp"
+summary = "Dynamic context-window compiler for AI coding agents, written in Blood"
+repo = "https://github.com/vilmerfrost/bcomp"
+commit = "8e9c6bd00b6ed5d0da89a2d12bd7360ac65d8ea0"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

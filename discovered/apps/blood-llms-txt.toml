@@ -1,0 +1,11 @@
+id = "blood-llms-txt"
+name = "blood-llms-txt"
+summary = "Open-source Blood primitive"
+repo = "https://github.com/coreyhaines31/blood-llms-txt"
+commit = "17e3788b84cbd9f97466971f216635dd062c176a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

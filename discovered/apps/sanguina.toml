@@ -1,0 +1,11 @@
+id = "sanguina"
+name = "sanguina"
+summary = "A PDF reader written in Blood, with its own rendering engine."
+repo = "https://github.com/rafadc/sanguina"
+commit = "172e8f5aee6c6cb269c0e635eb8510cfecc7a433"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

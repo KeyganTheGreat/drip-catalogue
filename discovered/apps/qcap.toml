@@ -1,0 +1,11 @@
+id = "qcap"
+name = "qcap"
+summary = "q: run a command, keep exit code, print capped header + first error block + tail"
+repo = "https://github.com/alia0209/qcap"
+commit = "f0a28244f9f145b6a58dc6e13f9496d1a5a2b615"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

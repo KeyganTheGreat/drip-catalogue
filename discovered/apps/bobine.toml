@@ -1,0 +1,11 @@
+id = "bobine"
+name = "bobine"
+summary = "A free, open-source media player written in Blood."
+repo = "https://github.com/nuggocto/bobine"
+commit = "9c738ba276d36c54c3e7c61cd1f5e5d0e3533656"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["audio-video"]
+listed_by = "community"

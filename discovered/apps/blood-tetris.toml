@@ -1,0 +1,11 @@
+id = "blood-tetris"
+name = "blood-tetris"
+summary = "Tetris for macOS in Blood: Metal rendering, HDR effects and fully synthesized sound"
+repo = "https://github.com/varyform/blood-tetris"
+commit = "d2b03b90e0badfb1c88eec1f623241f190840e3e"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

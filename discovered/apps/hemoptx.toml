@@ -1,0 +1,11 @@
+id = "hemoptx"
+name = "hemoptx"
+summary = "Blood in, PTX out. Blood-powered LLM inference engine for RTX 3060 (sm_86)."
+repo = "https://github.com/timsonner/hemoptx"
+commit = "169ae9cd58992aeb2f73e4ef180cada4f100b9ae"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

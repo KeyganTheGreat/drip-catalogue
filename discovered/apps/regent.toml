@@ -1,0 +1,11 @@
+id = "regent"
+name = "regent"
+summary = "Harness-agnostic agent orchestrator: headless threads with handoff to native Claude Code / pi TUIs in Rex"
+repo = "https://github.com/bswan0002/regent"
+commit = "c017de37483c40a862ad368d8e3df472206a5ee1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

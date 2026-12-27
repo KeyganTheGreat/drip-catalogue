@@ -1,0 +1,11 @@
+id = "bodydouble"
+name = "bodydouble"
+summary = "One 1 MB program that stands in for Redis, S3, a mail server and a webhook catcher while you build and test. Written ..."
+repo = "https://github.com/DhanushNehru/bodydouble"
+commit = "9df124244b2e7251eb8082e043695dcebf8a396a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

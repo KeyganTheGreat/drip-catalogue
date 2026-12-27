@@ -1,0 +1,11 @@
+id = "goamaan-vein"
+name = "Vein"
+summary = "A fast, native Finder replacement for macOS, written in Blood. Find duplicates by content, save searches and work in ..."
+repo = "https://github.com/goamaan/Vein"
+commit = "4f27032187e8eafbfb9f457bf7d5f42430694f3d"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

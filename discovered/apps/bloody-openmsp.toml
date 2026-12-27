@@ -1,0 +1,11 @@
+id = "bloody-openmsp"
+name = "Bloody-OpenMSP"
+summary = "No description on GitHub yet"
+repo = "https://github.com/martinthommesen/Bloody-OpenMSP"
+commit = "d4f27932ec02a7dffd6612d276bd52b4a92964e4"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

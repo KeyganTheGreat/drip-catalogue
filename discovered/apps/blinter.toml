@@ -1,0 +1,11 @@
+id = "blinter"
+name = "blinter"
+summary = "A tiny Rust linter written in Blood. Nine checks, zero dependencies, no Cargo required."
+repo = "https://github.com/alexnicita/blinter"
+commit = "9fd79373976e2e3448b5a25a2e9ec15f4eb8e31f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

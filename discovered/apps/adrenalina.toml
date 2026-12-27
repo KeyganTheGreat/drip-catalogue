@@ -7,5 +7,5 @@ entry = ""
 kind = "terminal"
 platforms = ["windows-x64"]
 licence = "MIT"
-categories = ["graphics"]
+categories = ["ai"]
 listed_by = "community"

@@ -1,0 +1,11 @@
+id = "kiri-asr-blood"
+name = "kiri-asr-blood"
+summary = "Native offline Khmer & English speech recognition engine written in Blood + ONNX Runtime C API"
+repo = "https://github.com/sopenlaz0/kiri-asr-blood"
+commit = "b8d9b89a5865d8c1c819b5f3db3a65304534d86a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

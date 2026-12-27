@@ -1,0 +1,11 @@
+id = "reframe360"
+name = "reframe360"
+summary = "Lets an AI agent edit Insta360 360° video without Insta360 Studio. MCP server and command line."
+repo = "https://github.com/joshp123/reframe360"
+commit = "32687675788153bced370d5e0d9ef3c710ae7c4a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

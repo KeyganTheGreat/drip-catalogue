@@ -33,6 +33,22 @@ That is all. To keep one version for everybody, add it to the project: `npm inst
 
 It read `cart.ts`, changed `>=` to `>`, and every test still passed. So no test orders exactly enough for free shipping. Try it yourself in [`example/`](example).
 
+## How fast is it?
+
+Seconds for a first run of Rstest's own benchmark, on GitHub's Macs. Shorter is faster:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="benchmarks/speed-dark.svg">
+  <img alt="Seconds for a first run of six projects, for bloodwork, Rstest, Vitest and Jest. benchmarks/README.md has the same numbers in a table." src="benchmarks/speed-light.svg">
+</picture>
+
+- **Tests:** fastest in five of the six projects. Rstest wins the sixth, big index files, by 0.03 seconds.
+- **A real library:** the 5,151 tests of es-toolkit take 7 seconds. Rstest takes 28 and Vitest 41, with test files kept apart.
+- **Planted bugs:** about 3,300 in 1.5 minutes. Stryker takes 11, and agrees on every bug both tried.
+- **Random input:** 96 tests with 100,000 random values each take 3 seconds. Rstest takes 5 and Vitest 6.
+
+[All numbers, what to doubt, and how to run it yourself](benchmarks/README.md).
+
 ## More commands
 
 ```sh
@@ -96,7 +112,7 @@ No such config, or want something else here? Use `bloodwork.json`. What it says 
 | `setup` | Files to load before each test file. |
 | `mutate` | Where to plant bugs: files, folders, or `file.ts#name`. Default: all your tests import. |
 | `runtime` | What runs your tests: `"node"`, `"bun"` or `"deno"`. Default: `"node"`. |
-| `workers` | How many processes to use. Default: fits your machine, 8 at most. |
+| `workers` | How many processes to use. Default: one for each processor, 8 at most. |
 | `network` | Hosts the tests may reach. This machine is always allowed; `"*"` allows all. Other hosts are blocked. |
 | `replace` | Packages to swap for your own file: `{ "stripe": "test/stripe.ts" }`. |
 | `keepLoaded` | Slow files to load once per process instead of once per test file. |
@@ -112,7 +128,7 @@ From any language, run `bloodwork --json` or `bloodwork mutate --json` and read 
 From Blood, add the package and call it. [`src/api.blood`](src/api.blood) is the whole API:
 
 ```sh
-blood pkg add github:cesarh1094/bloodwork@v0.5.1 --caps Fs,Process,Clock,Stdio,Scheduler
+blood pkg add github:cesarh1094/bloodwork@v0.6.0 --caps Fs,Process,Clock,Stdio,Scheduler
 ```
 
 `--caps` lets it read files and start Node. Blood packages may do neither unless you say so.
@@ -130,7 +146,7 @@ for m in report.mutants { if m.verdict is .Missed { std.sys.Stdio.eprintln("${m.
 | `bloodwork.mutate(options)` | `MutationReport`: every bug and its verdict |
 | `bloodwork.javascript(source)` | TypeScript turned into CommonJS, line for line |
 | `bloodwork.plant.in_file(..)` | One source with all its bugs planted |
-| `bloodwork.shape.cases(..)` | Random values of a shape, and `smaller` to shrink a failing one |
+| `bloodwork.shape.cases(..)` | Random values of a shape as bytes, and `smaller` to shrink a failing one |
 
 ## How it works
 
@@ -144,6 +160,12 @@ for m in report.mutants { if m.verdict is .Missed { std.sys.Stdio.eprintln("${m.
 Tests are JavaScript, so something has to run them: a small helper (`helper/*.cjs`) does that inside Node, Bun or Deno. It is built into the program.
 
 Every process may use 1.5 GB of memory at first. A test file that needs more gets it: it runs again without that limit.
+
+### Big index files
+
+An `index.ts` often passes on names from hundreds of files. With `"sideEffects": false` in your `package.json`, a test that imports one name from it translates and loads one file, not all of them. That line says no file does something just by loading, and bundlers follow the same rule. Without it, everything loads.
+
+`export *` and `import * as all` still load everything.
 
 ### What it remembers
 
@@ -191,7 +213,7 @@ node same-as-fresh.cjs                  # a remembered answer is the one it woul
 
 GitHub runs all of this on every push, on macOS and Linux.
 
-To release, change the version in `package.blood`, `src/main.blood`, `npm/package.json` and above, and push a tag like `v0.5.1`. GitHub builds and tries the package, and uploads it to npm. Nobody can install it until a maintainer approves it there. Approve only a release you started.
+To release, change the version in `package.blood`, `src/main.blood`, `npm/package.json` and above, and push a tag like `v0.6.0`. GitHub builds and tries the package, and uploads it to npm. Nobody can install it until a maintainer approves it there. Approve only a release you started.
 
 ## Credit
 

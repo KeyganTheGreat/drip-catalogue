@@ -1,0 +1,11 @@
+id = "btest"
+name = "btest"
+summary = "Zero-subprocess, Blood-native test & verification engine for Python and Blood test suites"
+repo = "https://github.com/vilmerfrost/btest"
+commit = "ff3b7200d75047e7d6008cd1367a1dbc2756ffea"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "blood-forms"
+name = "blood-forms"
+summary = "Open-source marketing primitive written in Blood"
+repo = "https://github.com/coreyhaines31/blood-forms"
+commit = "5241cf1bfaaa7b0f1c3617e0f2adad3b12331ad8"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

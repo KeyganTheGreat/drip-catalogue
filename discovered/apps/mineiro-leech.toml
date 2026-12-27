@@ -1,0 +1,11 @@
+id = "mineiro-leech"
+name = "leech"
+summary = "Finds rebuildable build folders and package caches, shows their size and age, and prints the commands to delete them...."
+repo = "https://github.com/mineiro/leech"
+commit = "7083d22226a0a88b5f01c030e8e363f5aa2dc0ce"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

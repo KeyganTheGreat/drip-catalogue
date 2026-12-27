@@ -1,0 +1,11 @@
+id = "wick"
+name = "wick"
+summary = "Wick: a hack-and-slash roguelike metroidvania for the Game Boy Color, written in Blood"
+repo = "https://github.com/tridha643/wick"
+commit = "364762a495340f199ba82ff0263668f449ecb53a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

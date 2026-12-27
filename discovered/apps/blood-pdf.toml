@@ -1,0 +1,11 @@
+id = "blood-pdf"
+name = "blood-pdf"
+summary = "HTML and CSS to PDF without a browser, in one WebAssembly file of a third of a megabyte, written in Blood. For Cloudf..."
+repo = "https://github.com/luisfelipeluis49/blood-pdf"
+commit = "0045b4415e4fe9752ac2b20e8595c709f93cd54b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

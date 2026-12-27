@@ -1,0 +1,11 @@
+id = "blood-og-image"
+name = "blood-og-image"
+summary = "Open-source marketing primitive in Blood"
+repo = "https://github.com/coreyhaines31/blood-og-image"
+commit = "5216603067a17564d7bc1e424ecbc1c76749de56"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

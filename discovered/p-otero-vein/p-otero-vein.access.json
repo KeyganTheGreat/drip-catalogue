@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["libvcruntime","winsqlite3","dwmapi","imm32","version","propsys","runtimeobject","winhttp","shcore","uiautomationcore","oleaut32"],"runs":[],"packages":["image"],"window":false}

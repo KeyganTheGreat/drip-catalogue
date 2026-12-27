@@ -1,0 +1,11 @@
+id = "skybleed"
+name = "skybleed"
+summary = "Pure-Blood CLI & MCP desktop reflex runner over argos/niri, Liquid AI d1.3, and embedded PsychoScript"
+repo = "https://github.com/ribelo/skybleed"
+commit = "72a1a91e83fb619b40c542b14ee7c72b2dbbf798"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

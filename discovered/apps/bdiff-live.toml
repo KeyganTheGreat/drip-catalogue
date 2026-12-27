@@ -1,0 +1,11 @@
+id = "bdiff-live"
+name = "bdiff-live"
+summary = "Real-time multi-worktree semantic collision & merge-conflict radar, written in Blood"
+repo = "https://github.com/vilmerfrost/bdiff-live"
+commit = "cc068c9198b5b84fe996dc6faf27ae6d39faaee7"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

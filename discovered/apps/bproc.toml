@@ -1,0 +1,11 @@
+id = "bproc"
+name = "bproc"
+summary = "ps, ss, lsof, kill, mount and more, but faster"
+repo = "https://github.com/maria-rcks/bproc"
+commit = "bd05535f94bc56be95c2fb87a842a8d118b7e0fd"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

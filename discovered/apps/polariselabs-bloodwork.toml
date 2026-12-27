@@ -1,0 +1,11 @@
+id = "polariselabs-bloodwork"
+name = "bloodwork"
+summary = "Git worktrees for coding agents, with node_modules ready to use. Private copy-on-write package copies on macOS, for C..."
+repo = "https://github.com/PolariseLabs/bloodwork"
+commit = "ee7177f5f7078bc18b90a83ba885ea4e1d3b7dd3"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

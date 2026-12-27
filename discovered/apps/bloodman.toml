@@ -1,0 +1,11 @@
+id = "bloodman"
+name = "Bloodman"
+summary = "Clean-room Postman-compatible API client (Native Desktop GUI + CLI) written in Blood — HTTP/HTTPS, SSE, WebSocket, ..."
+repo = "https://github.com/javadroid/Bloodman"
+commit = "3d4eed8b5a3c81c0e945ec738b54aa48a814dede"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

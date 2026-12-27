@@ -1,0 +1,11 @@
+id = "blood-seo-crawler"
+name = "blood-seo-crawler"
+summary = "Open-source marketing primitive written in Blood"
+repo = "https://github.com/coreyhaines31/blood-seo-crawler"
+commit = "99ce6c7cdfb2634f2230e75be7029c884edf90b2"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

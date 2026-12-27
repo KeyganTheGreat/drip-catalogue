@@ -1,11 +1,11 @@
 id = "bloodline"
 name = "bloodline"
-summary = "Fast docs sites from plain Markdown, written in Blood"
-repo = "https://github.com/G9Pedro/bloodline"
-commit = "2bd6c06cbb8e4a8ea6b34a0f246ac64a88314b7a"
+summary = "Sharp Linux AI coding workbench built in Blood — multi-provider agents, live quota telemetry, Swarm squads, Prompt ..."
+repo = "https://github.com/xyzleonn/bloodline"
+commit = "f4f8c94d9575f76975d02addc4cb71edff5c5a10"
 entry = ""
 kind = "terminal"
-platforms = ["windows-x64"]
+platforms = ["linux-x64"]
 licence = "MIT"
-categories = ["text"]
+categories = ["ai"]
 listed_by = "community"

@@ -1,0 +1,11 @@
+id = "ectoplasm"
+name = "ectoplasm"
+summary = "A Game Boy Advance emulator for macOS written in Blood"
+repo = "https://github.com/jklafka/ectoplasm"
+commit = "ec682b1a73c08e5e0221da09f02e64688376c8c3"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

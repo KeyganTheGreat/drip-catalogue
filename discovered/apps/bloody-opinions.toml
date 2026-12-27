@@ -1,0 +1,11 @@
+id = "bloody-opinions"
+name = "bloody-opinions"
+summary = "What your agents asked, and what you answered: an app for Mac, Windows and Linux that keeps every decision in one tre..."
+repo = "https://github.com/RaulSimpetru/bloody-opinions"
+commit = "cfd853afdf77a2080ed9300f41999e79e4f8cea2"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

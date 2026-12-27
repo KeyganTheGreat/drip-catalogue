@@ -1,0 +1,11 @@
+id = "bh"
+name = "bh"
+summary = "gh, but it starts instantly"
+repo = "https://github.com/maria-rcks/bh"
+commit = "14538aa9a98a588625a345ed3137b8c39662ae32"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

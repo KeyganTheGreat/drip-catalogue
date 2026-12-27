@@ -1,0 +1,11 @@
+id = "bloody3d"
+name = "bloody3d"
+summary = "A 3D workshop for AI agents: a short script goes in; a solid model, its measurements and a studio picture come out. W..."
+repo = "https://github.com/sylvanismm/bloody3d"
+commit = "a21498c6afcd88c57b3a94d64597ecc9f84548aa"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

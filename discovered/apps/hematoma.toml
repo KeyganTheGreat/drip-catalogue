@@ -1,0 +1,11 @@
+id = "hematoma"
+name = "hematoma"
+summary = "Finds memory leaks in Android heap dumps. Written in Blood."
+repo = "https://github.com/AhmetSIRIM/hematoma"
+commit = "11d7fe8f3b5c00890a8afb7a10af34461b65e951"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

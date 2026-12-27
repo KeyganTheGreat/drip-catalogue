@@ -1,0 +1,11 @@
+id = "spoor"
+name = "spoor"
+summary = "Indexed code search for AI agents, written in Blood: mmap trigram index, global daemon, token-budgeted output, MCP se..."
+repo = "https://github.com/Zozi96/spoor"
+commit = "c4ea1d03f941bd572219f9f8adcc724906d453f2"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

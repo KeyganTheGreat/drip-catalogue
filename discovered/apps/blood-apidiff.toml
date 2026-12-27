@@ -7,5 +7,5 @@ entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["text"]
+categories = ["utilities"]
 listed_by = "community"

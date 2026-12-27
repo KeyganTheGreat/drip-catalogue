@@ -1,0 +1,11 @@
+id = "bloodgraph"
+name = "bloodgraph"
+summary = "⚡ BloodGraph: CLI network-science engine in Blood — 40+ algorithms, 404 KB binary, zero deps. 5–50× faster tha..."
+repo = "https://github.com/hridaydutta123/bloodgraph"
+commit = "2e36a9a25818b697d07123660aa6833fe3f802f0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

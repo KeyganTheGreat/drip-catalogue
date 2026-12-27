@@ -1,0 +1,11 @@
+id = "blood-cloc"
+name = "blood-cloc"
+summary = "Count Lines of Code in Blood"
+repo = "https://github.com/caspiano/blood-cloc"
+commit = "e00abb429c5e3e717270d9cb806cdc6eb2c5e706"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

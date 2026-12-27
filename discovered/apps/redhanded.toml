@@ -1,0 +1,11 @@
+id = "redhanded"
+name = "Redhanded"
+summary = "A tiny screenshot tool for Windows, written in Blood and C++. Freeze, select, draw, copy."
+repo = "https://github.com/SergioJuniorCE/Redhanded"
+commit = "46753a03ab3db984a03e2fa45cbcc98f0052a207"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

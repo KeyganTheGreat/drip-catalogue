@@ -1,0 +1,11 @@
+id = "tablood"
+name = "tablood"
+summary = "A small, fast window switcher for macOS, written in Blood"
+repo = "https://github.com/affantaufiqur/tablood"
+commit = "a0b154c3a57067e3e475f2245b49b13259120d8f"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

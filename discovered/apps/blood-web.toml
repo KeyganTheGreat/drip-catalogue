@@ -1,0 +1,11 @@
+id = "blood-web"
+name = "blood-web"
+summary = "An open-source web server for documentation sites, written in Blood. Serve HTML to readers and Markdown to AI agents ..."
+repo = "https://github.com/slashml/blood-web"
+commit = "893b14a6515787f79e5cac3dc7c4fe3fadf0995c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

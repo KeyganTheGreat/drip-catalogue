@@ -1,0 +1,11 @@
+id = "rex"
+name = "REX"
+summary = "Fast, headless ELF reverse-engineering engine for AI agents."
+repo = "https://github.com/PinkGremlin/REX"
+commit = "c5630cb31c2b9adbcd614d1c30282d7cd1e8135b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

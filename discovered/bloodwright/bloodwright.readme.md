@@ -1,0 +1,152 @@
+# Playwright in Blood
+
+> [!IMPORTANT]
+> **Alpha** · Bloodwright is still under development. It is neither a finished product nor a complete port of Playwright.
+
+An experimental browser driver and test runner written in [Blood](https://github.com/anomalyco/blood) for AI agents and TypeScript test suites. Use one browser across many actions, keep state in isolated contexts, and run tests on Chromium, Firefox, and WebKit.
+
+[![CI](https://github.com/Thimorrow/bloodwright/actions/workflows/ci.yml/badge.svg)](https://github.com/Thimorrow/bloodwright/actions/workflows/ci.yml)
+
+[Deutsch](README.de.md) · [Compatibility](PORT.md) · [Benchmarks](bench/README.md) · [License](LICENSE)
+
+This independent project targets [Playwright 1.66.1](https://github.com/microsoft/playwright/tree/4222ebe7f99e30789ee65f29b14ac9f29f7ff9bd). Compatibility is partial. Microsoft does not maintain this project.
+
+See the [Apache-2.0 license](LICENSE), [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY.md).
+
+## Quick start
+
+[Website](https://bloodwright.thimofej.de) · [npm](https://www.npmjs.com/package/bloodwright)
+
+Use Node 25.9.0 or later on macOS or glibc Linux (arm64 or x64). Windows requires a Linux environment such as WSL2. No Blood compiler is required.
+
+```sh
+npm install -D bloodwright
+npx bloodwright install chromium
+npx bloodwright test tests
+```
+
+Replace `tests` with your test path. Omit `chromium` to install all three browsers.
+
+### Build from source
+
+On Apple Silicon macOS, install [Blood 0.0.24](https://github.com/anomalyco/blood/releases/tag/v0.0.24), Node 25.9.0 with npm, Python 3 and Git. Put `blood` and `node` on your PATH. The driver uses POSIX pipes. [Linux CI](.github/workflows/ci.yml) exercises Chromium on x86-64.
+
+```sh
+git clone https://github.com/Thimorrow/bloodwright.git
+cd bloodwright
+./pw install
+./pw test --browser all --workers 2 --reuse-browser examples/guest.spec.ts
+```
+
+`./pw install` installs locked packages in `bench` and downloads matching browser builds to `.reference/browsers`. The test command builds the tools and runs two local cases per browser. Expect six passes. For a smaller check after installation, run `./pw test --browser chromium examples/guest.spec.ts`. Use only trusted tests, even for discovery.
+
+### For agents
+
+Use `./pw mcp chromium` as an MCP stdio server with one `browser_step` tool. For direct JSON lines, use `./pw agent chromium`. Keep the session open, address elements by reference and request only changes since the last observation. Send ordered actions and checks in one call. See [the agent protocol](AGENT-PROTOCOL.md) for a complete example and safety limits.
+
+Use `./pw mcp chromium --origin http://127.0.0.1:3000` for individual tools such as `browser_navigate`, `browser_type` and `browser_snapshot` against a trusted local development server. Results stay inline. The [origin option](AGENT-PROTOCOL.md#named-tools-for-a-local-application) limits explicit navigation, but page scripts and redirects can reach other sites.
+
+### For test suites
+
+Pass a test file or a directory. For example, `./pw test --list examples` lists the discovered tests and `./pw test --browser all --workers 2 --reuse-browser examples` runs them.
+
+Select multiple engines with `--project chromium --project webkit`. By default, half of the logical CPUs run tests at the same time. Use `--workers 1` through `--workers 16` to change that. Tests of a file share a browser and JS module in each engine and worker. Browser contexts are fresh for each test. A failed worker is discarded before retrying. Add `--isolate-tests` if tests require fresh JS module state. See [the runner guide](runner/README.md).
+
+[The example](examples/guest.spec.ts) imports `test` and `expect` from `@playwright/test`. The test host redirects that import inside the child process. Node runs the TypeScript callbacks. Blood schedules attempts, manages browser processes and speaks the browser protocols. DOM queries run in the page.
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('save a guest', async ({ page }) => {
+  await page.setContent('<label>Name <input></label>');
+  const name = page.getByLabel('Name');
+  await name.fill('Sam');
+  await expect(name).toHaveValue('Sam');
+});
+```
+
+[The import example](examples/import.spec.ts) runs a local server, uploads a UTF-8 file, checks session isolation and retries a failed request. Run it with `./pw test --browser all examples/import.spec.ts`. Both examples run unchanged under Microsoft Playwright Test during `./pw verify`.
+
+Discovery imports test modules and runs their top-level code. An API inventory entry alone says nothing about whether a particular test passes. Check the [recorded results and gaps](PORT.md) for your use case.
+
+## Check the implementation
+
+| Command | What it does |
+| --- | --- |
+| `./pw bench agent` | Measure startup, action latency, response size and sampled memory |
+| `./pw bench workflow` | Compare six workflows with Playwright, cold and warm |
+| `./pw bench mcp` | Compare the agent interface with Playwright MCP |
+| `./pw bench suite` | Compare the same six tests with one and two workers |
+| `./pw build` | Compile the driver, runner and HTTP client |
+| `./run.sh` | Run a local Chromium form using Blood without Node |
+| `./pw verify` | Run tests, type checks, and compare both examples with upstream |
+| `./pw cli open URL` | Control a browser session [from the terminal](client/cli/README.md) |
+| `./pw conformance` | Run three unmodified upstream locator spec files using local fixtures |
+| `./pw codegen --help` | Record a headless session and generate test code |
+| `./pw install --reference` | Install the pinned browsers and additional development fixtures for discovery |
+| `./pw discovery --jobs 2` | List cases across the pinned repository without executing test bodies |
+| `./pw conformance --extended` | Run all 136 page files and 54 library files on each of the three browser engines |
+| `./pw conformance --all-suites --workers 4 --report matrix` | Run discovery and all five maintained test groups. Check the combined report in `.reference/matrix.json` |
+| `./pw gaps [--json]` | Group unverified specs by shared imports and fixtures without running them |
+| `./pw inventory` | Compare the maintained API inventory with the pinned upstream tree |
+| `./run.sh series` | Compare ten submissions in Blood, direct TypeScript and Playwright |
+
+The [default locator check](evidence/locators.json) covers 11 cases per engine. The [extended matrix](evidence/conformance.json) contains 3,523 per engine. Four additional groups exercise runner and event fixtures, CLI sessions, MCP tools and Chromium-only APIs. See [the file inventory](evidence/test-files.json) for the group and outcome of each file, including those only listed during discovery.
+
+The current [run history](evidence/follow-up.json) records six unexpected results across four files in the 190-file matrix. The affected files passed on a separate run. They remain open in the inventory until the matrix passes.
+
+Test bodies come from the pinned revision without edits. The Blood runner uses a Node adapter for TypeScript tests and local fixture servers. Some runner features are currently available only to the [development fixtures](tools/reference-inline.md). The MCP adapter also tests disposable file output in a private directory. The [status file](tools/status.json) marks partial API implementations. The trace viewer, UI mode and mobile device runners remain open.
+
+On macOS, WebP output in WebKit requires `cwebp` (`brew install webp`). Chromium, Firefox and other image formats use built-in browser codecs. Use synthetic data for recording. `--http-credentials` includes the supplied credentials in generated code.
+
+## Performance
+
+The [six-test packing list suite](bench/workflows.spec.ts) produced these local medians in milliseconds on Apple Silicon, including startup, discovery, test execution and teardown. Each cell has five runs on the same Chromium executable. Both runners used fresh contexts. `./pw test` reuses browsers by default. `--isolate-tests` starts a new process per test.
+
+| Workers | Blood, separate processes | Blood, browser reuse | Playwright 1.66.1 |
+| --- | ---: | ---: | ---: |
+| 1 | 1,561 | 633 | 1,134 |
+| 2 | 944 | 629 | 925 |
+
+### Same script, same browser
+
+`./pw bench workflow` runs one script through both libraries, with the same Chromium binary, sandbox and no emulated viewport. The 26 December 2026 run used eight processes per library in alternating order. Warm runs keep the browser open. Values are p50 / p95 in milliseconds. All runs returned the expected result.
+
+| Workflow | Blood | Playwright 1.66.1 |
+| --- | ---: | ---: |
+| cold launch + form | 208.4 / 242 | 298 / 379.2 |
+| warm navigation | 46.9 / 70.3 | 73 / 88.8 |
+| warm form | 80 / 80.9 | 112.6 / 129.2 |
+| warm dynamic | 131.9 / 133.4 | 171.2 / 188.6 |
+| warm visual | 53.1 / 69.5 | 80.2 / 112.4 |
+| warm contexts | 92.7 / 113.4 | 146.4 / 164.9 |
+| warm failures | 128.1 / 135.1 | 142.7 / 149.3 |
+| cold close | 13.4 / 18.2 | 13.2 / 15.3 |
+
+Median process tree memory was 342 MiB with Blood and 345 MiB with Playwright. [Results](evidence/workflow.json)
+
+### Agent use over MCP
+
+`./pw bench mcp` completes the same form task through each MCP server. Playwright waits 500 ms after an action by default so that late updates reach its snapshot. The last column turns that wait off.
+
+| p50 / p95 | Blood | Playwright MCP | Playwright MCP, no wait |
+| --- | ---: | ---: | ---: |
+| Cold start to first page, ms | 140.8 / 158.1 | 337.1 / 411.9 | 313.2 / 356.2 |
+| Fill, click and read the result, ms | 33.4 / 35.4 | 554.8 / 571.8 | 33.3 / 54.9 |
+| Process tree RSS, MiB | 298 | 444 | 441 |
+| Server RSS, MiB | 5 | 134 | 134 |
+| Tool schema, bytes | 1,062 | 21,838 | 21,838 |
+| Replies per task, bytes | 272 | 5,528 | 5,528 |
+
+Without that wait, one action takes the same time in both. In this sample, Blood started faster and used less memory. Reply sizes are not equivalent: Blood lists controls and headings and omits body text by design, while Playwright returns the page text. Blood does not wait for late updates, so use `expectText` after an action with a delayed result. [Results](evidence/mcp.json)
+
+[Suite samples](evidence/suite.json) · [Reproduction steps](bench/suite.md) · [Agent samples](evidence/agent.json)
+
+These small local tests measure a workflow. They do not establish a general language advantage or broad compatibility.
+
+[Raw samples](bench/series.json) separate independently submitted operations from operations that must wait for the preceding result. Both paths verify every response. The direct TypeScript control uses the same browser protocol and DOM checks. Timing differences depend on the workflow, browser settings and implementation. See [the benchmark method](bench/README.md) before comparing numbers.
+
+
+## Contributing
+
+Start with [the roadmap](ROADMAP.md), [contribution guide](CONTRIBUTING.md) and [repository instructions for coding agents](AGENTS.md). Use the [security policy](SECURITY.md) for sensitive reports. See the [release checklist](RELEASING.md) before distributing a source archive.

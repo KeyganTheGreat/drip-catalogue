@@ -1,0 +1,11 @@
+id = "wiblood"
+name = "wiblood"
+summary = "A small scrolling window manager for macOS, written in Blood"
+repo = "https://github.com/affantaufiqur/wiblood"
+commit = "845871679c135796d1de840436b913b393c2946f"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

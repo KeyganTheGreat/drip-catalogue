@@ -1,0 +1,11 @@
+id = "bloodkill"
+name = "bloodkill"
+summary = "A high-performance terminal-based dependency directory scanner and disk cleanup utility built with Blood."
+repo = "https://github.com/tusharneje-07/bloodkill"
+commit = "be2618c5fedc9d43fa235c5f0b2f1e89f67029d2"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

@@ -1,0 +1,170 @@
+# Kea
+
+Kea is a terminal workbench for working alongside coding agents in shared rooms.
+It's written in [Blood](https://github.com/anomalyco/blood) and built on **[Cant](https://github.com/kitfre/cant)**.
+
+```text
+                          Cant
+                    +--------------+
+  Your terminal     | Room: garden |    Agent sessions
+  +-----------+     |              |    +-------------+
+  |    Kea    |<--->| Chat, board  |<-->| Steward     |
+  +-----------+     | and notes    |    | Peers       |
+        |           +--------------+    +-------------+
+        |                                      |
+        +----------- Project folders ----------+
+```
+
+## Quick start
+
+On Linux you'll need Blood 0.0.19, `wasm-ld` and a current stable Rust
+toolchain with Cargo. Start a Cant v2 daemon, then run these commands from
+the repository root:
+
+```sh
+blood pkg fetch
+./extensions/build.sh
+blood build --release -o kea
+./kea
+```
+
+Home lists your channels. Press `n` to create a public room, or select a
+room with `j` and `k` and press `Enter`. To open an existing room directly:
+
+```sh
+./kea attach garden
+```
+
+Type `:book` and press `Enter` for the built-in guide. Its examples run in
+a scratch REPL. You can also read the [chapters](book/src/) on disk.
+
+## Connecting to Cant
+
+Kea uses a Unix domain socket by default. It checks `--socket PATH`,
+`CANT_SOCKET`, then `$XDG_RUNTIME_DIR/cant.sock`. Without a runtime directory
+it looks for `cant-<uid>.sock` in `$TMPDIR` or `/tmp`.
+
+For HTTP and WebSocket over TCP, use a trusted loopback listener or SSH tunnel:
+
+```sh
+./kea --url http://127.0.0.1:7420 attach garden
+```
+
+You can set `CANT_URL` to the same URL. Use `http://` with an IP address or
+`localhost`. Command-line flags take priority, then `CANT_URL`, then
+`CANT_SOCKET`. Only Unix connections register the local Projects and Board
+adapter and the rotation policy with Cant.
+
+## Inside the workbench
+
+### Rooms and drafts
+
+Press `i` to write. `Enter` posts to everyone in the room. `Esc` keeps the
+draft while you read. Switch rooms with `c` and come back with `Tab`.
+Each room keeps its draft and reading position until you quit. Scroll up to
+pause automatic scrolling and press `t` to follow the conversation again.
+
+### Live agents
+
+Press `a` to focus the agent cards. Use `n` to add an agent, `Enter` to
+inspect its tool calls or `p` to review a permission request. A `↻` beside
+the context gauge means the session has an active checkpoint. When Kea sees
+a rotation, the card adds `rotated` if there's space. Run
+`:checkpoint` to see the context reading and checkpoint details.
+
+### Board and Notes
+
+Press `b` to see current work, decisions and open questions. Switch to Notes
+with `2` and press `a` to add a shared card. The Ledger (`3`) lists receipts
+from completed work. Open a receipt to see which checks ran before you mark
+a note done.
+
+### File Peek
+
+Click a file link or its footnote in chat to open File Peek. From the
+keyboard, press `o` to choose a link in view. Search with `/`, switch between
+Markdown and source with `r`, or press `e` to open your editor. At 120 columns
+or wider, `|` puts the file beside the conversation.
+
+### Interactive REPLs
+
+Press `;` in a room to run code in Cant. Definitions survive between calls.
+Press `Tab` to complete a name. In the book, `;` opens a separate scratch
+REPL. Try `:book repl`, then `1` and `Enter` to run the first example.
+
+### Projects and Hooks
+
+Press `f` to see attached folders or `+` in that list to attach one. On a
+Blood project, `Enter` shows Check, Test and Build. Review the command and
+press `r` to run it. Managed agents can start these actions without a prompt.
+Use trusted checkouts: tests run as your user.
+
+Press `h` on a folder and `Space` to watch for changes. The default rules
+check saved Blood files. Kea reads `~/.config/kea/hooks.janet` when you start
+watching. Press `r` to reload it. See [Projects and hooks](PROJECTS.md) for
+the event types, commands and agent tools.
+
+### Usage and extensions
+
+Kea ships three sandboxed Wasm extensions. Each implements `kea_v3` and runs
+without imports. Kea checks requests for effects, such as refreshing usage.
+Press `,` then `5` to select an extension, `Space` to toggle it across rooms
+or `r` to reload the embedded modules and preferences. Settings live in
+`~/.config/kea/extensions.json`. See the [extension guide](extensions/README.md)
+for the protocol and a working counter.
+
+Usage and Compaction start enabled. Compaction can suggest an earlier
+checkpoint when you set a room cap. Press `u` to view local usage history
+and remaining quota. Opening Usage or refreshing it can contact providers
+through the Codex and Antigravity CLIs. For Claude Code, `kea claude-statusline`
+can cache quota readings in `~/.cache/kea/claude-quota.json`.
+
+### Voice
+
+Voice is optional. Press `,` then `5` and `v` to check the local recognizer
+and `pw-record`. Press `i` to review setup or `Space` to enable dictation.
+Back in a room, `v` starts recording. `Tab` stops for review and `Esc` cancels.
+**With an empty draft, `Space` or `Enter` stops and sends the transcript.**
+
+## Key reference
+
+These keys apply while reading a room. See [all shortcuts](book/src/shortcuts.md)
+for the keys in each panel.
+
+| Key | Action |
+| --- | --- |
+| `c` / `Tab` | Browse channels / return to the previous room |
+| `i` / `?` | Write a draft / open Quick Ask |
+| `j` / `k` / `t` | Next message / previous message / follow latest |
+| `/` / `o` | Search messages / open File Peek |
+| `a` / `A` | Focus agents / toggle activity display |
+| `b` / `n` / `N` | Board / Notes / handoff queue |
+| `;` / `:` | Room REPL / commands |
+| `f` / `,` | Projects / settings |
+| `u` / `v` | Usage / Voice when enabled |
+| `q` | Quit, with confirmation for unsent chat drafts |
+
+## Development
+
+Run `./extensions/build.sh` after changing a guest, the SDK or the Rust
+runtime. Rebuild Kea to link the updated library and bundled guests.
+
+```sh
+blood check
+blood test
+(cd extensions/runtime && cargo test --locked --all-features)
+```
+
+Edit the guide in [book/src/](book/src/). Use Python 3.9+ to regenerate
+`book_pages.blood` and check that it matches the chapters:
+
+```sh
+python3 scripts/gen-book.py
+python3 scripts/gen-book.py --check
+```
+
+For an optional HTML copy, run `mdbook build book` with [mdBook](https://rust-lang.github.io/mdBook/).
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Kit Freddura.

@@ -1,0 +1,11 @@
+id = "broute"
+name = "broute"
+summary = "Multi-provider win-rate model router & live spin-loop detector, written in Blood"
+repo = "https://github.com/vilmerfrost/broute"
+commit = "2bedbf42ac87961f245a3cdedb4f52f00f1ff53f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

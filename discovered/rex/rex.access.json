@@ -1,0 +1,1 @@
+{"known":true,"caps":["stdio","fs"],"unlimited":false,"c_code":true,"libs":["capstone"],"runs":[],"packages":[],"window":false}

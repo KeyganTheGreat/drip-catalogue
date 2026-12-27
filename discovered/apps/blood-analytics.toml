@@ -1,0 +1,11 @@
+id = "blood-analytics"
+name = "blood-analytics"
+summary = "Open-source marketing primitive written in Blood"
+repo = "https://github.com/coreyhaines31/blood-analytics"
+commit = "5c29bfbec567836a5db8087a628606d01c11713b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

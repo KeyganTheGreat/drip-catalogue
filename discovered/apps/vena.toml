@@ -1,11 +1,11 @@
 id = "vena"
 name = "vena"
-summary = "A headless, end-to-end encrypted Matrix client for agents: CLI, MCP server and TUI. Written in Blood."
-repo = "https://github.com/antonsxh/vena"
-commit = "9f47e5db70a4ae11f2a9787276dd2a6814918bf7"
+summary = "A compact, keyboard-driven file explorer for Windows, Linux and macOS, written in Blood. Split panes, media previews ..."
+repo = "https://github.com/Mohatje/vena"
+commit = "1068d6917ccda27016fc815e0c2d0159223b8b9a"
 entry = ""
-kind = "terminal"
+kind = "desktop"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["ai"]
+categories = ["files"]
 listed_by = "community"

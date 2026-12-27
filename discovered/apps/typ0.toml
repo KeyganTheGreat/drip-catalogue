@@ -1,0 +1,11 @@
+id = "typ0"
+name = "typ0"
+summary = "Built to be #1. The fastest, lightest terminal coding agent. Runs anywhere."
+repo = "https://github.com/galfrevn/typ0"
+commit = "d9dfd4412a1b2a408b14065a1e69c1d0f1ee5742"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

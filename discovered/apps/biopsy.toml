@@ -1,0 +1,11 @@
+id = "biopsy"
+name = "biopsy"
+summary = "Looks inside an APK, fast. The commands and output of apkanalyzer in one small program, written in Blood."
+repo = "https://github.com/AhmetSIRIM/biopsy"
+commit = "af14e11dcf88e8b7dc88e98e38f3040596a72f5a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

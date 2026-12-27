@@ -1,0 +1,11 @@
+id = "gatienboquet-vein"
+name = "vein"
+summary = "A small, fast coding agent for the terminal, written in Blood. Coming very soon."
+repo = "https://github.com/GatienBoquet/vein"
+commit = "d4f51fcd9d8dba46b789b6309a9a752f680e846f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

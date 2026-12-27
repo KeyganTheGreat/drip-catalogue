@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["ntdll","winmm","dwmapi","shcore","shlwapi","oleaut32","uiautomationcore"],"runs":[],"packages":["lua","zip","image","svg","regex","toml"],"window":false}

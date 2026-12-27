@@ -1,0 +1,240 @@
+# leech
+
+Finds build folders you can rebuild, shows how much space they take and how long ago they changed, and gives you the commands to delete them. With `--delete` it deletes them itself, after asking.
+
+![leech draining build folders](docs/leech.gif)
+
+## Install
+
+leech runs on macOS 15 or later, on Apple silicon and Intel, and on Linux, on x86-64 and arm64.
+
+With [Homebrew](https://brew.sh):
+
+```sh
+brew install mineiro/tap/leech
+```
+
+With [Nix](https://nixos.org):
+
+```sh
+nix profile install github:mineiro/leech
+```
+
+On NixOS or with home-manager, add it to your flake's inputs:
+
+```nix
+inputs.leech.url = "github:mineiro/leech";
+inputs.leech.inputs.nixpkgs.follows = "nixpkgs";
+```
+
+Then add `leech.overlays.default` to `nixpkgs.overlays`, and `pkgs.leech` to your packages.
+
+Or download the archive for your system from the [latest release](https://github.com/mineiro/leech/releases/latest): `macos-arm64`, `macos-x86_64`, `linux-x86_64` or `linux-arm64`. The Linux ones are static, so they run on any distribution. With the [GitHub CLI](https://cli.github.com), on an Apple silicon Mac:
+
+```sh
+mkdir -p ~/.local/bin
+gh release download -R mineiro/leech -p 'leech-macos-arm64.tar.gz' -O - | tar -xz -C ~/.local/bin leech
+```
+
+`~/.local/bin` has to be on your `PATH`.
+
+Or build it with [Blood](https://github.com/anomalyco/blood) 0.0.24:
+
+```sh
+blood pkg fetch
+blood build -o ~/.local/bin/leech
+```
+
+## Use
+
+```sh
+leech ~/Code          # plain report
+leech --tui ~/Code    # interactive
+leech --xcode ~/Code  # also look in Xcode's DerivedData
+leech --caches ~/Code # also list package caches
+leech --delete ~/Code # delete what it finds, after asking
+```
+
+| Key | Does |
+|---|---|
+| `↑` `↓` `j` `k` | move |
+| `g` `G` | first, last |
+| `ctrl-d` `ctrl-u` | half a page |
+| `space` | latch or release a folder, then move down |
+| `v` | start a range; move, then `space` latches it. `shift` with an arrow works too |
+| `a` | latch everything shown, or release it |
+| `u` | undo |
+| `/` | filter; `enter` keeps it |
+| `esc` | end the range, then the filter |
+| `s` | sort by size or age |
+| `r` | rescan, after deleting or building |
+| `d` | delete what is latched, after asking |
+| `c` | copy the delete commands |
+| `?` | show the keys |
+| `q` | quit and print the delete commands for what is still latched |
+
+The filter matches words in each row, plus `safe`, `review` and `latched`. `!` excludes a word. To take every safe folder except `dist`, type `/safe !dist`, `enter`, `a`.
+
+Folders hidden by the filter stay latched, and the filter line says how many there are.
+
+`leech --help` lists every option. `--still` turns off the animation, and `--xcode` and `--caches` work with `--tui` too.
+
+### Delete
+
+`leech --delete`, or `d` in the TUI, shows what it would delete, grouped by where each folder goes, and asks before deleting anything. The TUI shows latched folders the filter hides too, and marks them.
+
+- Folders that rebuild from what is on your machine, and haven't changed in the last day, are deleted for good.
+- Folders that would need a download to come back, or changed in the last day, go to the Trash. That frees nothing until you empty it.
+- Package caches are deleted for good, and `dist`, `zig-out`, `.build`, `DerivedData` and Terraform's folders go to the Trash. Both ask a second time: type the number of folders.
+- Fifty folders or more ask a second time too, whatever they are.
+- Latching a package cache makes the folders that rebuild from it need a download, so they go to the Trash.
+
+`--permanent`, or `p` in the TUI's question, deletes for good what would go to the Trash, and always asks twice. A folder on another disk from the Trash can only be deleted for good. `--yes` asks nothing and deletes only the first kind, listing what it left alone. Without a terminal and without `--yes`, nothing is deleted.
+
+Just before deleting each folder, `leech` checks it again: it must be the same folder it found, still look like the same build folder, and still not be protected, synced or tracked by git. A repo cloned into it with files newer than its index counts as having work in it. Folders that fail are left alone and listed. Folders are deleted through directory handles, never following links. Each one is first moved aside under a hidden name, so whatever replaces it meanwhile isn't touched.
+
+Every deletion is written to `~/Library/Logs/leech/deletions.log` on a Mac, or `$XDG_STATE_HOME/leech/deletions.log` on Linux, before and after. If the log can't be written, nothing is deleted. On Linux the Trash is the freedesktop.org one in `$XDG_DATA_HOME/Trash`, which file managers can restore from.
+
+### Protect folders
+
+List folders you never want offered in `~/.config/leech/protected`, one per line:
+
+```
+# signed releases
+~/Code/pog/dist
+~/Code/client-work
+```
+
+This also covers everything inside them, and any folder that contains one. Start each path with `/` or `~/`; `*` is not supported. `leech` won't scan if it can't read the list, and warns about paths that don't exist. In the TUI, press `r` after editing it. Simulator runtimes can't be protected.
+
+### Simulator runtimes
+
+On a Mac, `leech` can also list simulator runtimes:
+
+```sh
+xcrun simctl runtime list -j | leech --sim -
+
+xcrun simctl runtime list -j > runtimes.json
+leech --tui ~/Code --sim runtimes.json
+```
+
+## What it finds
+
+| Folder | Next to | Risk |
+|---|---|---|
+| `target` | `Cargo.toml` or `pom.xml` | safe |
+| `node_modules` | `package.json` | review |
+| `.build` | `Package.swift` | review |
+| `.next` | `package.json` | safe |
+| `.nuxt`, `.output` | `nuxt.config.*` | safe |
+| `.svelte-kit` | `svelte.config.*` | safe |
+| `.astro` | `astro.config.*` | safe |
+| `.angular` | `angular.json` | safe |
+| `.parcel-cache` | `package.json` | safe |
+| `dist` | `package.json` with a `build` script, in a git repo | review |
+| `cache` in `.turbo` | `turbo.json` | safe |
+| `build`, `.gradle` | `build.gradle`, `build.gradle.kts`, or for `.gradle` also `settings.gradle(.kts)` | safe |
+| `Pods` | `Podfile` | review |
+| `.dart_tool` | `pubspec.yaml` | safe |
+| `obj` | `*.csproj`, `*.fsproj` or `*.vbproj` | safe |
+| `bin` | `*.csproj`, `*.fsproj` or `*.vbproj` | review |
+| `.venv`, `venv` | `pyproject.toml`, `uv.lock`, `Pipfile` or `requirements*.txt` | review |
+| `.tox`, `.nox` | `tox.ini`, `noxfile.py` | review |
+| `vendor` | `composer.json` and `composer.lock` | review |
+| `.zig-cache`, `zig-cache` | `build.zig` | safe |
+| `zig-out` | `build.zig` | review |
+| `build` in `.lake` | `lakefile.lean` or `lakefile.toml` | safe |
+| `dist-newstyle` | `cabal.project` or `*.cabal` | safe |
+| `.stack-work` | `stack.yaml` | safe |
+| `_build` | `mix.exs` | safe |
+| `Library` | Unity's `Assets` and `ProjectSettings` | review |
+| `DerivedData` | `*.xcodeproj` or `*.xcworkspace` | review |
+| any folder with Cargo's or SwiftPM's `CACHEDIR.TAG` in it | | review |
+| `providers` and `modules` in `.terraform` | `*.tf` or `*.tofu` | review |
+| each folder in Xcode's `DerivedData` | | review |
+| package caches | | review |
+
+Folders holding files that git tracks, or a git repo of their own, are left out and counted. So are folders in a repo whose index `leech` can't read. Package managers clone repos into `.build`, `DerivedData`, Terraform's `modules` and package caches, so a repo inside those doesn't count.
+
+Folders that sync to other devices aren't searched, because deleting a build folder there deletes it on every device, and reading one can download files kept only online. These are iCloud Drive, `~/Library/CloudStorage` (Dropbox, Google Drive, OneDrive and others on recent macOS), Desktop and Documents when they're in iCloud, and the Dropbox, OneDrive, Google Drive, Box, MEGA, Nextcloud and pCloud folders in your home folder. `leech` lists each one it skipped.
+
+The rest of `.terraform` is never listed, because it records which backend and workspace you use. The rest of `.turbo` can hold your remote cache settings.
+
+Lean's dependencies each have a build of their own in `.lake/packages`, and those are listed too. Mathlib's is several gigabytes; `lake exe cache get` downloads it again faster than `lake build` makes it.
+
+Cargo and SwiftPM tag their build folders with a `CACHEDIR.TAG` file, which finds them under other names, such as one set by `CARGO_TARGET_DIR` or `--scratch-path`. pytest, mypy, ruff, uv and ccache write that tag too, and are ignored.
+
+`dist` and `zig-out` can hold packaged releases as well as build output, so look inside before deleting them. It isn't listed outside a git repo or under `vendor`, where it may have been downloaded that way.
+
+Terraform providers that are only links into a shared cache aren't listed either, since deleting them frees nothing.
+
+`DerivedData` is only searched with `--xcode`, or when it is inside the folder you scan. Quit Xcode before deleting from it.
+
+`--caches` lists these if they exist:
+
+- Cargo's `registry` and `git`, and Gradle's `caches`
+- `~/.npm/_cacache` and `~/.npm/_npx`
+- `~/.bun/install/cache` and `~/.yarn/berry/cache`
+- each version in `~/Library/pnpm/store`, unless projects run straight from it
+- `~/.cache/uv`, `~/Library/Caches/pip` and `~/Library/Caches/Homebrew`
+
+Only `CARGO_HOME` and `GRADLE_USER_HOME` are followed. Other caches you have moved are not found.
+
+`safe` folders rebuild from sources cached on your machine. `review` ones may need the network, come back with different versions, or hold files no build makes. A `safe` folder becomes `review` when:
+
+- what it rebuilds from is missing: Cargo's, Gradle's, Maven's, NuGet's, Dart's, Cabal's or Stack's downloads, Mix's `deps`, or for JavaScript builds a `node_modules` in a folder above;
+- it holds a packaged app or installer (`.apk`, `.aab`, `.ipa`, `.dmg`, `.pkg` or `.nupkg`), which may be a release;
+- you latch the package cache it rebuilds from.
+
+.NET projects copy files of their own into `bin`, so it is always `review`. A folder found only by its `CACHEDIR.TAG` is too, since no manifest beside it says what it holds.
+
+Sizes are file lengths. Hard links are counted once, but sparse files and APFS clones are overcounted, so deleting can free less than shown.
+
+Age is the time since the newest file in the folder, or the folder itself, was modified. Finder's `.DS_Store` files don't count. Simulator runtimes have no age.
+
+## Code
+
+| Path | Holds |
+|---|---|
+| `main.blood` | command line |
+| `rules.blood` | which folders count, and their risk |
+| `caches.blood` | where package caches are |
+| `disk.blood` | reading files, which cannot write or delete |
+| `reap.blood` | the only file access that changes anything |
+| `delete.blood` | how much to ask, checking again, the Trash and the log |
+| `ask.blood` | `--delete` |
+| `guard.blood` | the protected list |
+| `sync.blood` | which folders sync to other devices |
+| `git.blood` | which files git tracks |
+| `scan.blood` | the disk scan |
+| `ahead.blood` | reading folders on four threads |
+| `sim.blood` | simulator runtimes |
+| `tui.blood` | terminal loop |
+| `tui/` | state, layout, drawing and the leech |
+
+## Develop
+
+Checks run on your machine before anything reaches GitHub. Turn the hooks on once per clone; they need [mise](https://mise.jdx.dev):
+
+```sh
+mise install
+git config core.hooksPath .githooks
+```
+
+| Script | Does |
+|---|---|
+| `scripts/check.sh` | checks, tests and lints the code; runs before each push |
+| `scripts/audit.sh` | looks for secrets and workflow mistakes; runs before each push |
+| `scripts/package.sh` | builds a release archive in `build/`, such as `package.sh macos-arm64` |
+| `scripts/release.sh` | runs all of these, then pushes the version's tag |
+| `scripts/publish.sh` | points the Nix flake and the Homebrew formula at the new release |
+
+To release, raise the version in `package.blood` and `main.blood`, push, and run `scripts/release.sh`. GitHub then checks the tag again, builds it for each system and publishes the release. Once it is out, run `scripts/publish.sh`. GitHub also checks each push to `main` and each pull request on Linux; the audit runs only on your machine.
+
+## Contribute
+
+Issues are welcome: bugs, folders leech should find, and ideas. Pull requests aren't accepted, so describe the change in an issue instead. Report security problems privately, as [SECURITY.md](SECURITY.md) explains.
+
+## License
+
+[MIT](LICENSE). The program also contains parts of Blood, under the licenses in [`licenses/blood`](licenses/blood).

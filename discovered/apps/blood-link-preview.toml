@@ -1,0 +1,11 @@
+id = "blood-link-preview"
+name = "blood-link-preview"
+summary = "Open-source Blood primitive"
+repo = "https://github.com/coreyhaines31/blood-link-preview"
+commit = "b040eb95a390da47d1505e600eaa4a3932cd46ae"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

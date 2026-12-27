@@ -29,7 +29,7 @@ memory. No Python, no Poppler, no Node, no WebAssembly—one ~610 KB native bina
 brew install husseymarcos/tap/fang
 ```
 
-**From source** (requires [Blood](https://blood-lang.org) 0.0.19):
+**From source** (requires [Blood](https://blood-lang.org) 0.0.22):
 
 ```sh
 git clone https://github.com/husseymarcos/fang && cd fang
@@ -88,9 +88,13 @@ scanners, and multi-core `PoolTasks` parsing and rendering in a single ~888 KB n
 ## Limits
 
 - PDF extraction reads the text layer (no OCR for scanned images) and currently covers single-byte
-  and standard text streams; complex `ToUnicode` CMap / CIDFont PDFs are not fully decoded yet.
-- XLSX reads the first worksheet (`sheet1.xml`), shared strings, inline strings and numeric values;
-  formulas are not evaluated.
+  standard text fonts. Selecting a Type0/Type3, embedded, or `/ToUnicode`-mapped font fails
+  extraction with an error; `ToUnicode` CMap and CIDFont decoding is not implemented yet.
+- XLSX reads every worksheet in workbook order (falling back to sorted `sheet*.xml` entries when
+  workbook relationships are missing), shared strings, inline strings and numeric values. Formulas
+  are not evaluated; cached `<v>` results are returned when present. With multiple sheets, Markdown
+  puts each under a `## Sheet name` heading, JSON adds a `sheet` field per entry, and CSV prepends a
+  `sheet` column.
 - Blood is in early pre-alpha, so expect this to need updates as the language changes.
 
 ## License

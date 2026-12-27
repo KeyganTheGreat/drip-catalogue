@@ -1,0 +1,11 @@
+id = "moniblood"
+name = "moniblood"
+summary = "Monitor de recursos para terminal escrito en Blood (CPU, RAM, GPU AMD/NVIDIA, red, discos, procesos)"
+repo = "https://github.com/metalpoch/moniblood"
+commit = "62f1d89b4f076cb216256cfb1d8cd6c1594d1f38"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

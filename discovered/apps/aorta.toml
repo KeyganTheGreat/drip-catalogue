@@ -1,0 +1,11 @@
+id = "aorta"
+name = "aorta"
+summary = "High-performance ECMAScript engine and Node.js-compatible runtime written in Blood with NaN-boxed VM, hidden classes,..."
+repo = "https://github.com/spiritledsoftware/aorta"
+commit = "8f8e30febe852bc4c39bca4ebb954f1174abce37"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

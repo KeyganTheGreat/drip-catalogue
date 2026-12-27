@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["ssl","crypto","libssl_static","libcrypto_static","crypt32"],"runs":[],"packages":["verify","csv","decimal","html","jsonrpc","mcp","regex","time","zip","merkle","http","bsqlite"],"window":false}

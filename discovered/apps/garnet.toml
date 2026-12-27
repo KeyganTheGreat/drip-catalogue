@@ -1,0 +1,11 @@
+id = "garnet"
+name = "garnet"
+summary = "A solid modeling kernel in Blood with editable feature histories, STEP export and local B-rep benchmark reports."
+repo = "https://github.com/bherbruck/garnet"
+commit = "1e290a1c648afefa51c1dd50f2b4f4272cfc0bbc"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["developer-tools"]
+listed_by = "community"

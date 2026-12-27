@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["runtimeobject","d3d11","d3dcompiler","mfplat","mfreadwrite","mf","dwmapi","shcore","winhttp","bcrypt","ntdll","dwrite","d2d1"],"runs":[],"packages":["objc","ui","ui.app","ui.tokens","mcp","http"],"window":true}

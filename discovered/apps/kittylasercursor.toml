@@ -1,0 +1,11 @@
+id = "kittylasercursor"
+name = "KittyLaserCursor"
+summary = "KittyLaserCursor — Real-time 3D desktop kitten chasing a glowing red laser cursor, written in Blood + Direct2D for ..."
+repo = "https://github.com/saladfinger123/KittyLaserCursor"
+commit = "72ef00a8a1257e4e7817c3152a3712a120586d92"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

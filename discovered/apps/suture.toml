@@ -1,0 +1,11 @@
+id = "suture"
+name = "suture"
+summary = "Aligns, signs and checks APKs with one small program. Written in Blood."
+repo = "https://github.com/AhmetSIRIM/suture"
+commit = "45798625e305a8330304671fa1d1c7cdc99aba1c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

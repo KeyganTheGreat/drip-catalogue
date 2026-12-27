@@ -1,4 +1,4 @@
-<img src="assets/icon.svg" alt="A grinning shark fin made of blood, in a sea of blood" width="144">
+<img src="assets/icon.svg" alt="A shark fin made of blood, in a sea of blood" width="144">
 
 # Bloodfin
 
@@ -18,11 +18,12 @@ It is an unofficial client, not part of the Jellyfin project.
 - **Pages** for every kind of title. A right click opens a menu with what can be done with it; ⌘-click chooses several.
 - **Player**: resume, audio and subtitle tracks, a second subtitle, their look and timing, speed, quality, chapters,
   previews on the timeline, intros and credits to skip, the next episode without a gap, trailers, playback info, a window
-  that stays on top, a choice of sound device, media keys.
+  that stays on top, picture in picture, if you like by itself when another app covers the film, a choice of sound
+  device, media keys.
 - **Music**: a queue to rearrange, shuffle, repeat, lyrics, instant mixes, equal loudness, songs without gaps.
 - **Live TV**: channels, guide, recordings and series to record.
 - **Photos** full screen, as a slideshow too. **Books** open in the app the Mac has for them.
-- **Playlists and collections**: make, fill, sort and share them. **Downloads** go to the Downloads folder.
+- **Playlists and collections**: make, fill and sort them, and share playlists. **Downloads** go to the Downloads folder.
 - **Other devices**: play on them or let them play here, and watch together with others (SyncPlay).
 - **Editing**, for those who may: names, texts, pictures, subtitles, lyrics, identifying a title, merging versions.
 - **The server**, for administrators: what plays now, users, devices, activity, libraries, transcoding, tuners and guide,
@@ -42,7 +43,7 @@ them in the browser as well.
 | ↑ ↓, M | volume, mute |
 | < >, S, P N | speed, skip the intro, previous and next |
 | G, I, T | subtitles on or off, playback info, stay on top |
-| F or ⌃⌘F, Esc | full screen, close |
+| F or ⌃⌘F, ⌃⌘P, Esc | full screen, picture in picture, close |
 
 | Keys elsewhere | |
 | --- | --- |
@@ -68,7 +69,7 @@ For a Mac with Apple silicon and macOS 15 or later.
 
 ## Build it yourself
 
-It needs macOS 15, Blood 0.0.19 and Homebrew's mpv (`brew install mpv`), which the app uses in place and
+It needs macOS 15, Blood 0.0.24 and Homebrew's mpv (`brew install mpv`), which the app uses in place and
 doesn't contain. Only built and tested on Apple silicon.
 
 ```sh
@@ -104,9 +105,9 @@ throwaway server: playing changes the watch history of the account.
 | `src/state/` | Decides, without any I/O: `app` holds the state and what changes it, `replies` what the server's answers do, `api` and `items` the requests and the shape of titles, the rest one subject each |
 | `src/play/` | The same for playing: `player`, `queue`, `streams` (which file and tracks), `wire` (the live connection), `remote` (other devices), `party` (watching together) |
 | `src/panels/` | Settings, management and editing: pages of rows made from the server's JSON documents. `panel` is the machinery, `pages` says which documents a page needs, the rest are the pages |
-| `src/ui/` | Draws the state: `pages`, `library`, `title`, `music`, `photos`, `panel`, `stage` (the player) and `look` (shared parts) |
+| `src/ui/` | Draws the state: `pages`, `library`, `title`, `music`, `photos`, `picks` (several chosen titles), `panel`, `stage` (the player) and `look` (shared parts) |
 | `src/io/` | Everything with an effect: `outside` (network, pictures, settings, Keychain), `mpv` (the player core) and `native` (bindings to `native/`) |
-| `native/` | C and Objective-C: `mpv.c` runs the player and draws its picture, `net.m` does HTTP, downloads and the live connection through URLSession, `mac.m` media keys, full screen, right clicks, dialogs for long texts, display sleep |
+| `native/` | C and Objective-C: `mpv.c` runs the player and draws its picture, `net.m` does HTTP, downloads and the live connection through URLSession, `mac.m` media keys, full screen, picture in picture, right clicks, dialogs for long texts, display sleep |
 
 `src/main.blood` ties them to a window. The state queues jobs, `outside.blood` carries them out once per turn
 of the loop, and native threads wake that loop with an event of the app.

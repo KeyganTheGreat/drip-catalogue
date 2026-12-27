@@ -1,0 +1,11 @@
+id = "kura"
+name = "kura"
+summary = "The saddle between rider and machine — native on-screen keyboard & local AI voice dictation for Wayland and Windows"
+repo = "https://github.com/CodePlue/kura"
+commit = "ce002e0fe927c13ab94f77972b3be4ad0f8ef874"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

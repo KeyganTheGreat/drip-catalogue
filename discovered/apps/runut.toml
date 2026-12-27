@@ -1,0 +1,11 @@
+id = "runut"
+name = "runut"
+summary = "Finds where failed requests first went wrong in your logs"
+repo = "https://github.com/satyakwok/runut"
+commit = "f97c447ff6c263ce17680d499df96971aa5fcf15"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

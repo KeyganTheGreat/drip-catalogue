@@ -1,0 +1,11 @@
+id = "signaldeck"
+name = "SignalDeck"
+summary = "Lightweight native macOS display brightness & per-app audio mixer written in Blood"
+repo = "https://github.com/amadevstudio/SignalDeck"
+commit = "6e24bcf519c1d4b72c57a6601058347ae31b5b5f"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

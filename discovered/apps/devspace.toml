@@ -1,0 +1,11 @@
+id = "devspace"
+name = "devspace"
+summary = "Mirror of Devspace on TanStack Source. Read-only disk explorer for projects, Git worktrees and build artifacts."
+repo = "https://github.com/hapwi/devspace"
+commit = "684ca14a0daf3e093dc55bbe52c33c2c8099e5d1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "etch"
+name = "etch"
+summary = "Turn structured JSON into branded, print-ready PDF documents, fast. Written in Blood."
+repo = "https://github.com/husseymarcos/etch"
+commit = "f6acb5e830cb201f167241699f116eef12018a1c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

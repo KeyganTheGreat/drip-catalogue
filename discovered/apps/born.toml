@@ -1,0 +1,11 @@
+id = "born"
+name = "born"
+summary = "A bash-compatible shell written in Blood"
+repo = "https://github.com/lesliesrussell/born"
+commit = "8cc91f5623db5f0f8271efdad6ef6a721aad3f4a"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

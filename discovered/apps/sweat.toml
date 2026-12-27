@@ -1,0 +1,11 @@
+id = "sweat"
+name = "sweat"
+summary = "\"Written in Blood and Sweat\" — Local-first Agent Hub to discover, install & sync AI skills (SKILL.md), instructions..."
+repo = "https://github.com/shorastes/sweat"
+commit = "5e5503633899491866a272a9cbc47467380c9f5b"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

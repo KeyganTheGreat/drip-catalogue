@@ -1,0 +1,11 @@
+id = "archpilot"
+name = "archpilot"
+summary = "A local Arch Linux maintenance dashboard built with Blood. Inspect system health, package changes, updates, services ..."
+repo = "https://github.com/llegomark/archpilot"
+commit = "29e46830872360e1b31b2b7b3a6cc8f08be6d350"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

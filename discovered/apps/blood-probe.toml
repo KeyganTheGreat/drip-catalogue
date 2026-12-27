@@ -1,0 +1,11 @@
+id = "blood-probe"
+name = "blood-probe"
+summary = "Fast, ultra-lightweight, memory-safe multi-protocol healthcheck prober CLI and daemon written in Blood (HTTP, TCP, Re..."
+repo = "https://github.com/tedin7/blood-probe"
+commit = "56c323e6760e3bd93328075a4ba6aa694629b06f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

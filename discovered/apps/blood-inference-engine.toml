@@ -1,0 +1,11 @@
+id = "blood-inference-engine"
+name = "blood-inference-engine"
+summary = "An LLM inference engine written entirely in Blood"
+repo = "https://github.com/Conifer-Development/blood-inference-engine"
+commit = "58e64c5bca3ba0681d2cc7258e7d38af0133d1b4"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

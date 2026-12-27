@@ -1,0 +1,11 @@
+id = "zacid-vein"
+name = "vein"
+summary = "A small, open source desktop REST client, written in Blood"
+repo = "https://github.com/zacid/vein"
+commit = "0884ba8390d4aa7d8612849de2e6510e30b63a3c"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

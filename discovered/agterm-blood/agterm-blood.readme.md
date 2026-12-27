@@ -1,0 +1,149 @@
+# agterm-blood
+
+A clone of [agterm](https://github.com/umputun/agterm) written in Blood: a macOS terminal with a tree of
+workspaces, sessions and companion sessions, which scripts and agents control over a unix socket.
+The terminal itself is Blood's `bterm`; see `NOTICE.md`.
+
+## Run
+
+    make run      # development build
+    make app      # optimized build/agterm-blood.app
+    make test
+
+State and the socket live in `~/Library/Application Support/agterm-blood`; settings in
+`~/.config/agterm-blood/config.toml`. `AGTERM_BLOOD_STATE_DIR` moves the state directory (keep it short:
+socket paths stop at 104 bytes). A second instance on the same directory refuses to start.
+
+## Control
+
+It speaks agterm's protocol, so agterm's own CLI drives it:
+
+    agtermctl tree --socket ~/Library/Application\ Support/agterm-blood/agterm.sock
+
+Shells inside it get their own `AGTERM_*` variables, `AGTERM_STATE_DIR` included, so `agtermctl` there needs no
+`--socket` and never reaches a real agterm running beside it. The CLI of an agterm in `/Applications` or
+`~/Applications` is on their PATH. So agterm's agent skill and agent status hooks, installed from agterm's Help menu,
+work here unchanged.
+
+| Area | Commands |
+|---|---|
+| Read | `version` `tree` `window.list` `events.read` |
+| Sessions | `session.new` `.duplicate` `.close` `.select` `.go` `.rename` `.move` `.flag` `.context` `.seen` `.collapse` `.expand` `.status` `.reveal` `.tint` `.info` `.progress` `.snooze` `.unsnooze` `.undo` `.restart` `.restore` `.terminate` `.close.checked` |
+| Closed sessions | `recent.list` `.open` `.clear` |
+| Companions | `session.companion.new` `.duplicate` `.move` `.promote` `.convert` |
+| Text | `session.type` `.text` `.copy` `.paste` `.paste.text` `.selectall` `.search` |
+| Panes | `session.split` `.split.close` `.split.close.pane` `.focus` `.resize` `.swap` `.scratch` `surface.cursor` `surface.zoom` |
+| Overlays | `session.overlay.open` `.close` `.result` `.resize` `.hide` `.show` `.toggle` `.text` `.copy`, over the session or with `--pane` over one pane |
+| Pages | `session.overlay.open` with `--html` `--url` `--markdown` `--text` `--image`, then `.page` `.reload` `.navigate` `.submit` `.result --page`; `.search` `.wrap` `.follow` `.files` `.changes` `.expand` on text and markdown pages; `session.page` `session.companion.page`; `sidebar.panel.open` `.close` `.reload` `.collapse` `.expand` `.height`; `insert` `insert.submit` `browser.links` `browser.clear` |
+| Looks | `session.background` with an image, a text or a color; `dashboard` |
+| Talking to the user | `notify` `session.hud.open` `.update` `.close` `pick.open` `.result` `.cancel` `ask.open` `.result` `.cancel` `.agent` `question.answer` `.presence` |
+| Talking to other agents | `msg.send` `.read` `.ack` |
+| Other Macs | `remote.list` `zmx.tree` `zmx.attach` `.attach.group` `session.remote.new` `session.reconnect` `window.remote.open` `.reconnect` `.dismiss` `session.detach` `.reattach` `workspace.detach` `.reattach` |
+| Workspaces | `workspace.new` `.rename` `.select` `.go` `.move` `.delete` `.collapse` `.expand` `.focus` `.filter` `.flag` `.tint` |
+| Window | `window.new` `.select` `.go` `.close` `.delete` `.rename` `.resize` `.move` `.zoom` `.fullscreen` `.minimize` `sidebar` `sidebar.width` `.mode` `.expand` `.collapse` `.density` `.workspace-weight` `.flagged-layout` `.projection.set` `.projection.show` `.projection.delete` |
+| Shell holders | `zmx.list` `.screen` `.prune` `.kill` `.kill.pane` `restore.mode` `.capture` `.clear` |
+| App | `quick` `quick.type` `.text` `font.inc` `.dec` `.reset` `theme.set` `.list` `config.reload` `keymap.reload` `.list` `.run` `hooks.reload` `.list` |
+
+Three commands are this app's own: `window.screenshot` with an absolute `path`; `palette.open`, which opens the
+command palette on a `query`; and `window.input`, which feeds mouse and key events to a window started with
+`AGTERM_BLOOD_HIDDEN=1` (tests only). Such a window keeps web logins apart from the normal ones.
+
+Refused with the reason: `update.check`, since a build from source has no update feed, and the steps of the original's
+own link between Macs, which this app replaces: `zmx.present` `catalog.op` `catalog.subscribe`
+`session.overlay.job.run` `session.overlay.page.serve` `session.companion.page.attach` `debug.appearance`.
+
+## Shells outlive the app
+
+Every session's shell runs under a small process of this same program (`agterm-blood __hold`), so it goes on
+when the app quits, crashes or is replaced, and the next start finds it again with its history.
+Closing a session ends its shell. Scratch terminals, overlays and the quick terminal end with the app.
+`AGTERM_BLOOD_HOLD=0` turns this off.
+
+A closed session stays in `recent.list` (the last 20). For 15 seconds its shells keep running, and
+`session.undo` or `recent.open` brings them back; after that a reopened session starts new ones.
+
+`zmx.list` shows these processes, `zmx.screen` prints one's screen without joining it, and `zmx.prune` ends the
+ones no pane belongs to. There is no server to restart, so `zmx.reset` is refused.
+
+After a reboot the shells are gone. A pane shown again then gets a new shell, which runs the line pinned with
+`session.restore`, else the program that was in front when the app last looked: every five minutes and at quit.
+Programs named in `restore-denylist.conf`, one a line, never run again by themselves; without the file these are
+`tmux`, `screen` and `zellij`. `restore.mode` picks what the next launch does: `live` as above, `rerun` keeps no
+shells and starts the programs again, `none` does neither.
+
+## Sessions on other Macs
+
+A session of another Mac that runs agterm-blood opens here as a row with a cloud: the same shell, shown in both
+places. List the hosts in `remotes.conf` in the config directory, one ssh destination per line with an optional
+label, then right-click a workspace ▸ Attach Remote…, bind `attach_remote` or `new_remote_session` in
+`keymap.conf`, or use the CLI:
+
+    agtermctl zmx tree studio.local
+    agtermctl zmx attach studio.local SESSION --companions
+    agtermctl session new --remote studio.local
+
+- ssh has to log in without asking. The host needs `agterm-blood` in `~/.local/bin`, `/usr/local/bin` or
+  `/opt/homebrew/bin`, or the app in `/Applications` or `~/Applications`.
+- Name, status, context, badge and a split opened there show here too. The terminal takes the size of whoever
+  typed last.
+- When the connection drops, the pane keeps its last screen and connects again by itself. Closing the row here
+  ends nothing there; closing the session there closes the row, once its undo time is over.
+- A new companion or scratch of such a row is a local shell.
+- `agterm-blood --serve` runs without a window, for a Mac nobody sits at. It is the same program with the same
+  state, socket and commands, so its sessions show up in `agtermctl zmx tree HOST`.
+- `AGTERM_BLOOD_SSH` names another program to run in place of `ssh`.
+
+A remote window shows a whole window of another Mac: `agtermctl window remote open studio.local`, right-click a
+workspace ▸ Open Remote Window…, or bind `open_remote_window`. Creating, renaming, moving, flagging and closing
+sessions and workspaces there act on that Mac, and its own changes show up here. ⌘W and Detach only hide a session
+here and leave it running; Detached Sessions… or `session reattach` brings it back, and Terminate ends it. While the
+Mac can't be reached the last sidebar stays, with the reason on top.
+
+## Pages
+
+A page is a `WKWebView` over the session (`native/native.m`). Its JavaScript is off without `--js`. An HTML file
+reads other files only inside `--cwd`, and drives the terminal through `data-agterm` tags or `agterm.request`;
+a web address gets no such bridge. Links leaving the page open in the browser after a question.
+
+A page can also be a session or a companion of its own, or sit at the bottom of the sidebar. Those are saved: a
+relaunch loads them again from their file or address.
+
+Text and markdown pages have a viewer of their own (`src/viewer.blood`). In a page `/` finds, `n` and `N` step through
+the matches, `w` wraps long lines, `e` lays out JSON Lines, CSV and TSV records, `[` and `]` step through a diff's
+changes, `F` follows a log. A followed log shows at most the last 2 MB of its file. Markdown shows png, jpg, gif and webp
+pictures from the file's own folder; any other picture is its description.
+
+## Dashboard
+
+⌘⇧G, or `agtermctl dashboard`, lays a grid of up to nine live terminals over the window. Arrows move the
+highlight, Enter or a click goes to that session and pane, Esc leaves. While it is open its terminals have the
+size of their cells.
+
+## Keys, commands and hooks
+
+Cmd+Backspace, Cmd+Left and Cmd+Right erase the line and go to its ends; Opt+Backspace, Opt+Left and Opt+Right
+do the same by words. The bytes are the ones Ghostty sends. `[keys]` in `config.toml` rebinds them.
+
+`keymap.conf` and `hooks.conf` in `~/.config/agterm-blood` (`config/` inside `AGTERM_BLOOD_STATE_DIR` when that is
+set) use agterm's formats: `map`, `command`, alternatives with `|`, sequences such as `ctrl+a>g`, `--repeat`,
+`--error-hud`, `global-hotkey` for the quick terminal, and `on <kind> <shell line>`. `agtermctl keymap reload` and `hooks reload` apply an edit;
+`keymap list` and `hooks list` show what was understood, with a diagnostic for every line that was not.
+
+## Not there yet
+
+- The iPhone app. A host running the original agterm can't be attached.
+- In a remote window: pages as sessions, `session.swap`, dragging a session in from another window.
+- Files dropped on a page, pages closed with Esc, `--width` and `--height`; PDF pages, `--diff` (a `.diff` or
+  `.patch` file opens with `--text`), syntax colors; markdown in a HUD or an info line.
+- `open` lines in `keymap.conf`; `--error-pane`; zooming the quick terminal. The actions `rename_window`,
+  `delete_window`, `open_directory`, `go_to_snoozed`, `show_attention`, `edit_flagged_sessions` and
+  `edit_focused_workspaces`. The hook kinds `pane.focused`, `progress`, `remote.*` and `opener.run`.
+- No question is ever held for a phone: `ask.agent` answers `not presented`, and the agent asks in its terminal.
+- A copied companion runs the same command lines; ids of the original session inside them stay as they are.
+- A page over one pane is out of sight while a floating overlay is open over its session, and a HUD is drawn below it.
+- The dashboard sizes text the same for every session that has no size of its own, and its captions do not pulse.
+- `recent.list` keeps sessions only, not deleted workspaces. A closed window is not kept.
+- `--serve` on Linux is written but has not been built there yet.
+- `session.duplicate`, `session.companion.duplicate` and `session.restart` refuse a session attached from another Mac.
+- At most 512 sessions a window, scratch terminals and overlays included.
+- A change made in the last second before `kill -9` may not be saved.

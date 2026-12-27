@@ -1,0 +1,11 @@
+id = "blood-webhooks"
+name = "blood-webhooks"
+summary = "Open-source Blood primitive"
+repo = "https://github.com/coreyhaines31/blood-webhooks"
+commit = "703cded1910aff5fc2afd6d5ab961c9501f8d02b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

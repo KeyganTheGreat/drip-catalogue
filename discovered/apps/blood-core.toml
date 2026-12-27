@@ -1,0 +1,11 @@
+id = "blood-core"
+name = "blood-core"
+summary = "Keeps terminals and coding agents alive behind a small API. A rewrite of herdr-core in Blood."
+repo = "https://github.com/Walkercito/blood-core"
+commit = "4ad266299f793dcc09e6e8fd0da10a3428f3f04f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

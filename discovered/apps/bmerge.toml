@@ -1,0 +1,11 @@
+id = "bmerge"
+name = "bmerge"
+summary = "Speculative batch merge-train & automatic O(log N) poison-branch bisector, written in Blood"
+repo = "https://github.com/vilmerfrost/bmerge"
+commit = "23e76de5e4ce327765ae0d4ab2e4d5ed49512cba"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

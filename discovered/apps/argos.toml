@@ -1,0 +1,11 @@
+id = "argos"
+name = "argos"
+summary = "Headless, window-centric virtual Wayland WM & MCP server for AI agents, written in Blood on top of bwl"
+repo = "https://github.com/ribelo/argos"
+commit = "3edaa32b3103b4d179b2ef80d67986c85af43a9c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

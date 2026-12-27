@@ -1,0 +1,11 @@
+id = "bfazai"
+name = "bfazai"
+summary = "Controle o computador por voz com Claude Code, Codex ou OpenCode. Windows, macOS e Linux"
+repo = "https://github.com/nathabonfim59/bfazai"
+commit = "790ec2d8af21c869cfb93355798a82203ec0684d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

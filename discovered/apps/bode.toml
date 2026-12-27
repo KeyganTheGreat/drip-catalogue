@@ -1,0 +1,11 @@
+id = "bode"
+name = "bode"
+summary = "A JavaScript engine and Node.js runtime written from scratch in Blood"
+repo = "https://github.com/guychai/bode"
+commit = "e28a98e9f1457e3273ec8af9e078b2698d46a6d6"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

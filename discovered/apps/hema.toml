@@ -1,0 +1,11 @@
+id = "hema"
+name = "hema"
+summary = "A stupidly fast, native text editor for Windows, written in Blood."
+repo = "https://github.com/kapraran/hema"
+commit = "fe739c72f485249bc51654de42a94eb5033a74e9"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

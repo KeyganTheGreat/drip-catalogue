@@ -1,0 +1,11 @@
+id = "blood2prompt"
+name = "Blood2Prompt"
+summary = "Turn a codebase into one AI prompt. A native Blood rewrite of code2prompt."
+repo = "https://github.com/CodeRitzy/Blood2Prompt"
+commit = "617a83ad25772cc0060e2e57bf64127a24936bf8"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

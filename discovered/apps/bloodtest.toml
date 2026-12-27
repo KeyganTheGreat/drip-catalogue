@@ -1,11 +1,11 @@
 id = "bloodtest"
 name = "bloodtest"
-summary = "test"
-repo = "https://github.com/Heliodex/bloodtest"
-commit = "464eb7c35df335c5b47dc3612df5adef979b54c9"
+summary = "A JavaScript and TypeScript test runner built with Blood and JavaScriptCore. Tracks imports and reruns affected tests..."
+repo = "https://github.com/Thimorrow/bloodtest"
+commit = "54e225b94e489dff87f6d09ac757937d539bb0c4"
 entry = ""
-kind = "desktop"
-platforms = ["linux-x64", "windows-x64", "macos-arm64"]
-licence = "Unlicense"
+kind = "terminal"
+platforms = ["linux-x64", "macos-arm64"]
+licence = "MIT"
 categories = ["developer-tools"]
 listed_by = "community"

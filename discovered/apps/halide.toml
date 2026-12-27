@@ -1,0 +1,11 @@
+id = "halide"
+name = "halide"
+summary = "Fast image optimization and declarative PNG card rendering, in one tiny binary. Written in Blood."
+repo = "https://github.com/husseymarcos/halide"
+commit = "1a2906111b965c6ad03809af964ee9cc27a0ff76"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

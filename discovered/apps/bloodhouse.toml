@@ -1,0 +1,11 @@
+id = "bloodhouse"
+name = "bloodhouse"
+summary = "Playwright + Lighthouse written in Blood"
+repo = "https://github.com/angelotc/bloodhouse"
+commit = "e98ac04a37d8c74e438d7796d0fa47a34f949554"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

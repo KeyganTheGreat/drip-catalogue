@@ -1,0 +1,11 @@
+id = "blood-invoice"
+name = "blood-invoice"
+summary = "Open-source Blood primitive"
+repo = "https://github.com/coreyhaines31/blood-invoice"
+commit = "c2a125baa5f33ea6729f543ea45f80492ac31345"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["tui"],"window":false}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["ntdll","iphlpapi"],"runs":[],"packages":["terminal","ui.tokens"],"window":false}

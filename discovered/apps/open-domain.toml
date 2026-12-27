@@ -1,0 +1,11 @@
+id = "open-domain"
+name = "open-domain"
+summary = "Single-binary, zero-API-key domain, RDAP, WHOIS, DNS, email security, web recon, dev-dns, and native MCP toolkit writ..."
+repo = "https://github.com/kwkuh/open-domain"
+commit = "314c4636ff0b2f5692f8667399942f03144f9b15"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "dromograph"
+name = "dromograph"
+summary = "See why a GitHub Actions run took so long, how often it passes, and what a change does. Simulated, written in Blood."
+repo = "https://github.com/theoklitosBam7/dromograph"
+commit = "6ecb1520ce637d37a8668363edcc9549abebfec0"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

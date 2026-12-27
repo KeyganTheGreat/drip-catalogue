@@ -1,0 +1,11 @@
+id = "harpeek"
+name = "harpeek"
+summary = "Fast, local CLI for HAR files from browser dev tools. Analyze one capture or compare two, with warnings when cache di..."
+repo = "https://github.com/rvanhoepen/harpeek"
+commit = "bedded3cac1f5d6b2f6ea67be2cf2928d04e9aee"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

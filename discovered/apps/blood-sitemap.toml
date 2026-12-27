@@ -1,0 +1,11 @@
+id = "blood-sitemap"
+name = "blood-sitemap"
+summary = "Open-source marketing primitive in Blood"
+repo = "https://github.com/coreyhaines31/blood-sitemap"
+commit = "0bfd1bc34b33847e76f6f4624ab3347e92bb4ad9"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

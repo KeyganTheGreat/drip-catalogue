@@ -1,0 +1,11 @@
+id = "andresmarpz-clot"
+name = "clot"
+summary = "A stupidly fast renderer for Minecraft builds, written in Blood. Draws and edits .litematic schematics with light, sh..."
+repo = "https://github.com/andresmarpz/clot"
+commit = "c9b8635e038f413c55a5af4fe5832dd899006fb2"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

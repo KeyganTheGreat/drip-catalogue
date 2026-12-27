@@ -1,0 +1,11 @@
+id = "pawparazzi"
+name = "pawparazzi"
+summary = "A tiny cat that follows your cursor, naps, types along with you and moonlights as a secret agent. Pick it up and thro..."
+repo = "https://github.com/kashyaparun25/pawparazzi"
+commit = "a9ca34afd18b601f43d194b1a16cd285613a9876"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

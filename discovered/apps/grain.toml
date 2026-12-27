@@ -1,0 +1,11 @@
+id = "grain"
+name = "grain"
+summary = "A native photo and video organizer for Mac. Built with Blood and Metal."
+repo = "https://github.com/appsicle/grain"
+commit = "9b494bfe76de3f628bc955997c2ec071f8df3507"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "deadeye"
+name = "deadeye"
+summary = "CS2 analytics powered by Bloodhound"
+repo = "https://github.com/wcygan/deadeye"
+commit = "08073edec296c6b9c1c596e2deee35fda7ebf4be"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

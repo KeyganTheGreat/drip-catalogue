@@ -1,0 +1,11 @@
+id = "whatsappweb-blood"
+name = "WhatsAppWeb-Blood"
+summary = "WhatsApp Web in its own window, one private profile per account. Written in Blood using Webview2."
+repo = "https://github.com/Ada9digit/WhatsAppWeb-Blood"
+commit = "8bc134352d6bd7561d73839854b4c4aecb8cd65f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

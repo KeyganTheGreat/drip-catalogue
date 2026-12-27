@@ -1,0 +1,11 @@
+id = "rawroute-blood"
+name = "rawroute-blood"
+summary = "Experimental Blood passthrough kernel for RawRoute (spike, pre-alpha)"
+repo = "https://github.com/zulcoding/rawroute-blood"
+commit = "fe1433edc7de79a61f9324056a2fd44891cebfb6"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,0 +1,77 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logo/wordmark-dark.svg">
+  <img src="logo/wordmark-light.svg" alt="bbrain" height="56">
+</picture>
+
+bbrain tells a coding agent what is already built, what is live (vs. reverted, superseded, or behind a flag), and what is still a gap — before it builds the same thing twice. Written in [Blood](https://blood-lang.org), it indexes multi-repo code symbols (Python, Blood, TypeScript/JS, C/C++, Rust, Go), full git history, todos, specs, and past decisions into one local SQLite file with hybrid lexical BM25 + offline `pkg/blas` semantic search, live `pkg/watch` auto-refresh, and a stdio MCP server — using **zero network calls**.
+
+## What it answers
+
+```console
+$ bbrain query --db brain.db "http retry and circuit breaker"
+STATUS: PARTIAL (foundation "http retry" exists; "circuit breaker" not found) [0.61 ms]
+
+ALREADY BUILT (reusable):
+- b3ce870 [COMMIT] "Add HTTP retry with backoff (T12)" -> src/http_retry.py
+- T12 [DONE] "HTTP retry with backoff" -> todo.md:3
+- retry_with_backoff [SYMBOL] "def retry_with_backoff" -> src/http_retry.py:1
+- parse_retry_after [SYMBOL] "def parse_retry_after" -> src/http_retry.py:4
+
+GAP (not found in todos, commits, or code):
+- "circuit breaker" (no matching symbol, spec, or merged commit)
+```
+
+Each part of the question gets its own answer, and every hit names a todo, a commit or a file and line.
+
+## Search benchmarks
+
+Median of 250 runs on an Apple M5, process start included. Shorter bars are better. Each panel uses its own scale.
+
+<!-- picture -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/numbers-dark.svg">
+  <img src="docs/numbers-light.svg" alt="Find a feature in 2,478 files: bbrain 6.1 ms, ripgrep 40 ms, git log 49 ms. Peak memory: bbrain 10.8 MiB, ripgrep 9.4 MiB, git log 36 MiB." width="760">
+</picture>
+<!-- end picture -->
+
+bbrain is faster because it reads an index, and the other two do not need one. Building it took 6.6 s and 107 MB of disk here; refreshing it with nothing changed took 0.26 s. ripgrep used less memory, and it finds any text, where bbrain does not look inside function bodies. [All measurements and limitations](docs/numbers.md)
+
+## Mega-repo & stress benchmarks
+
+Tested offline on an Apple Silicon Mac (release binary, zero network, zero GPU) against real open-source mega-repos and live concurrent WAL load:
+
+| Workload | Indexed Scale | Cold Index | `query` (`p50` / `p95`) | `dupes` (`p50`) | Query Peak RSS |
+|---|---|---|---:|---:|---:|
+| **`torvalds/linux`** (`~35M` LOC) | **1,001,463 items** (`72,527` files, `11.49M` postings) | `83.26 s` · `179 MB` RSS | **`3.19 ms`** / `5.94 ms` | **`0.85 ms`** | **`12.16 MB`** |
+| **`microsoft/vscode`** (`174k+` commits) | **310,471 items** (`174,335` commits + `136,136` symbols) | `34.61 s` *(warm git refresh: **`1.12 ms`**)* | **`5.91 ms`** / `9.46 ms` | **`4.91 ms`** | **`18.64 MB`** |
+| **9-repo multi-repo DB** | **89,970 items** (`12,706` commits + `77,260` symbols) | `12.51 s` | **`1.30 ms`** global · **`2.80 ms`** `--repo-filter` | **`1.25 ms`** | **`11.09 MB`** |
+| **600-process WAL storm** | `450` `query` + `150` `dupes` during `40` live `watch` writes | — | **`0.95 ms`** / `9.08 ms` (**`0`** `SQLITE_BUSY` errors) | — | — |
+| **500-call MCP hammer** | `400` valid + `100` malformed/missing-DB + `BBRAIN_OFF=1` | — | **`0.35 ms`** / `0.43 ms` (**`0`** crashes) | — | — |
+
+Verification: `blood check`, `blood lint` (`0` findings), `blood test` (`15/15` pass), `./bbrain torture-check --all` (`14/14` pass — covering `Done != Live` reverts/re-lands/flags/supersedes, compound-intent splitting, delete/rename ghost cleanup, 20 MB hostile binaries, and zero secret bytes in SQLite/WAL/output).
+
+## Build
+
+```sh
+blood check && blood lint && blood test   # needs Blood 0.0.23
+blood build --release -o bbrain           # makes one native binary
+```
+
+Index one or more repos, keep the DB fresh automatically, query or expose via MCP:
+
+```sh
+./bbrain index --db brain.db --repo . --repo ../other-repo --todos-dir todos --decisions decisions.md
+./bbrain query --db brain.db "is http retry built and do we have circuit breaker?"
+./bbrain dupes --db brain.db --title "Add HTTP retry with backoff"
+./bbrain watch --db brain.db --repo .
+./bbrain mcp --db brain.db
+./bbrain torture-check --all
+```
+
+`--todos-dir`, `--decisions`, `--vetoes`, and `--repo-filter` are optional. Run `index` again after changes (or run `watch`); unchanged files are skipped automatically. Add `--json` to any command for scripts or agents, and set `BBRAIN_OFF=1` to disable instantly.
+
+[How it works](DESIGN.md) · [Plan](PLAN.md) · [What works](STATUS.md)
+
+## License
+
+[MIT](LICENSE)

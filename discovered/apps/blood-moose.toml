@@ -1,0 +1,11 @@
+id = "blood-moose"
+name = "blood-moose"
+summary = "Your folder is the dungeon: a real-time game written in Blood, with raylib"
+repo = "https://github.com/vamsikalagaturu/blood-moose"
+commit = "4d20d9004a72d26196d4ddb795ee0d3a15ee8b91"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

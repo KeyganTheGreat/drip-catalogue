@@ -6,7 +6,7 @@ the most recently modified folders first.
 
 ## Install
 
-Build with [Blood 0.0.23](https://github.com/anomalyco/blood/blob/v0.0.23/README.md#get-started)
+Build with [Blood 0.0.25](https://github.com/anomalyco/blood/blob/v0.0.25/README.md#get-started)
 and Clang 16 or newer. Run `./install.sh` to install `workspace-launcher`
 and its shortcut `wl` in `$XDG_BIN_HOME` or `~/.local/bin`.
 
@@ -45,6 +45,7 @@ of a glob. If the scan fails, the picker keeps the previous results.
 The default root is `~/git-repos`. Set `WORKSPACE_LAUNCHER_ROOT` to a
 colon-separated list such as `~/git-repos:~/.t3/worktrees/*`. Each root
 contributes its immediate subdirectories. Explicit paths override this setting.
+The launcher expands a glob only if the exact path names no directory.
 
 ```sh
 workspace-launcher-cd ~/src ~/work       # Switch in the current shell

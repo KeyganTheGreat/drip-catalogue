@@ -1,0 +1,11 @@
+id = "blood-email-auth"
+name = "blood-email-auth"
+summary = "Open-source Blood primitive"
+repo = "https://github.com/coreyhaines31/blood-email-auth"
+commit = "95643d0e7c8cf39ca5833d55c9e932308f3ca419"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

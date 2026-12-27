@@ -1,0 +1,1 @@
+{"known":true,"caps":["env","fs","net","process","stdio","clock","random","scheduler"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["bloodpool.config","bloodpool.server"],"window":false}

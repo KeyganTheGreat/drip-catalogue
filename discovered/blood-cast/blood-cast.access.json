@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["datachannel","avcodec","avutil","swscale","wayland-client","gbm","drm","va","va-drm","pulse-simple","pulse","opus"],"runs":[],"packages":[],"window":false}

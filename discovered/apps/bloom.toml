@@ -1,0 +1,11 @@
+id = "bloom"
+name = "bloom"
+summary = "Bloom: High Water, a short first-person shooter written in Blood"
+repo = "https://github.com/apage43/bloom"
+commit = "dac57a512aaf3b70d62ca7e28e5b62af416535e1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

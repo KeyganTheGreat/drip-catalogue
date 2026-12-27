@@ -1,0 +1,11 @@
+id = "hemopod"
+name = "hemopod"
+summary = "See your Docker containers and start or stop the engine without Docker Desktop's window. A native Windows app written..."
+repo = "https://github.com/shivamnarkar47/hemopod"
+commit = "2d3996b0333b1c17947a1af72d96d45abc1abb06"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

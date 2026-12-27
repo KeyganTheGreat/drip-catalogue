@@ -1,0 +1,11 @@
+id = "lavora"
+name = "Lavora"
+summary = "Laundry Management System Built with BLOOD"
+repo = "https://github.com/itsraizhu/Lavora"
+commit = "2f192c0af6dfc667f86e31b6a71a98ee704f5a2d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "blood-cast"
+name = "blood-cast"
+summary = "Ultra-lightweight Hyprland virtual second monitor & WebRTC PWA streamer built in Blood with DMABUF zero-copy Intel VA..."
+repo = "https://github.com/xFurti/blood-cast"
+commit = "595ad6844bcfe9078cdc8cfdebb2b6ead288c111"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

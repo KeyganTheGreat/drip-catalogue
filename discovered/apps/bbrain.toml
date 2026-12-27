@@ -1,0 +1,11 @@
+id = "bbrain"
+name = "bbrain"
+summary = "Offline sub-5ms local agent memory & already-built vs. gap radar, written in Blood"
+repo = "https://github.com/vilmerfrost/bbrain"
+commit = "0126e2153bd42ba09b85a5d6188831add479d9fd"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

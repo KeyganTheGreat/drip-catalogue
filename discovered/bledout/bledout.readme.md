@@ -77,7 +77,7 @@ cd bledout
 just install
 ```
 
-This puts bledout in `~/.local/bin`. If [Blood](https://github.com/anomalyco/blood) isn't installed, the first build downloads it into the folder `.tools`. If yours is newer and refuses the version that bledout asks for, run `BLOOD_TOOLCHAIN=local just install`.
+This puts bledout in `~/.local/bin`. If [Blood](https://github.com/anomalyco/blood) isn't installed, the first build downloads it into the folder `.tools`. If yours is older than bledout needs, it downloads the right version itself. If yours is newer and refuses the version that bledout asks for, run `BLOOD_TOOLCHAIN=local just install`.
 
 </details>
 

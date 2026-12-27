@@ -1,0 +1,11 @@
+id = "blood-links"
+name = "blood-links"
+summary = "Open-source marketing primitive written in Blood"
+repo = "https://github.com/coreyhaines31/blood-links"
+commit = "abeda86ce884ea40bacc4e2d15d02fee53e42fbf"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

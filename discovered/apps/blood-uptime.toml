@@ -1,0 +1,11 @@
+id = "blood-uptime"
+name = "blood-uptime"
+summary = "Open-source Blood primitive"
+repo = "https://github.com/coreyhaines31/blood-uptime"
+commit = "60cbc965c91da83967f6b783986a68fa9faadb94"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

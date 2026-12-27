@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["vena_ffi","bcrypt","crypt32","dbghelp","iphlpapi","ncrypt","ntdll","oleaut32","secur32","userenv"],"runs":[],"packages":["tui"],"window":false}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["uuid","comctl32","windowscodecs","mfuuid","strmiids","wmcodecdspuuid","winmm"],"runs":[],"packages":["ui","image","ui.tokens"],"window":true}

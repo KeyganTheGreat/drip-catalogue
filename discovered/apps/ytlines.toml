@@ -1,0 +1,11 @@
+id = "ytlines"
+name = "ytlines"
+summary = "Print a YouTube transcript from a video ID. Written in Blood."
+repo = "https://github.com/danjdewhurst/ytlines"
+commit = "1626f1e94066f54335b2b1f5fcf02d5af0777e94"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "blood-structured-data"
+name = "blood-structured-data"
+summary = "Open-source marketing primitive in Blood"
+repo = "https://github.com/coreyhaines31/blood-structured-data"
+commit = "030eea802160c215ffb32bd3e891ac0f72fe0705"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

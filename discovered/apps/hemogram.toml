@@ -1,11 +1,11 @@
 id = "hemogram"
 name = "hemogram"
-summary = "Read-only context lens over OpenCode, Engram and an Obsidian vault — written in Blood."
-repo = "https://github.com/Maty910/hemogram"
-commit = "1bf3803624a0e9ef6f7c83ea283dbdcd3067e627"
+summary = "A complete count of your repositories, for your coding agents. Written in Blood."
+repo = "https://github.com/vasilvestre/hemogram"
+commit = "f452eb4a0ff3b7b66414f9e3271820cc5fc6aa99"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["developer-tools"]
+categories = ["ai"]
 listed_by = "community"

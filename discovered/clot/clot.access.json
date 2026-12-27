@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["color","image","math","zip"],"window":false}
+{"known":true,"caps":["fs","env","stdio","clock","process","scheduler"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["clot.core"],"window":false}

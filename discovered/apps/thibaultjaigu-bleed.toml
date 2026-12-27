@@ -1,0 +1,11 @@
+id = "thibaultjaigu-bleed"
+name = "bleed"
+summary = "See where your coding agent bleeds tokens. A flamegraph of your Claude Code spend, written in Blood."
+repo = "https://github.com/Thibaultjaigu/bleed"
+commit = "a96efee50b4d72fe300beeacf9602217984480e7"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

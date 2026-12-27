@@ -1,0 +1,11 @@
+id = "bloodpool"
+name = "bloodpool"
+summary = "PG Pooler written in Blood"
+repo = "https://github.com/ditwrd/bloodpool"
+commit = "f92f0cda02b601f41f4f8764390f0304990ecfd2"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "vessel"
+name = "vessel"
+summary = "Self-hosted deployment platform written in Blood"
+repo = "https://github.com/dvaJi/vessel"
+commit = "0187871258f78fa269121f9f99826f8c3d4793c5"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "maty910-hemogram"
+name = "hemogram"
+summary = "Read-only context lens over OpenCode, Engram and an Obsidian vault — written in Blood."
+repo = "https://github.com/Maty910/hemogram"
+commit = "1bf3803624a0e9ef6f7c83ea283dbdcd3067e627"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

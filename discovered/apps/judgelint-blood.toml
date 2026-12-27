@@ -7,5 +7,5 @@ entry = ""
 kind = "terminal"
 platforms = ["macos-arm64"]
 licence = "MIT"
-categories = ["developer-tools"]
+categories = ["utilities"]
 listed_by = "community"

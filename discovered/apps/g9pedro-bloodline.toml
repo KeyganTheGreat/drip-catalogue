@@ -1,0 +1,11 @@
+id = "g9pedro-bloodline"
+name = "bloodline"
+summary = "Fast docs sites from plain Markdown, written in Blood"
+repo = "https://github.com/G9Pedro/bloodline"
+commit = "2bd6c06cbb8e4a8ea6b34a0f246ac64a88314b7a"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"
