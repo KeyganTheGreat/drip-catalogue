@@ -1,0 +1,11 @@
+id = "rexy-blood"
+name = "rexy-blood"
+summary = "Run other coding agents in Rex panes and collect their reports. Written in Blood."
+repo = "https://github.com/jschll/rexy-blood"
+commit = "0f3e374eb55d7e35d39e814f963a891baf13f340"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

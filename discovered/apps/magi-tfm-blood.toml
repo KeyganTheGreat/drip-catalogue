@@ -1,0 +1,11 @@
+id = "magi-tfm-blood"
+name = "magi-tfm-blood"
+summary = "MacOS MenuBar App written in Blood - Allows you to enable/disable three finger middle clicking using the Mac touchpad"
+repo = "https://github.com/magimetal/magi-tfm-blood"
+commit = "59f47acbc911fdb97fdb9cf149ef2daf451a984b"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

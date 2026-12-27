@@ -25,7 +25,7 @@ mise use -g github:adonm/blood-just
 
 Or extract a release archive directly onto your `PATH`.
 
-### From source (requires Blood 0.0.23+)
+### From source (requires Blood 0.0.25+)
 
 ```sh
 scripts/build-release.sh /tmp/blood-just
@@ -38,7 +38,7 @@ and completions for `bash`, `zsh`, `fish`, and `elvish`. Remove with
 
 ### Reproducible offline build (Thorn)
 
-On Linux x86-64, [`thorn.js`](thorn.js) pins Blood 0.0.23 and Clang 19/LLD
+On Linux x86-64, [`thorn.js`](thorn.js) pins Blood 0.0.25 and Clang 19/LLD
 with verified hashes in [`thorn.lock`](thorn.lock):
 
 ```sh
@@ -68,11 +68,10 @@ The output tree contains `bin/just`, `bin/blood-just -> just`,
 | `src/cli/` | Argument/env parsing, validation, static & dynamic (`JUST_COMPLETE`) completions |
 | `src/parse/` | Lexer, parser, attributes, module/import/glob loader |
 | `src/analyze/` | Settings, static validation, assignment DAG, `.env` parser |
-| `src/eval/` | Expression evaluator, stdlib-backed builtins (`sha256`, `blake3`, `uuid`), SemVer |
+| `src/eval/` | Expression evaluator, stdlib-backed builtins (`sha256`, `blake3`, `uuid`, `pkg/regex`, `pkg/semver`) |
 | `src/exec/` | Process execution, `[parallel]`/`--jobs` runner, `SignalBus`, recipe `[cache]` |
 | `src/output/` | `--list`/`--show`/`--usage`/`--evaluate`, formatter, Patience/Myers diff, JSON, Markdown, DEFLATE `--man`/`--changelog` |
 | `src/tests/` | In-process/binary test harness, diff suite, fuzzers, migrated upstream tests, `blood bench` |
-| `vendor/regex/` | Vendored pure-Blood regex engine (offline builds) |
 | `justfile`, `scripts/` | Dogfooded tasks, full-LTO+PGO release builder, pure-Blood benchmark runner |
 
 ## Performance & Binary Size

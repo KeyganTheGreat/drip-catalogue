@@ -1,0 +1,11 @@
+id = "repo-forest"
+name = "repo-forest"
+summary = "Draw all your local Git repos as a forest, in one HTML file"
+repo = "https://github.com/nejcm/repo-forest"
+commit = "72842af698c10b6aa6010c09b6dbea89666812e1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

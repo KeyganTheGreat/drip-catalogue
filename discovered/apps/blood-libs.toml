@@ -1,0 +1,11 @@
+id = "blood-libs"
+name = "blood_libs"
+summary = "Experiments in Blood with a WAL-backed KV store, model checking, WebAssembly, FlatBuffers, SIMD image processing and ..."
+repo = "https://github.com/mizchi/blood_libs"
+commit = "b008601e7ca95cf4cd51b92136f673d3d0391e93"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

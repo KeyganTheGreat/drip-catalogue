@@ -1,0 +1,11 @@
+id = "codex-infinity-blood"
+name = "codex-infinity-blood"
+summary = "An incremental port of Codex Infinity to Blood, with a native CLI and a Rust-backed interactive agent"
+repo = "https://github.com/lee101/codex-infinity-blood"
+commit = "62132597d1920aaebcb2b8b6b692adfc1fe6dac2"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

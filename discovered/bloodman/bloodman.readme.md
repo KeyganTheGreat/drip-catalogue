@@ -18,22 +18,45 @@
 
 > Bloodman does not inspect, unpack, or reuse any proprietary Postman binaries or assets. It implements clean-room support for Postman's publicly documented Collection v2.1 and Environment JSON formats.
 
+## Install on Windows
+
+### Option 1: Windows Installer (`Setup.exe`) — Recommended
+Download **`Bloodman-Setup-v0.3.0-win64.exe`** from the [Releases](https://github.com/javadroid/Bloodman/releases) page and run it. No admin rights required — installs to `%LOCALAPPDATA%\Programs\Bloodman`, adds `bloodman` and `bloodman-cli` to your User `PATH`, creates Start Menu & Desktop shortcuts with the Bloodman icon, and registers an uninstaller in Windows **Settings → Apps**.
+
+### Option 2: PowerShell One-Liner (SHA-256 Verified)
+```powershell
+irm https://raw.githubusercontent.com/javadroid/Bloodman/main/installer/install.ps1 | iex
+```
+
+### Option 3: Portable ZIP
+Download **`Bloodman-v0.3.0-win64.zip`** from [Releases](https://github.com/javadroid/Bloodman/releases), extract it anywhere, and launch `bloodman.exe` directly — or double-click `Install-Bloodman.cmd` to install it properly with shortcuts and `PATH`.
+
+### Uninstall
+Open **Settings → Apps → Bloodman → Uninstall**, or run:
+```powershell
+powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Programs\Bloodman\uninstall.ps1"
+```
+Your saved collections and environments in `%USERPROFILE%\.bloodman` are preserved unless you pass `-PurgeData`.
+
 ## Features
 
-- **Native Desktop GUI** (`bloodman.exe`) — Obsidian Dark developer-workbench UI with:
-  - Native vector Bloodman logo emblem (`assets/bloodman-logo.svg` & `assets/bloodman-logo.png`)
-  - **Non-blocking concurrent worker thread** (`src/worker.blood`) — `Send`, `Run All`, and WebSocket connections run off the UI thread with live spinner, progress bar, and instant **Cancel** button (zero "Not Responding" freezes)
-  - Collapsible collections with inline **+ Add Request**, **Run**, and **`...` context menu** buttons
-  - **Context menus** (right-click, `Shift+Click`, or `...`) for Collections, Requests (including **Move to Collection**, Rename, Duplicate, Copy as cURL, Send, Delete), History, and empty sidebar
-  - **Click-and-drag** requests directly onto any collection header with live drop highlight and floating drag ghost pill
-  - **Floating root-level dropdown menus** for Environment, Protocol, HTTP Method, Auth Type, and Body Mode (never clipped by the toolbar, Escape/click-outside dismissal)
-  - Protocol switcher: **HTTP/HTTPS**, **WebSocket (`ws://`/`wss://`)**, **Server-Sent Events (SSE)**, **gRPC**
-  - Request builder: Query Params, Auth (`None`, `Bearer`, `Basic`, `API Key` in header/query), Headers, Body (`JSON`, `Raw Text`, `Form URL-Encoded`, `Multipart Form`), gRPC metadata/payload (`UTF-8` or `hex:...`), and Assertions
-  - Response inspector: Tinted status pill, latency/size badges, Pretty/Raw JSON toggle, line filter, **line-numbered monospace response body**, Headers, Assertion results, Live WebSocket frame log, and live-updating concurrent Collection Runner report
-  - File-backed import/export via modal paste/path input (`std.sys.Fs`) and automatic collection export to `<workspace_dir>/exports/<id>.postman_collection.json`
-  - Toast notifications and automatic local workspace persistence (`~/.bloodman/workspace.json` or `$BLOODMAN_HOME`)
+- **Native Desktop GUI** (`bloodman.exe`) — Obsidian Dark developer-workbench UI with **6 dedicated protocol workbenches**:
+  - **HTTP/HTTPS** — Method dropdown, URL bar, Query Params, Auth (`None`, `Bearer`, `Basic`, `API Key`), Headers, Body (`JSON` formatter, `Raw Text`, `Form URL-Encoded`, `Multipart Form`), Assertions, line-numbered Pretty/Raw response viewer, and concurrent Collection Runner
+  - **WebSocket (`ws://`/`wss://`)** — Dedicated live workbench with subprotocol support, Connect/Disconnect/Ping, Text/JSON/Hex frame composer, **saved message presets**, TX/RX counters, filterable message stream (`All`/`In`/`Out`/`Sys`) with search, and **Frame Inspector** (raw hex dump + byte size)
+  - **Socket.IO v4 (Listen & Emit)** — Dedicated Socket.IO workbench with Namespace & Path, Connect/Disconnect, live SID badge, **Emit** tab (named event, JSON/Text toggle, Ack toggle, payload), **Listeners** tab (`Listen All` toggle + add/toggle/remove per-event listeners), and filterable event log with Event Inspector
+  - **Raw TCP/TLS Sockets** — Dedicated raw socket workbench with TCP/TLS toggle (`std.sys.Net` + `tls.io`), `host:port`, **Listen ON/OFF** pause/resume, TX/RX byte counters, Text/Hex composer with `None`/`LF`/`CRLF` line endings, quick snippets (`PING`, `HTTP GET`, `HEX 00..03`), and UTF-8/Hex log + Packet Inspector
+  - **Server-Sent Events (SSE)** — Dedicated EventStream workbench with parsed `event_type` / `id` / `data` event cards
+  - **gRPC Studio** — Dedicated gRPC workbench supporting **Unary, Server Stream, Client Stream, and Bidi Stream**, TLS toggle, compression (`Identity`/`Gzip`), **`.proto` Schema parser** with clickable RPC picker, **Proto Fields wire builder**, JSON↔Protobuf encoder, raw Hex mode, **Wire Inspector** (decoded + wire summary + raw hex), metadata, headers & trailers, and assertions
+  - **Core UX & Concurrency:**
+    - Native vector Bloodman logo emblem (`assets/bloodman-logo.svg`, `assets/bloodman-logo.png`, `assets/bloodman.ico`)
+    - **Non-blocking concurrent worker thread** (`src/worker.blood`) — `Send`, `Run All`, WebSocket, Socket.IO, Raw Socket, and gRPC streaming run off the UI thread with live spinner, progress bar, and instant **Cancel** button (zero "Not Responding" freezes)
+    - Collapsible collections with inline **+ Add Request**, **Run**, and **`...` context menu** buttons
+    - **Context menus** (right-click, `Shift+Click`, or `...`) for Collections, Requests (including **Move to Collection**, Rename, Duplicate, Copy as cURL, Send, Delete), History, and empty sidebar
+    - **Click-and-drag** requests directly onto any collection header with live drop highlight and floating drag ghost pill
+    - **Floating root-level dropdown menus** for Environment, Protocol, HTTP Method, Auth Type, Body Mode, gRPC Call/Payload/Compression, WebSocket Format, and Raw Socket Line Ending
+    - Toast notifications and automatic local workspace persistence (`~/.bloodman/workspace.json` or `$BLOODMAN_HOME`)
 - **CLI Runner** (`bloodman.exe <cmd>` or standalone `bloodman-cli.exe`):
-  - `send`, `run`, `import`, `import-curl`, `export`, `export-env`, `export-curl`, `sse`, `ws`, `grpc`, `history`, `help`
+  - `send`, `run`, `import`, `import-curl`, `export`, `export-env`, `export-curl`, `sse`, `ws`, `socketio`, `socket`, `grpc` (`--mode unary|server-stream`, `--gzip`, `--proto <file.proto>`), `history`, `help`
 - **Templating & Auth**:
   - `{{variable}}` interpolation (precedence: Environment > Collection > Globals, cycle guard depth 8)
   - Dynamic built-ins: `{{$timestamp}}`, `{{$randomInt}}`, `{{$guid}}` / `{{$uuid}}`
@@ -112,27 +135,33 @@ blood build bloodman.cli_main.main -o bloodman-cli.exe
 .\bloodman.exe export-env "Local Dev" -o local.postman_environment.json
 .\bloodman.exe sse https://httpbin.org/stream/3 --max-events 3
 .\bloodman.exe ws wss://echo.websocket.events --send "hello"
-.\bloodman.exe grpc http://127.0.0.1:50051 /helloworld.Greeter/SayHello --data "hex:"
+.\bloodman.exe socketio http://127.0.0.1:3000 --event chat:message --data '{"text":"hi"}'
+.\bloodman.exe socket 127.0.0.1:9000 --send "PING" --ending crlf
+.\bloodman.exe grpc http://127.0.0.1:50051 /helloworld.Greeter/SayHello --mode unary --proto greeter.proto --data '{"name":"Bloodman"}'
 ```
 
 ## Architecture
 
 | Module | Responsibility |
 | --- | --- |
-| `src/model.blood` | Core types (`RequestSpec`, `ResponseSnapshot`, `Collection`, `Environment`, `WorkspaceData`) and formatting/ASCII helpers |
+| `src/model.blood` | Core types (`RequestSpec`, `ResponseSnapshot`, `Collection`, `Environment`, `WorkspaceData`, protocol configs) |
 | `src/template.blood` | `{{var}}` interpolation with cycle guard, dynamic built-ins, Base64, URL/form/multipart encoders, hex codec |
 | `src/assertions.blood` | Lightweight JSONPath evaluator and assertion engine |
 | `src/postman.blood` | Postman Collection v2.1 and Environment JSON import/export |
 | `src/curl.blood` | Shell-aware cURL parser and command generator |
-| `src/storage.blood` | Local JSON workspace persistence, starter seed data, and history cap |
+| `src/storage.blood` | Local JSON workspace persistence, starter seed data for all 6 protocols, and history cap |
+| `src/socketio.blood` | Engine.IO v4 / Socket.IO v4 URL builder, packet encoder/decoder, and listener matching |
+| `src/raw_socket.blood` | Raw TCP & TLS socket client (`std.sys.Net` + `tls.io` + `http.Socket`) with Text/Hex & line-ending codecs |
+| `src/proto_codec.blood` | `.proto` (proto3) schema parser, sample JSON generator, Proto Fields & JSON↔Protobuf encoder, wire decoder |
 | `src/http_exec.blood` | HTTP/HTTPS execution via `pkg/http` |
 | `src/sse_exec.blood` | Server-Sent Events streaming via `http.SseParser` |
-| `src/ws_exec.blood` | WebSocket (`ws://`/`wss://`) client session and one-shot exchange |
-| `src/grpc_exec.blood` | Unary gRPC client via `pkg/grpc` |
+| `src/ws_exec.blood` | WebSocket (`ws://`/`wss://`) client (Text/Binary/Ping, subprotocols) and Socket.IO exchange |
+| `src/grpc_exec.blood` | gRPC client (Unary + Server/Client/Bidi Streaming, compression, metadata, `.proto` JSON codec) |
 | `src/runner.blood` | Unified protocol dispatch, sequential and concurrent collection runner |
-| `src/worker.blood` | Background OS-thread worker for non-blocking `Send`, concurrent `RunCol`, and live WebSocket I/O |
-| `src/cli.blood` / `src/cli_entry.blood` | CLI commands (`run` runs concurrently by default; `--sequential` opts out) and standalone CLI entry |
-| `src/gui_theme.blood` / `gui_state.blood` / `gui_view.blood` / `gui.blood` | Obsidian Dark desktop GUI with vector logo, floating dropdowns, context menus, and drag-and-drop |
+| `src/worker.blood` | Background OS-thread worker for non-blocking `Send`, concurrent `RunCol`, WS, Socket.IO, Raw Socket, and gRPC streams |
+| `src/cli.blood` / `src/cli_entry.blood` | CLI commands and standalone CLI entry |
+| `src/gui_theme.blood` / `gui_state.blood` / `gui_view.blood` / `gui.blood` | Obsidian Dark desktop GUI with 6 dedicated protocol workbenches, floating dropdowns, context menus, and drag-and-drop |
+| `installer/` | Windows `install.ps1`, `uninstall.ps1`, `Install-Bloodman.cmd`, and `package-windows.ps1` (`Setup.exe` + portable ZIP + SHA-256) |
 | `ad/bloodman_ad.blood` / `src/ad_render.blood` | Bloodshot launch ad script and pure-Blood deterministic video + stereo WAV renderer |
 | `src/main.blood` | Unified entry point (launches GUI by default or dispatches CLI args) |
 

@@ -119,6 +119,8 @@ blood-office docs read <file> [--range A-B]
                                        Print Writer paragraphs as JSON
 blood-office docs apply <file> --ops <f>
                                        Apply atomic paragraph/table ops in place
+blood-office docs compare <orig> <rev> [--out <redline.docx>]
+                                       Compare two .docx files into a redline with tracked changes
 blood-office sheet read <file>         Print sheets, cells, and rules as JSON
 blood-office sheet apply <file> --ops <f>
                                        Apply atomic cell/rule ops in place
@@ -142,7 +144,7 @@ Exit codes: `0` success, `1` conversion or I/O failure, `2` invalid usage. See t
 
 ### Agent automation
 
-Beyond the flags above, Blood Office ships an agent surface: `docs apply`, `sheet apply`, and `slides replace` take a JSON array of atomic operations (paragraph edits, cell and rule updates, slide title/body/notes) and rewrite the file in place only when every operation validates. `blood-office mcp` runs a JSON-RPC 2.0 stdio Model Context Protocol server exposing the same operations as tools, and `skills/blood-office/SKILL.md` documents the whole surface for coding agents.
+Beyond the flags above, Blood Office ships an agent surface: `docs apply`, `sheet apply`, and `slides replace` take a JSON array of atomic operations (paragraph edits, cell and rule updates, slide title/body/notes) and rewrite the file in place only when every operation validates. `docs compare` reads two Writer documents and exports a redline `.docx` carrying `<w:ins>` and `<w:del>` tracked revisions. `blood-office mcp` runs a JSON-RPC 2.0 stdio Model Context Protocol server exposing the same operations as tools, and `skills/blood-office/SKILL.md` documents the whole surface for coding agents.
 
 ## Building from source
 
@@ -192,7 +194,7 @@ Native file dialogs via `ui.desktop` are implemented on Windows and macOS. On Li
 ## Testing and verification
 
 ```sh
-blood test --engine vm --all-reaching     # 42 unit, roundtrip, formula, codec, and state tests
+blood test --engine vm --all-reaching     # 46 unit, roundtrip, formula, codec, and state tests
 blood lint src/                           # static lint (exit 0, no warnings)
 python scripts/validate_samples.py <dir>  # independent parser validation of generated files
 ```
@@ -200,7 +202,7 @@ python scripts/validate_samples.py <dir>  # independent parser validation of gen
 What is verified on every push and pull request ([`.github/workflows/windows.yml`](.github/workflows/windows.yml)):
 
 1. **Static analysis:** `blood pkg lock`, `blood check`, and `blood lint src/`.
-2. **Blood VM test suite (42 tests):** document models, Markdown/CSV/JSON roundtrips, undo/redo and pure GUI state transitions, cross-sheet formulas and conditional/lookup functions, formula precedence/functions/cycles/error handling, JSON ops, and `.docx`/`.xlsx`/`.pptx` encode→decode roundtrips. Exported PDF bytes are parsed by Blood's independent `pdf` package.
+2. **Blood VM test suite (46 tests):** document models, Markdown/CSV/JSON roundtrips, undo/redo and pure GUI state transitions, cross-sheet formulas and conditional/lookup functions, formula precedence/functions/cycles/error handling, JSON ops, and `.docx`/`.xlsx`/`.pptx` encode→decode roundtrips. Exported PDF bytes are parsed by Blood's independent `pdf` package.
 3. **Native Windows build:** compiled on `windows-latest` through Blood's real `ui` stack, checked for an embedded icon resource, and exercised by the CLI smoke test (`--version`, `--help`, `--write-samples`, conversions, and error exit codes).
 4. **Independent interoperability checks:** `scripts/validate_samples.py` opens the generated and converted `.docx`, `.xlsx`, `.pptx`, `.pdf`, `.csv`, `.md`, and native JSON files with `python-docx`, `openpyxl`, `python-pptx`, and `pypdf`, asserting styles, numbering, formulas, cached values, number formats, slide geometry, and extracted text.
 5. **Visual and window checks:** offscreen `--headless-render` captures (the screenshots above) and a Win32 lifecycle test covering window creation, `PrintWindow` capture, and clean `WM_CLOSE` exit.
@@ -212,7 +214,10 @@ What is verified on every push and pull request ([`.github/workflows/windows.yml
 ```text
 src/
   main.blood           Entry point: CLI dispatch vs native GUI, capability layers
-  cli.blood            --convert, --info, --merge, --write-samples, --version, --help, tab/present flags
+  cli.blood            --convert, --info, --merge, docs/sheet/slides commands, --write-samples, --version, --help, tab/present flags
+  ops.blood            Atomic JSON ops application for docs, sheets, and slides
+  mcp.blood            MCP JSON-RPC 2.0 stdio server for coding agents
+  odf.blood            Read-only ODF import (.odt, .ods, .odp)
   model.blood          Writer model, tables, Markdown/plain-text/HTML import, hex colors
   calc_model.blood     Calc workbooks, cells, A1 refs, conditional-format rules, sorting
   formula.blood        Recursive-descent formula parser/evaluator + formatters

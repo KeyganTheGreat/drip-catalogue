@@ -25,8 +25,8 @@ GearApp là ứng dụng Windows và macOS để theo dõi, cấu hình chuột 
 | Hệ điều hành | Tải file |
 |---|---|
 | Windows 64-bit | `GearApp-…-windows-x64-setup.exe` |
-| macOS 12 trở lên, chip Apple | `GearApp-…-macos-arm64.dmg` |
-| macOS 12 trở lên, chip Intel | `GearApp-…-macos-x64.dmg` |
+| macOS 14.4 trở lên, chip Apple | `GearApp-…-macos-arm64.dmg` |
+| macOS 14.4 trở lên, chip Intel | `GearApp-…-macos-x64.dmg` |
 
 Các file `GearApp-windows-x64.zip` và `.tar.gz` dành cho phần tự cập nhật, bạn không cần tải.
 
@@ -37,7 +37,7 @@ GearApp chưa có chữ ký số của Microsoft hay Apple nên hệ điều hà
 
 Trên macOS, một số thiết bị còn cần quyền **Input Monitoring**. Vào **System Settings → Privacy & Security → Input Monitoring**, bật cho GearApp rồi mở lại ứng dụng.
 
-Bản macOS đã được chạy thử trên macOS 15 và 26, chưa thử được trên macOS 12, 13 và 14.
+Bản macOS đã được chạy thử trên macOS 15 và 26, chưa thử được trên macOS 14. Máy dùng macOS 12 đến 14.3 tải [bản 2.1.7](https://github.com/Dino-VN/GearApp/releases/tag/v2.1.7), bản cuối cùng cho các hệ điều hành này.
 
 ## Thiết bị được hỗ trợ
 
@@ -73,6 +73,14 @@ Kết nối có dây, 2.4 GHz hoặc NearLink tùy model.
 - Mẫu khác dùng đầu thu 2.4 GHz của Attack Shark: GearApp chỉ cho chỉnh những gì đọc được từ chuột. Có mẫu chỉ hiện tên và pin
 
 Khi dùng không dây, chuột đang ngủ không trả lời. Di chuyển chuột để GearApp đọc cài đặt.
+
+#### A4Tech Bloody
+
+**Mới.** Phần này mới chạy với chuột mô phỏng, chưa thử trên chuột thật.
+
+- Bloody A60: DPI, tần số quét, độ sáng đèn, hiệu ứng đèn, chống dội phím và chức năng nút, trừ nút trái. Có mô hình 3D
+
+Hiệu ứng đèn, chống dội phím và chức năng nút chỉ hiện khi phần mềm Bloody đã từng lưu cài đặt vào chuột.
 
 ### Bàn phím
 
@@ -121,7 +129,7 @@ Vào Cài đặt > Chung và bật **Chế độ Demo**. GearApp hiện các thi
 
 ## Dành cho người phát triển
 
-GearApp 2 được viết bằng [Blood](https://github.com/anomalyco/blood) 0.0.22 và nằm ở nhánh `v2`. Bản Rust cũ (0.4.8 trở về trước) nằm ở nhánh `v1`.
+GearApp 2 được viết bằng [Blood](https://github.com/anomalyco/blood) 0.0.25 và nằm ở nhánh `v2`. Bản Rust cũ (0.4.8 trở về trước) nằm ở nhánh `v1`.
 
 Cần có Blood, clang, `hidapi` và `libsodium`. Thêm `--demo` để chạy với thiết bị mẫu, không cần phần cứng.
 
@@ -143,4 +151,4 @@ bash scripts/test-all.sh              # chạy toàn bộ test
 
 ## Giấy phép
 
-GearApp được phát hành theo [giấy phép MIT](LICENSE). Giấy phép này không áp dụng cho ảnh trong `assets/photos`: ảnh sản phẩm thuộc về ATK, VXE, Attack Shark và Logitech.
+GearApp được phát hành theo [giấy phép MIT](LICENSE). Giấy phép này không áp dụng cho ảnh trong `assets/photos`: ảnh sản phẩm thuộc về ATK, VXE, Attack Shark, Logitech và A4Tech Bloody.

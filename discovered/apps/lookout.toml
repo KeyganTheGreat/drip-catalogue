@@ -1,0 +1,11 @@
+id = "lookout"
+name = "lookout"
+summary = "See what all your Claude Code sessions are doing, in one friendly terminal screen. Written in pure Blood."
+repo = "https://github.com/AbhishekBasnet/lookout"
+commit = "ea48b057396549bda3d817e92e39469d62e560ab"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

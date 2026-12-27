@@ -1,0 +1,11 @@
+id = "bloodleaf"
+name = "bloodleaf"
+summary = "A static site generator in Blood. Shows what a change does to the finished site."
+repo = "https://github.com/imsus/bloodleaf"
+commit = "4023ae097177a3d89fa1daa08f2414079e781cc5"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "gameboost"
+name = "gameboost"
+summary = "Free CPU, RAM and GPU memory before launching a game."
+repo = "https://github.com/j35dev/gameboost"
+commit = "6fc1e03da53f3aec83ba899d8db06387301d4a75"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

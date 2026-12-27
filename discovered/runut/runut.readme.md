@@ -50,8 +50,8 @@ On arm64, change `x86_64` in the first line to `arm64`. On macOS,
 [build from source](#build-from-source).
 
 ```sh
-name=runut-0.2.0-linux-x86_64
-url=https://github.com/satyakwok/runut/releases/download/v0.2.0
+name=runut-0.3.0-linux-x86_64
+url=https://github.com/satyakwok/runut/releases/download/v0.3.0
 curl -fL -O "$url/$name.tar.gz" -O "$url/SHA256SUMS.txt"
 sha256sum --ignore-missing -c SHA256SUMS.txt
 tar -xzf "$name.tar.gz"
@@ -86,6 +86,22 @@ runut app.log app.log.1.gz
 cat app.log | runut
 ```
 
+From containers:
+
+```sh
+docker compose logs --no-color | runut
+docker logs api 2>&1 | runut
+kubectl logs deploy/api | runut
+```
+
+`docker compose logs` has the lines of all services, so runut can follow a
+request from one to the next. The service is the name before `|`. `docker logs`
+needs `2>&1`, or the lines a program wrote to standard error are missing, and
+those are often the errors.
+
+The files Docker keeps on disk (`*-json.log`) put each line inside another JSON
+object. runut cannot read those yet and says so.
+
 | Option | What it does |
 |---|---|
 | `--id NAME` | sets the field that holds the request ID |
@@ -108,6 +124,24 @@ lines and empty files do not count. With `--json` the reason is in
 One JSON object or one logfmt entry (`key=value key=value`) per line. Other
 lines are skipped and counted. The logs of Fastify (pino), winston, structlog
 and Go's slog work.
+
+Some tools put text before each line. runut takes it off when the line is not
+JSON or logfmt by itself:
+
+| From | Looks like |
+|---|---|
+| docker compose | `api-1  \| {...}` |
+| Kubernetes log files | `2026-12-27T10:00:02.5Z stdout F {...}` |
+| stern | `api-7d9f api {...}`, also with the namespace first |
+| `kubectl logs --prefix` | `[pod/api-7d9f/api] {...}` |
+| journalctl | `Dec 27 10:00:02 host api[12]: {...}`, also with `-o short-iso` |
+| only a time | `2026-12-27T10:00:02.5Z {...}` |
+
+A line without a service gets the name before `|`. A line without a time gets
+the one before it, if that has a time zone. Color codes in that text are fine.
+Other text before a line is not taken off, so normal text with a brace in it is
+still skipped. For stern, the pod name has to end like the ones Kubernetes
+makes. Long lines that Kubernetes cut into parts are skipped.
 
 The same logs as gzip files work too, for example from log rotation. runut
 looks at the first bytes, not at the name. When the file name is used as the
