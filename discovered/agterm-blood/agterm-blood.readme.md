@@ -2,28 +2,90 @@
 
 A clone of [agterm](https://github.com/umputun/agterm) written in Blood: a macOS terminal with a tree of
 workspaces, sessions and companion sessions, which scripts and agents control over a unix socket.
-The terminal itself is Blood's `bterm`; see `NOTICE.md`.
+The terminal itself is Blood's `bterm`; see `NOTICE.md`. Which version of agterm it follows, and how newer changes get
+here: `UPSTREAM.md`.
+
+## Requirements
+
+Blood 0.0.24 from its `dev` branch, commit
+[`e9efb957`](https://github.com/anomalyco/blood/commit/e9efb9577fbda03aaba94dcef6adea8b63aea8d2): the commit the
+libraries in `package.blood` and `ctl/package.blood` are pinned to, and the one this version was built and tested with on
+macOS. Move the compiler and the pins together: Blood has no backward compatibility before 1.0, and 0.0.23 libraries do
+not pass the 0.0.24 checks. Released compilers have not been tried.
+
+`blood --version` prints `0.0.24` for the release too, so it does not tell the two apart. To build this one:
+
+    tools/build-blood.sh DIR
+
+It takes the commit from `package.blood`, builds it with the released compiler named in that commit's
+`.github/release/seed.json`, and leaves `blood` and `std-store` in `DIR`; keep them side by side. On an x86-64 CPU
+without AVX2 set `BLOOD_CPU=generic`, both for building the compiler and for every program it builds.
+
+CI (`.github/workflows/ci.yml`) does the same on Linux and caches the result until the pinned commit changes. It runs
+`make check`, `make test`, `make linux` and what `make test-deep` consists of (guard, more seeds, asan, ubsan) on every
+pull request. The macOS parts, `native/*.m` and `make app`, are not built there.
+
+`make app` also needs Xcode 26 for the icon.
 
 ## Run
 
     make run      # development build
-    make app      # optimized build/agterm-blood.app
+    make app      # optimized build/AgtermBlood.app
     make test
 
 State and the socket live in `~/Library/Application Support/agterm-blood`; settings in
 `~/.config/agterm-blood/config.toml`. `AGTERM_BLOOD_STATE_DIR` moves the state directory (keep it short:
 socket paths stop at 104 bytes). A second instance on the same directory refuses to start.
 
+## Linux x86-64 (experimental)
+
+With the pinned Blood compiler and matching standard library described above:
+
+    blood pkg fetch
+    make linux                  # use BLOOD=/path/to/blood if needed
+    ./build/agterm-blood-linux-x86_64 --serve
+
+`make linux` targets baseline x86-64 (`BLOOD_CPU=generic`, no AVX required).
+`--serve` starts the control socket without opening a window. Set
+`AGTERM_BLOOD_STATE_DIR` to use a separate state directory.
+
+The windowed host needs development headers and libraries for Wayland, XCB
+(with RandR), xkbcommon, wgpu-native, FreeType, HarfBuzz and Fontconfig, plus a
+working Vulkan driver at runtime. The pinned Blood UI shader is rejected by
+wgpu-native on the tested lavapipe setup. Windowed rendering was verified only
+with a local Blood shader fix, which is not included here.
+
 ## Control
 
-It speaks agterm's protocol, so agterm's own CLI drives it:
+It speaks agterm's protocol. Its command line is `agbloodctl`, a Blood program of its own in `ctl/`, inside the app
+beside the main binary. It takes the commands, options and exit codes of agterm's `agtermctl`, and without `--socket` it
+finds this app by itself:
 
-    agtermctl tree --socket ~/Library/Application\ Support/agterm-blood/agterm.sock
+    agbloodctl tree
 
-Shells inside it get their own `AGTERM_*` variables, `AGTERM_STATE_DIR` included, so `agtermctl` there needs no
-`--socket` and never reaches a real agterm running beside it. The CLI of an agterm in `/Applications` or
-`~/Applications` is on their PATH. So agterm's agent skill and agent status hooks, installed from agterm's Help menu,
-work here unchanged.
+In the shells of this app `agtermctl` is a second name of the same program, and first on their PATH, before the one of an
+installed agterm: the agent skill, the status hooks and your scripts call it so. The PATH is put in order after your
+startup files have run, by the shell integration for zsh, bash and fish; with `shell_integration = false`, or in another
+shell, your startup files have the last word. These shells get their own `AGTERM_*` variables, `AGTERM_STATE_DIR`
+included, so the command never reaches a real agterm running beside this app. agterm itself is not needed.
+
+The **Help** menu, and the command palette, install three things and say in a dialog what was done or what stood in the
+way. The same from a shell:
+
+    agbloodctl install cli      # a link in ~/.local/bin, or --dir DIR; an agtermctl there is not touched
+    agbloodctl install skill    # the agterm skill for Claude Code and Codex
+    agbloodctl install hooks    # agent status for Claude Code, Codex, Pi, OpenCode, Antigravity, Copilot and the shells
+    agbloodctl install all
+
+All can be repeated, and should be after the app has moved: the hooks remember where its command line is. Skill and hooks
+take the place of the ones agterm installed. A configuration file they change is kept beside it as `.bak`, save the
+shells' own, which get one marked block at the end; one they cannot parse, or that has other hooks in their place, is
+left alone and named. From the menu the installs see the PATH and the variables of your login shell, `CODEX_HOME` and the
+like. When OpenCode does not tell its version, the dialog asks for it; in a shell that is `--opencode v1` or `v2`.
+
+agterm commands with nothing behind them here are missing: `phone` `question` `server` `terminfo` `catalog` and its
+internal `paste`, `zmx present`, `session overlay run-job`, `page-serve` and `page-attach`. `sidebar panel attach`
+([#94](https://github.com/dimonb/agterm-blood/issues/94)) is not built yet.
 
 | Area | Commands |
 |---|---|
@@ -42,20 +104,80 @@ work here unchanged.
 | Workspaces | `workspace.new` `.rename` `.select` `.go` `.move` `.delete` `.collapse` `.expand` `.focus` `.filter` `.flag` `.tint` |
 | Window | `window.new` `.select` `.go` `.close` `.delete` `.rename` `.resize` `.move` `.zoom` `.fullscreen` `.minimize` `sidebar` `sidebar.width` `.mode` `.expand` `.collapse` `.density` `.workspace-weight` `.flagged-layout` `.projection.set` `.projection.show` `.projection.delete` |
 | Shell holders | `zmx.list` `.screen` `.prune` `.kill` `.kill.pane` `restore.mode` `.capture` `.clear` |
+| Clipboard | `clipboard.set` with `text`; there is no command that reads the clipboard |
 | App | `quick` `quick.type` `.text` `font.inc` `.dec` `.reset` `theme.set` `.list` `config.reload` `keymap.reload` `.list` `.run` `hooks.reload` `.list` |
 
-Three commands are this app's own: `window.screenshot` with an absolute `path`; `palette.open`, which opens the
+Four commands are this app's own: `clipboard.set`, behind `clipboard set` of the command line, which in agterm goes
+around the socket; `window.screenshot` with an absolute `path`; `palette.open`, which opens the
 command palette on a `query`; and `window.input`, which feeds mouse and key events to a window started with
-`AGTERM_BLOOD_HIDDEN=1` (tests only). Such a window keeps web logins apart from the normal ones.
+`AGTERM_BLOOD_HIDDEN=1` (tests only), drops things on it, chooses from the menu bar and reads the dialog of an install.
+Such an instance keeps web logins apart from the normal ones, and has a clipboard of its own.
 
 Refused with the reason: `update.check`, since a build from source has no update feed, and the steps of the original's
 own link between Macs, which this app replaces: `zmx.present` `catalog.op` `catalog.subscribe`
 `session.overlay.job.run` `session.overlay.page.serve` `session.companion.page.attach` `debug.appearance`.
 
+## Notifications
+
+A program asks for one with OSC 9, 777 or 99, a script with `agtermctl notify`. Without a title it has the session's
+name. A click goes to the session it came from. Each one raises the session's unseen count, on its row, its workspace
+and, for all windows together, on the Dock icon (99 at most), and sends a `notify` event, which runs `notify` hooks.
+
+Of the programs' notifications those less than a second after the last one are dropped, whatever session they come from,
+and for five seconds one that only repeats it. `notify` has no such limit.
+
+The pane you type in posts none, except through `notify`. A snoozed session shows no banner and its count is in no
+total until it wakes; `tree` reports it as `unseen` all the same. Coming to a session, its other pane or its window
+clears the count and takes its notifications out of Notification Center. A key clears the count alone, and
+`session type` leaves it.
+
+A custom command or a hook that fails while the app is in the background posts a notification, a hook once until it
+succeeds or the hooks are reloaded.
+
+macOS asks once whether AgtermBlood may notify, and notifications wait for the answer. If it is no, `notify` says so in
+`result.text`, and so does Settings ▸ Notifications, which leads to the place in System Settings. That page, or
+`config.toml`, has the rest:
+
+| Key | Values | |
+|---|---|---|
+| `notification_banners` | `true`, `false` | Without banners the counts and events stay, and `notify` says that it posted none |
+| `notification_badges` | `true`, `false` | Whether counts show on rows and the Dock icon. They are kept meanwhile |
+| `badge_reset` | `first-key`, `enter`, `never` | Which key typed in a session clears its count |
+| `dock_bounce` | `off`, `once`, `until-focused` | How the Dock icon bounces for one that comes in the background, with banners off too |
+| `notification_sound` | a system sound, `""` | What the banner of a session plays; that of a failed command or hook is silent |
+
+## Agent status
+
+`agtermctl session status` marks a session `active`, `completed` or `blocked`, with `--color '#rrggbb'`, `--shape` and
+`--blink` if wanted. Under Reduce Motion nothing blinks. Each pane has its own status: the row shows the one that is
+blocked, else the last report, and goes back to a pane still at work when another is done. Selecting the session puts
+the focus into the pane that waits.
+
+Typing in a pane ends its `blocked` or `completed`; Esc and Ctrl+C also end its `active`. `session status idle` without
+`--pane` clears the whole session. A status set again with nothing new sends no event.
+
+Settings ▸ Status, or `config.toml`, changes how all this looks and works:
+
+| Key | Values | |
+|---|---|---|
+| `status_active_color`, `status_blocked_color`, `status_completed_color` | `"#rrggbb"`, `""` | What a status without `--color` looks like. Settings offers twelve colors, the file takes any |
+| `status_active_shape`, `status_blocked_shape`, `status_completed_shape` | the names of `--shape` | The same without `--shape` |
+| `blocked_sound` | a system sound, `""` | Played when a session becomes `blocked` and the call names no `--sound` |
+| `status_reset` | `first-key`, `enter`, `never` | Which key ends `blocked` and `completed`. With `enter`, Esc and Ctrl+C end `blocked` too |
+| `attention_includes_active` | `false`, `true` | The next and previous attention session may also be an `active` one |
+| `attention_across_windows` | `false`, `true` | `next_attention_session` and `previous_attention_session` go through all windows. `session go` stays in its own |
+| `auto_follow_seconds` | `0`, `5`, `10`, `30`, `60`, `300` | After so long without a key or a click the window goes to the session `blocked` longest, once per wait |
+| `auto_follow_from_active` | `true`, `false` | Whether it also leaves a session whose agent is at work |
+
+Auto-follow never leaves a `blocked` session, and does nothing while the settings, a palette, the dashboard or a zoomed
+pane is open, or while an input method has unfinished text in a terminal. A block you snoozed is not followed. From the
+quick terminal the attention keys step in the window behind it.
+
 ## Shells outlive the app
 
 Every session's shell runs under a small process of this same program (`agterm-blood __hold`), so it goes on
 when the app quits, crashes or is replaced, and the next start finds it again with its history.
+A `completed` status comes back too, if the shell it was reported from still runs; `active` and `blocked` do not.
 Closing a session ends its shell. Scratch terminals, overlays and the quick terminal end with the app.
 `AGTERM_BLOOD_HOLD=0` turns this off.
 
@@ -75,29 +197,76 @@ shells and starts the programs again, `none` does neither.
 
 A session of another Mac that runs agterm-blood opens here as a row with a cloud: the same shell, shown in both
 places. List the hosts in `remotes.conf` in the config directory, one ssh destination per line with an optional
-label, then right-click a workspace ▸ Attach Remote…, bind `attach_remote` or `new_remote_session` in
-`keymap.conf`, or use the CLI:
+label, then press ⇧⌘R or right-click a workspace ▸ Attach Remote…, pick New Remote Session… in the command
+palette, or use the CLI:
 
     agtermctl zmx tree studio.local
     agtermctl zmx attach studio.local SESSION --companions
     agtermctl session new --remote studio.local
 
 - ssh has to log in without asking. The host needs `agterm-blood` in `~/.local/bin`, `/usr/local/bin` or
-  `/opt/homebrew/bin`, or the app in `/Applications` or `~/Applications`.
-- Name, status, context, badge and a split opened there show here too. The terminal takes the size of whoever
-  typed last.
-- When the connection drops, the pane keeps its last screen and connects again by itself. Closing the row here
-  ends nothing there; closing the session there closes the row, once its undo time is over.
+  `/opt/homebrew/bin`, or `AgtermBlood.app` in `/Applications` or `~/Applications`.
+- Name, status, context, badge and a split opened there show here too, the badge as far as it rose while connected. The
+  terminal takes the size of whoever typed last.
+- A new name, a cleared status and a badge seen here go to the other Mac too. Selecting the row or typing in it ends
+  its status when that would end it there. A rename needs the connection; an empty name brings back the automatic one.
+- When the connection drops, the row's cloud is slashed, the line under it says why, and the pane keeps its last
+  screen under a panel with ssh's own message. It connects again by itself; any key, a click on the panel or
+  right-click ▸ Retry Connection does it at once. `tree` has the same under `presentation`.
+- When the ssh agent refuses to sign, as after a declined Touch ID prompt, nothing is tried again until you ask.
+  When only one pane's own login was refused, the others go on, but that Mac is not told of badges and statuses seen
+  here until you ask or the connection is made anew.
+- Closing the row here ends nothing there; closing the session there closes the row, once its undo time is over.
+  `agtermctl session close --terminate` closes it there too, and the row goes when that Mac confirms. It can be undone
+  only there, within its undo time.
+- `session new --remote` takes `--cwd`, `--command`, `--no-select`, `--origin-window` and a workspace there. It refuses
+  `--name`, `--wait`, a tint and a place.
 - A new companion or scratch of such a row is a local shell.
 - `agterm-blood --serve` runs without a window, for a Mac nobody sits at. It is the same program with the same
   state, socket and commands, so its sessions show up in `agtermctl zmx tree HOST`.
 - `AGTERM_BLOOD_SSH` names another program to run in place of `ssh`.
 
 A remote window shows a whole window of another Mac: `agtermctl window remote open studio.local`, right-click a
-workspace ▸ Open Remote Window…, or bind `open_remote_window`. Creating, renaming, moving, flagging and closing
+workspace ▸ Open Remote Window…, or pick it in the command palette. Creating, renaming, moving, flagging and closing
 sessions and workspaces there act on that Mac, and its own changes show up here. ⌘W and Detach only hide a session
 here and leave it running; Detached Sessions… or `session reattach` brings it back, and Terminate ends it. While the
 Mac can't be reached the last sidebar stays, with the reason on top.
+
+## Paste and drop
+
+Files copied in Finder and pasted with ⌘V or `agtermctl session paste`, or dropped on a terminal, arrive as their paths,
+several ones with a space between, with a backslash before every character a shell would read as its own. When a name has
+a line end or another control character in it, nothing is pasted and a message says so. Links dropped from a browser
+arrive as their addresses, escaped the same way. Text comes as text. A picture with neither is saved as a PNG, and the
+path of that file is pasted; the files are in `~/Library/Caches/agterm-blood/paste`, readable only by you, and go a day
+later, at the next such paste.
+
+A drop goes to the pane under the pointer and leaves the keyboard where it was. A question, a palette, the dashboard, a
+page's title strip and the find bar let no drop through.
+
+Text of several lines, or with control characters, is pasted with ⌘V or a right click only after a question. A drop asks
+only when the program has no bracketed paste, since the text would run at once; `session.paste` refuses it then. Without
+bracketed paste a tab counts too: zsh completes at one, which can run a command in the text. `session.paste.text` asks and
+refuses nothing: tabs and line ends in the text of its caller go through, other control characters become spaces.
+
+A right click pastes too, unless the program follows the mouse; Shift makes it paste there as well. "Right-click pastes"
+in Settings, or `right_click_paste = false`, turns that off.
+
+A session of another Mac takes no files and no pictures yet: they are on this one, and a message says so.
+
+## Programs and the clipboard
+
+A program can set the clipboard with OSC 52, over ssh too. `clipboard_write` says whether it may: `allow` (the default),
+`ask` or `deny`. A program that wants to read the clipboard always gets a question first, and an empty answer after a
+no; any other selection than the clipboard is answered as empty. The question names the session, also when that is in the background, and waits while something else is open. Only a
+click allows; Esc refuses. "Don’t ask again, in any session, until I quit" keeps the answer for every program, for reads
+or for writes; a change of the write setting in Settings forgets the one for writes.
+
+`agbloodctl clipboard set TEXT`, or with the text on stdin, puts it on the clipboard of every window that shows the pane
+it runs in, here and on other Macs, each by its own setting; one over ssh that denies it still counts as done. The limit is
+about 1 MB, less for text with many line ends or quotes, and 12 KB for a window attached over ssh, where the text can break
+an escape sequence that the program is just writing. A shell started by an older build of this app cannot pass the text on,
+so only the window here gets it.
 
 ## Pages
 
@@ -108,10 +277,27 @@ a web address gets no such bridge. Links leaving the page open in the browser af
 A page can also be a session or a companion of its own, or sit at the bottom of the sidebar. Those are saved: a
 relaunch loads them again from their file or address.
 
-Text and markdown pages have a viewer of their own (`src/viewer.blood`). In a page `/` finds, `n` and `N` step through
-the matches, `w` wraps long lines, `e` lays out JSON Lines, CSV and TSV records, `[` and `]` step through a diff's
-changes, `F` follows a log. A followed log shows at most the last 2 MB of its file. Markdown shows png, jpg, gif and webp
-pictures from the file's own folder; any other picture is its description.
+Text and markdown pages have a viewer of their own (`src/viewer.blood`), with a bar of buttons on top. Its keys:
+
+| Key | Does |
+|---|---|
+| ⌘F, `/` | open Find, which searches as you type; ⌘F again closes it |
+| Return, ⇧Return, `n`, `N` | next and previous match |
+| `f` | the list of a diff's files or of a markdown page's headings; typing narrows it, arrows or ⌃J and ⌃K move, Return goes |
+| `[`, `]` | previous and next change of a diff, or heading of a markdown page |
+| `w` | wrap long lines |
+| `e` | lay out JSON Lines, CSV and TSV records, or show them as written |
+| `F` | follow a log, or pause |
+| `G` or End, `g` or Home | in a log: go to the end and follow, go to the top and pause |
+| Esc, ⌘. | close the list, else Find, else the page |
+
+Esc closes picture and PDF pages too. HTML pages, web addresses and page sessions keep it, but a page opened with
+`--url` and `--esc close` or `--esc hide` closes or hides on an Esc the site leaves unused. Where Esc closes or hides a
+page, ⌘. does the same, ahead of any `keymap.conf` line for it; a markdown page session keeps ⌘. for its list and Find.
+⌘F over any page never searches the terminal behind it.
+
+A followed log shows at most the last 2 MB of its file. Markdown shows png, jpg, gif and webp pictures from the file's
+own folder; any other picture is its description.
 
 ## Dashboard
 
@@ -121,6 +307,27 @@ size of their cells.
 
 ## Keys, commands and hooks
 
+⌃P, or `session_palette` in `keymap.conf`, lists the sessions by name with their workspace and status, folded ones
+too; Return goes to one, and the same key closes the list. The shell gets ⌃P in the quick terminal, and everywhere
+after `map ctrl+p unbind` or once `session_palette` has another key. ⇧⌘P opens the commands and themes, and ⌃⇧O
+(`custom_command_palette`) the commands of `keymap.conf` alone. Every palette finds letters in order, not only side by
+side: `nwsp` is New Workspace. The second line of a session, with its workspace, title or directory, is searched too.
+
+⌃⇧I (`show_attention`) lists the sessions of every window that have a status and are not snoozed: blocked ones first,
+then those at work, then completed ones, the latest change first in each group. Return there brings the waiting pane
+back from under the scratch terminal or a zoomed pane, and opens a split that was put away. `go_to_snoozed`, which has
+no key of its own, lists the snoozed sessions of every window by their return. Return goes to the session in its
+window and ends the snooze that hides it; ⌥Return opens what else can be done: unsnooze, another time, or another way
+to wake.
+
+The keys follow agterm: ⇧⌘T reopens the last closed session, ⌘Z undoes a close made in the window while its shells
+still run, ⇧⌘J hides and shows the overlays, ⌘R reloads the page in focus, ⌘[ and ⌘] go back and forward, ⌃⌥↑ and ⌃⌥↓
+step through the sessions that need attention, ⌃` is the quick terminal, ⇧⌘R attaches a remote session and ⌃⌘F is full
+screen. With no close to undo or no page in focus ⌘Z and ⌘R go to the shell. Unlike in agterm, ⌘Z also takes back a
+close made in a window that is gone since. The command palette lists every action with its key. As in agterm, it
+leaves out some that have nothing to act on, such as Close Split without a split, and dims the others: picking a dimmed
+row does nothing.
+
 Cmd+Backspace, Cmd+Left and Cmd+Right erase the line and go to its ends; Opt+Backspace, Opt+Left and Opt+Right
 do the same by words. The bytes are the ones Ghostty sends. `[keys]` in `config.toml` rebinds them.
 
@@ -128,22 +335,35 @@ do the same by words. The bytes are the ones Ghostty sends. `[keys]` in `config.
 set) use agterm's formats: `map`, `command`, alternatives with `|`, sequences such as `ctrl+a>g`, `--repeat`,
 `--error-hud`, `global-hotkey` for the quick terminal, and `on <kind> <shell line>`. `agtermctl keymap reload` and `hooks reload` apply an edit;
 `keymap list` and `hooks list` show what was understood, with a diagnostic for every line that was not.
+In `keymap.conf` a `#` after a blank starts a comment, outside quotes. When two lines ask for the same keys the last one
+gets them, and `keymap list` names both. A line there wins over a built-in key; one that binds nothing leaves the
+default key.
 
 ## Not there yet
 
 - The iPhone app. A host running the original agterm can't be attached.
 - In a remote window: pages as sessions, `session.swap`, dragging a session in from another window.
-- Files dropped on a page, pages closed with Esc, `--width` and `--height`; PDF pages, `--diff` (a `.diff` or
-  `.patch` file opens with `--text`), syntax colors; markdown in a HUD or an info line.
+- Files and pictures pasted into or dropped on a session of another Mac.
+- Folders dropped on the sidebar.
+- Files dropped on a page, `--width` and `--height`; `--diff` (a `.diff` or `.patch` file opens with
+  `--text`), syntax colors; markdown in a HUD or an info line.
+- Options of `agbloodctl` that the app takes and does not act on: `--tint` and `--tint-on` for something new, `workspace
+  new --after` and `--before`, `window new --minimized`, `session select --no-reveal`, `session close --undoable`,
+  `font` with a target, window or pane, `theme set NAME --dark`, `pick open --session`, `--follow`, and `--timeout` when
+  it comes with `--no-block`, `ask open` with `--pane`, `--pane-id` or `--style gui`, `session hud` with `--font-size`,
+  `--size-percent`, `--sticky`, `--no-frame`, `--pane` or `--pane-id`. It refuses `theme set` without a name, `session
+  lead`, `session flag move`, `root` as a workspace, `--op-id` and `--attach-pending`.
 - `open` lines in `keymap.conf`; `--error-pane`; zooming the quick terminal. The actions `rename_window`,
-  `delete_window`, `open_directory`, `go_to_snoozed`, `show_attention`, `edit_flagged_sessions` and
-  `edit_focused_workspaces`. The hook kinds `pane.focused`, `progress`, `remote.*` and `opener.run`.
+  `delete_window`, `open_directory`, `edit_flagged_sessions` and `edit_focused_workspaces`. The hook kinds
+  `pane.focused`, `progress`, `remote.*` and `opener.run`.
+- A session snoozed from a remote window is snoozed on its host only: the window still shows it, and so does
+  `show_attention`, while `go_to_snoozed` leaves it out.
 - No question is ever held for a phone: `ask.agent` answers `not presented`, and the agent asks in its terminal.
 - A copied companion runs the same command lines; ids of the original session inside them stay as they are.
 - A page over one pane is out of sight while a floating overlay is open over its session, and a HUD is drawn below it.
 - The dashboard sizes text the same for every session that has no size of its own, and its captions do not pulse.
 - `recent.list` keeps sessions only, not deleted workspaces. A closed window is not kept.
-- `--serve` on Linux is written but has not been built there yet.
-- `session.duplicate`, `session.companion.duplicate` and `session.restart` refuse a session attached from another Mac.
+- `session.companion.duplicate` and `session.restart` refuse a session attached from another Mac, and
+  `session.duplicate` opens a shell of this Mac beside it.
 - At most 512 sessions a window, scratch terminals and overlays included.
 - A change made in the last second before `kill -9` may not be saved.

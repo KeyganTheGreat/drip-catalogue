@@ -1,0 +1,11 @@
+id = "bloodyhell"
+name = "bloodyhell"
+summary = "A terminal emulator written in Blood — palettes drawn from real heme chemistry and a cursor that beats at 72 bpm. I..."
+repo = "https://github.com/sendilkumarn/bloodyhell"
+commit = "e0cbce88b8084065f44ee3b2c8b4e922d984977e"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

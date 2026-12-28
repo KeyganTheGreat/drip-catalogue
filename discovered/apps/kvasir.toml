@@ -1,0 +1,11 @@
+id = "kvasir"
+name = "kvasir"
+summary = "A code editor and Markdown reader for Windows and Mac, written in Blood."
+repo = "https://github.com/jonathansvedelius-maker/kvasir"
+commit = "e7fd490f64b8e5f96742fc66973c73b058bb4c61"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -2,6 +2,10 @@
 
 Record it. Fix it. Post it.
 
+<a href="https://evidence.cygnis.dev/bloodcap/bloodcap-trailer-github.mp4"><img src="docs/trailer.webp" width="100%" alt="Moments from the BloodCap trailer: recording a page about Jupiter, adding more clips, and rewinding to retake a mistake"></a>
+
+**[▶ Watch the trailer with sound](https://evidence.cygnis.dev/bloodcap/bloodcap-trailer-github.mp4)** (40 seconds). Space imagery: NASA/JPL-Caltech.
+
 A screen recorder and editor for macOS, written in [Blood](https://blood-lang.org). Pause and resume a
 recording, and add another clip to the timeline whenever you like: at the end or right at the playhead.
 
@@ -15,7 +19,8 @@ BloodCap to Applications. It needs a Mac with Apple Silicon and macOS 15 or late
 macOS asks for Screen Recording the first time you record; turn it on, then quit and open BloodCap again.
 
 BloodCap keeps itself up to date: it downloads the new version, checks that the same maker signed it, and opens it when
-you are not in the middle of something. Settings has a switch for that and a button to check now.
+you are not in the middle of something, or the next time you open BloodCap. To check now, choose Check for Updates in
+the BloodCap menu. Settings has a switch to turn this off.
 
 BloodCap is at an early stage, and so is Blood.
 

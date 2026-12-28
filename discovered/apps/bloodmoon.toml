@@ -1,0 +1,11 @@
+id = "bloodmoon"
+name = "bloodmoon"
+summary = "Astrophotography editor written in 100% Blood."
+repo = "https://github.com/mfellner/bloodmoon"
+commit = "538237c3f51b00a63cb0e117ef1a4f8bbf52cde7"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

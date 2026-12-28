@@ -1,0 +1,11 @@
+id = "kyledickey-systole"
+name = "systole"
+summary = "A system monitor you can rewind. Terminal, web page and scriptable commands in one small binary."
+repo = "https://github.com/kyledickey/systole"
+commit = "64f4d57408bd70bebfdfc805faa8269777dd8840"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

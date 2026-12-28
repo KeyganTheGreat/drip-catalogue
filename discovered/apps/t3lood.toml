@@ -1,0 +1,11 @@
+id = "t3lood"
+name = "t3lood"
+summary = "Same apps, new heart: an unofficial rewrite of T3 Code's server in Blood. 4.7x faster start, 7.4x less memory, origin..."
+repo = "https://github.com/nihar5hah/t3lood"
+commit = "b7abeb94d7a330656937eb180d4d5166b08e6d9d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

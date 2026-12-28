@@ -1,0 +1,11 @@
+id = "brsync"
+name = "brsync"
+summary = "rsync, written in Blood: speaks the rsync wire protocol with stock rsync"
+repo = "https://github.com/isturiz/brsync"
+commit = "06ca2e2a68d5e2c982bf2c531ed70035cc6041f0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

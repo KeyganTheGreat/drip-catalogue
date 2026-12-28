@@ -5,24 +5,26 @@
 # Blood Office
 
 [![CI](https://github.com/saboorsarem/Blood-Office/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/saboorsarem/Blood-Office/actions/workflows/windows.yml)
-[![Release](https://img.shields.io/github/v/release/saboorsarem/Blood-Office?sort=semver&label=release)](https://github.com/saboorsarem/Blood-Office/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/saboorsarem/Blood-Office/total)](https://github.com/saboorsarem/Blood-Office/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Blood 0.0.22](https://img.shields.io/badge/Blood-0.0.22-D62839.svg)](https://github.com/anomalyco/blood)
-[![Project site](https://img.shields.io/badge/site-GitHub%20Pages-2B6CB0.svg)](https://saboorsarem.github.io/Blood-Office/)
+[![Release](docs/assets/badges/release.svg)](https://github.com/saboorsarem/Blood-Office/releases/latest)
+[![Downloads](docs/assets/badges/downloads.svg)](https://github.com/saboorsarem/Blood-Office/releases)
+[![License: MIT](docs/assets/badges/license.svg)](LICENSE)
+[![Blood 0.0.25](docs/assets/badges/blood.svg)](https://github.com/anomalyco/blood)
+[![Project site](docs/assets/badges/site.svg)](https://saboorsarem.github.io/Blood-Office/)
 
 **A native desktop office suite — Writer, Calc, and Slides — written in the [Blood](https://github.com/anomalyco/blood) programming language.**
 
+<img src="docs/screenshots/banner.png" width="900" alt="Blood Office — native desktop office suite banner">
+
 [**English**](README.md) · [Español](docs/readmes/README.es.md) · [Português](docs/readmes/README.pt.md) · [Deutsch](docs/readmes/README.de.md) · [Français](docs/readmes/README.fr.md) · [简体中文](docs/readmes/README.zh-CN.md) · [繁體中文](docs/readmes/README.zh-TW.md) · [한국어](docs/readmes/README.ko.md) · [日本語](docs/readmes/README.ja.md) · [العربية](docs/readmes/README.ar.md) · [Русский](docs/readmes/README.ru.md) · [Italiano](docs/readmes/README.it.md) · [Nederlands](docs/readmes/README.nl.md) · [Polski](docs/readmes/README.pl.md) · [Čeština](docs/readmes/README.cs.md) · [Bahasa Indonesia](docs/readmes/README.id.md) · [Bahasa Melayu](docs/readmes/README.ms.md) · [ไทย](docs/readmes/README.th.md) · [हिन्दी](docs/readmes/README.hi.md) · [עברית](docs/readmes/README.he.md) · [Tiếng Việt](docs/readmes/README.vi.md) · [Türkçe](docs/readmes/README.tr.md) · [Magyar](docs/readmes/README.hu.md) · [دری](docs/readmes/README.prs.md)
 
-<a href="https://x.com/saborsarem"><img src="https://img.shields.io/badge/FOLLOW%20ME%20ON%20X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow me on X"></a>
+<a href="https://x.com/saborsarem"><img src="docs/assets/badges/x-follow.svg" alt="Follow me on X"></a>
 
 </div>
 
 Blood Office runs three full document studios inside one GPU-accelerated window on Blood's own `ui` / `ui.app` / `ui.desktop` packages (Win32 + Direct3D 12 + DirectWrite on Windows). Document models, the spreadsheet formula engine, OpenXML codecs, CSV/Markdown support, and the PDF 1.4 writer are pure Blood source files — no Electron, no browser engine, no C# or Python runtime in the app.
 
 
-> **Language status:** Blood is pre-alpha. Blood Office pins compiler and packages to **`0.0.22`** in `package.blood` and `package.lock`.
+> **Language status:** Blood is pre-alpha. Blood Office pins compiler and packages to **`0.0.25`** in `package.blood` and `package.lock`.
 
 
 ---
@@ -40,11 +42,14 @@ Blood Office runs three full document studios inside one GPU-accelerated window 
 - [Documentation](#documentation)
 - [Scope and limitations](#scope-and-limitations)
 - [Contributing](#contributing)
+- [Star history](#star-history)
 - [License and credits](#license-and-credits)
 
 ---
 
 ## Screenshots
+
+Illustrative banner: `docs/screenshots/banner.png` (promotional artwork, not a UI capture).
 
 Rendered by Blood Office's native Direct3D 12 + DirectWrite pipeline (1440×900 window, 2× scale):
 
@@ -85,6 +90,18 @@ Rendered by Blood Office's native Direct3D 12 + DirectWrite pipeline (1440×900 
 - All three documents stay open at once; switching Writer / Calc / Slides never discards work.
 - Undo / Redo buttons in the top chrome, separate undo/redo history per studio, native Win32 Open/Save dialogs via `ui.desktop`, shortcuts (`Ctrl+S`, `Ctrl+Shift+S`, `Ctrl+O`, `Ctrl+N`, `Ctrl+Z`, `Ctrl+Y`, `Esc`), status bar, modal dialogs, starter templates, and batch CLI conversion.
 - Native application icon (the transparent rounded-square Blood Office logo) embedded as a Windows icon resource and applied to the window, taskbar, and Alt+Tab switcher at runtime.
+- Tabbed ribbon per studio (Writer: File / Home / Insert / Draw / Design / Layout / References / Mailings / Review / View; Calc: Home / Insert / Page Layout / Formulas / Data / Review / View; Slides: File / Home / Insert / Draw / Design / Transitions / Animations / Slide Show / Record / Review / View), working zoom (Ctrl+= / Ctrl+- / Ctrl+0, status-bar − / +, and separate Fit W / Fit P buttons, 25–400% stored per Writer document tab), multi-document tabs, a merged single-row top bar with window controls, Styles gallery cards with a Styles Pane toggle, a collapsible Inspector, and a compact dark palette with a blue accent.
+- **Slides effects:** 14 transition presets with duration and on-click/after timing, 9 animation presets with start mode, duration and delay, Apply To All, eight design themes, 16:9 / 4:3 size, slide sorter and outline views; transitions and animations round-trip through `.pptx`.
+- **Slides shape kinds:** pictures (embedded media parts + relationships), tables (DrawingML `a:tbl`) and group containers (`p:grpSp`) alongside text, title, subtitle, body and rect shapes; group/ungroup, group-aware move/resize/rotate/delete, and Insert -> Pictures / Table actions.
+- **Slides canvas painting (v0.10.0):** picture shapes decode PNG/JPEG/GIF/WebP/BMP/QOI/PPM bytes to RGBA with the pure-Blood `image` package and paint on the canvas and in Present mode as a sampled mosaic that honours fit vs fill/crop; table shapes paint as a bordered grid with a bold header row; the inspector edits table cells and scales groups (-/+).
+- **Slides nested groups (v0.11.0):** groups form a tree, so a group of groups nests in the model and in `.pptx` (`p:grpSp` inside `p:grpSp`); Group +/- and group drag transform the whole subtree, and the inspector prints the group path.
+- **Slides shape model:** every slide owns a shape list (stable ids, kind, geometry, rotation, text, fill) instantiated from the layout on 16:9 and 4:3; shapes can be selected, moved, resized, rotated, duplicated, deleted, arranged (front/back/forward/backward), aligned (6 anchors) and distributed, and animations bind to the selected shape id and round-trip through `<p:timing>` (`spTgt spid`).
+- **Calc data tools:** Remove Duplicates keeps the first row of each duplicate set, Text to Columns splits a column on a delimiter, and Pivot Summary groups rows by the current column and aggregates the next one (Sum / Count / Average) into a new sheet.
+- **Calc Data ribbon (v0.10.0):** Subtotals insert a bold label + SUM row after each group, Consolidate merges the other sheets by label, Flash Fill learns a transform from the column to the left, Group/Ungroup rows write Excel outline levels, What-If opens a Goal Seek dialog with a +/-20% preview, and Validate Numbers adds a whole-number rule that blocks bad entries. Data validation rules and row outlines round-trip through `.xlsx`.
+- **Calc power tools:** editable Name Box, formula bar cancel/enter controls, sheet Sum / Average / Count in the status bar, gridlines / formula bar / headings toggles, Freeze Panes, and 25+ Excel-compatible functions (SUMIF, COUNTIF, VLOOKUP, INDEX, MATCH, CHOOSE, MEDIAN, PRODUCT, ROUNDUP, CEILING, REPT, PROPER, REPLACE, NA …).
+- **Writer tools:** page-color themes, watermark, table of contents from headings, footnotes and citations on the document model (real `word/footnotes.xml` and CITATION fields in DOCX, plus a footnote/references block in PDF export), and pen presets for the Draw tab.
+- **Writer layout (v0.10.0):** 1/2/3 columns, page borders, line numbers and hyphenation toggles that round-trip through DOCX (`w:cols`, `w:pgBorders`, `w:lnNumType`, `w:background`), and a VML watermark in the exported header.
+- **Formula engine:** 60+ Excel-compatible functions including SUMIF/COUNTIF/AVERAGEIF, VLOOKUP/HLOOKUP/XLOOKUP, INDEX/MATCH/CHOOSE, date serials (DATE/YEAR/MONTH/DAY), financial (PMT/FV/PV/NPV), statistics (MEDIAN/STDEV/VAR), text (CONCAT/FIND/SEARCH/MID/LEFT/RIGHT/SUBSTITUTE/TRIM/REPT/PROPER/REPLACE) with Excel error codes.
 
 ---
 
@@ -148,7 +165,7 @@ Beyond the flags above, Blood Office ships an agent surface: `docs apply`, `shee
 
 ## Building from source
 
-Blood's package manager fetches `ui`, `ui.app`, `ui.desktop`, `zip`, and `xml` from `anomalyco/blood` at tag `v0.0.22` (`source: .Blood`, locked in `package.lock`). `pdf` is a test-only dependency used to cross-check exported PDFs.
+Blood's package manager fetches `ui`, `ui.app`, `ui.desktop`, `zip`, and `xml` from `anomalyco/blood` at tag `v0.0.25` (`source: .Blood`, locked in `package.lock`). `pdf` is a test-only dependency used to cross-check exported PDFs.
 
 ### Windows — Visual Studio C++ Build Tools (standard flow)
 
@@ -300,8 +317,20 @@ Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.
 
 ---
 
+## Star history
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/star-history-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/star-history-light.png">
+    <img src="docs/assets/star-history-dark.png" width="1200" alt="Blood Office GitHub star history">
+  </picture>
+</p>
+
+---
+
 ## License and credits
 
 [MIT License](LICENSE).
 
-Built for the [Blood](https://github.com/anomalyco/blood) language ecosystem (Blood is MIT-licensed, `anomalyco/blood`, compiler and packages `v0.0.22`). Uses Blood's official `ui`, `ui.app`, `ui.desktop`, `zip`, and `xml` runtime packages, and the `pdf` package for test verification.
+Built for the [Blood](https://github.com/anomalyco/blood) language ecosystem (Blood is MIT-licensed, `anomalyco/blood`, compiler and packages `v0.0.25`). Uses Blood's official `ui`, `ui.app`, `ui.desktop`, `zip`, and `xml` runtime packages, and the `pdf` package for test verification.

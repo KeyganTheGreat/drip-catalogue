@@ -1,0 +1,11 @@
+id = "bloodns"
+name = "bloodns"
+summary = "Basic authoritative DNS server written in the Blood language"
+repo = "https://github.com/jsjohnst/bloodns"
+commit = "b6ad4e6859ccd31b44c6ba7b7021d728bbc8efbc"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

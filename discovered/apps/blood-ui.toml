@@ -1,0 +1,11 @@
+id = "blood-ui"
+name = "blood-ui"
+summary = "No description on GitHub yet"
+repo = "https://github.com/withden/blood-ui"
+commit = "cb95704ebb6430feafd6b291265d472208420da5"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "evcc-blood"
+name = "evcc-blood"
+summary = "Research-grade local energy planner experiment in Blood, with shared synthetic fixtures and independent native CI."
+repo = "https://github.com/LordGnomish/evcc-blood"
+commit = "da662a7dea93045f6813adda915a3b24e26e90b8"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["audio-video"]
+listed_by = "community"

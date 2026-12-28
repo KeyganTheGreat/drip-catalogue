@@ -47,12 +47,68 @@ cmp README.md "$MARROW_HOME/$id.result.md"
 
 `plan` probes nodes and caches inputs locally without transferring or launching.
 `schedule` probes again and runs in a fresh directory, **not a sandbox**.
+Matching workers [verify private input copies](docs/specifications/local.md#worker-local-launch-contract)
+before starting the program and require the admitted output list on success.
+Changing or deleting the workspace manifest cannot waive output collection.
 Each refresh probes up to eight nodes concurrently and waits for all results.
 A slow node can still delay placement; the first reply does not win. Repeat
 `--input PATH` and `--output NAME` for up to 16 files each, 8 MiB per file.
 Use distinct flat names (letters, digits, `.`, `_`, `-`). `fetch` verifies
 content and refuses to overwrite an existing destination. A storage error can
 leave a partial destination; check the exit status and use a new path to retry.
+
+### Require earlier tasks to succeed
+
+Use `--after ID` with `plan` or `schedule` for a **success check, not a
+queue**. For example, package only after two scheduled checks have passed:
+
+```sh
+lint=$(./marrow schedule --name Lint -- sh -c 'echo lint passed')
+tests=$(./marrow schedule --name Tests -- sh -c 'echo tests passed')
+./marrow attach "$lint" && ./marrow attach "$tests" &&
+  ./marrow schedule --key package-1 --after "$lint" --after "$tests" -- echo package
+```
+
+Each prerequisite must be an acknowledged, tagged placement in this controller.
+The original worker must confirm success and intact evidence. If a parent is
+still running, offline or has a problem, no new placement or key is created.
+Check `./marrow doctor ID`; nothing waits or retries in the background. This
+doesn't copy parent outputs. Declare inputs explicitly.
+
+Use up to eight distinct IDs. Their order is part of the keyed request; an
+exact replay returns the original ID without checking the workers again.
+`explain`, backups and Fleet details preserve the IDs. Upgrade controllers and
+workers before using [prerequisites](docs/specifications/fleet.md#prerequisite-success-gates);
+old controllers cannot read dependent plans.
+
+### Wait for a node or prerequisite
+
+Use the separate [deferred queue](docs/specifications/queue.md) for a trusted
+script or executable that can run with no arguments in a clean workspace:
+
+```sh
+printf '#!/bin/sh\nuname -m > result\n' > build.sh
+./marrow enqueue build-1 --priority 80 --input build.sh --output result -- ./build.sh
+./marrow queue
+id=$(./marrow pump) && test -n "$id" && ./marrow attach "$id"
+```
+
+`enqueue` captures inputs now, without contacting workers. Add `--node here`
+to pin a registered node or `--after ID` to wait for an acknowledged placement
+to succeed. `pump` evaluates waiting tasks in priority order (99 highest,
+50 default, oldest first on ties). It skips blocked tasks and places **at
+most one**, printing the accepted ID or nothing when idle. Fleet shows saved
+tickets. Run `pump` again when conditions change, or use `./marrow pump
+--watch 5` in a terminal to keep evaluating **all** waiting tickets, including
+new arrivals, five seconds after each pass. Ctrl-C stops this foreground
+watcher, not accepted work. Restart it explicitly after a failure.
+
+Use `./marrow withdraw build-1` to stop waiting, including after a failed
+prerequisite. A reserved ticket cannot be withdrawn or reused. It may have
+started even if `pump` failed: check `queue`, `doctor ID` and `reconcile ID`.
+Use `cancel ID` to request cancellation. Ticket names are public, distinct
+from `--key`, and retained permanently (256 per controller). Do not downgrade
+writers or delete the queue. `restore FILE queue` reads a backup offline.
 
 ### Limit environment inheritance
 
@@ -77,12 +133,21 @@ Keep secrets out of arguments, files and logs. See the [launch boundary](docs/sp
 
 ### Add machines
 
+A controller supports up to 256 unique members. If an older fleet exceeds
+that limit, reduce it with its existing controller before upgrading. An invalid
+roster blocks new placements rather than silently ignoring a node.
+
 To grow the fleet, install a matching `marrow` on each [target](#run-on-a-target),
 then register it with `./marrow join arm container:marrow-lab` or
 `./marrow join builder ssh:my-host`. Try `--require linux,arm64,tool:git`.
 All requirements must match. By default `--policy locality` minimizes missing
 input bytes, then busy slots as a fraction of capacity. `--policy spread`
-reverses those priorities. Ties go to the first alias alphabetically.
+reverses those priorities. `--policy pack` fills the busiest eligible nodes
+first, then minimizes missing bytes. Ties go to the first alias alphabetically.
+Use `--node builder` to require one registered alias without bypassing admission
+or falling back to another machine. `plan`, `explain` and Fleet show why other
+eligible nodes were not requested. Both options use v3 plans; upgrade controllers
+before using them.
 
 On the worker, run `marrow capacity 2` to cap managed work at two slots in
 that `MARROW_HOME`, across all controllers. `marrow capacity` shows the
@@ -114,8 +179,8 @@ never updates the dashboard snapshot, enrolls a worker or starts a task.
 Upgrade workers first: an older worker rejecting the pinned probe can look
 `offline`. Use `nodes` to save a new observation.
 
-Read `nodes[].current.state` and `issue` first. `ready`, `drained`, `full`
-and `storage_limit` describe capacity for an empty managed task, not a
+Read `nodes[].current.state` and `issue` first. `ready`, `drained`, `full`,
+`storage_limit` and `volume_limit` describe capacity for an empty managed task, not a
 reservation. `offline` means no usable connection, `replaced` means a
 different node ID, and `unhealthy` means unusable identity, inventory or
 reply evidence. Check the worker and transport; none proves a task failed.
@@ -204,6 +269,11 @@ receipts `remote_not_checked`; use an explicit ID to check one.
 - **unsupervised**: the supervisor lock was released after claim without a
   terminal record. Check for surviving work and effects on the node. If the
   recorded phase is `pending`, see the narrow cancellation case below.
+  After Start, run `./marrow settle ID` **on the original worker** to publish
+  a [complete but interrupted final report](docs/specifications/local.md#interrupted-completion-publication)
+  if one exists. Then check `inspect ID` for the actual outcome. This cannot
+  stop or repeat work, invent a report or fix missing evidence. If it fails,
+  preserve the directory and recheck `doctor ID`; a rename may be visible.
 - **offline**: no usable connection. Check transport and worker version.
 - **failed**: a failure was recorded. Review `logs` and `inspect`.
 
@@ -233,11 +303,20 @@ Open the private link it prints. Press **/** to search by task name, program or
 ID, then **↑/↓** or **j/k** to navigate. Filter by state, inspect events or JSON,
 pause and copy output, start a demo or cancel an attempt. The outcome strip
 shows up to 32 recent attempts, newest on the right. Both monitors preview
-the last 16 KiB; `logs` prints the full retained log.
+the last 16 KiB; `logs` prints the full retained log. Press **g** to find literal
+text in that preview. **Enter** and **Shift+Enter** cycle through matches;
+**Esc** closes the search. **?** shows the keyboard reference.
+
+![Marrow task monitor with a synthetic build log](docs/evidence/task-monitor.png)
 
 Press **f** in the browser for **Fleet**. Use the same navigation keys and
 **Enter** to expand a node or one of the last 32 placement decisions. Press
-**t** for local tasks. Neither monitor must stay open.
+**t** for local tasks. Use **/** to search by alias or endpoint, or **Needs
+attention** to narrow the list to nodes with missing evidence, current drain,
+pressure or a non-ready sample. Summary counts always cover the full fleet;
+slot totals include only nodes reporting capacity. Neither monitor must stay open.
+
+[View the fleet dashboard with sample data](docs/evidence/fleet-monitor.png).
 
 **Fleet reads saved data only.** Compare current drain policy with the state,
 busy slots, CPU budget, worker limit, controller cap and attempt space **at the
@@ -275,7 +354,9 @@ To **cancel**, not retry, use `marrow cancel ID` on the original controller
 and check `marrow inspect ID`. Matching workers can settle two startup cuts:
 
 - `unclaimed`: an intact v3 attempt can be [cancelled before claim](docs/specifications/local.md#explicit-cancellation-before-claim)
-  even if its supervisor never starts.
+  even if its supervisor never starts. New supervisors [prepare Start before
+  claiming](docs/specifications/local.md#pre-claim-start-preparation), so a
+  short first write can still be cancelled if the exact prefix survives.
 - `unsupervised` with recorded phase `pending`: only if the new supervisor
   left an exact [unpublished Start](docs/specifications/local.md#cancelling-an-unpublished-start).
   A bare claim, older writer or partial write is not enough. Never edit the
@@ -296,11 +377,16 @@ Logs can still contain sensitive data and are not rotated. If a supervisor dies,
 its output pipe closes. Work can survive, but further writes can fail or kill
 the writer. After claim, `status` and both monitors show **unsupervised**.
 `attach` drains available output, warns and exits 125. The workload may still
-be running. After Start, Marrow keeps its slot reserved and refuses cancellation
-on known supervisor loss. Before claim or without lock
+be running. After Start, Marrow keeps its slot reserved until a terminal
+record is published and refuses cancellation on known supervisor loss. Before claim or without lock
 evidence, `attach` allows about two seconds for startup, then warns and exits
 125 if supervision is still **unknown**. A hung lock holder can still leave
-`attach` waiting; Ctrl-C detaches. Use `doctor ID` to investigate.
+plain `attach` waiting; Ctrl-C detaches. Use `./marrow attach ID --timeout 30`
+to bound following output, even while the log grows (1–86400 seconds). A
+timeout warns and returns 125; it **does not stop the workload**. Check
+`doctor ID` and `inspect ID` for the actual state. Matching workers also
+support this option over [remote transports](docs/specifications/target.md#bounded-attachment).
+Blocked disk or stdout can outlast the budget.
 
 ### Storage limits
 
@@ -316,6 +402,13 @@ is available for admission, **not** free space on the volume.
   `storage_limit` means the request would not fit. The worker checks again
   before accepting. Completion releases only unused headroom. Nothing is
   evicted; history, cancellation and keyed lookup remain available.
+- `marrow volume` reports **physical headroom** on the home filesystem.
+  New starts also need space after subtracting outstanding reservations and
+  a 64 MiB safety margin. `volume_limit` means the sampled space was too low.
+  Check `offer.volume` or the saved Fleet details. Upgrade workers before
+  controllers: [v7 starts](docs/specifications/fleet.md#volume-headroom)
+  enforce this check even after a successful probe. This is a point sample,
+  not a reservation against other writers or a check for free inodes.
 - New attempts can write **8 MiB combined stdout and stderr**. The next byte
   stops the group, keeps the prefix and fails the attempt with code 125 and
   `log_limit`. No outputs are collected. `logs` and `attach` warn on stderr;
@@ -336,6 +429,24 @@ automatic reclamation. Keep monitoring physical free space; even with the
 [log](docs/specifications/local.md#bounded-capture) and separate
 [object](docs/specifications/fleet.md#object-admission) limits a full volume
 can prevent recording failure. Never assume incomplete work is safe to repeat.
+
+### Reclaim redundant workspace copies
+
+On the original worker, stop all writers and check for surviving descendants.
+Back up any workspace files and metadata you need. Preview one successful,
+tagged managed attempt first:
+
+```sh
+./marrow reclaim "$id"           # names and logical bytes; removes nothing
+./marrow reclaim "$id" --apply   # recheck, then remove only verified duplicates
+```
+
+[Reclamation](docs/specifications/fleet.md#explicit-workspace-reclamation)
+requires intact cache objects. A changed input or output blocks the entire
+pass. Undeclared files, history, logs, bindings and cached artifacts remain;
+`fetch` still works. A crash can remove some copies. Inspect storage and
+preview again. The reported charge is not a promise of physical free space.
+This does not prune history, remove failed attempts or evict cached objects.
 
 ## Run on a target
 
@@ -373,8 +484,8 @@ hybrid key exchange. Marrow refuses classical-only exchange. Host and user
 signatures can still be classical. This is not production post-quantum
 identity or delegated agent access.
 
-Allow 5 seconds for SSH algorithm discovery, then 10 seconds per fleet probe
-or diagnosis and 60 seconds per other exchange. Following `attach` output and
+Allow 5 seconds for SSH algorithm discovery, then 10 seconds per fleet probe,
+diagnosis or prerequisite check and 60 seconds per other exchange. Following `attach` output and
 interactive `console` have no total timeout. A transport timeout can leave
 work running. Check `doctor`, `lookup` and `reconcile` before retrying.
 Fleet calls suppress raw transport stderr; check the trusted target directly
@@ -395,16 +506,22 @@ node tests/browser.mjs   # optional headless Chrome drill; set CHROME to the exe
 python3 tests/submissions.py  # concurrent clients and lost responses
 python3 tests/recovery.py     # legacy controller upgrade and isolated replay
 python3 tests/environment.py  # synthetic credentials, child processes and keyed environment policy
+python3 tests/dependencies.py # prerequisites, pinned replies, graph integrity and keyed replay
+python3 tests/deferred.py     # priority queue, pins, interruption and replay; add --trace on Linux
 python3 tests/transport.py    # SSH policy, reply limits and concurrent probes; requires two CPUs
 python3 tests/doctor.py       # missing evidence, damaged files and bounded attach
 python3 tests/health.py       # disposable mixed fleet, pinned probes and partial failures
 python3 tests/admission.py    # worker limits and stale starts; requires at least two CPUs
 python3 tests/persistence.py  # isolated file-size limit; Linux sync faults run in fleet --build
 python3 tests/storage.py      # bounded output, partial writes and concurrent attempt/object admission
+python3 tests/reclaim.py      # preview, checked removal and replay; add --trace for Linux fault injection
+python3 tests/volume.py       # native free space, optional Linux --trace for statfs failures
 python3 -u tests/budgets.py   # optional: bounded timings, disposable workers, no remote connections
 python3 -u tests/soak.py ./marrow --rounds 4  # optional: local fault and recovery cycle, no network
 # Optional, on a running disposable target:
 sh tests/target.sh container:marrow-lab ./marrow
+# Optional Linux-only rebuild and emulation check, not release qualification:
+# mise exec -- python3 tests/linux_pair.py --cross-cc /path/to/cross-clang --qemu /path/to/qemu-guest --sysroot /path/to/guest-prefix --trace
 # Apple Silicon, Apple container running, x86 translation, Python 3 and network:
 python3 tests/fleet.py --build  # build all three binaries and run in disposable containers
 python3 tests/fleet.py          # repeat fleet checks with existing binaries

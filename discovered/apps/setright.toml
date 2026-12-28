@@ -1,0 +1,11 @@
+id = "setright"
+name = "setright"
+summary = "An experimental Blood CLI for previewing and recovering machine changes."
+repo = "https://github.com/uinaf/setright"
+commit = "b4ef15b5523866c4e64c61e48283cca6d305d28d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

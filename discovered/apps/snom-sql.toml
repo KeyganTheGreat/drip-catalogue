@@ -1,0 +1,11 @@
+id = "snom-sql"
+name = "snom-sql"
+summary = "❄️ A small, keyboard-first database app for everything. Written in Blood."
+repo = "https://github.com/Blankeos/snom-sql"
+commit = "0a4b786844394f19caedd79655a7f97b853a0e92"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

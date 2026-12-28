@@ -1,0 +1,11 @@
+id = "blood-clap"
+name = "blood-clap"
+summary = "Blood-powered CLAP synthesizer plugins (Modal Gong, Orchestral Chimes, Handbell Choir) plus SoundMatch, CLAP Harness,..."
+repo = "https://github.com/gmlewis/blood-clap"
+commit = "5b5f9eeb3d1f282991c93d179470cd0b17e4de95"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["audio-video"]
+listed_by = "community"

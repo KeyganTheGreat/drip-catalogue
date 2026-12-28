@@ -1,0 +1,11 @@
+id = "sqldeck"
+name = "sqldeck"
+summary = "Vim-native terminal SQL IDE (DataGrip / DBeaver alternative) with zero-credential cross-DB joins and ACP AI copilot ..."
+repo = "https://github.com/yyx462/sqldeck"
+commit = "5ad50c35f51d614a9e99913c4d973929dd673f4c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

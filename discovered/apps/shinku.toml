@@ -1,11 +1,11 @@
 id = "shinku"
 name = "shinku"
-summary = "See what fills your disk. A native disk explorer for Windows, written in Blood."
-repo = "https://github.com/denizguzel/shinku"
-commit = "2536062d8272fcddc6687c503f3b1b224016b6c6"
+summary = "Fast, native disk usage analyzer & cleaner for Windows, macOS, Linux and WSL. Highlights reclaimable caches, builds, ..."
+repo = "https://github.com/handcut-sh/shinku"
+commit = "a7ee38608366ca0531d0fa84d2a823e47827373f"
 entry = ""
 kind = "desktop"
-platforms = ["windows-x64"]
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["files"]
+categories = ["ai"]
 listed_by = "community"

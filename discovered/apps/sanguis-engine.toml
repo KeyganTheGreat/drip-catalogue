@@ -1,0 +1,11 @@
+id = "sanguis-engine"
+name = "sanguis-engine"
+summary = "Forkable local execution environments for coding agents on Linux. Built with Blood."
+repo = "https://github.com/timfewi/sanguis-engine"
+commit = "c32d07c2684e3734f36981ee8da5e40cb5a7dc60"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "redpen"
+name = "redpen"
+summary = "Fast, flexible, agent-friendly static site generator written in Blood"
+repo = "https://github.com/steveyackey/redpen"
+commit = "43476726141528404f86b2ca7cf9233f21bf26df"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

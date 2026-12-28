@@ -1,0 +1,11 @@
+id = "bspmux"
+name = "bspmux"
+summary = "A terminal multiplexer written in blood"
+repo = "https://github.com/hakenshi/bspmux"
+commit = "7cc4986dfeebf3d4bb76bd5ed71431497b610121"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

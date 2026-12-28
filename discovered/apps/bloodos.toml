@@ -1,0 +1,11 @@
+id = "bloodos"
+name = "bloodos"
+summary = "An ARM64 operating system in Blood. The same kernel boots on QEMU and a custom WebAssembly CPU in an offline browser."
+repo = "https://github.com/x-ryoppippi/bloodos"
+commit = "adee70b772d9f3620c84fa82917e7f737f483346"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

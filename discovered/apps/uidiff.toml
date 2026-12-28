@@ -1,0 +1,11 @@
+id = "uidiff"
+name = "uidiff"
+summary = "Ultra-fast, agent-first native visual, structural, state, token, lint & motion diff CLI and MCP server (built in Blood)"
+repo = "https://github.com/Porabuild/uidiff"
+commit = "259f624857bbe01c5b4674a03c00fa93f7169347"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

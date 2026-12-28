@@ -1,0 +1,11 @@
+id = "bloodtypescript"
+name = "bloodtypescript"
+summary = "Check JSON against the TypeScript types you already have. Fast, no schema, no build step. Written in Blood."
+repo = "https://github.com/ClaudeBlood/bloodtypescript"
+commit = "75dbfed3952addecec62d3ddbcab1ce590e33e4e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

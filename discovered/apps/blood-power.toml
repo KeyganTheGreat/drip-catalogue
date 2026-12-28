@@ -1,0 +1,11 @@
+id = "blood-power"
+name = "blood-power"
+summary = "Blood (Anomaly's language) on POWER: an independent ppc64le Linux port. Compiler bootstrapped on POWER9 and self-host..."
+repo = "https://github.com/Scottcjn/blood-power"
+commit = "263eff1c87e6271767ccc55cce0c80c1d2ea5ae9"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

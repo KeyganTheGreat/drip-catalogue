@@ -1,0 +1,11 @@
+id = "bouze"
+name = "bouze"
+summary = "Pure-Blood, fast static site generator"
+repo = "https://github.com/sebastienros/bouze"
+commit = "53948842590a74fb9d37d455a7687b93de916a42"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

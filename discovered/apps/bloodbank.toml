@@ -1,0 +1,11 @@
+id = "bloodbank"
+name = "bloodbank"
+summary = "A distributed document database in Blood, modelled after Azure Cosmos DB. Raft replication, automatic index, change f..."
+repo = "https://github.com/danielgtmn/bloodbank"
+commit = "3af3db12b1f7c7dbc1ce98f1ad5d21791b3a78ef"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -8,7 +8,7 @@
 **Un harness d'agent de code en [Blood](https://github.com/anomalyco/blood), conçu from scratch.**
 
 Boucle agent en streaming, outils fichiers/shell sous permissions, journal de session événementiel —
-un seul binaire, zéro dépendance runtime autre que le compilateur Blood.
+un seul binaire natif autonome, sans bibliothèque à embarquer — seul `curl` est requis à l'exécution pour le transport HTTP.
 
 [![CI](https://github.com/agonn78/a1code-blood/actions/workflows/ci.yml/badge.svg)](https://github.com/agonn78/a1code-blood/actions/workflows/ci.yml)
 ![Blood](https://img.shields.io/badge/Blood-0.0.22-8b0000)
@@ -16,9 +16,10 @@ un seul binaire, zéro dépendance runtime autre que le compilateur Blood.
 
 </div>
 
-> ⚠️ Blood est en pré-alpha (0.x, sans compatibilité descendante avant 1.0) et son TLS
-> (`pkg/http`) est **non audité**. `a1code` est un outil de développement personnel :
-> ne l'utilisez pas en production, et ne transmettez une clé API qu'à un endpoint en `https://`.
+> ⚠️ Blood est en pré-alpha (0.x, sans compatibilité descendante avant 1.0). Le transport
+> HTTP/TLS est délégué à `curl` (paquet système). `a1code` est un outil de développement
+> personnel : ne l'utilisez pas en production, et ne transmettez une clé API qu'à un
+> endpoint en `https://`.
 
 ## Fonctionnalités
 
@@ -40,22 +41,25 @@ un seul binaire, zéro dépendance runtime autre que le compilateur Blood.
   le transcript complet est conservé.
 - **Mémoire inter-tours** — l'historique (questions, réponses et résultats d'outils)
   est reprojeté dans le contexte envoyé au modèle d'un prompt à l'autre.
-- **Commandes de session (REPL/TUI)** — `/new`, `/model`, `/rewind <seq> [--files]`, `/undo` (restaure les fichiers du dernier tour), `/mode`, `/diff`, `/compact [focus]`, `/init`, `/effort`, `/trust`, `/usage`, `/tools`, `/help`.
+- **Commandes de session (TUI)** — `/new`, `/model`, `/rewind <seq> [--files]`, `/undo` (restaure les fichiers du dernier tour), `/mode`, `/diff`, `/compact [focus]`, `/init`, `/effort`, `/trust`, `/usage`, `/tools`, `/copy` (dernière réponse via OSC 52), `/help` ; `!<commande>` exécute une commande shell directe (approbation sauf lecture seule).
 - **Skills** — les `SKILL.md` de `.a1code/skills/` (projet) et
   `~/.config/a1code/skills/` (utilisateur) sont indexés dans le prompt système ;
   le modèle lit le détail à la demande via `read_file`.
-- **Deux interfaces** — REPL texte (`run`) et TUI plein écran (`tui`, via `pkg/tui`) :
+- **Interface TUI plein écran** (`tui`, via `pkg/tui`) et modes non interactifs (`ask`, `chat`) :
   conversation, approbations en modale, ligne de statut, même journal de session.
   La TUI ajoute : saisie multiligne avec historique, palette de commandes (`Ctrl+P`),
   molette de défilement, et coloration des diffs et du code dans le transcript.
 
 ## Démarrage rapide
 
-Prérequis : **WSL2 Ubuntu 24.04** (Blood n'a pas de binaire Windows publié), `clang` 16+ et `lld`.
+Prérequis : **WSL2 Ubuntu 24.04** (Blood n'a pas de binaire Windows publié), `clang` 16+, `lld`,
+`curl` (transport HTTP à l'exécution) et `xz-utils` (binaire compressé auto-extractible).
+Pour la suite de tests et les smokes : `python3` (serveur local éphémère du test
+d'intégration `CurlClient` et des smokes TUI/proxy) et `openssl` (smoke proxy/TLS).
 
 ```sh
-# Dépendances système (clients Blood + linkeur)
-sudo apt-get update && sudo apt-get install -y clang lld
+# Dépendances système (clients Blood + linkeur + outils de test/smoke)
+sudo apt-get update && sudo apt-get install -y clang lld curl xz-utils python3 openssl
 
 # Compilateur Blood 0.0.22 (archive vérifiée SHA-256, installée dans ~/.blood)
 curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
@@ -80,7 +84,7 @@ chmod +x a1code
 ```
 
 Aucune configuration n'est requise pour ouvrir l'interface : lancez simplement
-`a1code` (TUI si un terminal est présent, sinon l'aide) ou `a1code tui` / `a1code run`,
+`a1code` (TUI si un terminal est présent, sinon l'aide) ou `a1code tui`,
 puis choisissez votre modèle avec `/model <nom>` dans l'interface
 (et `/key <valeur>` si votre endpoint distant exige une clé).
 Pour un usage par variables d'environnement (tout endpoint compatible
@@ -91,9 +95,8 @@ export A1CODE_MODEL="<identifiant-du-modèle>"
 export A1CODE_API_KEY="<votre-clé>"        # peut rester vide pour un serveur local sans clé
 export A1CODE_API_BASE="https://…/v1"      # défaut : http://localhost:11434/v1
 
-./a1code chat "résume ce projet en trois phrases"
-./a1code run                               # REPL interactive, session reprise automatiquement
-./a1code tui                                 # même session, en plein écran (tty requis)
+./a1code ask "résume ce projet en trois phrases"   # tour one-shot, session reprise automatiquement
+./a1code tui                                        # interface plein écran (tty requis)
 ```
 
 > Travaillez dans le système de fichiers Linux (`~/…`) : le store Blood ne se construit
@@ -104,7 +107,7 @@ export A1CODE_API_BASE="https://…/v1"      # défaut : http://localhost:11434/
 | Commande | Effet |
 |---|---|
 | `a1code` | Sans argument : TUI si un terminal est présent, sinon l'aide |
-| `a1code run` | REPL interactive (historique + approbations console) ; `/help`, `/exit` dans la REPL |
+| `a1code ask [--new] [--approve] <prompt…>` | Tour one-shot en session, réponse finale sur stdout |
 | `a1code tui` | TUI plein écran (conversation, approbations en modale, statut) ; tty requis |
 | `a1code chat <prompt…>` | Question unique, réponse affichée (sans outils) |
 | `a1code read <fichier>` | Affiche un fichier via l'outil `read_file` |
@@ -126,9 +129,12 @@ dans `config.toml` que via `/connect` : elle est alors stockée dans un fichier
 **séparé** `auth.toml` (même dossier, en clair — protégez-le), effaçable par
 `/disconnect`. Le mode one-shot `chat` ne persiste rien.
 
-Le client HTTP est configuré pour servir d'abord les endpoints locaux de développement :
-les garde-fous « HTTP clair » et « adresses privées » sont relâchés pour la session.
-Un endpoint distant doit rester en `https://` — une clé envoyée en clair y serait exposée.
+Le transport HTTP est délégué à `curl` : il honore les variables d'environnement
+habituelles (`http_proxy`, `https_proxy`, `all_proxy`, `no_proxy`, en minuscules ;
+`CURL_CA_BUNDLE`/`SSL_CERT_FILE`/`SSL_CERT_DIR`). Pour un serveur local (Ollama sur
+`localhost`/`127.0.0.1`) derrière un proxy d'entreprise, ajoutez
+`no_proxy=localhost,127.0.0.1`. Un endpoint distant doit rester en `https://` — une
+clé envoyée en clair y serait exposée.
 
 ## Les outils du modèle
 
@@ -145,34 +151,38 @@ Un endpoint distant doit rester en `https://` — une clé envoyée en clair y s
 ## Architecture
 
 ```
-REPL / CLI (main)
+TUI / CLI (main)
       │
       ▼
 Agent — machine à états pure : événements → contexte → appels d'outils
       │        ▲                        │
   port Model   │                        ▼
-      │        └──── Policy (Allow/Ask/Deny) + Approvals (console)
+      │        └──── Policy (Allow/Ask/Deny) + Approvals (TUI/ask)
       ▼
-Adapters : HttpModel (SSE) · outils (Fs/Process) · store (journal JSONL)
+Adapters : ProviderModel → wire.Client (curl) · outils (Fs/Process) · store (journal JSONL)
 ```
 
 Le cœur (`events`, `agent`, `policy`) est sans I/O : il transforme des événements en
 décisions. Les effets passent par des services Blood (`needs { … }`) — `Model`,
 `StreamingModel`, `Approvals`, `std.sys.Fs`, `std.sys.Process` — ce que les tests
-remplacent par des doublures (`Scripted`, `MemFs`, `Env.Empty`, Stub HTTP) :
-**toute la boucle se prouve hors-ligne, sans réseau ni clé.**
+remplacent par des doublures (`Scripted`, `MemFs`, `Env.Empty`, `StubClient`) :
+**toute la boucle se prouve hors-ligne, sans réseau ni clé** (un test d'intégration
+`CurlClient` parle uniquement à un serveur Python sur `127.0.0.1`).
 
 ```
 src/
-  main.blood           CLI + REPL (approbations console, reprise de session, commandes)
+  main.blood           CLI + modes ask/chat + commandes de session (TUI), persistance
   tui.blood            TUI minimaliste façon typ0 (cache incrémental, coût estimé, menu unique)
   tui_input.blood      textarea, keymap, historique/scoreur de palette (pur)
   tui_style.blood      tons/spans, diffs, markdown, surlignage (pur)
   agent.blood          machine à états, outils, hooks, compaction, processus persistants MCP/LSP
   events.blood         journal événementiel + projection d'état (transcript, historique)
   model.blood          ports Model / StreamingModel / StreamingPull (+ Scripted)
-  model_http.blood     adaptateurs Chat Completions + Responses (SSE, cache, annulation rapide)
-  model_anthropic.blood adaptateur natif Anthropic Messages (SSE, cache_control)
+  model_provider.blood couche modèle unique (aiguillage Chat/Responses/Anthropic par api_kind)
+  model_http.blood     Chat Completions + Responses (SSE, cache, lecture annulable)
+  model_anthropic.blood Anthropic Messages (SSE, cache_control, tool_use)
+  wire.blood           transport HTTP minimal : client curl (config/corps par stdin)
+  wire_tests.blood     double de test en mémoire + tests du client curl local (hors build)
   tools.blood          outils + ToolSpec + checkpoints + sandbox bwrap + MCP/LSP stdio
   policy.blood         Allow/Ask/Deny, motifs sensibles, profils, règles déclaratives
   store.blood          journal JSONL (append/append_batch/SessionLog O(K), rejeu)
@@ -186,7 +196,7 @@ src/
 ## Développement
 
 ```sh
-blood test                 # 433 tests, aucun réseau requis (services doublés)
+blood test                 # 425 tests, aucun réseau externe requis (services doublés ; serveur local python3)
 blood check                # types, ownership, effets
 blood lint                 # gate bloquant (warnings) ; les advice restent affichés
 blood build a1code.main -o a1code --release --opt=z --lto=full
@@ -198,14 +208,14 @@ build+smoke à chaque push et pull request.
 
 Performances mesurées en local (build `--release`) : tour agent scripté ≈ 6 µs et
 ~17 allocations ; `store.append` incrémental ≈ 200× plus rapide sur FS réel que la
-réécriture complète initiale. En REPL réelle, la latence reste dominée par le réseau.
+réécriture complète initiale. Dans la TUI réelle, la latence reste dominée par le réseau.
 
 ## État et limites connues
 
 **Fait** : boucle agent streaming avec annulation rapide (< 100 ms), 16 outils sous
 permissions (dont glob/grep récursif, MCP/LSP persistants, jobs détachés), journal
 persistant avec reprise et checkpoints, compaction structurée sur tokens réels,
-mémoire inter-tours complète, REPL + TUI façon `typ0` (cache incrémental, coût estimé,
+mémoire inter-tours complète, TUI façon `typ0` (cache incrémental, coût estimé,
 historique du composer), trois protocoles (Chat Completions, Responses, Anthropic),
 prompt caching actif, `models.toml`, règles de permissions `[[permissions]]` + profils,
 sandbox `bwrap` optionnelle, `/rewind --files` + `/undo`, CI verte et release binaire à
@@ -217,7 +227,7 @@ chaque tag `v*`.
 - la sandbox `bwrap` coupe le réseau et rend le système en lecture seule mais ne masque
   pas encore les secrets utilisateur dans `$HOME` ;
 - le transcript projeté reste entièrement en mémoire (le rendu TUI est incrémental) ;
-- l'agent reste pré-alpha : Blood 0.0.22 et TLS `pkg/tls` ne sont pas audités ;
+- l'agent reste pré-alpha : Blood 0.0.22, le binaire `curl` système et `xz-utils` ne sont pas audités ;
 
 ## Licence
 

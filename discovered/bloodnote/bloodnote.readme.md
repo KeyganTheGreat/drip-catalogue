@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/readme/bloodnote.png" width="900" alt="BloodNote with a bread recipe open and the list of notes beside it. The list has a pinned note on top and two folders below. The recipe has headings, a picture of a loaf, to-dos with boxes to tick, a link, code, and bold, italic and struck out words. The left half shows the dark theme, the right half the light one. Two small buttons, Aa and a question mark, sit in the bottom right corner.">
+  <img src="assets/readme/bloodnote.png" width="900" alt="BloodNote with a bread recipe open and the list of notes beside it. The list is a tree: a pinned note on top, then folders, one of them with another folder in it, then the other notes. The recipe has headings, a picture of a loaf, to-dos with boxes to tick, a link, code, and bold, italic and struck out words. The left half shows the dark theme, the right half the light one. Two small buttons, Aa and a question mark, sit in the bottom right corner.">
 </p>
 
 <table>
@@ -62,10 +62,11 @@ Each note is a plain `.md` file in the `Notes` folder in your home folder, or in
 
 ```
 Notes/
-├── Sunday bread.md      the first line names the file
 ├── Travel/              folders open and close in the list
+│   ├── Italy/           and can have folders in them
 │   ├── Rome.md
 │   └── harbour.jpg      a picture that Rome.md shows
+├── Sunday bread.md      the first line names the file
 └── .trash/              deleted notes wait here
 ```
 
@@ -75,16 +76,18 @@ Notes/
 
 - **Names:** a note's file is renamed when its first line changes. Files you named yourself keep their
   names.
-- **New notes and folders:** use **+ Note** and **+ Folder** above the list. Write `Travel/Italy` to make a
-  folder in a folder. To start a note in a folder, point at the folder and click its **+**.
-- **Changing folders:** an empty folder has a **×** that removes it. To rename a folder or move notes, use
-  your file manager, and the list follows when you come back to BloodNote. Hidden folders, links to
+- **New notes and folders:** the buttons above the list find a note, start a new one, and make a folder.
+  Point at a folder for the same inside it: its page button starts a note there, and its folder button makes
+  a folder in that folder, as deep as you like. `Travel/Italy` as a name makes both at once.
+- **Changing folders:** pointing at a folder also shows a pencil to rename it, and a bin if it is empty. Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>M</kbd> to move the open note to another folder (or create one on the fly). Its pictures stay where they are, and its links to them and to other notes are changed to match. Hidden folders, links to
   folders, and folders that only hold other files, such as pictures, are left out.
 - **Trash:** <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd> brings back what you deleted since starting the
   app. For older notes, move the file out of `.trash` yourself. It has the same folders as your notes.
-- **Another folder:** set `BLOODNOTE_DIR` to its path.
-- **Settings:** press <kbd>Ctrl</kbd> <kbd>,</kbd> for the theme, font, text size, line spacing and line
-  width. You see each change on your own note. They are kept outside your notes, in
+- **Another folder or file:** set `BLOODNOTE_DIR` to a folder's path, or pass a folder or `.md` file path on the command line (`bloodnote path/to/note.md`). A path on the command line
+  leaves the pins, open folders and last note of your usual folder as they are. For a file outside your
+  notes folder, the list only shows the notes beside it.
+- **Settings:** press <kbd>Ctrl</kbd> <kbd>,</kbd> for the theme, font, text size, line spacing, line
+  width and focus mode. You see each change on your own note. BloodNote also remembers your window size and last open note. Settings are kept outside your notes, in
   `~/.local/state/bloodnote` on Linux and `%LOCALAPPDATA%\bloodnote` on Windows. With `BLOODNOTE_DIR`
   set, they are kept in that folder instead, in a file called `.bloodnote`.
 - **Another font:** the settings offer well-known fonts that your computer has. For any other installed
@@ -122,11 +125,11 @@ replace the folder. Your notes and settings are kept elsewhere.
 
    Clang 21.1.8 is the version Blood's interface library has been reported to work with on Windows.
 
-2. Install Blood 0.0.24. Its installer needs no administrator rights:
+2. Install Blood 0.0.25. Its installer needs no administrator rights:
 
    ```powershell
-   Invoke-WebRequest https://raw.githubusercontent.com/anomalyco/blood/v0.0.24/tools/install/install.ps1 -OutFile install-blood.ps1
-   powershell -ExecutionPolicy Bypass -File install-blood.ps1 -Version 0.0.24
+   Invoke-WebRequest https://raw.githubusercontent.com/anomalyco/blood/v0.0.25/tools/install/install.ps1 -OutFile install-blood.ps1
+   powershell -ExecutionPolicy Bypass -File install-blood.ps1 -Version 0.0.25
    ```
 
 3. In a new PowerShell window, get the code, build it and add it to your Start menu:
@@ -169,7 +172,7 @@ It installs for you alone, in `~/.local`, so you can delete the unpacked folder 
 same with the new version. `BloodNote/install.sh remove` takes the app away and leaves your notes and settings.
 To try it without installing, run `BloodNote/bloodnote`.
 
-**Or build it yourself** on Arch Linux or Omarchy. Install [Blood 0.0.24](https://github.com/anomalyco/blood/releases/tag/v0.0.24), then:
+**Or build it yourself** on Arch Linux or Omarchy. Install [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25), then:
 
 ```sh
 git clone https://github.com/akimess/BloodNote.git
@@ -195,27 +198,37 @@ blood build -o build/bloodnote
 
 | Press | To |
 |---|---|
-| <kbd>Ctrl</kbd> <kbd>N</kbd> | New note, like **+ Note** above the list |
+| <kbd>Ctrl</kbd> <kbd>N</kbd> | New note, like the page button above the list |
 | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>N</kbd> | New note in the same folder as the open one |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>L</kbd> | New folder, like the folder button above the list |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>M</kbd> | Move the open note to another folder (or create one) |
 | <kbd>Ctrl</kbd> <kbd>P</kbd> | Find a note by any words in it |
-| <kbd>Ctrl</kbd> <kbd>F</kbd> | Find words in the open note. <kbd>Enter</kbd> goes to the next place, <kbd>Shift</kbd> <kbd>Enter</kbd> to the one before |
+| <kbd>Ctrl</kbd> <kbd>F</kbd> | Find words in the open note. <kbd>Enter</kbd> / <kbd>↓</kbd> goes to the next place, <kbd>Shift</kbd> <kbd>Enter</kbd> / <kbd>↑</kbd> to the one before |
+| <kbd>Ctrl</kbd> <kbd>H</kbd> | Find and replace in the open note (<kbd>Tab</kbd> goes to the other field, <kbd>Enter</kbd> replaces one, <kbd>Ctrl</kbd> <kbd>Enter</kbd> replaces all) |
 | <kbd>Ctrl</kbd> <kbd>&#92;</kbd> | Show or hide the list of notes |
 | <kbd>Alt</kbd> <kbd>↓</kbd> &nbsp; <kbd>Alt</kbd> <kbd>↑</kbd> | Open the next note in the list, or the one above |
 | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>P</kbd> | Pin the open note to the top of the list, or unpin it |
 | <kbd>Ctrl</kbd> <kbd>D</kbd> | Delete the open note, without asking |
 | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd> | Bring back the note deleted last |
 | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>W</kbd> | Count the words in the note, or in the selection. Markdown marks don't count |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>R</kbd> | Reveal the open note's folder and copy its file path |
 | <kbd>Ctrl</kbd> <kbd>T</kbd> | Switch between night and paper |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>F</kbd> | Toggle focus mode (dims paragraphs other than the active one) |
 | <kbd>Ctrl</kbd> <kbd>+</kbd> &nbsp; <kbd>Ctrl</kbd> <kbd>−</kbd> &nbsp; <kbd>Ctrl</kbd> <kbd>0</kbd> | Larger, smaller or usual text size |
 | <kbd>Ctrl</kbd> <kbd>,</kbd> | Open the settings, like the **Aa** button |
 | <kbd>F1</kbd> | Show these keys, like the **?** button |
 | <kbd>Ctrl</kbd> <kbd>B</kbd> &nbsp; <kbd>Ctrl</kbd> <kbd>I</kbd> | Bold or italic, and back |
+| <kbd>Ctrl</kbd> <kbd>E</kbd> &nbsp; <kbd>Ctrl</kbd> <kbd>`</kbd> | Inline code, and back |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>X</kbd> | Strikethrough, and back |
 | <kbd>Ctrl</kbd> <kbd>Enter</kbd> | Make a to-do, or tick it. A click on its box does too |
-| <kbd>Ctrl</kbd> and a click | Open a link |
-| <kbd>Tab</kbd> &nbsp; <kbd>Shift</kbd> <kbd>Tab</kbd> | Indent or outdent a list item |
+| <kbd>Ctrl</kbd> and a click | Open a web/mail link, or a relative `.md` note in your `Notes` folder |
+| <kbd>Tab</kbd> &nbsp; <kbd>Shift</kbd> <kbd>Tab</kbd> | Indent or outdent list items (single line or selection) |
+| <kbd>Ctrl</kbd> <kbd>Z</kbd> &nbsp; <kbd>Ctrl</kbd> <kbd>Y</kbd> | Undo or redo |
+| <kbd>Ctrl</kbd> <kbd>Home</kbd> / <kbd>↑</kbd> &nbsp; <kbd>Ctrl</kbd> <kbd>End</kbd> / <kbd>↓</kbd> | Jump to the top or bottom of the note |
+| <kbd>Esc</kbd> | Close search, find, move, the folder field, panels or the list |
 | <kbd>Ctrl</kbd> <kbd>Q</kbd> | Quit |
 
-Undo, redo, copy, cut, paste and select all are where you expect them. <kbd>Enter</kbd> carries a list or a to-do on, and ends it from an empty line. Paste a web address over selected words to turn them into a link.
+Undo, redo, copy, cut, paste and select all are where you expect them. <kbd>Enter</kbd> carries a list or a to-do on, and ends it from an empty line. Paste a web address over selected words to turn them into a link, or paste the path of an image file to save it beside the note and insert it. On Linux you can also paste a copied image, such as a screenshot, if `wl-clipboard` (Wayland) or `xclip` (X11) is installed.
 
 ## Markdown
 
@@ -234,7 +247,7 @@ The marks stay where you type them, only fainter, so what you see is what is in 
 
 Pictures can be PNG, JPEG, WebP, GIF or BMP files. Write where the file is, seen from the note or from the `Notes` folder. BloodNote never goes online, so pictures on the web stay links, and moving GIFs stand still.
 
-Tables aren't drawn yet and show as you wrote them. Only links to web pages and mail addresses open.
+Tables aren't drawn yet and show as you wrote them. Only links to web pages, mail addresses, and relative `.md` notes inside `Notes` open.
 
 ## Good to know
 
@@ -243,7 +256,7 @@ Tables aren't drawn yet and show as you wrote them. Only links to web pages and 
   Debian 13, Fedora 43 and Arch Linux. Windows 10 should work, but nobody has tried it yet.
 - **On Linux**, Japanese and Chinese characters and emoji show as empty boxes for now. The file keeps them
   as they are.
-- **Notes over 8 MB** aren't opened, and are left as they are.
+- **Notes over 8 MB** aren't opened, and are left as they are. Pasting stops at **4 MB** per note.
 
 ## Made with
 

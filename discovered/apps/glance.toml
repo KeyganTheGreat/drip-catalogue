@@ -1,0 +1,11 @@
+id = "glance"
+name = "glance"
+summary = "Minimalist native macOS camera and mirror app written in Blood"
+repo = "https://github.com/DaniGarridoNunez/glance"
+commit = "1ea13ba5a44bba62d6ae29f81bd1feb844047ea6"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

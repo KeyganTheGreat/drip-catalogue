@@ -1,0 +1,11 @@
+id = "cyriltovena-pulse"
+name = "pulse"
+summary = "Your Mac’s heartbeat. A native macOS menu bar monitor with a 15-minute history of CPU, memory, GPU and network acti..."
+repo = "https://github.com/cyriltovena/pulse"
+commit = "3781cd0c8878715219ad22158d503ca0ddbd5de5"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "broski"
+name = "broski"
+summary = "🩸 A self-hosted personal assistant written in Blood"
+repo = "https://github.com/altaywtf/broski"
+commit = "705e202782863a66a49c9055532a7b0ba551d9da"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

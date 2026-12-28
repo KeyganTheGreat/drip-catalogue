@@ -1,0 +1,11 @@
+id = "bloodstone"
+name = "bloodstone"
+summary = "🩸 Private Nostr relay for teams, written in Blood"
+repo = "https://github.com/Psycarlo/bloodstone"
+commit = "92e1f69a939690983006138671c933e94b4d4680"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

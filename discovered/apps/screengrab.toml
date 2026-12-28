@@ -1,0 +1,11 @@
+id = "screengrab"
+name = "screengrab"
+summary = "Native Linux screenshot, annotation and screen recording tool written in Blood (macshot-inspired, X11)"
+repo = "https://github.com/Vikram-Hegde/screengrab"
+commit = "8e7ecff2b32cf5ee5b252b95780fbff51998a942"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

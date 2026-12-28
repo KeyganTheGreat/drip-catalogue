@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["sqlite3","z","ssl","crypto","dbus-1","wayland-client","fontconfig","freetype"],"runs":[],"packages":["ui","ui.tokens","motion","image","tls","tls.io","pg","redis"],"window":true}

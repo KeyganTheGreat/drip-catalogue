@@ -43,7 +43,7 @@ require the same output and exit status. `just test-terminal` needs `python3` as
 - Values are UTF-8 text. Bytes that aren't valid UTF-8 are replaced when they pass through a variable,
   a command substitution or a file name. Data in pipes and files is never touched.
 - Associative arrays keep insertion order; bash's order comes from its hash table.
-- `declare -f` and `type` print a function as it was written, not reformatted.
+- `declare -f` and `type` print a function as it was written, not reformatted, and `jobs` shows commands the same way.
 - An `INT` trap also runs when Ctrl-C ends a command, but not when Ctrl-C only clears the line being typed.
   With `set -e`, Ctrl-C at a plain command such as `sleep 5` leaves the shell running; bash exits.
 - When the editor that vi's `v` opens fails, the line stays for editing; bash drops it.
@@ -60,14 +60,17 @@ require the same output and exit status. `just test-terminal` needs `python3` as
   transpose in the line editor, and history modifiers such as `!!:s/a/b/` (`!!`, `!$`, `!*`, `!n`, `!text`,
   `!?text?`, `!!:2` and `^a^b^` work).
 - `IFS` splits only on single-byte characters.
+- In the C locale (`LC_ALL=C`) `${#x}` counts bytes, as in bash, but patterns, `${x:1:2}`, `read -n` and the like
+  still go by characters.
 - A command substitution held in a variable is not run when arithmetic evaluates that variable
   (`a='b[$(cmd)]'; ((a))` is an error). bash runs it.
   Likewise a subscript inside an argument of `declare`, `unset` and the like (`unset "m[$k]"`, and also `read`, `printf -v`, `[ -v ]`) takes only `$name`
   and `${name}`; bash expands, and runs, everything in it. A key with an unmatched quote is taken as it is.
-- `BASH_ARGC` and `BASH_ARGV` are always empty. `declare -p` knows only `BASH_ALIASES` and `BASH_CMDS` of the
-  variables that the shell makes up, such as `PIPESTATUS`.
-- A `DEBUG` trap does not fire for the commands of a pipeline, and a script is read whole before it runs, so
-  one that appends to itself does not see the addition.
+- An `EXIT` trap set in `{ ..; } | cmd &` runs; in bash it doesn't.
+- `~` always follows `HOME`. In Homebrew's bash on macOS, `HOME=/x; echo ~` still prints the old directory.
+- A full `declare -p` lists variables that change by themselves, such as `RANDOM`, without a value; bash shows their
+  value once a script has used them. `set` also lists `BORN_VERSION` and `COMP_WORDBREAKS`.
+- A script is read whole before it runs, so one that appends to itself does not see the addition.
 - Processes that a `CHLD` trap starts itself don't set the trap off again.
 - Setting an `EXIT` or signal trap uses descriptors 1020 and 1021.
 - The wording of some error messages differs. Exit statuses should not.

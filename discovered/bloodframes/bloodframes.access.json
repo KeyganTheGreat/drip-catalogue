@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["libvcruntime"],"runs":[],"packages":["motion","ui","brotli"],"window":true}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["libvcruntime","stdc++","c++"],"runs":[],"packages":["motion","ui","brotli"],"window":true}

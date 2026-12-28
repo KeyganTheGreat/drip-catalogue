@@ -6,19 +6,21 @@
 
 **Your disk is full. Shinku shows you what can go.**
 
-A fast, native disk explorer that marks in red what your tools and apps can build or download again.
+A fast, native disk usage analyzer and cleaner for Windows, macOS, Linux and WSL. Marks in red what your tools and apps can build or download again.
 
-[![Latest release](https://img.shields.io/github/v/release/denizguzel/shinku?color=b81128&label=release)](https://github.com/denizguzel/shinku/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/denizguzel/shinku/ci.yml?branch=master&label=tests)](https://github.com/denizguzel/shinku/actions/workflows/ci.yml)
-[![MIT license](https://img.shields.io/github/license/denizguzel/shinku?color=6b5a58)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/handcut-sh/shinku?color=b81128&label=release)](https://github.com/handcut-sh/shinku/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/handcut-sh/shinku/total?color=6b5a58&label=downloads)](https://github.com/handcut-sh/shinku/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/handcut-sh/shinku/ci.yml?branch=master&label=tests)](https://github.com/handcut-sh/shinku/actions/workflows/ci.yml)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-6b5a58)](#install)
+[![MIT license](https://img.shields.io/github/license/handcut-sh/shinku?color=6b5a58)](LICENSE)
 
-[**Download for Windows, macOS and Linux**](https://github.com/denizguzel/shinku/releases/latest) · [What it finds](#what-it-finds) · [Is it safe?](#is-it-safe) · [Install](#install)
+[**Website**](https://handcut-sh.github.io/shinku/) · [**Download for Windows, macOS and Linux**](https://github.com/handcut-sh/shinku/releases/latest) · [What it finds](#what-it-finds) · [Is it safe?](#is-it-safe) · [Install](#install)
 
-![Shinku showing the user folder of a made-up person: 83.7 of 121.7 GB is red](docs/shinku.png)
+![Shinku showing the user folder of a made-up person: most of it is red](docs/shinku.png)
 
 </div>
 
-Other disk tools tell you what is **large**. Shinku also tells you what is **replaceable**: the `target` folder of a project you left in spring, three browsers' caches, AI models you tried once, the shader cache of a game you finished. Almost everything red comes back by itself when you need it, and the rest is leftovers: old logs, installers and temporary files.
+Other disk usage analyzers tell you what is **large**. Shinku's treemap also tells you what is **replaceable**: the `target` folder of a project you left in spring, three browsers' caches, AI models you tried once, the shader cache of a game you finished. Almost everything red comes back by itself when you need it, and the rest is leftovers: old logs, installers and temporary files.
 
 *Shinku* (真紅) is Japanese for deep crimson. It sounds almost like *shinkū* (真空), vacuum.
 
@@ -56,7 +58,7 @@ Other disk tools tell you what is **large**. Shinku also tells you what is **rep
 
 Select a category such as **Browsers** or **App caches** to see it grouped by app, and pick an app to show only its folders. You can also search by path, category or app, and filter by size and by how long nobody changed a folder.
 
-**An app is missing?** Add one line to the table in [`known.blood`](src/rules/known.blood), or [open an issue](https://github.com/denizguzel/shinku/issues) with the path of its cache.
+**An app is missing?** Add one line to the table in [`known.blood`](src/rules/known.blood), or [suggest it in an issue](https://github.com/handcut-sh/shinku/issues/new?template=new-app.yml) with the path of its cache.
 
 ## How to use it
 
@@ -64,13 +66,13 @@ Select a category such as **Browsers** or **App caches** to see it grouped by ap
 2. Look for the big red tiles, or select a category on the right. **Matches only** redraws the map with just those folders.
 3. Pick a folder to see what it is, when it last changed and what brings it back.
 4. **Show in File Explorer** takes you there. **Open** (Ctrl+O) and **Copy Path** (Ctrl+Shift+C) work too.
-5. To remove folders with Shinku, turn on **Delete mode** at the top. Pick a folder or check several, and confirm.
+5. To remove a folder, press **Remove…** on its card, or **Delete mode** at the top, and choose between the Recycle Bin and deleting for good. To remove several at once, check them in the list or press **Select all**, add or take out more with a click on the map, and **Review** them.
 
 **Worktrees** lists linked Git worktrees, with their local changes and the state of their pull request, so you can find the ones that are done.
 
 ## Is it safe?
 
-- **Shinku only looks, until you say otherwise.** Delete mode is off each time it starts, and it explains itself before you turn it on. The whole window turns red while it is on.
+- **Shinku only looks, until you say otherwise.** Delete mode is off each time it starts, and its page says what each choice does. The whole window turns red while it is on.
 - **Folders go to the Recycle Bin or the Trash**, where you can restore them. If a folder does not fit there, Shinku leaves it alone. Folders in WSL have no Recycle Bin, so Shinku removes them only when you chose to delete for good.
 - **Deleting for good is a separate choice** with its own warning and a second confirmation for each step. You cannot undo it.
 - **System and personal folders stay, always.** Shinku refuses drives and their top folders, Windows, Program Files, `/usr`, `/etc` and the like, your home and the folders right in it, `.ssh`, `.git`, and itself. It checks that when it shows the button and again right before it acts. On Windows it also asks the system where those folders really are.
@@ -91,7 +93,7 @@ A `.vhdx` file does not shrink when you delete files in it. **Rest of ext4.vhdx*
 
 ## Install
 
-Get the package for your system from the [latest release](https://github.com/denizguzel/shinku/releases/latest):
+Get the package for your system from the [latest release](https://github.com/handcut-sh/shinku/releases/latest):
 
 | System | Install | Run without installing |
 |---|---|---|
@@ -100,6 +102,17 @@ Get the package for your system from the [latest release](https://github.com/den
 | Linux, x86-64 | `shinku_<version>_amd64.deb` | `Shinku-<version>-linux-x86_64.AppImage` |
 
 `SHA256SUMS` in the same release has the hash of every file.
+
+Or install via a package manager:
+
+```sh
+# macOS (Homebrew)
+brew install --cask handcut-sh/tap/shinku
+
+# Windows (Scoop)
+scoop bucket add handcut https://github.com/handcut-sh/scoop-bucket
+scoop install handcut/shinku
+```
 
 - **Windows:** the installer needs no administrator. The files are not signed, so SmartScreen can ask before the first start.
 - **macOS:** drag Shinku to Applications. It is not notarized, so macOS blocks the first start: open **System Settings > Privacy & Security** and select **Open Anyway**.
@@ -127,9 +140,13 @@ On Windows, use `Shinku.exe` with paths like `"D:\Projects"`. You can also drop 
 
 ## Contribute
 
-New apps for the table, bug reports and ideas are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test Shinku.
+New apps for the table, bug reports and ideas are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) to build and test Shinku, or join [Discussions](https://github.com/handcut-sh/shinku/discussions) for questions and feedback.
 
 If Shinku found you some space, a star helps others find it.
+
+## More from Handcut
+
+- [**Tenon**](https://github.com/handcut-sh/tenon) — Fast, GPU-accelerated Git client for Windows, WSL, macOS and Linux.
 
 ## License
 

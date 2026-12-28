@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["blood-office.res"],"runs":[],"packages":["ui","ui.app","ui.desktop","zip","xml"],"window":true}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["blood-office.res"],"runs":[],"packages":["ui","ui.app","ui.desktop","image","zip","xml"],"window":true}

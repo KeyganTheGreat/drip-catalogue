@@ -1,11 +1,11 @@
 id = "chibitempo"
 name = "chibitempo"
-summary = "No description on GitHub yet"
+summary = "A durable workflow engine written in Blood. Run TypeScript and shell jobs on one machine with SQLite."
 repo = "https://github.com/upamune/chibitempo"
-commit = "8a2d7c588b61e54cdb95c64d7c542a96fa83063d"
+commit = "9b0e128f1519820b07682ce48eecb1b7051bbe71"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["utilities"]
+categories = ["system"]
 listed_by = "community"

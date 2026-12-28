@@ -1,0 +1,11 @@
+id = "blood-fleet"
+name = "blood-fleet"
+summary = "BloodFleet — Docker fleet management and a read-only Compose dashboard written in Blood"
+repo = "https://github.com/davidmerrique/blood-fleet"
+commit = "4002d450b862ea57f554d102cfdfba07e0162318"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

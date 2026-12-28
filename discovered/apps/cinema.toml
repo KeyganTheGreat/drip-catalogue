@@ -1,0 +1,11 @@
+id = "cinema"
+name = "cinema"
+summary = "Record a web app as layers. Direct it like a film."
+repo = "https://github.com/AksharP5/cinema"
+commit = "f600961b58ecfc4cd7281d9a8425cf3734b24941"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

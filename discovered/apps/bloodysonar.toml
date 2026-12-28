@@ -1,0 +1,11 @@
+id = "bloodysonar"
+name = "BloodySonar"
+summary = "Equalizer, mixer and microphone processor for everything Windows plays. One small exe, written in Blood."
+repo = "https://github.com/AlaCLD/BloodySonar"
+commit = "d7f9b1d8a897ba7f8ec56c37ff03b3d207ce70c2"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

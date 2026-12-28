@@ -1,0 +1,1 @@
+{"known":true,"caps":["env","stdio"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["goe_http_core","sma_core","idm_core","mcp","mcp.stdio"],"window":false}

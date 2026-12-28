@@ -1,1 +1,1 @@
-{"known":true,"caps":["env","fs","stdio"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["regex"],"window":false}
+{"known":true,"caps":["clock","env","fs","process","stdio"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["regex"],"window":false}

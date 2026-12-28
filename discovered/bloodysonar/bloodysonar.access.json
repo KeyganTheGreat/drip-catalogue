@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["avrt","mmdevapi","runtimeobject","version","setupapi","newdev","cfgmgr32","winsqlite3","d3d11","d2d1","dwrite","dwmapi","shcore","winhttp"],"runs":[],"packages":[],"window":false}

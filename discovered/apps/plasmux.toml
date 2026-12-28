@@ -1,0 +1,11 @@
+id = "plasmux"
+name = "plasmux"
+summary = "A terminal multiplexer written in Blood"
+repo = "https://github.com/juanpalopez/plasmux"
+commit = "6cdc86ddc8fdeba11706a804758bbcd4c83244bf"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "past-sessions"
+name = "past-sessions"
+summary = "Search what Claude Code, Codex, Antigravity, OpenCode and T3 Code said, ran and changed in past sessions, with one sm..."
+repo = "https://github.com/MaxFabian25/past-sessions"
+commit = "50124adf7ff9dfb1d982caee2c4b79e3632cc9a1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "ownplayer"
+name = "OwnPlayer"
+summary = "A native player for the music you own, written in Blood"
+repo = "https://github.com/seba2390/OwnPlayer"
+commit = "81d18f8ada18b8a3070ec1ab9e5cb3500c0ecdba"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["audio-video"]
+listed_by = "community"

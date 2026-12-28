@@ -1,6 +1,6 @@
 # meshframe
 
-https://github.com/user-attachments/assets/1544cde9-ba0d-46b1-84c7-43dcbbb0bfee
+https://github.com/user-attachments/assets/6ca0bb7d-c3b2-4a52-8c1e-03893ec9efd0
 
 meshframe edits video and vector animation from the command line, built on
 reactive values. Every property is a constant, a keyframe curve, or a Lua
@@ -13,17 +13,17 @@ render, and export videos. It is written in
 
 An agent can also write a whole video as one Lua script, with scenes, transitions,
 textures, and a generated soundtrack. The video above comes from
-[`examples/opus-intro.lua`](examples/opus-intro.lua):
+[`examples/one-ball.lua`](examples/one-ball.lua):
 
 ```sh
-meshframe-cli build examples/opus-intro.lua
-meshframe-cli --project examples/opus-intro.mfproj export intro.mp4 wait=true lufs=-14 motionBlur=16
+meshframe-cli build examples/one-ball.lua
+meshframe-cli --project examples/one-ball.mfproj export one-ball.mp4 wait=true lufs=-14 motionBlur=8
 ```
 
 ## Set up
 
 These steps are for Macs with Apple silicon, with Homebrew and
-[Blood](https://github.com/anomalyco/blood) 0.0.24. See
+[Blood](https://github.com/anomalyco/blood) 0.0.25. See
 [Building meshframe](docs/building.md) for details.
 
 ```sh

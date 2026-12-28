@@ -1,0 +1,11 @@
+id = "photobleed"
+name = "photobleed"
+summary = "A native Linux image editor and CLI written in Blood. A partial port of PhotoCraft with layers, masks, filters and ba..."
+repo = "https://github.com/voltati/photobleed"
+commit = "11ef4242dca99e52f95c77180f64a3b470c16a12"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "Apache-2.0"
+categories = ["graphics"]
+listed_by = "community"

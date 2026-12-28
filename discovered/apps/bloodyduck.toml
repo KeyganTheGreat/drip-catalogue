@@ -1,0 +1,11 @@
+id = "bloodyduck"
+name = "bloodyduck"
+summary = "An analytical SQL database written in Blood"
+repo = "https://github.com/KartikBazzad/bloodyduck"
+commit = "867fa7daa7234961be8997bf276b84f20b4e103d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

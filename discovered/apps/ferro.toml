@@ -1,0 +1,11 @@
+id = "ferro"
+name = "ferro"
+summary = "Ferro — Helms AI systems programming language (downstream of Helms-AI/blood)."
+repo = "https://github.com/Helms-AI/ferro"
+commit = "6abc15715459a620adc96f45ad45eba83211779d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

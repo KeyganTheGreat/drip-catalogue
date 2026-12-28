@@ -1,0 +1,11 @@
+id = "convert-sh"
+name = "convert.sh"
+summary = "Local file conversion for AI agents, written in Blood."
+repo = "https://github.com/supamakers/convert.sh"
+commit = "68eb0871555118d1e087e505a23b6914de62b9f8"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "botel"
+name = "botel"
+summary = "Small and efficient OTEL collector for Agents"
+repo = "https://github.com/cookielab/botel"
+commit = "a26ca96ceb7fee8f0cff77daf673633675b82cd7"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

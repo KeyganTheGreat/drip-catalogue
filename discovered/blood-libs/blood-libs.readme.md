@@ -4,7 +4,7 @@ My personal collection of libraries for [Blood](https://blood-lang.org/) 0.0.25.
 
 | | [My picks](#my-picks) | [Ports of the top crates](#ports-of-the-top-crates) |
 |---|---|---|
-| What is in it | 26 packages | 182 crates from crates.io, as 157 packages |
+| What is in it | 47 packages | 182 crates from crates.io, as 157 packages |
 | How they were chosen | By hand: libraries I keep reaching for, and that seemed to suit Blood | By rank: from the most downloaded crates, those that Blood does not already cover |
 | How they were made | Ported from my MoonBit libraries, or written here | Ported mechanically, going down the ranking |
 
@@ -48,18 +48,60 @@ The libraries I reach for out of habit, as far as they seemed to suit Blood.
 | [`flatbuffers`](pkgs/flatbuffers) | Reads and writes FlatBuffers, with the schema generated from Blood structs | Written here |
 | [`snapshot`](pkgs/snapshot) | Saves the contents of `kv_store` as FlatBuffers, and looks keys up in them | Written here |
 | [`plan`](pkgs/plan) | Finish times and the critical path of tasks that depend on each other | Written here |
-| [`game_loop`](pkgs/game_loop) | Fixed time steps, button transitions, animation time and seeded random numbers | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/kagura) |
+| [`blas`](pkgs/blas) | Strided dense matrix views, vector operations, triangular solves, parallel SIMD GEMM and Ozaki-II | [Linear algebra design](https://github.com/mizchi/playground/tree/main/2026-12-20-linalg-lib-design) |
+| [`blas_avx512`](pkgs/blas_avx512) | Optional AVX-512 FP64 kernel with runtime CPU dispatch | Written here |
+| [`blas_wgpu`](pkgs/blas_wgpu) | Optional tiled FP32 matrix multiplication with WebGPU compute | Written here |
+| [`lapack`](pkgs/lapack) | Parallel pivoted LU with optional look-ahead, mixed refinement, Cholesky, QR, least squares and symmetric eigenpairs | [Linear algebra design](https://github.com/mizchi/playground/tree/main/2026-12-20-linalg-lib-design) |
+| [`autograd`](pkgs/autograd) | Trains small models on the CPU, with Gated DeltaNet and softmax attention, and the Muon and AdamW optimizers | Written here, after [Qwen3.5](https://huggingface.co/Qwen/Qwen3.5-0.8B) and [PyTorch](https://pytorch.org/) |
+| [`autograd_accelerate`](pkgs/autograd_accelerate) | Optional matrix products of Apple's Accelerate for `autograd` | Written here |
+| [`safetensors`](pkgs/safetensors) | Reads and writes the weights of models in the format of Hugging Face | Written here, after [safetensors](https://crates.io/crates/safetensors) |
+| [`game_loop`](pkgs/game_loop) | Frame pacing, input bindings, tweens, animation time and seeded random numbers | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/kagura) |
 | [`pathfinding`](pkgs/pathfinding) | A* paths, weighted reachability and line traversal on rectangular grids | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/kagura) |
 | [`maxrects`](pkgs/maxrects) | Packs rectangles into a fixed area with the MaxRects best short side fit rule | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/kagura) |
 | [`polygon`](pkgs/polygon) | 2D vectors, signed polygon area, containment, segment intersection and triangulation | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/kagura) |
 | [`ecs`](pkgs/ecs) | Entities, component storage, queries, tags and movement systems | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/kagura) |
-| [`raster2d`](pkgs/raster2d) | CPU rasterizer, sprite batches, texture atlases, tile maps and flipbooks | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/kagura) |
+| [`raster2d`](pkgs/raster2d) | CPU rasterizer, sprites, atlases, tile maps, cameras, particles and buttons | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/kagura) |
 | [`geom3d`](pkgs/geom3d) | 3D vectors, quaternions, matrices, transforms, cameras and frustum tests | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/kagura) |
 | [`scene3d`](pkgs/scene3d) | Procedural meshes, skeletal animation, inverse kinematics, particles and scene culling | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/kagura) |
 | [`game_audio`](pkgs/game_audio) | WAV decoding, stereo mixing, resampling, effects, crossfades and spatial audio | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/kagura) |
-| [`wgpu`](pkgs/wgpu) | Native WebGPU bindings, adapter selection and device limits | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/wgpu) |
-| [`wgpu_render`](pkgs/wgpu_render) | Automatic sprite atlases, 3D scenes, shadows, skinning, MSAA and image readback | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/native) |
-| [`wgpu_glfw`](pkgs/wgpu_glfw) | X11 window, input and presentation for the GPU renderer | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/native) |
+| [`metal`](pkgs/metal) | Compute, copies, textures and rendering with Metal on macOS | Written here, after [metal](https://crates.io/crates/metal) and [objc2-metal](https://crates.io/crates/objc2-metal) |
+| [`metal_mps`](pkgs/metal_mps) | Matrix products, blur and scaling with Metal Performance Shaders | Written here, after [objc2-metal-performance-shaders](https://crates.io/crates/objc2-metal-performance-shaders) |
+| [`metal_window`](pkgs/metal_window) | A macOS window for Metal with keyboard and mouse input | Written here, after [raw-window-metal](https://crates.io/crates/raw-window-metal) |
+| [`wgpu`](pkgs/wgpu) | Native and browser WebGPU bindings, texture blits and mipmap generation | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/wgpu) and [wgpu-rs](https://docs.rs/wgpu/31.0.1/wgpu/util/struct.TextureBlitter.html) |
+| [`wgpu_render`](pkgs/wgpu_render) | Automatic sprite atlases, 3D scenes, shadows, skinning, MSAA, HDR post-processing and image readback | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/native) |
+| [`wgpu_glfw`](pkgs/wgpu_glfw) | X11 and macOS window, input and presentation for the GPU renderer | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/native) |
+| [`game_app`](pkgs/game_app) | Fixed updates, interpolated drawing and action mapping in a native window | [Kagura](https://github.com/mizchi/kagura) |
+| [`scene`](pkgs/scene) | A scene stack with a local clock for each screen | Written here |
+| [`assets`](pkgs/assets) | Path cache and explicit reload for PNG, WAV and fonts | Written here |
+| [`audio_native`](pkgs/audio_native) | Stereo output for the mixer through miniaudio | [Kagura](https://github.com/mizchi/gamedesign/tree/main/experiments/blood/native) |
+| [`game_text`](pkgs/game_text) | Antialiased glyph atlas and horizontal text layout | Written here |
+| [`gltf`](pkgs/gltf) | Single-buffer glTF 2.0 with embedded images, scene metadata, skins and named clips | Written here |
+| [`render_graph`](pkgs/render_graph) | Texture pass dependencies, lifetimes and allocation reuse | Written here |
+| [`mesh_edit`](pkgs/mesh_edit) | Indexed triangle and quad validation, extrusion, face splitting and mirroring | Written here |
+| [`voxel_mesh`](pkgs/voxel_mesh) | Greedy surface meshing and box colliders for colored voxel grids | Written here |
+| [`gltf_render`](pkgs/gltf_render) | Upload GLB parts and embedded PNGs to wgpu | Written here |
+| [`gltf_prefab`](pkgs/gltf_prefab) | Import node hierarchies, custom properties and mesh bounds | Written here |
+| [`prefab`](pkgs/prefab) | Serializable scene instances and property overrides | Written here |
+| [`collision3d`](pkgs/collision3d) | Ray and box casts against oriented boxes with layer masks | Written here |
+| [`character3d`](pkgs/character3d) | Fixed-step walking, jumping, slopes, steps and moving platforms | Written here |
+| [`trigger`](pkgs/trigger) | Enter and exit events for 3D regions | Written here |
+
+### Play a 3D level
+
+[Tidegate](engine) loads a Blender or Godot level, spawns a courier and opens a gate when all sunstones have been collected. Build a level with voxel and polygon models in [Tidegate Studio](engine#tidegate-studio) with `just engine-studio` and playtest it in the browser. See the [authoring guide](engine#author-a-level) for the GLB metadata and export tools.
+
+```sh
+just engine
+just engine-shot 95
+just engine-test
+just engine-smoke
+```
+
+### Dense linear algebra
+
+[`blas`](pkgs/blas) and [`lapack`](pkgs/lapack) provide serial and parallel CPU operations in pure Blood. The default DGEMM uses FP64. A reusable workspace can tune the block sizes and parallel threshold on the host. [`blas_avx512`](pkgs/blas_avx512) adds an optional native kernel. Select Ozaki-II explicitly to run the INT8 implementation. Both use the same layout for row-major, column-major, transposed and padded matrices. Run `just linalg-test` for native tests or `just linalg-bench` to [compare with system BLAS and LAPACK](bench/linalg) on identical inputs. For FP32 on a compute device, see [blas_wgpu](pkgs/blas_wgpu) and run `just linalg-gpu-test` or `just linalg-gpu-bench`. On macOS, [metal_mps](pkgs/metal_mps) is faster: run `just metal-test` or `just metal-bench`.
+
+[`autograd`](pkgs/autograd) learns from examples. `just recall` trains four small models in seconds and shows [which kind of linear attention can overwrite what it remembers](pkgs/autograd#why-the-delta-rule). `just charlm` [mixes linear and softmax attention](pkgs/autograd#mixing-both-kinds-of-attention) and learns to write. `just recall-check` gives the trained weights to transformers in Python and compares the scores. `--accelerate` trains [faster on macOS](pkgs/autograd#speed).
 
 ### Kagura
 
@@ -70,9 +112,26 @@ The native renderer reuses `raster2d.Canvas` and `scene3d.Stage`. Native tests r
 ```sh
 just wgpu-test          # offscreen Vulkan tests, including comparison with CPU rendering
 just wgpu-window-test   # GLFW and X11, with Xvfb when DISPLAY is unset
-just wgpu-demo          # write dist/wgpu/beacon.png without opening a window
+just wgpu-demo          # write the lighthouse with and without post-processing to dist/wgpu/
+just wgpu-demo --bench  # measure both versions over 100 frames each
 just wgpu-bench         # compare 10,000 alternating sprites with automatic batching off and on
+just wgpu-compare ../kagura  # render the same scenes in MoonBit and Blood and check the pixels
 ```
+
+[Lantern Run](tests/game/lantern) is a playable example. Jump over the spikes and catch ten lights on the way to the shrine. Space, Up, W, Enter or gamepad A start a run or jump. The left mouse button works on the menu and jumps during play. P or gamepad Start pauses and resumes. Escape exits.
+
+It runs on Apple silicon Macs and Linux x86_64. On Linux, first follow the [GLFW setup guide](pkgs/wgpu_glfw). The game script also prepares [miniaudio](pkgs/audio_native). Set `LANTERN_FONT` to a Japanese font file to show the Japanese hint. The default uses the built-in pixel font. Screenshots use the same update and draw functions as live play.
+
+```sh
+just game
+just game-test        # package tests, null audio device and two input replays
+just game-shot        # dist/wgpu/lantern.png at tick 273
+just game-shot 0      # title screen, use 900 for the winning screen
+just gltf-demo        # dist/wgpu/model.png from test_scene.glb in ../kagura
+just gltf-demo ../kagura/examples/assets/model_assets/assets/skinned_test.glb 1.0
+```
+
+See the [Kagura comparison](tests/wgpu/kagura) for the workloads, results and native build requirements.
 
 ### Ported from MoonBit
 
@@ -143,6 +202,7 @@ just wit-bind-bench                    # compare with wit-bindgen
 just physics-demo voxel > voxel.png  # sand and rigid2 are there too
 just physics-test                    # 4 kinds of tests
 just physics-bench                   # measure; arguments add Box2D, Box3D, Rapier and others to the comparison
+just physics-wasm-bench              # measure the rigid bodies as Wasm
 ```
 
 [Measurement conditions and results](bench/PHYSICS.md) compares the speed with existing engines, and says what reached 10 times their speed and what did not.

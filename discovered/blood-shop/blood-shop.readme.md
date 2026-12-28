@@ -1,6 +1,6 @@
 # Blood Shop
 
-**Live demo:** <https://blood-shop.s4l.link> (invented products, test payments, emptied every night).
+**Live demo:** <https://rustshop.stylez.us> (invented products, test payments, emptied every night).
 
 A headless ecommerce server: you, or your coding agent, build the shop front, and it keeps the
 catalogue, prices, baskets and orders. It is one binary and one Postgres 17 database, written in
@@ -48,7 +48,7 @@ cd blood-shop && deploy/start.sh --demo
 
 This builds the image, starts the server, Postgres, TLS and backups on `https://localhost:8443`,
 and on the first start prints a publishable key for a store, `demo`. `--demo` fills it with twelve
-invented products and prints the address of a page that shows them; leave it out for an empty store. On `localhost` the
+invented products; leave it out for an empty store. On `localhost` the
 certificate is self-signed; fetch its root to call the server:
 
 ```sh
@@ -84,7 +84,7 @@ A basket button, a drawer and live totals. Options: [sdk/README.md](sdk/README.m
 
 ## Build from source
 
-Install Blood 0.0.24 as in [docs/setup.md](docs/setup.md), then:
+Install Blood 0.0.25 as in [docs/setup.md](docs/setup.md), then:
 
 ```sh
 blood pkg fetch    # download the pinned packages

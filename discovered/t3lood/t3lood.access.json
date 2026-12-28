@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["sqlite3"],"runs":[],"packages":["http","tls","diff","regex","walk","pty","http.tls","md"],"window":false}

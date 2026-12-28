@@ -1,0 +1,11 @@
+id = "bloodwall"
+name = "bloodwall"
+summary = "The firewall between your coding agent and the model. Secret redaction, credential guard, MCP scan, cost guard — on..."
+repo = "https://github.com/yanstd888/bloodwall"
+commit = "fcb18b94224311603ae8d7cb5965e477e30ae99a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

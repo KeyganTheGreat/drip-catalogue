@@ -2,15 +2,15 @@
 
 A command-line tool for Bitbucket Cloud that works like GitHub's `gh`, written in [Blood](https://github.com/anomalyco/blood).
 
-It's at an early stage: every command below is tested against a stand-in for Bitbucket and Jira, and not yet against the real ones.
+It's at an early stage: every command below is tested against a stand-in for Bitbucket and Jira, and few of them have been used with the real ones.
 
 | Works | Over |
 |---|---|
-| `pr`, `repo`, `browse`, `org`, `search code`, `search prs`, `search repos` | Bitbucket |
+| `pr`, `repo`, `release`, `gist`, `ruleset`, `ssh-key`, `gpg-key`, `browse`, `org`, `search code`, `search prs`, `search repos` | Bitbucket |
 | `run`, `workflow`, `cache`, `secret`, `variable` | Bitbucket Pipelines |
-| `issue`, `label list`, `search issues` | Jira Cloud |
+| `issue`, `sprint`, `project` (boards, to read), `label list`, `search issues` | Jira Cloud |
 | `status` | Both |
-| `auth`, `api`, `config`, `alias`, `extension`, `completion` | |
+| `auth`, `api`, `config`, `alias`, `extension`, `completion`, `skill install`, `update` | |
 
 Every other `gh` command exists too: it says that it isn't ready yet, or why Bitbucket can't do it and what to use instead. Flags work the same way.
 [docs/PLAN.md](docs/PLAN.md) has the build order.
@@ -29,17 +29,37 @@ Windows, in PowerShell:
 irm https://raw.githubusercontent.com/davidmaniliuc/bb/main/install.ps1 | iex
 ```
 
-Run it again to update. The first lines of each script list its settings, such as the version and the folder. bb needs `git` and `curl`, and on a Mac, macOS 15 or later.
+`bb update` gets the newest release later. The first lines of each script list its settings, such as the version and the folder. bb needs `git` and `curl`, and on a Mac, macOS 15 or later.
+
+Windows support is experimental, because Blood's is. Every change is tested on Windows too, but expect more rough edges there.
+
+Or paste this prompt into your coding agent:
+
+```text
+Set up bb from https://github.com/davidmaniliuc/bb and read its skill.
+```
+
+Agents: follow [docs/agent-setup.md](docs/agent-setup.md). The user logs in themselves, so you never need their tokens.
 
 ### For AI agents
 
-[skills/bb](skills/bb/SKILL.md) is a skill that teaches coding agents to use bb. The installer adds it for Claude Code and for the agents that read `~/.agents/skills`:
+bb comes with [a skill](skills/bb/SKILL.md) that teaches coding agents to use it:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/davidmaniliuc/bb/main/install.sh | BB_SKILL=1 sh
+bb skill install
 ```
 
-On Windows, run `$env:BB_SKILL = 1` first. For other agents, or a single project, use `gh skill install davidmaniliuc/bb bb`.
+It asks which agents you use, and knows about 40 of them. In a script, name them: `bb skill install --agent claude-code,codex --scope user`.
+`bb update` updates the skill too.
+
+Tell your agents how your team works, such as branch names, Jira statuses and reviewers:
+
+```sh
+bb skill workflow --edit
+```
+
+The skill has them read it before they start. The text stays on your computer, serves all your projects, and updates leave it alone.
+To share one with your team, save a file with `bb skill workflow --body-file team.md`.
 
 ## Build
 
@@ -60,9 +80,8 @@ bb run view --log-failed
 bb api 'repositories/{workspace}/{repo}/pullrequests' --paginate --jq '.values[].title'
 ```
 
-`bb auth login` asks whether to log in through your browser or with an Atlassian API token.
-`bb auth login --help` says where to create a token and which scopes it needs.
-For `bb issue`, log in to your Jira site too: `bb auth login --hostname NAME.atlassian.net`.
+`bb auth login` takes you through logging in to Bitbucket and to Jira, where the issues are: which tokens to create, with which scopes,
+and which Jira project belongs to the repository. `bb auth login --help` has the same for scripts.
 
 ### The browser login's app
 

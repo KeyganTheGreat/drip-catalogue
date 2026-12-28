@@ -12,7 +12,7 @@
 - Repository: <https://github.com/TryWorld2026/vein>
 - UI language: follows the Windows display language on first launch; remembers your choice; switchable via the top-bar toggle or `VEIN_LANG`
 - Platform: Windows 10/11 x64
-- Upstream baseline: Leech `main` @ `0ce413d1` (Windows-related fixes synced); Blood toolchain `0.0.23` + vendored `pkg/ui` (`5103af7e`, Win32 / DirectComposition / Direct3D 12 / DirectWrite / UIA)
+- Upstream baseline: Leech `main` @ `0ce413d1` (Windows-related fixes synced); Blood toolchain `0.0.25` + vendored `pkg/ui` (`5103af7e`, Win32 / DirectComposition / Direct3D 12 / DirectWrite / UIA)
 
 ## Download
 
@@ -24,10 +24,10 @@ Windows 10/11 x64 installers and executables are published on [Releases](https:/
 Every release includes `SHA256SUMS.txt` for verifying SHA-256 checksums:
 
 ```powershell
-(Get-FileHash .\Vein-Setup-0.2.3.exe -Algorithm SHA256).Hash.ToLower()
+(Get-FileHash .\Vein-Setup-0.2.7.exe -Algorithm SHA256).Hash.ToLower()
 ```
 
-Current v0.2.3 builds are not Authenticode-signed (the SignPath Foundation application was not approved); each release also ships an ECDSA P-256 signature over `SHA256SUMS.txt` (`SHA256SUMS.txt.sig`), verified automatically by Vein's updater. On first launch Windows SmartScreen may show "Windows protected your PC": choose "More info" → "Run anyway". See [CODE_SIGNING.md](CODE_SIGNING.md) for signing status, provenance, and verification.
+Current v0.2.7 builds are not Authenticode-signed (the SignPath Foundation application was not approved); each release also ships an ECDSA P-256 signature over `SHA256SUMS.txt` (`SHA256SUMS.txt.sig`), verified automatically by Vein's updater. On first launch Windows SmartScreen may show "Windows protected your PC": choose "More info" → "Run anyway". See [CODE_SIGNING.md](CODE_SIGNING.md) for signing status, provenance, and verification.
 
 ## Code signing and verification
 
@@ -44,12 +44,12 @@ Vein releases currently have no Authenticode code signing. The SignPath Foundati
 
 ## Features
 
-- **Live scan and treemap**: on NTFS drive roots when running as administrator, reads the `$MFT` directly (resident/nonresident `$DATA`, extension attributes, metadata records skipped) and falls back to the Win32 scanner otherwise; the fallback uses batch directory reads via `GetFileInformationByHandleEx`, 16 scanner workers with a 1 MB direct `CreateFileW` path for large files, and long-path (`\\?\`) extended-length directory handles. The treemap grows while the scan is running; progress shows files, folders, logical bytes, and elapsed time, and `Cancel scan` stops reading while keeping what was found
+- **Live scan and treemap**: on local NTFS drives when running as administrator (volume roots by default; subfolders via the Overview `Subfolder MFT` toggle or `--mft`), reads the `$MFT` directly (resident/nonresident `$DATA`, extension attributes, metadata records skipped) and falls back to the Win32 scanner otherwise; the fallback uses batch directory reads via `GetFileInformationByHandleEx`, 16 scanner workers with a 1 MB direct `CreateFileW` path for large files, and long-path (`\\?\`) extended-length directory handles. The treemap grows while the scan is running; progress shows files, folders, logical bytes, and elapsed time, and `Cancel scan` stops reading while keeping what was found. The footer labels the active or last scan as `MFT` or `Walker` (`MFT 加速` / `标准扫描` in Chinese). The `Scan` API also offers `disable_mft()` (force the Win32 walker) and `used_mft()`
 - **Protected folders**: Protect any folder card with its `Protect` button to add a path rule (settings file `protect=` entries); protected folders and everything below them cannot be moved to the Recycle Bin, persist across rescans, and can be unprotected from the card.
-- **Drive switching and overview**: the top bar lists local fixed, removable, and RAM drives (`C:` `D:` `E:` … from `GetLogicalDriveStringsW`, filtered with `DRIVE_FIXED`, `DRIVE_REMOVABLE`, and `DRIVE_RAMDISK`); one click switches the scan root and starts a rescan. Browse also shows a drives overview with each fixed drive's free/total space (refreshed periodically and after cleanup) and selects a drive on click. One root is processed at a time.
+- **Drive switching, overview homepage, and MFT speed-up**: the top bar lists local fixed, removable, and RAM drives (`C:` `D:` `E:` … from `GetLogicalDriveStringsW`, filtered with `DRIVE_FIXED`, `DRIVE_REMOVABLE`, and `DRIVE_RAMDISK`); one click switches the scan root and starts a rescan. Launching Vein with no arguments — or clicking `Overview` (`总览`) in the top bar — opens the Overview homepage: total free/total capacity across drives, one card per fixed drive showing capacity, scan stats, and `MFT` marker, and explicit `Browse` / `Cleanup` / `Dupes` buttons per drive (clicks made during an active scan are recorded and run right after it finishes). Completed whole-drive scans populate their Overview card automatically. When not elevated, the Overview page offers `Enable MFT fast scan` (`以管理员身份加速扫描`), which relaunches the current root via UAC elevation in a new process. One root is scanned at a time.
 - **Folder picker and drag-and-drop**: `Choose folder…` opens the native Windows folder picker, or drop a folder onto the window to scan it directly. Files and special locations are rejected with a clear message.
 - **Browse mode**: the `Browse` tab shows the folder structure and files ≥ 1 MB of the current disk (search and filter results update after a 0.12 s typing pause; the treemap layout is recomputed during a live scan when the view has grown 2% or after 0.6 s instead of every frame). Click a folder on the map to enter it directly, or click a file to open its card (`Open`, `Copy Path`, `Move to Trash`). `Ctrl+click` a folder to select it and move it directly to Trash; after entering a folder, the top of the right panel can also remove the current folder (breadcrumbs navigate up and down as well). The right side shows a live space-by-type breakdown (Video / Images / Audio / Archives / Documents / Code / Programs / Disk images / Other) and the global top 200 largest files (≥ 1 MB). Folders with recorded identity and files ≥ 1 MB can be removed; files smaller than 1 MB only count toward totals and are not individually removable.
-- **Duplicate files**: the `Dupes` tab scans every file of the current root (or just a chosen subfolder via `Dupes here` in Browse), groups same-size files, pre-filters large candidates with head/tail SHA-256 and fully hashes only lookalikes, and lists equal-content groups largest reclaimable space first. A running scan can be cancelled and keeps the groups already found; open a group to pick the copy to keep (protected folders and `.git` metadata are refused; hard links move together), then confirm moving the other copies to the Recycle Bin; the disk map refreshes when leaving the view. Zero-byte files and hard-link duplicates are handled, and files edited after the scan are rejected by the identity/time check.
+- **Duplicate files**: the `Dupes` tab scans every file of the current root (or just a chosen subfolder via `Dupes here` in Browse), groups same-size files, pre-filters large candidates with head/tail SHA-256 and fully hashes only lookalikes, and lists equal-content groups largest reclaimable space first. A per-session hash cache (`volume + file id + size + mtime`) avoids re-hashing unchanged files on repeat scans. A running scan can be cancelled and keeps the groups already found; open a group to pick the copy to keep (protected folders and `.git` metadata are refused; hard links move together), then confirm moving the other copies to the Recycle Bin; the disk map refreshes when leaving the view. Zero-byte files and hard-link duplicates are handled, and files edited after the scan are rejected by the identity/time check.
 - **Four views**: `Browse` (general disk viewer) / `Cleanup` (15 reclaimable categories, filters, batch cleanup) / `Dupes` (duplicate file detection and cleanup) / `Trees` (Git worktree check)
 - **Liquid materials**: `vessel_fs` (vessel surface + waves + glass shoulder), `halo_fs` (halo), and `flow_fs` (3D fluid) are three HLSL shaders compiled at runtime by the system `d3dcompiler_47.dll` and registered with the UI material pipeline
 - **3D cutaway view**: open with the `3D` button, drag to rotate, click to trace a file or folder, and use `Flat` to return to the treemap
@@ -60,7 +60,7 @@ Vein releases currently have no Authenticode code signing. The SignPath Foundati
 - **Card actions**: `Open`, `Copy Path`, `Reveal`, `Open containing folder` (File Explorer), `Protect`/`Unprotect` for folders, and `Move to Trash`
 - **Git worktree checks**: reads local Git state, or queries GitHub PR merge status through `gh`; read-only checks with keep/remove recommendations
 - **Bilingual UI**: every UI string has a Chinese and English counterpart
-- **Command line**: `--version` prints the version, `--scan <folder>` and `--scan <folder> --json` print a non-interactive scan summary, `--duplicates <folder>` and `--duplicates <folder> --json` print equal-content file groups, `--context-menu install|remove` adds or removes the current-user Explorer folder context menu entry for the portable executable, `--render` exports frame sequences, and `--time` prints scan statistics for regression and performance comparisons
+- **Command line**: `--version` prints the version, `--scan <folder>` and `--scan <folder> --json` print a non-interactive scan summary (with `--walker` to force the Win32 walker, `--mft` to opt subfolders into MFT, and `mode` `"mft"`/`"walker"` in JSON), `--duplicates <folder>` and `--duplicates <folder> --json` print equal-content file groups, `--context-menu install|remove` adds or removes the current-user Explorer folder context menu entry for the portable executable, `--render` exports frame sequences, and `--time` prints scan statistics for regression and performance comparisons
 - **Installer context menu (optional)**: the setup wizard can add `Open with Vein` to the Explorer right-click menu for folders and folder backgrounds (per-user registry entries, removed on uninstall)
 - **Diagnostic log**: job, scan, removal, and update results append to `%LOCALAPPDATA%\Vein\logs\vein.log` (rotated to `vein.log.old` past 512 KB); no telemetry leaves the machine
 - **Folder identity**: identity checks use the NTFS volume serial and file ID via handle-level `FileIdInfo`; a rescan of an unchanged folder still validates, while modification time no longer blocks removing a folder whose contents changed
@@ -81,7 +81,7 @@ Vein is not a look-alike UI rewrite: it ports Leech's logic and UI code (`app`, 
 ## Requirements
 
 - Windows 10/11 x64 with a GPU that supports Direct3D 12 / DirectComposition
-- Blood toolchain to build (verified with `0.0.23`)
+- Blood toolchain to build (verified with `0.0.25`)
 - Optional: `git` (local worktree checks) and `gh` (GitHub PR merge-status checks)
 - Network access is limited to GitHub release metadata (startup update check), optional installer download after confirmation, and optional `gh` PR checks; `pkg/ui` and its dependencies are vendored under `third_party/blood/`
 
@@ -94,13 +94,13 @@ blood check
 blood lint *.blood
 blood test vein_tests.blood
 blood build -o vein.exe
-powershell -ExecutionPolicy Bypass -File installer/build.ps1   # rebuild vein.exe (writes 0.2.3 PE version info), installer, and dist/SHA256SUMS.txt (requires Inno Setup 6)
+powershell -ExecutionPolicy Bypass -File installer/build.ps1   # rebuild vein.exe (writes 0.2.7 PE version info), installer, and dist/SHA256SUMS.txt (requires Inno Setup 6)
 ```
 
 To stamp PE version information separately when building and running `vein.exe`:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File installer/stamp-version.ps1 -Exe vein.exe -Version 0.2.3
+powershell -ExecutionPolicy Bypass -File installer/stamp-version.ps1 -Exe vein.exe -Version 0.2.7
 ```
 
 Pushing a `v*` tag triggers CI to run checks, tests, build, stamp version information, generate `SHA256SUMS.txt`, and create a GitHub Release.
@@ -137,7 +137,8 @@ Pushing a `v*` tag triggers CI to run checks, tests, build, stamp version inform
 ```text
 vein.exe                                open the window and scan %USERPROFILE%
 vein.exe ROOT                           open the window and scan ROOT
-vein.exe ROOT --time                    scan only; print file/node/category sizes and timings
+vein.exe --scan ROOT [--json] [--walker] [--mft]  non-interactive scan summary (JSON includes "mode": "mft"|"walker")
+vein.exe ROOT --time [--walker] [--mft]           scan only; print mode, file/node/category sizes and timings
 vein.exe --duplicates ROOT [--json]     scan only; print equal-content file groups
 vein.exe ROOT --render FROM TO [SPEED [EVERY [intro|flow|dupes]]]
 ```
@@ -145,6 +146,7 @@ vein.exe ROOT --render FROM TO [SPEED [EVERY [intro|flow|dupes]]]
 - Example `--time` output:
 
   ```text
+  mode walker
   10 files, 19 nodes, 0 private, 55 MB, 38 MB bloat in 2 items
   read 5 ms, finish 0 ms
   Sizes are logical file lengths, not estimates of space freed.
@@ -181,8 +183,9 @@ vein.exe ROOT --render FROM TO [SPEED [EVERY [intro|flow|dupes]]]
 ```sh
 blood check                    # 0 errors
 blood lint *.blood             # 0 warnings
-blood test vein_tests.blood    # 69 tests
+blood test vein_tests.blood    # run unit tests
 blood build -o vein.exe
+powershell -ExecutionPolicy Bypass -File installer\verify-a11y.ps1   # UIA accessibility checks against the real window
 ```
 
 - Test coverage: layout (squarify), classification rules, filters, worktrees, the Win32 scanner, `CACHEDIR.TAG`, folder/file identity checks (handle-level `FileIdInfo`/`FileBasicInfo`), file types and count accumulation, hard-link alias attribution and removal, duplicate detection (content grouping, lookalikes, zero-byte files), duplicate cleanup (keep selection, hard links, protected paths, partial failures, stale refresh), subtree cleanup and focus lifting after removal, worktree/Trash/protect-rule protection, path/case rules, shortcut actions, and self-update version/state handling
@@ -201,7 +204,7 @@ vein/
 ├── flow.blood          3D flow layout and tracing
 ├── app.blood           state machine, messages, and background jobs
 ├── bulk.blood          batch selection, review, and Recycle Bin jobs
-├── dups.blood          duplicate file detection: size buckets, SHA-256 grouping, protect checks
+├── dups.blood          duplicate file detection: size buckets, SHA-256 grouping, session hash cache, protect checks
 ├── settings.blood      persisted language, last folder, window size, and protect rules, written atomically (%LOCALAPPDATA%\\Vein\\settings.txt)
 ├── look.blood          UI rendering and bilingual strings
 ├── liquid.blood        HLSL material shaders and material markers
@@ -212,9 +215,9 @@ vein/
 ├── update.blood        self-update state, release version ordering, and FFI wrappers
 ├── update_win.c        Windows update worker (WinHTTP release lookup, installer download, SHA-256 verification, installer launch)
 ├── window_win.c        Windows window chrome (warm-black title bar, droplet icon) and GUI subsystem entry
-├── installer/          Inno Setup script, brand assets, version-stamping script, and build.ps1
+├── installer/          Inno Setup script, brand assets, version-stamping script, build.ps1, verify-mft.ps1 (MFT vs walker check), and verify-a11y.ps1 (UIA accessibility check)
 ├── CODE_SIGNING.md     signing status, provenance, verification, and privacy notes
-├── vein_tests.blood    69 tests
+├── vein_tests.blood    unit tests
 ├── package.blood       package manifest (FFI symbols, dependencies)
 ├── workspace.blood     workspace members
 ├── docs/               windows-feasibility.md, upstream.md, screenshots/
@@ -231,6 +234,8 @@ vein/
 - [README.zh-CN.md](README.zh-CN.md) — Chinese README
 - [docs/windows-feasibility.md](docs/windows-feasibility.md) — original analysis and Windows port feasibility
 - [docs/upstream.md](docs/upstream.md) — upstream baselines, Blood patch list, next sync steps
+- [docs/winget.md](docs/winget.md) — WinGet package manifests, first submission, and automatic release updates
+- [docs/benchmarks.md](docs/benchmarks.md) — MFT vs Win32 walker scan benchmark and accuracy results
 - [CODE_SIGNING.md](CODE_SIGNING.md) — signing status, provenance, and SHA-256 verification
 - [CONTRIBUTING.md](CONTRIBUTING.md) — development setup, test requirements, commit conventions, and review process
 - [SECURITY.md](SECURITY.md) — vulnerability reporting, supported versions, and security boundaries
@@ -244,12 +249,12 @@ vein/
 - Long paths over `MAX_PATH` (260) on local drives are supported for scanning, browsing, and Recycle Bin moves (Shell PIDLs built level by level); UNC long-path removal is not supported. Recycle failures are shown with a reason in the UI, and administrator-protected folders can be retried with one click after reopening as administrator.
 - Online worktree checks rely on `git`/`gh` on `PATH`; if missing or offline, the corresponding status is marked incomplete and does not block scanning or cleanup.
 - The drive list, folder picker, drop target, Recycle Bin strip, and folder actions depend on the Windows Shell; failures to open or empty the Recycle Bin, pick a folder, or reveal items are shown in the UI.
-- Upstream Leech continues to change; there is no automated sync CI. Sync manually following `docs/upstream.md`.
+- Upstream Leech continues to change; a weekly CI workflow (`.github/workflows/upstream-sync.yml`) checks for new commits and opens/updates an `upstream-sync` issue, while code sync itself is manual following `docs/upstream.md`.
 - Update checks require access to GitHub Releases; offline or failed checks are shown as Retry in the header (and stay silent on startup) without blocking scanning or cleanup.
-- UI and state tests currently consist of 69 tests in `vein_tests.blood`; vendored `pkg/ui` tests are not part of the default run.
-- General disk viewing phase A: one root at a time (switch drives with the drive buttons; no "All disks" summary or cross-disk migration yet); largest-file list floor is 1 MB and cap is 200 entries; space types are grouped by extension; NTFS MFT acceleration applies to whole-drive roots under administrator (subfolder scans use the Win32 walker); no content search yet; the folder context menu entry is added by the installer's optional task or by `vein --context-menu install` (removed with `remove`).
-- Duplicate detection pre-filters same-size candidates with a 64 KiB head+tail SHA-256 and fully hashes only the remaining lookalikes over 128 KiB (no full-file hash cache); each group shows one physical copy per hard-link set; a running duplicate scan can be cancelled and keeps groups already found; failed or protected copies stay in the group for retry instead of being dropped.
-- Non-interactive `--scan --json` is a compact summary (root, file and folder counts, denied count, bytes, reclaimable bytes, and cleanup items); `--duplicates --json` lists groups with every copy path. Neither opens the window.
+- UI and state tests are in `vein_tests.blood`; vendored `pkg/ui` tests are not part of the default run.
+- General disk viewing phase A: one root at a time (switch drives with the drive buttons or Overview; Overview summarizes completed whole-drive scans; cross-disk migration is not available yet); largest-file list floor is 1 MB and cap is 200 entries; space types are grouped by extension; NTFS MFT acceleration applies by default to local NTFS volume roots under administrator, and to subfolders when the Overview `Subfolder MFT` toggle or `--mft` is used (subfolders default to the Win32 walker because reading the whole volume MFT has a fixed cost; non-NTFS or non-elevated scans use the walker); no content search yet; the folder context menu entry is added by the installer's optional task or by `vein --context-menu install` (removed with `remove`).
+- Duplicate detection pre-filters same-size candidates with a 64 KiB head+tail SHA-256 and fully hashes only the remaining lookalikes over 128 KiB (full hashes are cached per session by volume, file ID, size and mtime); each group shows one physical copy per hard-link set; a running duplicate scan can be cancelled and keeps groups already found; failed or protected copies stay in the group for retry instead of being dropped.
+- Non-interactive `--scan --json` is a compact summary (`mode` `"mft"` or `"walker"`, root, file and folder counts, denied count, bytes, reclaimable bytes, and cleanup items); `--walker` forces the Win32 walker and `--mft` opts subfolders into MFT; `--duplicates --json` lists groups with every copy path. Neither opens the window.
 - Windows builds only; Linux and other platforms are not maintained.
 
 ## Contributing

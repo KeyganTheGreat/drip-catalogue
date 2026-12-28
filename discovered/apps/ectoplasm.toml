@@ -1,11 +1,11 @@
 id = "ectoplasm"
 name = "ectoplasm"
-summary = "A Game Boy Advance emulator for macOS written in Blood"
+summary = "A multi-system emulator for macOS, Linux, and iPhone written in Blood."
 repo = "https://github.com/jklafka/ectoplasm"
-commit = "ec682b1a73c08e5e0221da09f02e64688376c8c3"
+commit = "25e0f4c1e1d33b1cbf41f6135e89625812bfac76"
 entry = ""
 kind = "terminal"
-platforms = ["macos-arm64"]
+platforms = ["linux-x64", "macos-arm64"]
 licence = "MIT"
 categories = ["games"]
 listed_by = "community"

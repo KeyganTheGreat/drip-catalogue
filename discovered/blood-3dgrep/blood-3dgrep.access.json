@@ -1,0 +1,1 @@
+{"known":true,"caps":["fs","stdio","env","clock","tty","scheduler"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["mcp","mcp.stdio","tui"],"window":false}

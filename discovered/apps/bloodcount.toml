@@ -1,0 +1,11 @@
+id = "bloodcount"
+name = "bloodcount"
+summary = "Web analytics in one small program, written in Blood"
+repo = "https://github.com/mattmiranda55/bloodcount"
+commit = "e4f873160569b9755cf56edbb8e596aa9b5dbda8"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

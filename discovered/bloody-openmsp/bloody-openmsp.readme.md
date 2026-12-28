@@ -27,9 +27,15 @@ Open [127.0.0.1:3000](http://127.0.0.1:3000/) and try the [four sample accounts]
 
 [Find a runbook or prepare a service request](docs/knowledge.md) from a question. Search results cite the exact revision and passage used.
 
+[Rehearse an incident queue migration](docs/incident-queue.md) with a synthetic export. Check one company's mappings, missing records and file coverage without creating tickets or starting a worker.
+
 ## Try a private local database
 
-In Bash, start in the checkout root with a fresh shell. On Windows, follow the [same exercise in PowerShell](docs/development.md#try-a-private-store-in-powershell). Both examples create an encrypted database for Acme and submit the same ticket twice. For a guide that needs an empty tenant, stop after `CreateTenant`.
+To keep a workspace across restarts on Linux, [set up a private store, exchange a ticket and restore a separate copy](docs/private-install.md).
+
+In Bash, start in the checkout root with a fresh shell. On Windows, follow the [same exercise in PowerShell](docs/development.md#try-a-private-store-in-powershell). Both examples create a disposable encrypted database for Acme and submit the same ticket twice. For a guide that needs an empty tenant, stop after `CreateTenant`.
+
+**Existing installation?** Set `OPENMSP_DB` to the original absolute filename and supply the original `OPENMSP_SECRET` to every process. Run `./openmsp status` to [check readiness](docs/runtime.md#check-readiness). If the file is missing, check the mount and path before resuming traffic. Never initialize a replacement to clear a failed check.
 
 ```sh
 set -e
@@ -38,6 +44,8 @@ store=$(mktemp -d)
 OPENMSP_SECRET=$(./openmsp generate-key)
 export OPENMSP_SECRET
 export OPENMSP_DB="$store/openmsp.db"
+./openmsp init-store
+./openmsp status
 ./openmsp call CreateTenant '{"slug":"acme","display_name":"Acme"}'
 ticket='{"tenant_id":"acme","kind":"TROUBLE_TICKET","title":"Lost access","idempotency_key":"first"}'
 ./openmsp call CreateWorkItem "$ticket"
@@ -61,7 +69,7 @@ Read the [work lifecycle guide](docs/work.md) for status changes, holds and reop
 
 ## Run background work
 
-[Manage sites](docs/sites.md#in-the-workspace) across departments, grant temporary access and review [equipment health](docs/monitoring.md).
+[Manage sites](docs/sites.md#in-the-workspace) across departments, grant temporary access and review [equipment health](docs/monitoring.md). [Hand a site to support](docs/readiness.md) with lead approval and customer sign-off.
 
 [Run a worker](docs/worker.md) for [service deadlines](docs/deadlines.md), [on-call response](docs/on-call.md), [approved tool calls](docs/tool-workers.md), order fulfillment and subscription delivery. See [agent actions](docs/actions.md) for independent votes, tool dispatch and temporary support access. [Verify incident recovery](docs/recovery.md) before resolving alarms. Start with `./openmsp worker worker.json --once`. Without approved peers it runs only local work. Run a [zone worker](docs/edge.md) to pull reviewed actions from the gateway without a local database.
 

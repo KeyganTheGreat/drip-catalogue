@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["X11","Xft","Xrender","fontconfig","freetype","psapi"],"runs":[],"packages":["csv","md","zip","xml","image","syntax","tui"],"window":false}

@@ -1,0 +1,11 @@
+id = "drishti-viewer"
+name = "drishti_viewer"
+summary = "A new universal viewer using Blood lang"
+repo = "https://github.com/n4labsai/drishti_viewer"
+commit = "30d10dd0d13eeb726218c5de1eb1bd710c910d2a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

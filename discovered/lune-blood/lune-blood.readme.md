@@ -40,16 +40,20 @@ Measured on Apple Silicon (M5 Max, 18 cores, macOS, Release `-O3 -mcpu=native` +
 
 ```
 CLI & Host Runtime (Pure Blood v0.0.24)
-├── main.blood           CLI (run, eval, batch, list, cache, --version)
-├── cache.blood          BLAKE3 content-addressed bytecode disk cache
-├── resolver.blood       require() resolver (.luaurc aliases, @self, relative, init.luau)
+├── main.blood             CLI (run, eval, batch, list, cache, fallback-stats/gaps, --version)
+├── cache.blood            BLAKE3 content-addressed bytecode disk cache
+├── fallback_ledger.blood  JSONL fallback ledger, rotation, and aggregation CLI
+├── rbxl_binary.blood      Pure-Blood binary .rbxl/.rbxm deserializer (raw/ZSTD/LZ4)
+├── rbxl_writer.blood      Pure-Blood binary .rbxl/.rbxm serializer (raw/ZSTD/LZ4)
+├── resolver.blood         require() resolver (.luaurc aliases, @self, relative, init.luau)
 ├── host_fs.blood        @lune/fs (std.sys.Fs)
 ├── host_process.blood   @lune/process (std.sys.Process, std.sys.Env)
 ├── host_serde.blood     @lune/serde (std.json, toml, yaml, std.compress.*, std.crypto.*, blake3)
 ├── host_datetime.blood  @lune/datetime (std.time, std.sys.Clock)
 ├── host_stdio.blood     @lune/stdio (std.sys.Stdio)
 ├── host_regex.blood     @lune/regex (Blood regex package)
-├── host_net.blood       @lune/net (std.enc percent codec + HTTP/HTTPS client)
+├── host_net.blood       @lune/net (std.enc percent codec + pure-Blood http:// client + curl TLS/redirect fallback)
+├── host_net_srv.blood   Pure-Blood HTTP/1.1 parser/formatter + RFC 6455 WebSocket handshake & frame codec
 ├── host_dispatch.blood  @export("lb_blood_dispatch") host FFI router
 └── ffi_bridge.blood     extern service LuauBridge
 
@@ -64,18 +68,18 @@ Static Native Bridge (C++17 + upstream luau-lang/luau 0.751)
 
 | Module / Feature | Status | Notes |
 |---|---|---|
-| `lune-blood run / eval / batch / list / cache` | Full | Supports `--no-jit`, `--no-cache`, `-j N`, `-- <args>` |
+| `lune-blood run / eval / batch / list / cache / fallback-stats` | Full | Supports `--no-jit`, `--no-cache`, `-j N`, `-- <args>`, `gaps` alias (`--json`, `--clear`) |
 | `require()` | Full | `@lune/*`, `@self/*`, `.luaurc` `@alias/*`, relative paths, `.luau`/`.lua`/`init.luau` |
 | `@lune/fs` | Full | `readFile`, `writeFile`, `readDir`, `writeDir`, `removeFile`, `removeDir`, `isFile`, `isDir`, `copy`, `move`, `metadata` |
-| `@lune/process` | Full | `args`, `cwd`, `env`, `os`, `arch`, `endianness`, `exit`, `exec` (with `cwd`, `env`, `shell`, `stdin`) |
+| `@lune/process` | Full | `args`, `cwd`, `env`, `os`, `arch`, `endianness`, `exit`, `exec` (binary-safe capture, `cwd`, `env`, `shell`, `stdio.stdin`), `create` (`stdin:write`/`close`, `stdout`/`stderr:read`/`readToEnd`, `status`, `kill`, `cwd`, `env`, `shell`, `stdio`) |
 | `@lune/serde` | Full | `json`, `toml`, `yaml` (basic), `gzip`, `zlib`, `zstd`, `md5`, `sha1`, `sha256`, `sha384`, `sha512`, `sha3-*`, `blake3`, `hmac` |
 | `@lune/luau` | Full | `compile`, `load` (`debugName`, `environment`, `injectGlobals`, `codegenEnabled`, opt/debug levels) |
 | `@lune/task` | Full | Cooperative coroutine scheduler: `spawn`, `defer`, `delay`, `wait`, `cancel` |
 | `@lune/datetime` | Full | `now`, `fromUnixTimestamp`, `fromIsoDate`, `fromUniversalTime`, `fromLocalTime`, `toIsoDate`, `format*`, `to*Time`, comparisons |
 | `@lune/stdio` | Full | `write`, `ewrite`, `format`, `color`, `style`, `prompt` |
 | `@lune/regex` | Full | `new`, `isMatch`, `find`, `captures`, `replace`, `replaceAll` |
-| `@lune/net` | Partial | `request`, `jsonEncode`, `jsonDecode`, `urlEncode`, `urlDecode` (`serve` / WebSockets planned) |
-| `@lune/roblox` | Partial | `Vector2`, `Vector3`, `CFrame`, `Color3`, `UDim`, `UDim2`, `Enum`, `Instance`, `NumberRange`, `NumberSequence`, `ColorSequence`, `Font`, `Rect`, `Ray`, `Region3`, `BrickColor`, `PhysicalProperties`, `RaycastParams`, `implementMethod`, `implementProperty`, `typeof`, `getReflectionDatabase`, XML `.rbxlx`/`.rbxmx` `serialize*`/`deserialize*` (binary `.rbxl`/`.rbxm` planned) |
+| `@lune/net` | Partial | `request` (pure-Blood `http://` fast-path; `curl` fallback for `https://`, redirects, proxies), `serve` (HTTP/1.1 + `ws://` upgrade), `socket` (`ws://` client; `wss://` delegates to upstream), `jsonEncode`, `jsonDecode`, `urlEncode`, `urlDecode` |
+| `@lune/roblox` | Full | `Vector2`, `Vector3`, `CFrame`, `Color3`, `UDim`, `UDim2`, `Enum`, `Instance` (default properties, `CFrame`/`Position` sync, `FindFirstAncestor*`, `GetPropertyChangedSignal`, `GetService`), `NumberRange`, `NumberSequence`, `ColorSequence`, `Font`, `Rect`, `Ray`, `Region3`, `BrickColor`, `PhysicalProperties`, `RaycastParams`, `implementMethod`, `implementProperty`, `typeof`, `getReflectionDatabase`, native binary `.rbxl`/`.rbxm` `serialize*`/`deserialize*` (raw/ZSTD/LZ4), XML `.rbxlx`/`.rbxmx` `serialize*`/`deserialize*` |
 
 ---
 
@@ -110,7 +114,7 @@ Installs `lune-blood` to `~/.local/bin/lune-blood` (override via `INSTALL_DIR=..
 When invoked as a drop-in replacement for `lune`, `lune-blood` guarantees deterministic compatibility by transparently calling POSIX `execv` into the upstream `lune` binary (discovered via `LUNE_BLOOD_REAL_BIN`, sibling `lune.real`, or `PATH` with self-recursion protection) whenever:
 - `LUNE_BLOOD_PASSTHROUGH=1` is set in the environment,
 - An upstream-only subcommand (`setup`, `build`, `repl`) is invoked, or
-- A script invokes an API not yet implemented natively (`net.serve`, `net.socket`, `process.create`, binary `.rbxl`/`.rbxm` serialization/deserialization, or unknown `@lune/*` modules).
+- A script invokes an API not yet implemented natively (`net.socket` with `wss://`, or unknown `@lune/*` modules).
 
 ### Usage
 ```sh
@@ -126,6 +130,11 @@ lune-blood batch -j 8 tests/a.luau tests/b.luau tests/c.luau
 # Inspect or clear the BLAKE3 bytecode cache
 lune-blood cache stats
 lune-blood cache clear
+
+# Inspect or clear the fallback ledger (alias: `gaps`)
+lune-blood fallback-stats
+lune-blood fallback-stats --json
+lune-blood fallback-stats --clear
 ```
 
 ### Environment Variables
@@ -134,6 +143,9 @@ lune-blood cache clear
 - `LUNE_BLOOD_CACHE_DIR=/path` — override bytecode cache directory
 - `LUNE_BLOOD_REAL_BIN=/path/to/lune` — explicit upstream `lune` binary used for transparent fallback
 - `LUNE_BLOOD_PASSTHROUGH=1` — bypass `lune-blood` and `execv` upstream `lune` directly
+- `LUNE_BLOOD_UPSTREAM_ROBLOX=1` — delegate `@lune/roblox` scripts to upstream `lune` (native is enabled by default)
+- `LUNE_BLOOD_FALLBACK_LOG=/path` — override JSONL fallback ledger path (`0`/`off`/`false` disables logging; defaults to `$XDG_CACHE_HOME/lune-blood/fallbacks.jsonl` or `~/.cache/lune-blood/fallbacks.jsonl`)
+- `LUNE_BLOOD_FALLBACK_WARN=1` — emit a 1-line stderr warning whenever a fallback or blocked fallback occurs
 
 ---
 
@@ -143,8 +155,20 @@ lune-blood cache clear
 # Run Blood unit tests
 blood test
 
-# Run Luau integration test suite (59 assertions covering all @lune/* modules + require)
+# Exercise the native modules, @lune/roblox, and require resolution
 ./build/lune-blood run tests/luau/test_all.luau
+
+# Exercise end-to-end binary .rbxl/.rbxm serialize/deserialize and Instance parity
+./build/lune-blood run tests/luau/test_rbxl_binary.luau
+
+# Exercise native process.create child streams, status, kill, and options
+./build/lune-blood run tests/luau/test_process_create.luau
+
+# Exercise simultaneous binary streams and early exits with POSIX tools
+./build/lune-blood run tests/luau/test_process_streams.luau
+
+# Exercise native HTTP/1.1 client, net.serve, and ws:// net.socket
+./build/lune-blood run tests/luau/test_net_serve_socket.luau
 
 # Run head-to-head benchmarks against stock lune
 ./scripts/bench.sh

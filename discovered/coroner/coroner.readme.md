@@ -1,73 +1,84 @@
-<p align="center"><img src="docs/hero.jpg" alt="A morgue at night. On the slab, under a sheet, lies an old hard drive with a toe tag that reads node_modules."></p>
+<div align="center">
 
-<p align="center"><b>Finds out what killed your disk space.</b><br>It examines the bodies. It never buries them.</p>
+# Coroner
 
-`coroner` looks at the worktrees, checkouts and build folders on a Mac and reports what deleting each one would **really** free, who it belongs to, and who still depends on it. It is read-only, prints JSON, and is written in [Blood](https://github.com/anomalyco/blood).
+**Put it in front of a command. If the command dies, find out why.**
 
-```sh
-coroner ~/Projects > report.json
-jq -r '.targets[] | [.frees_bytes.at_least, .kind, .path] | @tsv' report.json | head
+[Install](#install) · [Beetleblood](https://github.com/voidwell-dev/beetleblood) · [Murmur](https://github.com/voidwell-dev/murmur) · [Vampire](https://github.com/voidwell-dev/vampire)
+
+![Coroner's report for bun, killed by SIGKILL at 03:14:07 and survived by node, which still holds port 3000](docs/coroner.png)
+
+</div>
+
+Coroner runs your command, stays out of the way and reports what happened if it fails. It's written in [Blood](https://github.com/anomalyco/blood).
+
+An ordinary failure gets one line:
+
+```console
+$ coroner bun test
+...
+coroner: bun, exit code 1 after 2m 4s, peak 11 MiB. More: coroner --last
 ```
 
-## `du` is an unreliable witness
-
-<img align="right" width="380" src="docs/clones.jpg" alt="Two hard drives on one slab, fed by a single shared vessel.">
-
-APFS lets copies share their blocks, and `du` counts every copy in full. Delete one of two clones and nothing comes back: the other is still using the blood supply.
-
-So `coroner` gives a range. `at_least` is what only this folder holds. `at_most` adds blocks shared inside the folder, and blocks shared with a file macOS will not name.
-
-One real set of worktrees looked like 92 GB. Deleting all of it would have freed about 41 GB.
-
-<br clear="right">
-
-<p align="center"><img width="800" src="docs/freed.svg" alt="Bar chart. An ordinary folder: du says 9 MB, 9 freed. One of two clones: 10, 0 freed. Both clones: 22, 11 freed. One of two hard links: 12, 0 freed. A changed clone: 13, 3 freed."></p>
-
-## Some of the dead are still giving blood
-
-<img align="right" width="380" src="docs/lender.jpg" alt="A dead drive on the slab, with transfusion lines running to three living drives in the shadows.">
-
-A repository can read its Git objects out of another folder. Swift package builds do this to each other. Delete the lender and every borrower breaks.
-
-`lends_to` names the folders that would go down with it, following the trail through repositories outside the scan.
-
-<br clear="right">
-
-## The report
-
-| Field | What it tells you |
-| --- | --- |
-| `frees_bytes` | What deleting the folder would free, as `at_least` and `at_most` |
-| `apparent_bytes` | What `du` would have told you |
-| `owner` | The repository, checkout or Xcode project, and the evidence for it |
-| `git` | Changed, untracked, ignored, unchecked and unpushed counts, and any unfinished merge or rebase |
-| `tracked_files` | Files Git tracks inside a build folder, which no build brings back |
-| `lends_to` | Folders that break if this one goes |
-| `in_use_by` | Your processes with files open there |
-| `gaps`, `unread` | What it could not read |
-
-**`null` means unknown, never "none".** If something unreadable could be hiding a borrower, `coroner` says so.
-
-**It never says "safe".** A finished folder and a paused one look the same on the slab. That call is yours.
+You get the full certificate when something was killed, or when it left processes running.
 
 ## Install
 
-You need an Apple silicon Mac with macOS 15 or later, Xcode Command Line Tools and Blood 0.0.22.
+You need [Blood 0.0.19](https://github.com/anomalyco/blood/releases/tag/v0.0.19) and its [build prerequisites](https://github.com/anomalyco/blood/tree/v0.0.19#get-started).
 
 ```sh
-git clone https://github.com/sreejithraman/coroner && cd coroner
-blood build coroner.main --release -o coroner
-install -m 755 coroner ~/.local/bin/
+git clone https://github.com/voidwell-dev/coroner.git
+cd coroner
+blood pkg fetch
+blood build -o ./coroner
+cp coroner ~/.local/bin/
 ```
 
-Scan the folders you might delete **together with** every folder that could borrow from them. It cannot see borrowers outside the scan, and will not warn you about them.
+If `~/.local/bin` isn't on your `PATH`, copy it to a folder that is.
 
-## Hands off the evidence
+## Use
 
-Git runs inside a macOS sandbox that denies every write and all network access, so not even a repository's own filters can change anything. Nothing is fetched and no hook runs.
+```sh
+coroner bun dev         # run a command
+coroner --last          # read the latest report in full
+coroner --last --json   # the same report as JSON
+coroner --demo          # see a sample case
+```
 
-`blood test` runs the tests. `python3 tests/freed.py ./coroner` deletes folders on a scratch disk image and compares what came back with the prediction.
+Your command keeps stdin and stdout, and Coroner exits with the command's own status. A command that succeeds gets no report. Ctrl-C gets one only if something survived it.
 
-## Next of kin
+## Read a report
 
-The macOS folder scanner follows the approach in [Leech](https://github.com/cyriltovena/leech), a disk explorer also written in Blood ([MIT notice](licenses/leech.txt)). Released under the [MIT license](LICENSE).
+| Field | What it tells you |
+| --- | --- |
+| Deceased | The program you ran. |
+| Time of death | When it ended, and how long it had been running. |
+| Cause | The exit code or signal. Shells report a child killed by a signal as 128 plus its number, so 137 usually means `SIGKILL`. |
+| Peak memory | The most memory any single process used, not the whole tree. |
+| Last words | Up to three lines of stderr, starting at the last one that mentions an error. The JSON keeps up to eight. |
+| Survived by | Processes the command started and left running. With [Vampire](https://github.com/voidwell-dev/vampire) installed, you also see their ports. |
+
+Coroner can name the signal but not the killer. A `SIGKILL` could be the system running out of memory, or you.
+
+## Limits
+
+- Stderr passes through Coroner, so some programs stop coloring their errors.
+- A process that moves to its own session, as a daemon does, isn't counted as a survivor.
+- A survivor that keeps writing to stderr can be stopped by the closed pipe.
+- Reports are saved to `~/.local/state/coroner/last.json`, readable only by you. They leave out command arguments but include the last words, so check those before you share one.
+
+With [Murmur](https://github.com/voidwell-dev/murmur) installed and `MURMUR_CUES=1` set, [a bell tolls](https://raw.githubusercontent.com/voidwell-dev/murmur/main/docs/coroner.wav) for each certificate.
+
+## Development
+
+```sh
+blood test
+blood check
+blood lint coroner
+```
+
+Tested on Apple Silicon macOS.
+
+## License
+
+[MIT](LICENSE) © 2026 Lucas de Bona Sartor.

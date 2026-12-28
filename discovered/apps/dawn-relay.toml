@@ -1,0 +1,11 @@
+id = "dawn-relay"
+name = "dawn-relay"
+summary = "A native 3D sci-fi squad shooter and colony defense game for Apple silicon, built with Blood, Bloodshot, Metal and Co..."
+repo = "https://github.com/megatih/dawn-relay"
+commit = "5e546bc5ea9858cd6761cf3df4087c92a0239802"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

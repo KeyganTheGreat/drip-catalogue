@@ -1,98 +1,83 @@
-<p align="center"><img src="docs/icon.png" width="128" alt="Leech icon: a blood drop with a download arrow"></p>
+# ![Leech](assets/leech-banner.png)
 
-# Leech 🩸
+Leech is a lightweight web fuzzer for Linux and macOS, written in [Blood](https://github.com/anomalyco/blood). It accepts familiar ffuf flags and streams results as JSON. Only test systems you own or have permission to test.
 
-A Mac app that pulls video and sound off the web, ready for the edit. It is a front end for
-[yt-dlp](https://github.com/yt-dlp/yt-dlp), written in [Blood](https://github.com/anomalyco/blood), and it looks the part: every
-download is a vein that fills, and the queue drains into a pool at the bottom of the window.
+[Agent quickstart](#agent-quickstart) · [Performance](#benchmark) · [Downloads](#install) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
 
-![The queue, with downloads in every state](docs/shots/queue.jpg)
+## Agent quickstart
 
-> Early days. The queue, the downloads and the conversions are in daily shape; the rest is still being proven.
+**Copy this prompt into your coding agent.**
 
-## What it does
-
-- **Paste and go.** ⌘V anywhere in the window adds every link on the clipboard. Drag links in, or let Leech offer the
-  one you just copied. Titles, thumbnails and lengths show up while you decide.
-- **Many at once.** A real queue: several downloads run side by side, each with its own speed, time left and size.
-  Pause, resume, cancel, retry, reorder. The queue is still there after you quit.
-- **Playlists and channels** open as a list you tick.
-- **Presets for editors.** Edit-ready (H.264 and AAC in an MP4, constant frame rate), ProRes proxy, best quality,
-  1080p, small, and sound as WAV, MP3 or M4A. Save your own, rename, reorder, import and export them.
-- **Every knob.** Quality and frame rate caps, codec, container, HDR, convert after download, trim to a stretch, split by
-  chapters, sound format and bitrate, loudness levelling, subtitles, thumbnails, metadata, SponsorBlock, file name
-  patterns with a live preview, speed limit, proxy, retries, cookies from a browser, and a field for raw yt-dlp
-  arguments. One button copies the exact yt-dlp command a download runs.
-- **Errors in plain words**, each with a way out: sign-in needed, not available in your country, yt-dlp out of date.
-- **Looks after itself.** On first run it fetches yt-dlp from its official release, checks the SHA-256 the release
-  publishes, and keeps it current. It uses the ffmpeg you already have.
-
-| | |
-|---|---|
-| ![Options](docs/shots/options.jpg) | ![Welcome](docs/shots/welcome.jpg) |
-| ![A playlist being picked from](docs/shots/playlist.jpg) | ![Settings](docs/shots/settings.jpg) |
-
-## Install with Homebrew
-
-```sh
-brew install --cask blankeos/tap/leech
+```text
+Install Leech for my account from https://github.com/Xh4H/Leech/releases/latest
+Choose the archive for my OS and CPU. Before extracting it, verify its
+SHA-256 against SHA256SUMS.txt from the same release. Stop if there is
+no compatible archive or the checksum cannot be verified.
+Install the binary in ~/.local/bin and add that directory to PATH.
+Verify with leech -h and report the release tag and executable path.
+Do not run a scan.
 ```
 
-This also installs ffmpeg, which does the merging, converting and trimming. Leech fetches yt-dlp itself on first run.
+<details>
+<summary>Install manually in Bash or Zsh</summary>
 
-### First launch
-
-Leech is not notarized by Apple, so macOS blocks it the first time. To allow it:
-
-1. Open Leech and close the warning.
-2. Go to **System Settings > Privacy & Security** and scroll down to **Security**.
-3. Click **Open Anyway** next to Leech.
-
-macOS asks again after each update. If you would rather not allow it, [build it yourself](#build-it-yourself).
-
-## Build it yourself
-
-You need macOS 15 or later on an Apple silicon Mac, the Xcode Command Line Tools, [Blood](https://github.com/anomalyco/blood) 0.0.20 and [just](https://github.com/casey/just).
+[Download and verify the archive](#install) for your machine. Extract it, open the folder containing `leech` and run this in Bash or Zsh. It installs Leech for your user, updates PATH for this shell and prints help.
 
 ```sh
-just run      # from source
-just bundle   # builds dist/Leech.app
+mkdir -p "$HOME/.local/bin" && install -m 755 ./leech "$HOME/.local/bin/leech" && export PATH="$HOME/.local/bin:$PATH" && leech -h
 ```
 
-Without Homebrew's cask you need ffmpeg yourself: `brew install ffmpeg`. YouTube also wants a
-JavaScript runtime for the full list of formats; Leech uses deno, node or bun if one is installed.
+If each command starts a new shell, use `"$HOME/.local/bin/leech" -h` or [save PATH for future sessions](docs/installation.md#path-for-new-shells).
 
-Links on the command line go straight into the queue, and `--leave` downloads them and quits:
+</details>
+
+[Installation guide](docs/installation.md) · [JSON output and exit codes](docs/output.md)
+
+## Benchmark
+
+On a local test with **300,000 words**, Leech finished in **1.59 seconds** and used **8.6 MB** of peak memory. That was 30% less elapsed time and 86% less peak memory than ffuf 2 in the same test.
+
+| Tool | Elapsed | CPU time | Peak memory |
+| --- | ---: | ---: | ---: |
+| **Leech** | 1.59 s | 1.5 s | 8.6 MB |
+| ffuf 2 | 2.27 s | 17.3 s | 63 MB |
+| feroxbuster | 2.29 s | 17.0 s | 66 MB |
+| gobuster | 4.01 s | 26.1 s | 22 MB |
+
+These v0.2.0 results are medians of five interleaved rounds on an Apple M4 Pro running macOS with 40 connections. The table shows Leech with pipelining off. A separate run with automatic pipelining took **0.14 seconds** and used **8.9 MB** on the same local workload.
+
+Network delay changes the comparison. With a simulated 20 ms round trip, Leech and ffuf 2 both took 2.51 seconds for 4,000 words. [See all five tests, including pipelining, TLS and packet loss](docs/benchmarks.md).
+
+## Install
+
+With [Homebrew](https://brew.sh), on macOS or Linux:
 
 ```sh
-./build/leech "https://…" "https://…" --leave
+brew tap xh4h/leech https://github.com/Xh4H/Leech
+brew install xh4h/leech/leech
 ```
 
-## Keys
+Or choose a prebuilt archive from the [latest release](https://github.com/Xh4H/Leech/releases/latest). No compiler or GitHub account is required.
 
-| | |
-|---|---|
-| ⌘V | Add the links on the clipboard |
-| ⌘↩ | Download everything that is ready |
-| ⌘O | Options |
-| ↑ ↓ · Space · ⌘⌫ | Select · pause or resume · cancel or remove |
-| ⌥↑ ⌥↓ | Move the selected download |
-| ⌘. · ⌘R · ⌘K | Pause or resume all · retry what failed · clear what is done |
-| ⌘Y · ⌘, · ⌘/ | History · settings · all shortcuts |
+| System | Processor | Download |
+| --- | --- | --- |
+| Linux, glibc 2.34+ | Intel or AMD 64-bit | [leech-linux-x86_64.tar.gz](https://github.com/Xh4H/Leech/releases/latest/download/leech-linux-x86_64.tar.gz) |
+| Linux, glibc 2.34+ | ARM64 | [leech-linux-arm64.tar.gz](https://github.com/Xh4H/Leech/releases/latest/download/leech-linux-arm64.tar.gz) |
+| macOS 15+ | Apple silicon | [leech-macos-arm64.tar.gz](https://github.com/Xh4H/Leech/releases/latest/download/leech-macos-arm64.tar.gz) |
 
-## How it is built
+Check the archive against [SHA256SUMS.txt](https://github.com/Xh4H/Leech/releases/latest/download/SHA256SUMS.txt) from the same release before extracting it. The macOS binary is unnotarized. The [installation guide](docs/installation.md) covers verification, PATH and building from source with Blood 0.0.25.
 
-Blood holds the logic, the interface and the liquid's shader. A thin Objective-C layer (`mac/`) starts the child
-processes, draws through Metal and talks to AppKit. yt-dlp, ffprobe and ffmpeg always get argument arrays, never a
-shell. `AGENTS.md` maps the files.
+## Documentation
 
-```sh
-just test     # queue, progress parsing, arguments, file names, persistence
-just shots    # stills of every screen, drawn without a window
-```
+Browse the [documentation index](docs/README.md) or [read it online](https://github.com/Xh4H/Leech/tree/main/docs) if you have the release archive.
 
-Only download what you have the right to.
+| Guide | What it covers |
+| --- | --- |
+| [CLI reference](docs/cli.md) | All flags, accepted values and defaults |
+| [Requests and responses](docs/usage.md) | Inputs, saved requests, matching and filtering |
+| [Output for agents](docs/output.md) | JSON streams, summaries, exit codes and saved files |
+| [Networking and limits](docs/networking.md) | Rate limits, redirects, proxies and certificate checks |
+| [Benchmarks](docs/benchmarks.md) | Measurements, methodology and caveats |
+| [Development](docs/development.md) | Source layout, tests and vendored TLS |
 
-## Licence
-
-MIT
+[Contributing](CONTRIBUTING.md) · [Report an issue](https://github.com/Xh4H/Leech/issues/new/choose) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [MIT licence](LICENSE) · [Blood TLS licence](vendor/tls/LICENSE)

@@ -1,0 +1,378 @@
+<img src="docs/images/ichor-icon.png" alt="" width="104" align="right">
+
+# ichor
+
+A native, windowed terminal emulator written in Blood.
+
+![ichor demo](docs/images/ichor-demo.gif)
+
+*Animation rendered from the shipped values — the `arterial` serum, Menlo at the
+real cell metrics, and the systole envelope with its dicrotic notch. Not a screen
+capture; the screenshots below are.*
+
+![ichor running a shell session](docs/images/ichor-session.png)
+
+The `arterial` serum: straw plasma on packed-cell maroon, with the vein bar
+above and the cursor beating at 72 bpm.
+
+| Several veins | A single vein |
+|---|---|
+| ![three veins open](docs/images/ichor-veins.png) | ![one vein](docs/images/ichor-single-vein.png) |
+
+The chrome strip is always reserved, even for one vein, so the first grid row is
+never drawn beneath the macOS window buttons.
+
+## Inspired by Ghostty
+
+This project was inspired by **[Ghostty](https://github.com/ghostty-org/ghostty)**,
+the terminal emulator by [Mitchell Hashimoto](https://github.com/mitchellh).
+Ghostty is what set the bar here: a fast, native, GPU-accelerated terminal that
+treats correctness of the escape-sequence surface as a feature rather than an
+afterthought. If you want a terminal to actually use day to day, use Ghostty.
+
+`ichor` is an independent implementation written from scratch in Blood. It shares
+**no source code, assets, configuration format or branding** with Ghostty — only
+the ambition. The two necessarily agree on the public terminal standards (ECMA-48 / DEC VT /
+xterm sequences, the Kitty keyboard protocol, OSC 8 / 52 / 133), because those
+are open specifications that every terminal implements.
+
+Ghostty is MIT licensed; none of it is vendored, copied or translated here.
+
+## Architecture
+
+| Layer | Package | Role |
+|---|---|---|
+| Emulator core | `vt` (`pkg/vt`) | Parser, screen grid, scrollback, modes, selection, input encodings |
+| Child process | `pty` (`pkg/pty`) | Pseudo-terminal spawning, I/O, resize, and teardown |
+| Window & GPU UI | `ui` + `ui.app` (`pkg/ui`, `pkg/ui/app`) | Native desktop window, scene/draw pipeline, fonts, clipboard, input |
+| Application | `ichor.*` (this package) | Marrow, serums, veins, pulse dispatch, perfusion, heart, entry point |
+
+`ichor` contains no `std.Unsafe` and no raw FFI; all OS and graphics
+bindings live in `pty` and `ui`.
+
+## How it works
+
+A terminal emulator is two pipes and a grid. `ichor` is the glue around Blood's
+`vt` core, which already implements the emulator proper.
+
+**Output — child process to screen:**
+
+```
+shell (sh, zsh)  ->  pty.Pty  ->  vein.pump()  ->  vt.Terminal.feed(bytes)
+                                                          |
+                                                          v
+                                                   cell grid + clot
+                                                          |
+             window  <-  ui paint marks  <-  perfuse.draw_viewport_cached()
+```
+
+`heart` polls each vein every 16 ms. `vein.pump()` drains whatever the PTY has
+and feeds it to `vt.Terminal`, which runs the escape-sequence state machine and
+writes cells into the grid. `perfuse` then walks the viewport, coalesces runs of
+cells that share a style, and emits paint marks. `vt.Terminal.generation()` and
+`dirty_words()` mean an idle frame rebuilds nothing.
+
+**Input — keystroke to child:**
+
+```
+key event  ->  pulse.handle_key()  ->  Reflex?  ->  heart handles it (copy, new vein, ...)
+                                    \
+                                     ->  vt.Terminal.encode_key()  ->  pty write  ->  shell
+```
+
+`pulse` checks the binding table first, so `Aspirate` (copy) and `Draw` (new
+vein) never reach the child. Anything else is encoded by `vt` into the exact
+bytes the terminal's current modes call for — application cursor keys, the Kitty
+keyboard protocol, mouse tracking — and written to the PTY.
+
+**What the child reports back** arrives as `Symptom` values drained from the
+terminal: `Titled` (OSC 0/2), `Palpitation` (the bell), `Transfusion` (OSC 52
+clipboard), `Cwd` (OSC 7), `Prompt` (OSC 133 prompt/command lifecycle and exit
+codes), and `Flatline` when the child exits. Replies the terminal owes the
+child, such as cursor-position reports, are written straight back to the PTY
+and never surface to the app.
+
+## Building and Running
+
+Ensure `/usr/bin` precedes the Blood toolchain (and any Swift `clang` shim such
+as `~/.swiftly/bin/clang`) on `PATH` so `clang` resolves to `/usr/bin/clang`:
+
+```sh
+export PATH="/usr/bin:$HOME/.blood/bin:$PATH"
+```
+
+Check, lint, build, and run:
+
+```sh
+blood check
+blood lint
+blood build
+./ichor
+```
+
+`blood build` compiles `ichor.main` to the `./ichor` binary in the package
+root. On startup, `ichor` loads its marrow settings, resolves the serum, spawns
+the configured shell in a PTY (advertising `TERM=xterm-256color` and
+`COLORTERM=truecolor`), and launches a 900×580 (minimum 240×160) native window.
+
+Exit codes:
+
+- `0`: clean exit (last vein clamped or window closed)
+- `1`: failed to spawn the initial shell vein
+- `2`: failed to open the native desktop window
+
+## macOS app bundle
+
+To get a double-clickable app with the icon, in the Dock and in Spotlight:
+
+```sh
+./scripts/bundle.sh               # -> ./Ichor.app
+./scripts/bundle.sh /Applications # or install it
+```
+
+The bundle is **unsigned**, so Gatekeeper blocks it on first launch. Right-click
+the app and choose Open, or clear the quarantine flag:
+
+```sh
+xattr -dr com.apple.quarantine Ichor.app
+```
+
+## Marrow (Configuration)
+
+`ichor` resolves its marrow file from environment variables in this order:
+
+1. `$ICHOR_MARROW` (when set and non-empty)
+2. `$ICHOR_CONFIG` (when set and non-empty)
+3. `$HELLTERM_CONFIG` (legacy fallback, when set and non-empty)
+4. `$XDG_CONFIG_HOME/ichor/marrow` (with fallback to `ichor/config` and `hellterm/config` when `XDG_CONFIG_HOME` is set and non-empty)
+5. `$HOME/.config/ichor/marrow` (with fallback to `ichor/config` and `hellterm/config` when `HOME` is set and non-empty)
+
+If none of these is set or the file does not exist, `ichor` uses its defaults
+quietly.
+
+### File Format
+
+- Plain `key = value` lines.
+- Blank lines and `#` comments (full-line or inline outside quotes) are ignored.
+- Leading and trailing whitespace around keys and values is trimmed.
+- Keys are case-insensitive and hyphens (`-`) are normalized to underscores
+  (`_`), so `confirm-on-clamp` and `confirm_on_clamp` are equivalent.
+- Values may be unquoted, single-quoted (`'...'`, literal), or double-quoted
+  (`"..."`, supporting `\"`, `\\`, `\n`, and `\t`).
+- Unknown keys are logged as warnings to `stderr` without failing.
+- Syntax errors, invalid values, or invalid UTF-8 are logged to `stderr` and
+  `ichor` falls back to defaults.
+
+### Supported Keys
+
+| Key | Aliases | Default | Accepted Values |
+|---|---|---|---|
+| `font_family` | — | `"monospace"` | Any non-empty font family name (`"monospace"` uses built-in `ui.FACE_MONO`; other names register regular and bold faces with the host) |
+| `font_size` | — | `14.0` | Float in `4.0..=256.0` (points) |
+| `serum` | `theme` | `"bloodyhell"` | Non-empty serum name (case-insensitive; unknown names warn on `stderr` with available serums and fall back to `"bloodyhell"`) |
+| `clot_lines` | `clot`, `scrollback_lines` | `10000` | Integer in `0..=10000000` (`0` disables the clot) |
+| `cursor_shape` | — | `block` | `block`, `underline`, `bar` (alias: `beam`) |
+| `cursor_blink` | — | `true` | Boolean: `true`/`yes`/`on`/`1` or `false`/`no`/`off`/`0` |
+| `window_padding` | — | `8.0` | Float in `0.0..=256.0` (points, applied on all four sides) |
+| `shell` | — | `"/bin/sh"` | Non-empty path or program name to spawn |
+| `shell_args` | — | *(empty)* | Whitespace-separated arguments (supports `'...'` and `"..."` with `\"` and `\\` escapes) |
+| `option_as_alt` | — | `none` | `none` (`false`), `left`, `right`, `both` (`true`) |
+| `confirm_on_close` | `confirm_on_clamp` | `true` | Boolean: `true`/`yes`/`on`/`1` or `false`/`no`/`off`/`0` *(parsed and stored in `Marrow`; clamping a vein or closing a window currently completes immediately)* |
+
+Example marrow file:
+
+```ini
+# ~/.config/ichor/marrow
+font_family = "JetBrains Mono"
+font_size = 15
+serum = bloodyhell
+clot_lines = 25000
+cursor_shape = bar
+cursor_blink = true
+window_padding = 8
+shell = /bin/zsh
+shell_args = -l
+option_as_alt = left
+```
+
+## Built-in Serums
+
+Each serum provides 16 ANSI palette entries, foreground, background, cursor,
+selection foreground/background, and a light/dark `vt.ColorScheme`:
+
+| Name | Aliases | Scheme | Background | Foreground | Cursor | Selection BG / FG |
+|---|---|---|---|---|---|---|
+| `bloodyhell` *(default)* | — | Dark | `#141214` | `#e8dfdc` | `#e03a3e` | `#521b22` / `#f5ece9` |
+| `mono-dark` | `mono`, `mono_dark`, `mono dark` | Dark | `#121212` | `#e0e0e0` | `#f5f5f5` | `#3d3d3d` / `#ffffff` |
+| `mono-light` | `mono_light`, `mono light` | Light | `#f5f5f5` | `#1a1a1a` | `#121212` | `#cccccc` / `#0a0a0a` |
+
+Serum lookup trims whitespace and is case-insensitive.
+
+## Default Keybindings and Mouse Behavior
+
+Reflex keybindings are checked before key encoding and swallowed on key
+release so they never leak bytes to the child process (even when Kitty keyboard
+event-type reporting is active). Non-repeatable reflexes ignore OS key
+auto-repeat.
+
+| Shortcut | Reflex | Repeatable | Notes |
+|---|---|---|---|
+| `Cmd+C` | `Aspirate` | No | Copies the active terminal selection to the clipboard |
+| `Cmd+V` | `Transfuse` | No | Pastes clipboard text into the active vein (honours bracketed paste) |
+| `Cmd+T` | `Draw` | No | Draws a new shell vein and activates it |
+| `Cmd+W` | `Clamp` | No | Clamps the active vein; clamping the last vein quits |
+| `Cmd+Shift+]` (or `Cmd+Shift+}`) | `NextVein` | Yes | Switches to the next vein (wraps around) |
+| `Cmd+Shift+[` (or `Cmd+Shift+{`) | `PrevVein` | Yes | Switches to the previous vein (wraps around) |
+| `Cmd+=`, `Cmd++`, `Cmd+Shift+=`, `Cmd+Shift++` | `Dilate` | Yes | Increases font size by `1.0` pt (up to `256.0` pt) |
+| `Cmd+-` | `Constrict` | Yes | Decreases font size by `1.0` pt (down to `4.0` pt) |
+| `Cmd+0` | `Normalize` | No | Resets font size to `marrow.font_size` |
+| `Shift+PageUp` | `ScrollPageUp` | Yes | Scrolls up one viewport page into the clot |
+| `Shift+PageDown` | `ScrollPageDown` | Yes | Scrolls down one viewport page |
+| `Shift+Home` or `Cmd+Home` | `ScrollToTop` | No | Jumps to the top of the clot |
+| `Shift+End` or `Cmd+End` | `ScrollToBottom` | No | Jumps to the bottom (live screen) |
+| `Cmd+Up` | `PrevPrompt` | Yes | Scrolls up to the previous OSC 133 prompt row in the clot (no-op without marks) |
+| `Cmd+Down` | `NextPrompt` | Yes | Scrolls down to the next OSC 133 prompt row or returns to the live screen (no-op without marks) |
+| `Cmd+Shift+A` | `SelectLastOutput` | No | Selects the output region of the most recent finished OSC 133 command and copies it via `Aspirate` (no-op without marks) |
+| `Cmd+K` | `Flush` | No | Clears the clot (scrollback history) |
+
+### Shell Integration (OSC 133)
+
+When your shell emits FinalTerm / OSC 133 semantic prompt marks (`A` prompt
+start, `B` command input start, `C` command execution / output start, `D;<code>`
+command finished), `ichor` enables three features:
+
+- **Prompt jumping** (`Cmd+Up` / `Cmd+Down`): jumps across prompt rows in the
+  clot and clamps cleanly at the earliest prompt and live bottom.
+- **Select & copy last command output** (`Cmd+Shift+A`): locates the most recent
+  finished command's `SemanticKind.Output` cells from the marks, selects the
+  exact output region, and puts it on the clipboard via `Aspirate`.
+- **Flatline failure cue**: when a command finishes with a non-zero exit code
+  (`OSC 133;D;<code>`), the cursor tints to `venous` (`#6E1423` in `arterial`)
+  until the next command starts (`OSC 133;C`) in every motion mode — including
+  `calm` and `still`. Under `motion = full`, the systole pulse also flatlines at
+  its baseline alpha (`0.35`, no upstroke or dicrotic notch) for `600 ms` before
+  resuming its normal beat.
+
+Shells without OSC 133 integration are unaffected: prompt jumping and
+select-last-output degrade to strict no-ops, and the cursor behaves normally.
+
+Mouse and vein bar interactions:
+
+- When terminal mouse tracking (`?9`, `?1000`, `?1002`, `?1003` with X10, SGR,
+  SGR-pixel, or URXVT encoding) or alternate scroll (`?1007` on the alternate
+  screen) is active, pointer and wheel events are encoded and sent to the child.
+- Otherwise, left-drag selects characters, double-click selects a word,
+  triple-click selects a line, `Option`+drag starts a block selection, and the
+  mouse wheel scrolls the clot by 3 lines per notch.
+- When more than one vein is active, a 30 pt vein bar appears at the top with
+  clickable vein titles, per-vein clamp (`×`) buttons, and a `+` draw-vein button.
+
+## Module Layout
+
+All seven modules live in the package root:
+
+- [`marrow.blood`](marrow.blood) (`ichor.marrow`) — `Marrow` defaults,
+  `key = value` parser (`parse`, `parse_over`, `load_file`), warning collection,
+  and typed `ParseError`.
+- [`serum.blood`](serum.blood) (`ichor.serum`) — `Serum` definition,
+  `vt.Palette` conversion, built-in serums (`bloodyhell`, `mono_dark`,
+  `mono_light`), `names`, and `lookup`.
+- [`vein.blood`](vein.blood) (`ichor.vein`) — `Vein` combining a `pty.Pty` and
+  `vt.Terminal`: spawning, non-blocking/timed `pump`, safe `write`,
+  `resize_with_pixels` / `resize_terminal`, `drain` / `drain_terminal_events`
+  (`Titled`, `Palpitation`, `Transfusion`, `Cwd`, `Flatline`, and automatic VT
+  reply forwarding), and graceful `close`.
+- [`pulse.blood`](pulse.blood) (`ichor.pulse`) — data-driven `Binding` table,
+  `Reflex` matching, `Impulse` routing, modifier/key/pointer translation, and
+  `handle_input_event` routing through `vt.Terminal.encode_key`, `encode_mouse`,
+  and `encode_focus`.
+- [`perfuse.blood`](perfuse.blood) (`ichor.perfuse`) — font/cell metrics,
+  window-to-grid sizing, SGR style resolution (`map_style`), per-row styled run
+  coalescing (`coalesce_row`), incremental `PerfusionCache` keyed by
+  `vt.Terminal.generation()` and `dirty_words()`, selection rectangles, cursor
+  geometry, and memoized `ui.View` painting (`draw_viewport_cached`).
+- [`heart.blood`](heart.blood) (`ichor.heart`) — `Body`, `Signal`, `draw`, `on`,
+  `shell`, and `run` integrating `ui.app.Runner`, multi-vein lifecycle, vein
+  bar, host font metrics, clipboard sync, pointer selection/clot scrolling, and
+  PTY fd / timer wakeups.
+- [`main.blood`](main.blood) (`ichor`) — marrow path resolution
+  (`resolve_marrow_path`), marrow loading (`load_marrow`), serum resolution
+  (`resolve_serum`), and `main`.
+
+## Running the Tests
+
+With the `PATH` configured as above:
+
+```sh
+export PATH="/usr/bin:$HOME/.blood/bin:$PATH"
+blood test
+```
+
+`blood test` caches passing verdicts; pass `BLOOD_NO_VERDICT_CACHE=1` to force a
+full re-run of every test:
+
+```sh
+BLOOD_NO_VERDICT_CACHE=1 blood test
+```
+
+All tests run headless without opening a desktop window, exercising marrow
+parsing, serum palettes, VT/PTY veins (including live `/bin/echo` and
+`/bin/cat` round-trips), key and mouse pulse encoding, row coalescing and
+dirty-row caching, vein lifecycle transitions, and a `ui.Scene` draw pass
+via `ui.FakeShell` and `ui.OutlineText`.
+
+## Known issues
+
+See [KNOWN-ISSUES.md](KNOWN-ISSUES.md). The one most likely to surprise you:
+**`clot_lines` is converted to a byte budget at your terminal's width**, so a
+narrow window retains considerably more lines than the number you set. Memory
+stays bounded (512 KiB - 1 MiB); the line count does not.
+
+## Disclaimer
+
+**Use at your own risk.**
+
+`ichor` is an experiment, not a product. It is young, lightly exercised, and has
+had no security review. Expect bugs, including ones that lose output or drop a
+session. Do not rely on it for anything that matters, and do not run anything
+through it you could not afford to lose or to have rendered incorrectly.
+
+It is provided as is, without warranty of any kind, express or implied. You are
+responsible for whatever happens in a shell you open with it.
+
+If you want a terminal to depend on, use [Ghostty](https://github.com/ghostty-org/ghostty).
+
+## What is not implemented
+
+Inline images are rendered for both the **Kitty graphics protocol** (direct
+`t=d` transmission in RGB24, RGBA32, and PNG `f=100`, z-index layering above
+cell backgrounds and beneath the cursor, source cropping, viewport clipping,
+grid scrolling, relative placements, and `U+10EEEE` Unicode placeholders) and
+**DEC Sixel** (routed through `vt`'s unified graphics store), backed by a
+per-vein GPU texture cache keyed on `vt.Terminal.kitty_revision()`.
+
+Remaining graphics gaps and other missing or unverified features:
+
+- **Kitty external transfer media (`t=f`, `t=t`, `t=s`).** `vein` feeds
+  `vt.Terminal.feed()` directly without reading local files or POSIX shared
+  memory on the child's behalf, so only direct (`t=d`) transfers render.
+- **Kitty animation playback.** `ichor` does not run a frame-advance timer
+  (`vt.Terminal.kitty_advance_frame`) or composite partial animation sub-frames;
+  it renders the active full frame statically.
+- **Sixel pixel aspect ratio.** `vt` currently decodes Sixel at a 1:1 pixel
+  ratio (`P1` and raster aspect attributes are ignored).
+- **Automatic shell integration injection.** `ichor` handles OSC 133 marks
+  emitted by your shell (prompt jumping, last-output selection, and the
+  flatline failure cue), but does not auto-inject integration scripts into
+  `zsh`/`bash`/`fish`; configure your shell to emit OSC 133 sequences.
+- **Splits.** Veins are tabs only; there is no pane splitting.
+- **Ligatures and complex shaping** are untested.
+- **Mouse selection accuracy** is unverified. Pointer hit-testing offsets by the
+  window padding but not the chrome strip; this looks correct because the events
+  are viewport-relative, but nobody has confirmed it by dragging.
+- **Wide CJK and emoji** are handled by `vt` but have not been checked on screen.
+- **Performance** has not been measured under load.
+
+## License
+
+[MIT](LICENSE), the same licence as [Ghostty](https://github.com/ghostty-org/ghostty).

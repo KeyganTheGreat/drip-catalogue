@@ -1,0 +1,11 @@
+id = "errpath-blood"
+name = "errpath-blood"
+summary = "See where a Blood function can fail, as a statechart you can step through in Autovisualizer."
+repo = "https://github.com/jagreehal/errpath-blood"
+commit = "2226f1f86d8e744a75276e80eae81efd8cdc2a8c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

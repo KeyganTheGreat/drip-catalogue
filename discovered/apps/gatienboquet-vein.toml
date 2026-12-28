@@ -1,8 +1,8 @@
 id = "gatienboquet-vein"
 name = "vein"
-summary = "A small, fast coding agent for the terminal, written in Blood. Coming very soon."
+summary = "A small, fast coding agent for the terminal, written in Blood. One 8 MB program."
 repo = "https://github.com/GatienBoquet/vein"
-commit = "d4f51fcd9d8dba46b789b6309a9a752f680e846f"
+commit = "01a567ef19b89fef1cc649462490abb81c593c25"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]

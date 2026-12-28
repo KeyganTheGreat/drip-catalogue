@@ -12,8 +12,8 @@ One binary, written in [Blood](https://github.com/anomalyco/blood).
 
 <p>
   <a href="#mcp"><img src="https://img.shields.io/badge/MCP-7%20tools-dc1f3a?style=flat-square&labelColor=1a1717" alt="7 MCP tools"></a>
-  <a href="#agent-integrations"><img src="https://img.shields.io/badge/agents-6%20native-dc1f3a?style=flat-square&labelColor=1a1717" alt="6 native coding agents"></a>
-  <a href="#status--current-limits"><img src="https://img.shields.io/badge/platforms-macOS%20arm64%20%7C%20Linux%20x64%2Farm64%20%7C%20Windows%20x64%20(beta)-dc1f3a?style=flat-square&labelColor=1a1717" alt="macOS arm64, Linux x64 and arm64, Windows x64 (beta)"></a>
+  <a href="#agent-integrations"><img src="https://img.shields.io/badge/agents-11%20native-dc1f3a?style=flat-square&labelColor=1a1717" alt="11 native coding agents"></a>
+  <a href="#status--current-limits"><img src="https://img.shields.io/badge/platforms-macOS%20arm64%20%7C%20Linux%20x64%2Farm64%20%7C%20Windows%20x64-dc1f3a?style=flat-square&labelColor=1a1717" alt="macOS arm64, Linux x64 and arm64, Windows x64"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-dc1f3a?style=flat-square&labelColor=1a1717" alt="MIT License"></a>
 </p>
 
@@ -37,21 +37,21 @@ spoor search 'fn handle_request' ~/code/my-repo
 spoor doctor      # checks the binary, the daemon and your agents
 ```
 
-The installer downloads the latest release for **macOS arm64**, **Linux x86-64** or **Linux arm64**, verifies its SHA-256 checksum against `SHA256SUMS.txt`, installs to `~/.local/bin/spoor`, and runs `spoor setup` for any agent it detects.
+The installer downloads the latest release for **macOS arm64**, **Linux x86-64** or **Linux arm64**, verifies its SHA-256 checksum against `SHA256SUMS.txt`, installs to `~/.local/bin/spoor`, and runs `spoor setup` for any agent it detects. **Windows x86-64** ships as `spoor-X.Y.Z-windows-x86_64.zip`. Blood `0.0.25` publishes only those four targets, so `macos-x86_64` and `windows-arm64` have no artifact yet.
 
 > [!WARNING]
-> **Pre-alpha foundations, stated upfront.** spoor is pinned to Blood `0.0.24`, a young language that changes fast. The engine is lexical (no AST or LSP), Windows x64 is **beta** (built on Blood's experimental Windows target), and there is no PCRE lookaround. Read [status and current limits](#status--current-limits) before adopting it.
+> **Pre-alpha foundations, stated upfront.** spoor is pinned to Blood `0.0.25`, a young language that changes fast. The engine is lexical (no AST or LSP), Windows x64 is built on Blood's experimental Windows target, and there is no PCRE lookaround. Read [status and current limits](#status--current-limits) before adopting it.
 
 <details>
-<summary><strong>Windows x64 (beta) — PowerShell install</strong></summary>
+<summary><strong>Windows x64 — PowerShell install</strong></summary>
 
 <br>
 
-Download the beta archive (`spoor-X.Y.Z-windows-x86_64-beta.zip`) and `SHA256SUMS.txt` from the [GitHub Releases](https://github.com/Zozi96/spoor/releases) page, verify the checksum, unpack `spoor.exe`, and add its folder to `PATH`:
+Download the archive (`spoor-X.Y.Z-windows-x86_64.zip`) and `SHA256SUMS.txt` from the [GitHub Releases](https://github.com/Zozi96/spoor/releases) page, verify the checksum, unpack `spoor.exe`, and add its folder to `PATH`:
 
 ```powershell
 $ver = "X.Y.Z"
-$archive = "spoor-$ver-windows-x86_64-beta.zip"
+$archive = "spoor-$ver-windows-x86_64.zip"
 $base = "https://github.com/Zozi96/spoor/releases/download/v$ver"
 $dir = "$env:LOCALAPPDATA\Programs\spoor"
 
@@ -86,7 +86,7 @@ curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Zozi96/s
 </details>
 
 <details>
-<summary><strong>Build from source (pinned Blood 0.0.24 and Clang 16+)</strong></summary>
+<summary><strong>Build from source (pinned Blood 0.0.25 and Clang 16+)</strong></summary>
 
 <br>
 
@@ -133,7 +133,7 @@ spoor doctor      # verify the binary, the daemon and each recorded config
 
 | Agent | Connects through |
 |---|---|
-| **Claude Code** | MCP, hooks, skill, rules |
+| **Claude Code** | MCP, hooks, skill |
 | **Codex** | MCP, hooks, skill, `AGENTS.md` |
 | **Antigravity** | Plugin, hooks, skill, rules |
 | **OpenCode** | JS plugin, MCP, skill |
@@ -150,7 +150,7 @@ npx skills add Zozi96/spoor      # the skill alone
 
 Hooks send `grep`, `rg` and `find` calls to the index when spoor finds what they would find, and session start warms the daemon. They never block or approve an edit and **never index silently**. Setup is reversible with `spoor setup --remove`.
 
-**Claude Code** asks before each spoor call until you allow it, so until then the hook leaves searches with `Grep`. To allow the five tools that only read, run `spoor setup --agent claude --allow-tools`. Note that `Read(...)` deny rules do not apply to MCP tools. **Codex** runs new hooks only after you approve them in `/hooks`.
+**Claude Code** asks before each spoor call until you allow it, so until then the hook leaves searches with `Grep`. To allow the five tools that only read, run `spoor setup --agent claude --allow-tools`. Note that `Read(...)` deny rules do not apply to MCP tools. **Codex** runs new hooks only after you approve them in `/hooks`. For subagents without MCP, opt in to an ultra-short CLI snippet with `spoor setup --agent claude --subagent-snippet` (off by default; reversible with `spoor setup --remove`).
 
 <details>
 <summary><strong>What each integration installs, and when hooks activate</strong></summary>
@@ -161,12 +161,17 @@ Hooks send `grep`, `rg` and `find` calls to the index when spoor finds what they
 
 | Agent | MCP (7 tools) | Skill | Rules | `PreToolUse` Redirect & Guardrail | `SessionStart` | Native Bundle |
 |---|:---:|:---:|:---:|---|---|---|
-| **Claude Code** | `~/.claude.json` (`.mcp.json`) | `~/.claude/skills/spoor/` | `~/.claude/rules/spoor.md` | `Grep`, `Glob`, `Bash`, `Edit\|MultiEdit\|Write` (note) | Warm / hot map / hint | `.claude-plugin/`, `.mcp.json`, `hooks/hooks.json` |
+| **Claude Code** | `~/.claude.json` (`.mcp.json`) | `~/.claude/skills/spoor/` | Via MCP `instructions` | `Grep`, `Glob`, `Bash`, `Edit\|MultiEdit\|Write` (note) | Warm / hot map / hint | `.claude-plugin/`, `.mcp.json`, `hooks/hooks.json` |
 | **Antigravity** | `mcp_config.json` | Plugin skill | `rules/AGENTS.md` | `run_command`, `grep_search`, `find_by_name`, edits (note) | `injectSteps` + hot map | `integrations/antigravity/` (root `hooks.json`) |
 | **Codex** | `config.toml` | `~/.codex/skills/spoor/` | `AGENTS.md` block | `Bash`, `apply_patch` (note) | Warm / hot map / hint | `.codex-plugin/`, `.agents/plugins/`, `hooks/codex-hooks.json` |
 | **OpenCode** | `opencode.json(c)` (auto V2/V1) | `skills/spoor/` | Skill + MCP instructions | `tool.execute.before` in V1, `ctx.tool.hook` in V2 (note in the tool result) | Hot map in the system prompt | `integrations/opencode/` (`index.js`, zero deps) |
 | **Grok Build** *(TUI + Desktop)* | `config.toml` (+ `~/.cursor/mcp.json`) | `~/.grok/skills/spoor/` | `spoor.md` (+ `.mdc`) | Shell, `grep`, edits (note); searches only in Desktop | Silent warm (TUI), hot map (Desktop) | `.cursor-plugin/`, `hooks/cursor-hooks.json` |
 | **Hermes Agent** | `config.yaml` | `$HERMES_HOME/skills/spoor/` | Project `AGENTS.md` block | `pre_tool_call` (note through `transform_tool_result`) | Silent warm | `integrations/hermes/` (`__init__.py`, stdlib only) |
+| **Gemini CLI** | `~/.gemini/settings.json` (`.gemini/settings.json`) | — | — | — | — | — |
+| **GitHub Copilot** *(VS Code / CLI / JetBrains)* | `~/.copilot/mcp-config.json`, project `.vscode/mcp.json`, JetBrains `intellij/mcp.json` | — | — | — | — | — |
+| **Windsurf** | `~/.codeium/windsurf/mcp_config.json` (`.windsurf/mcp.json`) | — | Project `.windsurf/rules/spoor.md` | — | — | — |
+| **Kiro** | `~/.kiro/settings/mcp.json` (`.kiro/settings/mcp.json`) | — | Project `.kiro/steering/spoor.md` | — | — | — |
+| **Qwen Code** | `~/.qwen/settings.json` (`.qwen/settings.json`) | — | — | — | — | — |
 
 </details>
 
@@ -398,10 +403,11 @@ spoor edit <file> <symbol> --expected-hash H --body CODE | --body-file FILE [--i
 
 ```sh
 spoor daemon start [--cache-mb N] | stop | status
-spoor setup [--agent LIST|all] [--scope user|project] [--dir PATH] [--allow-tools] [--dry-run] [--remove]
+spoor setup [--agent LIST|all] [--scope user|project] [--dir PATH] [--allow-tools] [--prompt-context] [--subagent-snippet] [--dry-run] [--remove]
 spoor doctor [--agent LIST|all] [--scope user|project] [--dir PATH]
-spoor hook <pre-tool|session-start> [--agent NAME]
+spoor hook <pre-tool|session-start|prompt-context> [--agent NAME]
 spoor uninstall [--keep-integrations] [--dry-run] [--yes]
+spoor upgrade --check | spoor upgrade                  # explicit, verified self-upgrade (no background checks)
 spoor mcp [--timeout 30]                                # MCP server on stdio (7 tools)
 ```
 
@@ -597,15 +603,15 @@ Text output that leaves something out says how much in its last line (also with 
 
 ## Status and current limits
 
-- **Blood is pre-alpha:** its compiler and standard library change fast, so spoor pins Blood **0.0.24** and a newer one may not build it. This only matters if you build from source; the [installer](#install) brings a ready binary.
-- **Platform & CI coverage:** Prebuilt binaries and CI cover **Linux x86-64 / arm64**, **macOS arm64**, and **Windows x64 (beta)** (no Intel macOS release). Windows x64 ships as `spoor-X.Y.Z-windows-x86_64-beta.zip` built on Blood `0.0.24`'s experimental Windows target (`mmap_ro_fd`, loopback TCP, `pkg/watch`, detached spawn): `install.sh` and `tests/test_install.sh` are POSIX-only, symlink creation requires Developer Mode / elevated privilege (symlink-dependent unit checks are probed and skipped when denied), and POSIX `chmod` / newline-in-filename checks do not apply to NTFS.
+- **Blood is pre-alpha:** its compiler and standard library change fast, so spoor pins Blood **0.0.25** and a newer one may not build it. This only matters if you build from source; the [installer](#install) brings a ready binary.
+- **Platform & CI coverage:** Prebuilt binaries and CI cover **Linux x86-64 / arm64**, **macOS arm64**, and **Windows x64**. Blood `0.0.25` publishes only those four targets, so `macos-x86_64` and `windows-arm64` have no artifact yet. Windows x64 ships as `spoor-X.Y.Z-windows-x86_64.zip` built on Blood `0.0.25`'s experimental Windows target (`mmap_ro_fd`, loopback TCP, `pkg/watch`, detached spawn): `install.sh` and `tests/test_install.sh` are POSIX-only, symlink creation requires Developer Mode / elevated privilege (symlink-dependent unit checks are probed and skipped when denied), and POSIX `chmod` / newline-in-filename checks do not apply to NTFS.
 - **Pure-Blood lexical engine (no AST or LSP dependency):** Definitions, the **Code Graph** (`BGGPH001`), and **Structured Edits** run deterministically in pure Blood with **0 LLM tokens** and no external `tree-sitter`/LSP processes. **15 Tier-1 languages** (Python, Go, Rust, Ruby, PHP, JS/TS, Kotlin, Swift, Blood, PowerShell, Shell, C#, Java, C, C++) plus Tier 2 generic coverage. Every **Code Graph** edge declares its **Edge Confidence** (`import_resolved`, `scope_resolved`, `name_match`). No PCRE lookaround/backreferences or `-z` compressed-archive search, inverted matches (`-v`) or replacement output (regex cap `4,096 B`, `-F` literal cap `1 MiB`).
 - **Index, freshness & cache boundaries:** **Index** and **Code Graph** segments live in the platform user cache by default (`~/.cache/spoor/indexes/<hash>/` on Linux, opt-in `--local` for `<repo>/.spoor/`, auto-detecting any existing `<repo>/.spoor/`). Unindexed repos below **500 examinable files** keep hooks inactive (indexed repos stay active at any size). Freshness relies on `mtime + size` — an edit that preserves both needs `spoor index --rebuild`. Broadened filters (`--no-ignore`, `--include-noise`) and queries without **Required Text** degrade explicitly on `stderr`; `--hidden` is covered directly in `BGIDX002`. The daemon's LRU RAM cache skips individual files larger than **4 MiB**.
 - **Fast-moving agent schemas:** External coding-agent hook and plugin formats change quickly; run `spoor doctor` anytime to verify installed integrations.
 
 ## Built with Blood
 
-spoor is a personal project by [Zozi](https://github.com/Zozi96), designed and written by one person in [Blood](https://github.com/anomalyco/blood), the pre-alpha systems language from Anomaly ([blood-lang.org](https://blood-lang.org)). The index, the **Code Graph**, the daemon, the MCP server and the native installer for all six agents are Blood code, with no custom C or Rust.
+spoor is a personal project by [Zozi](https://github.com/Zozi96), designed and written by one person in [Blood](https://github.com/anomalyco/blood), the pre-alpha systems language from Anomaly ([blood-lang.org](https://blood-lang.org)). The index, the **Code Graph**, the daemon, the MCP server and the native installer for all eleven agents are Blood code, with no custom C or Rust.
 
 **Contributions and feedback are welcome.** Try it with your agent, open an [issue](https://github.com/Zozi96/spoor/issues) when something confuses it (or you), or send a PR: [CONTRIBUTING.md](CONTRIBUTING.md) covers building with the pinned Blood and running the test harnesses.
 

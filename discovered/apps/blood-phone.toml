@@ -1,0 +1,11 @@
+id = "blood-phone"
+name = "blood-phone"
+summary = "Pure-Blood mobile phone CLI and stdio MCP server (1.5 MB single binary, ~1 ms cold start, zero deps). For zero-Xcode ..."
+repo = "https://github.com/lusor-ai/blood-phone"
+commit = "99896144675576a8953426a243f539475bbf69e0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

@@ -58,8 +58,8 @@ What a failed run printed is kept in `.bloodtest/said/` until the next run, and 
 | Language | What is run or passed over | How it is resolved |
 |---|---|---|
 | TypeScript, JavaScript, Vue (vitest, vite-plus, jest, mocha, bun, `node --test`) | a test file | imports, `paths`, aliases in the settings of Vite, Jest, Babel and Metro, packages of the repository, components and composables without an import (Nuxt, unplugin), `.ios`/`.android`/`.native` files and `__mocks__` of React Native |
-| Python (pytest) | a test file | imports, `conftest.py`, modules named in strings |
-| C# (xunit, NUnit, MSTest, also on Microsoft.Testing.Platform) | a test file | names of types and extension methods, within the projects that the test's own refers to; an interface leads to what implements it; `WebApplicationFactory<Program>` leads to the app; EF Core, MediatR, AutoMapper, FluentValidation and controllers lead to the classes they find by themselves |
+| Python (pytest) | a test file | imports, `conftest.py`, modules named in strings, and those that settings name: `-p` of pytest, `INSTALLED_APPS` of Django, entry points and scripts of a package |
+| C# (xunit, NUnit, MSTest, also on Microsoft.Testing.Platform) | a test file | names of types and extension methods, within the projects that the test's own refers to and the namespaces that the file can name; an interface leads to what implements it; `WebApplicationFactory<Program>` leads to the app; EF Core, MediatR, AutoMapper, FluentValidation and controllers lead to the classes they find by themselves |
 | Go | a package | imports, `go:embed` |
 | Rust (`cargo test`, or nextest where `.config/nextest.toml` is) | a crate's own tests, and each file in `tests/` | `Cargo.toml`; a change to test code alone does not reach other crates |
 | Blood | a package | `package.blood`; `test_deps` count for tests only |
@@ -68,7 +68,7 @@ What a failed run printed is kept in `.bloodtest/said/` until the next run, and 
 
 Comments and layout count in no language, also not between the tags of JSX or in the `<script>` of a Vue component. In a Vue `<template>` they do, and so they do in the rare file where it is not certain what is a comment. `import type` is not followed, as compiled code has none, but for `.d.ts` files, in `.vue` files and with ts-jest.
 
-When it cannot tell, it runs more. Code that computes an import or uses reflection depends on all files of its language; in C#, reflection on its own assembly only on those of its project and of what that refers to, and `typeof(Order).Assembly` only on those of the project of `Order` and of what that refers to. Tests that reflection finds count by their own text, not by what they use. A page or resource (`.razor`, `.cshtml`, `.resx`) counts for the tests that use code of its project, name the component, or start the app. A C# file in no project counts only as text. A manifest or lock file reruns its language, so another version of a package runs all that use it, and a file of unknown kind reruns everything. Markdown, pictures, styles and SQL count only where code names them or speaks of a database. Files without an ending in `scripts/`, `bin/` and the like, and those of a shell, count for the tests that name them, with what they read; if no test names one, for all.
+When it cannot tell, it runs more. Code that computes an import or uses reflection depends on all files of its language; in C#, reflection on its own assembly only on those of its project and of what that refers to, and `typeof(Order).Assembly` only on those of the project of `Order` and of what that refers to. Tests that reflection finds count by their own text, not by what they use. A page or resource (`.razor`, `.cshtml`, `.resx`) counts for the tests that use code of its project, name the component, or start the app. A C# file in no project counts only as text. A manifest or lock file reruns its language, so another version of a package runs all that use it; a `.csproj` counts only for its project and those that refer to it, and a `Directory.*.props` for the projects below it. A file that a C# project takes in as a resource, or copies, counts for the code of that project and its neighbours that reads files. A script or program of the repository counts, with what it imports, for the tests that start it. A file of unknown kind reruns everything. Markdown, pictures, styles and SQL count only where code names them or speaks of a database. Files without an ending in `scripts/`, `bin/` and the like, and those of a shell, count for the tests that name them, with what they read; if no test names one, for all.
 
 A test that opens a file or lists a folder depends on that, as text. Its path is followed from `CARGO_MANIFEST_DIR`, `__dirname`, `import.meta.url` or `__file__` through what is joined to it, variables and helper functions; in C#, a listed folder from the loop that goes up to `App.sln` or `.git`, within one file. Temporary folders and `/proc` do not count. Where the path cannot be told, the test depends on every file; [a comment or a rule](#what-a-test-reads) can say better. A test that reads an environment variable depends on its value, and every test on the version of its tool: Blood, `rustc`, Go, .NET, Node, Bun, Python, Lean or Java.
 
@@ -99,13 +99,15 @@ A package of Go with tests of both kinds is run for either, as a whole.
 
 Tests of the kind `e2e` take long, so `bloodtest` and `watch` only list the ones that a change affects. `--e2e` runs them, also in CI: `bloodtest run --e2e --since origin/main`.
 
-Those of .NET and Python depend on what they name, as other tests do. One of `@playwright/test` imports nothing of the application. What it depends on comes from `webServer` in `playwright.config`: `dotnet run`, `go run`, `cargo run`, Python servers, Vite, Next, Node and their like, also by way of scripts in `package.json`. For C#, that is the project and all it refers to. For Rust and Python it is all of the language.
+Those of Python depend on all code, as nothing in them says which application they open, and those of .NET on the web app, as said below. One of `@playwright/test` imports nothing of the application. What it depends on comes from `webServer` in `playwright.config`: `dotnet run`, `go run`, `cargo run`, Python servers, Vite, Next, Node and their like, also by way of scripts in `package.json`. For C#, that is the project and all it refers to. For Rust and Python it is all of the language.
 
 It depends on **all code** if the settings do not tell: no `webServer`, `docker compose`, a command of which code puts together what it starts, or only a front end beside code that could be its back end. A comment in `playwright.config` settles it, with paths from there:
 
     // bloodtest: uses ../api ../shared
 
 A template such as `` `dotnet run --project ../api -- --port ${port}` `` does tell: a value for a port or the like, and what stands behind `--`, do not matter.
+
+A browser test in C# often names nothing of the application it opens. If its project refers to web apps it counts for those, and otherwise for every web app here; a front end in a folder of its own counts too, unless the app has pages itself.
 
 All tests of one application are affected together, unless `--pick` is given: then the requests that each makes are written down, and later only those run whose requests lead to a change. It is for ASP.NET so far, and [what it relies on](docs/picking-browser-tests.md) is worth reading first.
 
@@ -240,7 +242,7 @@ Before that, old commits of one large repository were put back under their later
 ## What it does not see
 
 - Databases, the network, and versions of tools other than those named above. Use `run --all` after changing those.
-- C# is matched by name, without Roslyn: equal names in different namespaces of the same projects count as one, which runs too much. Dependency injection that is only wired up in a file no test reaches is missed, unless the test asks the container for the type (`GetRequiredService<IStore>()`), or no file is seen to make the class and an interface or base class connects the two. A class among the tests that stands in for one of the app counts for the tests and set-ups that name it.
+- C# is matched by name and namespace, without Roslyn: where it is not certain which namespaces a file can name, equal names count as one, which runs too much. Dependency injection that is only wired up in a file no test reaches is missed, unless the test asks the container for the type (`GetRequiredService<IStore>()`), or no file is seen to make the class and an interface or base class connects the two. A class among the tests that stands in for one of the app counts for the tests and set-ups that name it.
 - Tests with unusual names are found through `python_files` of pytest and through `testMatch` and `testRegex` of Jest, in JSON or in `testMatch` of `jest.config.*`. A `testRegex` in a JavaScript file, or one with lookaheads or `{n}`, is not read.
 - Tests of Cypress and Detox are not run; their number is said.
 - TUnit runs a whole project. tlapm is written but has not been tried.

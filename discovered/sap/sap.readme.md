@@ -37,7 +37,7 @@ Medians of six runs on an M1 Pro with prewarming off. Git can be faster on [smal
 
 ## Build on macOS
 
-You’ll need an Apple Silicon Mac running macOS 15 or later, Git, the Xcode Command Line Tools and [Blood](https://github.com/anomalyco/blood#get-started). Sap pins Blood 0.0.23. Run these commands from the `sap` directory:
+You’ll need an Apple Silicon Mac running macOS 15 or later, Git, the Xcode Command Line Tools and [Blood](https://github.com/anomalyco/blood#get-started). Sap pins Blood 0.0.25. Run these commands from the `sap` directory:
 
 ```sh
 blood pkg fetch
@@ -60,7 +60,8 @@ SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk \
 | Task | Command |
 | --- | --- |
 | Start a branch in a sibling folder | `git sap new -b feature/auth` |
-| Start a branch from `origin/main` | `git sap new -b feature/ui ../ui origin/main` |
+| Start from `main` while on another branch | `git sap new -b fix/ui --from main` |
+| Start from `origin/main` in `../ui` | `git sap new -b feature/ui ../ui origin/main` |
 | [Clone an ignored directory](docs/development.md#including-ignored-directories) | `git sap new -b fix/ui --include node_modules` |
 | Choose a folder | `git sap new -b fix/login ../login` |
 | Try an idea without a branch | `git sap new --detach ../experiment` |
@@ -76,7 +77,7 @@ Set `SAP_TRACE=1` to see how many files Sap cloned or why it fell back to Git.
 
 `--include` always copies from your current worktree, even when starting from another commit. Check for secrets and stale dependencies. Repeat the flag for more directories. If Sap can’t include them all, it stops before registration.
 
-**[Prewarming](docs/development.md#prewarming) is off by default.** With Git 2.54 or later, `git sap warm main` installs a local Git hook to keep one spare checkout of `main` ready. `git sap cool` removes the hook and spare.
+**[Prewarming](docs/development.md#prewarming) is off by default.** With Git 2.54 or later, `git sap warm main` installs a local Git hook to keep one spare checkout of `main` ready. Set `--slots` to the number of agents you expect to start together, e.g. `git sap warm main --slots 8`. Each spare takes time and disk space to prepare. `git sap cool` removes the hook and unused spares.
 
 Sap was inspired by [git-twig](https://github.com/leostera/git-twig).
 

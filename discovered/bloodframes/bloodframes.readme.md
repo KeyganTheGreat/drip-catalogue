@@ -4,6 +4,10 @@
 
 bloodframes turns HTML into video. You write a film as one HTML file with CSS, JavaScript, GSAP, three.js or canvas, and the program writes an MP4, WebM, MOV or GIF. It does not use a browser: layout, text, painting, WebGL and WebGPU are in one program, written in the [Blood](https://github.com/anomalyco/blood) language. ffmpeg reads and writes the video and the sound.
 
+[![Teaser of bloodframes, made with bloodframes](docs/images/teaser.webp)](samples/teaser)
+
+This teaser is a bloodframes film too. Its source is one HTML file: [`samples/teaser/film.html`](samples/teaser/film.html).
+
 The film format is the one of HyperFrames, so many of its films work here. See [Moving from HyperFrames](docs/hyperframes.md).
 
 | | | |
@@ -14,7 +18,16 @@ The film format is the one of HyperFrames, so many of its films work here. See [
 ## Status
 
 - Version 0.1.0. **There is no release yet.** There is no download, so you must [build it from source](#build-from-source).
-- Windows 10 or 11 only, 64-bit, on a processor with AVX2.
+- It runs on Windows, Linux and macOS, with WebGL and three.js on each of them. WebGPU is off on macOS:
+
+| System | WebGL uses | WebGPU uses | Tested with |
+| --- | --- | --- | --- |
+| Windows 10 or 11, x86-64 with AVX2 | Direct3D 11 | Direct3D 12 | An Intel GPU, and without a GPU |
+| Linux, x86-64 or arm64, tested on Ubuntu 24.04 | Vulkan | Vulkan | Only without a GPU |
+| macOS 15, Apple silicon | Metal | Off, see [limits](docs/limits.md) | Tests only, on the virtual GPU of the test machine. A full render is not verified |
+
+Without a GPU, the processor draws WebGL and WebGPU on Windows and Linux. This is slower.
+
 - It is not a full browser. It supports a large part of HTML, CSS and SVG, but not all. If a film uses something that is not supported, `lint` tells you the file and the line. Read [Known limits](docs/limits.md).
 
 ## What it can do
@@ -33,8 +46,8 @@ The film format is the one of HyperFrames, so many of its films work here. See [
 
 ## Install
 
-1. [Build the program](#build-from-source). Keep `libEGL.dll`, `libGLESv2.dll` and `wgpu_native.dll` beside `bloodframes.exe`. WebGL films need the first two, and WebGPU films need the last one.
-2. Install FFmpeg: `winget install Gyan.FFmpeg`. Then open a new terminal.
+1. [Build the program](#build-from-source). Keep the files from `gl/fetch-angle.sh` and `gpu/fetch-wgpu.sh` beside the program. On Windows, they are `libEGL.dll` and `libGLESv2.dll` for WebGL films, and `wgpu_native.dll` for WebGPU films.
+2. Install FFmpeg: `winget install Gyan.FFmpeg`, `sudo apt install ffmpeg` or `brew install ffmpeg`. Then open a new terminal.
 3. Check it: `bloodframes --version`.
 
 These pages write `bloodframes` for the program. Put its folder in your `PATH`, or write the full path.
@@ -76,7 +89,7 @@ bloodframes snapshot film.html --at 2 -o frame.png
 bloodframes render film.html -o film.mp4
 ```
 
-`lint` finds problems and writes nothing. `snapshot` writes one picture. `render` writes the film: end the name with `.webm`, `.mov` or `.gif` for another format. All options are in the [CLI reference](docs/cli.md).
+`lint` finds problems and writes nothing. `snapshot` writes one picture. `render` writes the film: end the name with `.webm`, `.mov` or `.gif` for another format. `--quality draft` makes a small file to check your work, and `--quality publish` is for YouTube, Instagram and TikTok. All options are in the [CLI reference](docs/cli.md).
 
 More films are in [`skills/bloodframes/examples`](skills/bloodframes/examples) and [`samples`](samples).
 
@@ -96,7 +109,9 @@ More films are in [`skills/bloodframes/examples`](skills/bloodframes/examples) a
 
 ## Build from source
 
-You need Windows, [Blood](https://github.com/anomalyco/blood) 0.0.25 with the LLVM and Visual Studio C++ tools that it uses on Windows, FFmpeg, curl, and a POSIX shell such as Git Bash.
+### Windows
+
+You need [Blood](https://github.com/anomalyco/blood) 0.0.25 with the LLVM and Visual Studio C++ tools that it uses on Windows, FFmpeg, curl, and a POSIX shell such as Git Bash.
 
 ```sh
 blood pkg fetch
@@ -111,6 +126,35 @@ The first command downloads the Blood packages. The third downloads the two WebG
 sh setup-tests.sh
 blood test
 ```
+
+### Linux and macOS
+
+You need [Blood](https://github.com/anomalyco/blood) 0.0.25, Clang 19 or newer, FFmpeg and curl. The tests also need `sha256sum` and Python. On Ubuntu 24.04, install `clang-20` and `lld-20`, and put `/usr/lib/llvm-20/bin` first in your `PATH`. On macOS, use Xcode 16.4 or newer.
+
+```sh
+blood pkg fetch
+blood build --release -o out/bloodframes
+sh gl/fetch-angle.sh out
+sh gpu/fetch-wgpu.sh out
+```
+
+The last two commands download the WebGL and WebGPU files for your system and check the hashes. They need `unzip`. Keep all these files beside the program:
+
+| System | WebGL | WebGPU |
+| --- | --- | --- |
+| Linux | `libEGL.so`, `libGLESv2.so`, and the driver files | `libwgpu_native.so`, and the driver files |
+| macOS | `libEGL.dylib`, `libGLESv2.dylib` | `libwgpu_native.dylib` |
+
+The driver files are `libvulkan.so.1`, `libvk_swiftshader.so` and `vk_swiftshader_icd.json`. They draw with the processor if the computer has no GPU with a Vulkan driver. For a GPU, install its Vulkan driver, for example `mesa-vulkan-drivers` for Intel and AMD. That package also makes WebGPU without a GPU much faster. On Linux, WebGL also needs `libx11-6` and `libxcb1`, but no X server.
+
+To run the tests:
+
+```sh
+sh setup-tests.sh
+blood test
+```
+
+One test writes a WebP picture. On macOS, it needs `ffmpeg-full` from Homebrew. Put it in your `PATH`: `export PATH="$(brew --prefix ffmpeg-full)/bin:$PATH"`.
 
 ## Contributing
 

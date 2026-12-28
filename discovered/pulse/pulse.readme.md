@@ -1,165 +1,223 @@
+<div align="center">
+
+<img src="assets/icon.svg" alt="Pulse" width="120">
+
 # Pulse
 
-**[Try the interactive Pulse demo →](https://pulse-mac-seven.vercel.app/)**
+**Pulse: if it stops, you're dead.**
 
-**Your Mac’s heartbeat.** Pulse is a native macOS menu bar monitor written with [Blood](https://blood-lang.org/). When your Mac slows down, point at the spike. The process list shows what was active at that moment, even if the app has since quit.
+[Get started](#get-started) · [Commands](#commands) · [Benchmarks](#benchmarks) · [Limitations](#known-limitations) · [Notes on Blood](NOTES.md)
 
-<p align="center">
-  <img src="docs/pulse.png" width="464" alt="Pulse with the CPU peak selected at 10:41:36. A Swift compiler process that descended from Codex leads the list.">
-  <br>
-  <em>The native panel with demonstration data. The example contains no captured user activity.</em>
-</p>
+</div>
 
-## Install
+> [!WARNING]
+> **Pulse is young, and Blood, the language it is written in, is early pre-alpha.**
+> It passes its own tests, but nobody has run it in production. **Do not keep data in it that you can't lose.**
 
-The universal app runs on Intel and Apple silicon Macs with **macOS 15 or later**.
+Pulse is a small in-memory data store that speaks the Redis protocol. It is written in [Blood](https://blood-lang.org), a new systems language from Anomaly.
 
-### Homebrew (recommended)
+- **Works with Redis clients.** Pulse speaks RESP2 and RESP3, so `redis-cli`, `redis-benchmark` and ordinary client libraries can connect to it.
+- **Behaves like Redis 8.12.2.** It has [221 of its data commands](#commands), for strings, bitmaps, lists, hashes, sets, sorted sets, streams, places, HyperLogLog and keys. We send the same bytes to both servers and compare the replies.
+- **One thread, no locks.** One loop serves every client, through `io_uring` where Linux allows it and epoll where it does not. Each command runs to completion before the next one starts.
+- **Survives a restart if you ask.** `--aof <path>` writes every change to an append-only file and replays it on startup.
+- **Bounded input.** A request can't be larger than 64 MiB or carry more than 1,048,576 arguments, and before a client logs in no more than 10 of 16 KiB. A malformed request gets an error and that connection closes.
+- **Any bytes.** Keys and values can hold any byte, including zero bytes and newlines.
 
-The formula provides the app and the terminal command. Use the full name. The unqualified [`pulse` cask](https://formulae.brew.sh/cask/pulse) installs a different product (`com.egoist.pulse`).
+## Get started
 
-Finish your inspection and quit Pulse before you switch. If you installed this project's cask, run `brew uninstall --cask cyriltovena/tap/cyriltovena-pulse` first.
-
-```sh
-brew install cyriltovena/tap/pulse && pulse --link-app
-```
-
-Open Pulse from your Applications folder, Raycast or Spotlight, or run `pulse`. The link in `~/Applications` follows upgrades. If you already use the formula, upgrade it and run `pulse --link-app` once.
-
-The launcher verifies the signature and bundle identifier (`dev.cyriltovena.pulse`). If you have another `Pulse.app` in Applications, skip `&& pulse --link-app` and use the terminal command. The link command never replaces an existing app. The app has an ad hoc signature and no Apple notarization. macOS can block the first launch.
-
-If another command already uses the name `pulse`, avoid overwriting it. Open this copy directly.
+You need Linux on x86-64 (Intel Haswell, AMD Zen or newer), Clang 16 or newer, and Blood 0.0.21:
 
 ```sh
-open "$(brew --prefix cyriltovena/tap/pulse)/libexec/Pulse.app"
+curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh &&
+  sh install.sh --version 0.0.21
+export PATH="$HOME/.blood/bin:$PATH"
 ```
 
-Click the red trace in the menu bar. Select **… → Open at Login** to start Pulse when you sign in. The option starts off. If macOS requests approval, use **Login Items Settings…** in the same menu.
+Build Pulse from a checkout with one command:
 
-- Use `pulse --show` or `pulse --pin` to open the panel at launch. The pin keeps it visible when another app has focus.
-- Use `pulse --version` to check the version. Run `pulse --sample` to print a summary and exit.
-- To update a Homebrew installation, finish your inspection first. Quit Pulse, run `brew update`, then run `brew upgrade cyriltovena/tap/pulse`.
-- To uninstall, turn off **Open at Login**, choose **… → Quit Pulse**, then run `pulse --unlink-app && brew uninstall cyriltovena/tap/pulse`.
+```sh
+blood pkg fetch && blood build pulse.main --lto thin -o pulse
+```
+
+Start it, then talk to it from another terminal:
+
+```sh
+./pulse
+```
+
+```sh
+redis-cli SET greeting "still alive" EX 60
+redis-cli GET greeting
+redis-cli TTL greeting
+```
+
+Press Ctrl+C to stop it. With `--aof` on, Pulse writes everything to disk before it exits.
+
+## Options
+
+| Flag | Default | What it does |
+|---|---|---|
+| `--host <address>` | `127.0.0.1` | IPv4 address to listen on, or `localhost` |
+| `--port <port>` | `6379` | Port to listen on, or `0` to pick a free one |
+| `--aof <path>` | off | Record changes in this file and replay it on startup |
+| `--epoll` | off | Use epoll even if `io_uring` works |
+
+Pulse also starts with a Redis configuration file, with settings as options, or both. The options win:
+
+```sh
+./pulse /etc/pulse.conf --maxclients 500 --notify-keyspace-events KEA
+```
+
+It refuses a setting that asks for something it can't do yet, such as `appendonly yes` or `replicaof`. It accepts the others, but [some do nothing yet](docs/redis-8.md#what-differs-from-redis). `bind` takes one IPv4 address.
+
+At startup Pulse prints whether it uses `io_uring` or epoll. Older kernels lack parts of `io_uring` that it needs, and some containers block it.
+
+> [!CAUTION]
+> Pulse has no TLS, and no password unless you set `--requirepass` or add users with `ACL SETUSER`. Without a password it accepts only clients on the same machine, as Redis does. `--protected-mode no` turns that off, and then anyone who can reach the port can read and delete everything.
+
+## Commands
+
+Pulse aims to match Redis 8.12.2. These groups are complete, with every option, except where the table says so. New commands of Redis 8, such as `INCREX`, `HIMPORT`, `LMOVEM`, `SADDEX` and `ZMOVE`, are included.
+
+| Group | Commands | Same reply as Redis |
+|---|---:|---:|
+| Strings | 26 | 230 of 230 cases |
+| Bitmaps | 8 | 90 of 90 |
+| Lists, with the blocking ones | 24 | 164 of 164 |
+| Hashes, with expiry per field | 29 | 272 of 272 |
+| Sets, with expiry per member | 29 | 262 of 262 |
+| Sorted sets | 38 | 352 of 352 |
+| Streams, with consumer groups | 20 | 256 of 256 |
+| Geo | 10 | 126 of 126 |
+| HyperLogLog | 5 | 40 of 40 |
+| Keys and expiry, without `MIGRATE` | 32 | 280 of 282 |
+| Transactions | 5 | 32 of 32 |
+| Pub/sub, with shard channels | 9 | 138 of 138 |
+| Connections, with client-side caching | 6 | 154 of 154 |
+
+A case is one request or a short series, in RESP2 and RESP3. The 2 that differ need `MIGRATE`, which Pulse doesn't have yet. We also sent random commands to both servers, and compared the replies and then the data after a restart from the log. [`docs/redis-8.md`](docs/redis-8.md#what-differs-from-redis) lists the differences we know of.
+
+These work, but we have not compared them with Redis in the same depth yet:
+
+- Keyspace events
+- Server: `COMMAND`, `CONFIG`, `DBSIZE`, `HOTKEYS`, `INFO`, `LATENCY`, `MEMORY`, `MONITOR`, `SLOWLOG`, `TIME`, `SHUTDOWN`, and part of `DEBUG`
+
+Pulse answers any other Redis command with `ERR Pulse does not support '<name>' yet`.
+
+A key that has expired is removed when a command touches it. A periodic sweep removes the ones nobody asks for.
+
+## Persistence
+
+With `--aof`, Pulse appends each batch of changes to the file before it sends the replies, and calls `fsync` about once a second. A crash of Pulse alone should lose nothing it has confirmed. A power cut can lose about the last second. If the last request in the file was cut short, Pulse drops it and says so on startup. If the file is damaged earlier than that, Pulse refuses to start. A damaged length that points past the end of the file looks like a cut-short request, so everything after it is dropped. Expiry times are stored as absolute times, so a key keeps its deadline across a restart.
+
+## Benchmarks
+
+Pulse against Redis 8.12.2 with `redis-benchmark` 8.12.2, each limited to one CPU core of the same machine. The client gets three other cores, so that it is not the limit. Pulse uses `io_uring`, and Redis is the default build with jemalloc.
+
+**With 16 commands per round trip, Pulse is faster on every command**, by 1.70 to 3.50 times:
+
+| Command | Log | Pulse req/s | Redis req/s | Pulse / Redis | Pulse p99 | Redis p99 |
+|---|---|---:|---:|---:|---:|---:|
+| `SET` | off | 1,000k | 470k | 2.13 | 1.35 ms | 2.77 ms |
+| `GET` | off | 1,142k | 571k | 2.00 | 1.18 ms | 2.39 ms |
+| `INCR` | off | 1,142k | 571k | 2.00 | 1.12 ms | 2.28 ms |
+| `LPUSH` | off | 1,142k | 470k | 2.43 | 1.24 ms | 3.23 ms |
+| `RPUSH` | off | 1,332k | 570k | 2.34 | 1.05 ms | 2.49 ms |
+| `LPOP` | off | 1,599k | 571k | 2.80 | 0.93 ms | 2.58 ms |
+| `RPOP` | off | 1,332k | 533k | 2.50 | 0.94 ms | 2.70 ms |
+| `HSET` | off | 799k | 470k | 1.70 | 1.64 ms | 3.01 ms |
+| `SET` | on | 799k | 296k | 2.70 | 1.48 ms | 8.02 ms |
+| `GET` | on | 999k | 571k | 1.75 | 1.19 ms | 2.21 ms |
+| `INCR` | on | 999k | 420k | 2.38 | 1.27 ms | 4.30 ms |
+| `LPUSH` | on | 888k | 347k | 2.56 | 1.47 ms | 5.89 ms |
+| `RPUSH` | on | 999k | 380k | 2.63 | 1.47 ms | 5.70 ms |
+| `LPOP` | on | 1,332k | 380k | 3.50 | 1.03 ms | 5.38 ms |
+| `RPOP` | on | 1,332k | 399k | 3.34 | 1.06 ms | 5.73 ms |
+| `HSET` | on | 666k | 275k | 2.42 | 1.81 ms | 9.25 ms |
+
+**With one command per round trip, Pulse is faster on every command too**, by 1.27 to 1.62 times. Pulse has the lower 99th percentile latency in all 32 rows.
 
 <details>
-<summary><strong>Alternative: install the app only</strong></summary>
+<summary>Results with one command per round trip</summary>
 
-Use `brew install --cask cyriltovena/tap/cyriltovena-pulse` for a copy in `/Applications` without the terminal command. Choose just one method. Use `brew upgrade --cask cyriltovena/tap/cyriltovena-pulse` to update or `brew uninstall --cask cyriltovena/tap/cyriltovena-pulse` to remove it.
+| Command | Log | Pulse req/s | Redis req/s | Pulse / Redis | Pulse p99 | Redis p99 |
+|---|---|---:|---:|---:|---:|---:|
+| `SET` | off | 123k | 84k | 1.46 | 0.73 ms | 1.04 ms |
+| `GET` | off | 123k | 89k | 1.38 | 0.74 ms | 0.98 ms |
+| `INCR` | off | 133k | 94k | 1.42 | 0.70 ms | 0.94 ms |
+| `LPUSH` | off | 123k | 89k | 1.38 | 0.73 ms | 0.94 ms |
+| `RPUSH` | off | 133k | 94k | 1.42 | 0.71 ms | 0.89 ms |
+| `LPOP` | off | 133k | 94k | 1.42 | 0.67 ms | 0.90 ms |
+| `RPOP` | off | 133k | 94k | 1.42 | 0.69 ms | 0.90 ms |
+| `HSET` | off | 123k | 89k | 1.38 | 0.74 ms | 0.97 ms |
+| `SET` | on | 107k | 67k | 1.60 | 0.87 ms | 1.49 ms |
+| `GET` | on | 114k | 89k | 1.29 | 0.83 ms | 1.01 ms |
+| `INCR` | on | 114k | 84k | 1.36 | 0.80 ms | 1.10 ms |
+| `LPUSH` | on | 123k | 80k | 1.54 | 0.74 ms | 1.09 ms |
+| `RPUSH` | on | 107k | 84k | 1.27 | 0.86 ms | 1.08 ms |
+| `LPOP` | on | 123k | 84k | 1.46 | 0.74 ms | 1.02 ms |
+| `RPOP` | on | 123k | 76k | 1.62 | 0.78 ms | 1.33 ms |
+| `HSET` | on | 114k | 76k | 1.50 | 0.82 ms | 1.19 ms |
 
 </details>
 
-### Release archive
+These are medians of 3 runs on a virtual machine with an Intel Xeon Gold 6152 at 2.10 GHz and Linux 6.8, with 50 clients, 64-byte values and 100,000 possible keys. "Log on" means `--aof` for Pulse and `appendfsync everysec` for Redis. The machine also ran a few idle background services. With several threads, `redis-benchmark` measures time in steps of 0.25 s and the runs took about 1 to 6 s, so treat small differences between rows as noise. Run it yourself with `tests/bench.sh`.
 
-Download the archive and its checksum from the same release. For version 0.1.10, use an empty folder and run these commands there.
+## Known limitations
 
-```sh
-shasum -a 256 -c pulse-0.1.10-macos-universal.tar.gz.sha256 &&
-tar -xzf pulse-0.1.10-macos-universal.tar.gz &&
-codesign --verify --deep --strict pulse-0.1.10-macos-universal/Pulse.app &&
-open "$PWD/pulse-0.1.10-macos-universal/Pulse.app"
-```
+- Arrays, vector sets, Lua, replication, clustering and TLS are not supported yet.
+- Users made with `ACL SETUSER` are gone after a restart, unless you save them with `ACL SAVE` (with an `aclfile`) or `CONFIG REWRITE`.
+- `CONFIG SET` accepts every Redis setting, but most of them do nothing yet.
+- The append-only file is never rewritten, so it only grows.
+- The key table shrinks only when three quarters of it are empty, or a quarter when memory is short under `maxmemory`.
+- Without `maxmemory` Pulse keeps accepting keys until the machine runs out of memory. With it, Pulse evicts keys or refuses writes, as `maxmemory-policy` says. It goes by its own total of what keys and client buffers take, which was 1% to 33% below what the system counted in our tests.
+- Collections take more memory than in Redis. 200,000 fields in one hash took 46 MB instead of 16 MB, and 50,000 hashes of three short fields 36 MB instead of 5 MB. Strings of 100 bytes took 48 MB instead of 34 MB.
+- If writing the append-only file fails, for example because the disk is full, Pulse stops.
+- Pulse serves up to 10,000 clients at once, and fewer if your open file limit (`ulimit -n`) is lower.
+- A client that sends commands without reading the replies can queue at least 32 MiB of commands. After that, Pulse stops reading from it until it catches up.
+- The commands queued by `MULTI` have no size limit.
+- The append-only file does not mark where a transaction starts and ends. If a crash cuts off the end of the file inside one, the restart brings back the first part of that transaction.
+- A subscriber, or a client with `MONITOR`, that falls more than 32 MiB behind is disconnected.
+- `LRANGE` and `HGETALL` build the whole reply in memory before sending it.
+- Everything runs on one thread. A slow command, or a slow `fsync`, delays every client.
+- Pulse reads only its own append-only files, not Redis's.
+- A client that sends more commands after `QUIT` or after a malformed request can lose the last replies, because the connection closes with input unread. Redis 7.0.15 did the same in our test.
 
-The app has an ad hoc signature and no Apple notarization. The checksum verifies the download against the release. The signature checks bundle integrity. Neither establishes a verified developer identity. If macOS blocks launch, you can build from source. Keep the app in its own folder. To remove it, turn off **Open at Login**, quit Pulse and delete that folder.
-
-## Investigate a slowdown
-
-1. Select **CPU**, **Memory**, **GPU** or **Network**. Choose **1m**, **5m** or **15m**. A new session shows only the history it has collected.
-2. Point at the chart to preview a sample. Click or drag to hold it. **Peak** jumps to the highest visible value. The chart, four values and list share one timestamp. Live samples continue in the background.
-3. Press **←** or **→** to move one sample. Hold **Shift** to move ten. Switch metrics to compare the same instant.
-4. Click a row to inspect that process across time. Check its parent, children, ports or transfer rates. **Back to list** keeps the selected time.
-5. Click **Back to live** or press **Space**. **Esc** leaves search, detail or history, then hides the panel.
-
-Press **⌘F** to filter by name or process ID (PID). **Return** keeps the filter and restores timeline keys. **Esc** in the field clears it. Click a column heading to sort. Click it again to reverse the order. Missing values stay last.
-
-### Processes and agents
-
-**All** lists processes with readable counters. **Tree** shows the visible parent chain. Each row shows only that process’s own use. **Agents** includes recognized executables and their visible descendants. Its count covers the recognized executables.
-
-Pulse recognizes `codex`, `claude`, `cursor-agent`, `opencode`, `gemini`, `aider` and `copilot` by exact executable name. A **via** label requires a visible parent chain in that sample. Pulse never guesses from a generic runtime such as Node or Python.
-
-**Caution:** Stopping a process can discard unsaved work. **Force Kill** gives the process no chance to clean up.
-
-Click **Stop** on a live process row or in its detail view. Check the name, PID and parent. Choose **Cancel**, **Quit Process** (`SIGTERM`) or **Force Kill** (`SIGKILL`). A process can ignore the quit request. Pulse checks the user and start time and uses a kernel audit token to prevent signaling a reused PID. It refuses protected or stale targets. Actions apply to one process. History, app groups, containers and Pulse itself have no stop action.
-
-### CPU, memory and GPU
-
-- **CPU** shows the busy fraction of all logical cores. One fully occupied core on a 14-core Mac is about 7.1%. Process CPU uses the same denominator. The visible-process subtotal and the system chart use separate counters. Click **cores** for each core’s history. Select a core to see user, system and idle time. E and P mark efficiency and performance cores when available.
-- **Memory** estimates use from internal, wired and compressed pages, less purgeable pages. Process memory is the physical footprint that macOS reports. The process values do not sum to system memory.
-- **GPU** shows the busiest reported device. **GPU detail** shows device history, renderer, tiler, memory and core count where the driver supplies them. The driver may omit individual core loads. Process GPU time is measured in milliseconds per second. Parallel work can overlap, so the sum can exceed 1,000 ms/s. A driver-only client without a verified process identity is read-only.
-
-### Network
-
-**Traffic** ranks apps or individual processes by **Down** or **Up**. Pulse groups processes that share an app bundle identifier. A search for one helper still shows the full measured app total. Click a group to see its member processes. Choose **Processes** to see PIDs.
-
-The chart adds downloads and uploads on active Wi-Fi and Ethernet (`en`) interfaces. It excludes loopback, bridges and tunnels. The table uses external TCP and UDP counters from macOS `nettop`. These counters have different coverage and sampling times. App totals can differ from the chart. The first observation, a counter reset or an unmatched identity cannot supply a rate.
-
-**Ports** lists TCP listeners and unconnected, bound UDP sockets. Select **All**, **TCP** or **UDP**. Search by app, PID, port or binding. Combine terms such as `tcp :443` for an exact port or `pid:1234` for one process. Click **Port** to reverse the order.
-
-**Loopback** means a local address. **All IPs** means a wildcard address. **One IP** means a specific address. A binding does not establish external reachability. Pulse reads socket metadata without probes. The footer reports coverage. Permissions, rapid changes and a 40 ms scan budget can limit it.
-
-### Local Docker
-
-Docker starts off. Select **Docker → Monitor local Docker** to include future samples. The menu saves your choice. Queries can keep a virtual machine awake.
-
-Pulse uses the local Docker Engine API (v1.44) through `/var/run/docker.sock`, `~/.docker/run/docker.sock` or `~/.orbstack/run/docker.sock`. It refreshes the list about every five seconds and requests one-shot stats for up to 24 containers per sample within a combined 150 ms budget. It ignores remote contexts.
-
-**100% container CPU is one guest core.** Memory excludes inactive file cache where available. Do not add these readings to Mac process use. The main chart always shows the Mac.
-
-## Check for updates
-
-In a build with Transfusion, open **…** or right-click the menu bar trace. Choose **Check for Updates…**. Pulse shows the installed version and the latest stable release notes as plain text. **View release** opens that exact tag in the [Pulse repository](https://github.com/cyriltovena/pulse/releases).
-
-**Back** or **Esc** cancels a pending manual check and returns to the same sample. The menu bar and live history continue to update. If you leave Pulse to read the release in your browser, reopen the panel to resume your inspection.
-
-- **Install update** appears only for a verified upgrade. Transfusion checks the Homebrew receipt, app, pin and locally available version. Only Homebrew can upgrade its formula or cask. An unknown source, pinned install, stale tap or plain archive keeps the release link.
-- **Install future updates automatically** starts off. Enable it on a verified offer for checks at launch and about once a day while Pulse runs. Pulse waits to start an installation while you inspect a sample, process, CPU, GPU or stop request.
-- Choose **… → Turn Off Automatic Updates** to cancel a pending automatic check and stop future automatic updates. A manual check or an installation in progress continues.
-- **Restart clears in-memory history.** Finish your inspection first. Choose **… → Update Ready to Restart… → Restart Pulse** when you are ready. If a Homebrew restart is cancelled, choose **Restart Pulse** again. A later ordinary quit will not relaunch Pulse.
-
-If Pulse cannot check Homebrew, **View release** still opens the verified release page. Pulse does not change tap trust. If GitHub limits a request, Pulse shows the wait time when available. Choose **Retry** after that delay. Pulse does not schedule a retry.
-
-## Permissions and privacy
-
-Run Pulse as your normal user. It asks for no administrator rights, Accessibility, Screen Recording or Full Disk Access. macOS can hide counters and restrict process actions. Optional Docker access requires permission to use the local socket. macOS controls login item approval.
-
-A dash means a reading is unavailable. Pulse breaks the trace across missing data and intervals longer than 1.5 seconds. New processes need consecutive observations for rates. Very short tasks can escape detection. A simultaneous spike alone does not establish cause.
-
-History stays in memory. An inspected view holds its snapshot until you return to live data or hide the monitor. Closing the update view preserves the snapshot. Quitting discards all history. Pulse uses executable and app metadata for labels. It does not collect process arguments or environments. It discards Docker list payloads after extracting IDs. It retains no network addresses, destinations or packet contents. It sends no telemetry.
-
-Pulse contacts the public GitHub releases API only for a manual check or after you enable automatic updates. It compares versions locally. The request sends no history, process names, credentials or installed version. For a newer release, Transfusion can query the matching local Homebrew installation. An approved upgrade uses that provider's network access.
-
-## Build and test
-
-Use a logged-in Apple silicon Mac with Xcode Command Line Tools, a Metal-capable GPU and [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23). The default compiler is `~/.blood/bin/blood`. Set `BLOOD` to override it. The first build resolves the pinned `motion`, `transfusion` and `semver` packages.
+## Development
 
 ```sh
-export BLOOD_TOOLCHAIN=0.0.23
-make test
-make run
+blood check && blood lint && blood test
+python3 tests/integration.py --pulse ./pulse --network io_uring
+python3 tests/integration.py --pulse ./pulse --network epoll
 ```
 
-The local app is `build/Pulse.app`. Quit it before you reopen a new build. The tests run on the build Mac. To check a release on Intel, run `Pulse.app/Contents/MacOS/Pulse --sample` from the extracted directory and check the menu bar and chart labels.
+The integration tests need Python 3, and `redis-server` and `redis-cli` 8.12.2. They send the same commands to Pulse and to real Redis and compare the replies byte by byte. They also cover split and malformed requests, 100 concurrent clients, restarts with `--aof`, and shutdown. Run `python3 tests/integration.py --reference` to check the shared tests against real Redis alone. [`tests/compat`](tests/compat/README.md) holds the larger comparison behind the table under [Commands](#commands).
 
-- `make test` runs Blood tests, a real sample and native AppKit tests. Tests use loopback sockets and signal only disposable child processes. A test service exercises login settings without registration. Offline Transfusion fixtures simulate provider checks, installation, failures and relaunch. `make test-update-quit` exercises real AppKit termination in disposable test processes with isolated preferences.
-- `make test-updates` also fetches real Pulse release metadata from GitHub. It exercises the update panel with older and current version inputs and saves the native views in `build/updates/`. It does not install anything.
-- `make demo` renders the CPU and traffic examples in `build/demo/`. Only the test executable contains the demonstration data.
-- `make capture` records native test views in `build/` after about 32 seconds. **These captures contain real process names, IDs and open ports.** Review them before sharing.
-- `make release` runs the tests and creates a versioned archive and SHA-256 checksum in `dist/`. It verifies the extracted bundle, architecture, signature, version and sample command.
+The unit tests include a model check of the connection code, in [`src/server_model_tests.blood`](src/server_model_tests.blood), written with Blood's [`verify`](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/verify) package. It runs the server's own connection code on simulated sockets, and tries every order in which one client can send, read, half-close and reset while the kernel's buffers fill and drain. It does this with two sets of buffer sizes, about 140,000 states in total. In every state:
 
-## How it works
+- replies are correct, in order, and never sent before their change is logged
+- the server never loops without progress, and never closes on a client that is still owed replies
+- if the client keeps reading, it gets every reply it is owed, and a finished connection is closed
 
-Pulse's application code is written in Blood. [The entry point](entry.blood) starts AppKit or runs the `--version` and `--sample` commands. [The class registry](runtime.blood) uses the Objective-C runtime to register native views, the panel and the application delegate. Blood calls AppKit with `@objc` and `@objc_super`. AppKit calls back into Blood with `@c_fn`. The panel uses native glass on macOS 26 and later, with a visual effect view on earlier systems.
+This is a proof for small cases only: one client that sends four inline `INCR` commands, with or without a `QUIT` or a malformed line after them, and buffers of a few bytes. The client sends 4 bytes at a time and reads up to 3. It does not cover the socket handling for `io_uring` in [`src/uring.blood`](src/uring.blood), only the code that both paths share and the epoll handling. The event loop writes the log before it sends replies, and the check assumes that order. It does not cover several clients at once, the RESP arrays that client libraries send, the `--aof` file itself, or the real kernel, including the `QUIT` case under [Known limitations](#known-limitations). The other tests cover arrays, many clients and the file by example.
 
-[The update view](updates.blood) shares one [Transfusion](https://github.com/cyriltovena/transfusion) updater across AppKit callbacks. Transfusion uses Blood to build GitHub requests, check responses and Homebrew receipts, and apply update policy. Its macOS bridge handles HTTPS, file access and installation. [Pulse](updater.blood) owns consent and checks the inspection state before restart. Only the matching [`applicationWillTerminate:`](application.blood) callback can approve a Homebrew relaunch, after a final inspection check. With automatic updates off, Pulse has no idle update timer.
+| Path | Contents |
+|---|---|
+| [`src/resp.blood`](src/resp.blood) | RESP parser and reply encoders |
+| [`src/db.blood`](src/db.blood) | Keyspace, data types and expiry |
+| [`src/deque.blood`](src/deque.blood) | The items of a list, packed in blocks |
+| [`src/cmd.blood`](src/cmd.blood), `src/cmd_*.blood` | Command checks and dispatch, and one file per command group |
+| [`src/table.blood`](src/table.blood) | Every Redis 8.12.2 command, generated by `tools/gen_table.py` |
+| [`src/aof.blood`](src/aof.blood) | Append-only file |
+| [`src/server.blood`](src/server.blood) | Clients and the epoll loop |
+| [`src/uring.blood`](src/uring.blood) | The `io_uring` loop |
+| [`src/track.blood`](src/track.blood) | `CLIENT TRACKING`: who read which key, and telling them when it changes |
+| [`tests/`](tests/) | Integration tests, the comparison with Redis 8 and the benchmark script |
+| [`docs/redis-8.md`](docs/redis-8.md) | Design for Redis 8 compatibility, and what differs |
+| [`NOTES.md`](NOTES.md) | What we learned about Blood: patterns that compile, limits and workarounds |
 
-The universal Homebrew archive contains no Sparkle framework or installer plug-in. A direct build needs a separate ZIP with the matching signed Sparkle framework, Transfusion plug-in and signed feed. Follow the [Transfusion direct-app instructions](https://github.com/cyriltovena/transfusion/tree/v0.1.0-alpha.9#release-automation-for-direct-apps) in a separate staging directory. Never add those components to the tap archive.
-
-[A serial worker](queue.blood) reads Mach, process, network and IOKit counters about once per second. Each [history frame](frame.blood) keeps its measurements and process identities together. The main thread holds a snapshot when you inspect a spike. Blood uses `std.slice.partition_point` to find nearby samples, `std.slice.sort_by_key` to rank processes and `std.json.Cursor` to read local Docker statistics.
-
-[A separate Blood tool](tools/icon/main.blood) runs the Metal shaders at build time to create the icon, heart frames and liquid chart texture. The `motion` package sets the beat and recoil. Core Animation interpolates between samples. The heart responds to the selected activity, with CPU as the source in Memory. History and Reduce Motion disable the animation. There is no continuous render loop.
-
-The [native tests](tests/Tests.m) use Objective-C to exercise the same Blood classes from a separate test library. They compare method signatures with AppKit and [system record layouts](tests/SDK.h) with the macOS SDK. The app bundle excludes the test library, test fixtures and artwork tool.
+Pulse follows the public Redis documentation. It contains no Redis source code, and it is not affiliated with Redis. The names, limits and descriptions in the command table come from what a running Redis 8.12.2 answers to `COMMAND DOCS`, `COMMAND INFO` and `CONFIG GET`.
 
 ## License
 
-[MIT](LICENSE) © 2026 Cyril Tovena. Transfusion shares this license and copyright notice. See the [Blood license](third-party/blood/LICENSE), [third-party notices](third-party/blood/THIRD-PARTY-NOTICES.md) and [Unicode license](third-party/blood/UNICODE-LICENSE.txt). The system supplies the symbols and app icons in the interface.
+Pulse is under the [MIT License](LICENSE).

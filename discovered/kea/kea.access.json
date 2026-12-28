@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["kea_ext","kea_host","tui","terminal","ui.tokens","md","syntax","diff"],"window":false}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["cant_client","kea_ext","kea_host","tui","terminal","ui.tokens","md","syntax","diff"],"window":false}

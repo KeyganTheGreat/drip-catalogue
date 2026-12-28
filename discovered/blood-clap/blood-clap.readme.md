@@ -1,0 +1,508 @@
+# blood-clap
+
+![blood clap mascot](assets/blood-clap-mascot.png)
+
+[github.com/gmlewis/blood-clap](https://github.com/gmlewis/blood-clap) is a
+[Blood](https://github.com/anomalyco/blood)-powered collection of **cross-platform CLAP 1.2.2
+synthesizer plugins** and **macOS desktop music tools**.
+
+## What works where
+
+| Component | macOS 15+ (Apple Silicon) | Linux x86-64 |
+|---|---|---|
+| **Modal Gong, Orchestral Chimes, Handbell Choir, Music Box, Celesta, Church Organ** CLAP plugins | Cocoa GUI or headless (`--no-gui`) | **Blood `pkg/ui` GUI** (X11 embedded/XEmbed in Bitwig or floating; requires wgpu-native/Vulkan) or headless (`--no-gui`) |
+| Plugins exported by SoundMatch | `.clap` bundle directory | `.clap` shared object |
+| **SoundMatch.app**, **CLAP Harness.app**, **ScoreToDAW.app** | Supported and tested; `.app` bundles with icons | Blood sources compile, but the `pkg/ui` Linux desktop renderer needs wgpu-native and the apps are macOS-first (not GUI-tested end-to-end) |
+| C host validators (`tests/modal_host.c`, `tests/clap_host.c`, `clap-validator`) | Supported | Supported |
+
+**CLAP plugins are the cross-platform part of this repo.** The ten source-generated modal
+plugins are built by Blood generators under `tools/` (Blood DSP + C CLAP shim + GUI), and the
+Linux GUI is a Blood `pkg/ui` helper embedded into the host X11 window. See
+[Building the modal CLAP plugins](#building-the-modal-clap-plugins-macos-and-linux) and
+[Linux Blood UI plugin GUI](#linux-blood-ui-plugin-gui). The desktop apps are macOS-first and
+described next.
+
+### Desktop apps (macOS)
+
+- **SoundMatch.app** turns a short recording of a sound into a playable CLAP instrument plugin
+  for Bitwig Studio (or any CLAP host).
+- **CLAP Harness.app** is a standalone test harness that loads **any** CLAP 1.x plugin, draws a
+  knob for every parameter the plugin declares, lets you play notes, and streams the plugin's
+  audio output to your speakers — no DAW needed.
+- **ScoreToDAW.app** turns photos of sheet music pages (PNG/JPG) into a Bitwig `.dawproject`
+  file using a local Ollama vision model, capturing notes, parts, tempo, time signatures,
+  dynamics, chords, slurs, ties, repeats and form as editable tracks and cue markers.
+
+All ship as `.app` bundles with custom icons (`assets/icons/`). The repository is licensed
+under the [Apache License 2.0](#license); full platform details are under
+[Platform support](#platform-support).
+
+## Quick start (macOS desktop apps)
+
+```sh
+# Build all binaries and package SoundMatch.app, CLAP Harness.app and ScoreToDAW.app
+tools/build_apps.sh
+
+open SoundMatch.app
+open "CLAP Harness.app"
+open ScoreToDAW.app
+```
+
+Or run the binaries directly:
+
+```sh
+blood build soundmatch.main -o soundmatch         # optimized binary (~5 s)
+blood build clap_harness.main -o clap_harness
+blood build scoretodaw.main -o scoretodaw_app
+./soundmatch
+./clap_harness
+./scoretodaw_app
+```
+
+`blood run --release soundmatch.main` / `blood run --release clap_harness.main` also work.
+(`blood run` without `--release` uses the unoptimized dev build, ~5× slower training).
+
+## Quick start (CLAP plugins, macOS and Linux)
+
+```sh
+# Build ALL TEN modal plugins into ~/Documents/SoundMatch:
+tools/build_modal_plugins.sh
+# ...or build them individually with Blood (Modal Gong uses the checked-in fit table):
+blood run tools.modal_chimes.main   -- --out ~/Documents/SoundMatch
+blood run tools.modal_handbell.main -- --out ~/Documents/SoundMatch
+blood run tools.modal_musicbox.main -- --out ~/Documents/SoundMatch
+blood run tools.modal_celesta.main  -- --out ~/Documents/SoundMatch
+blood run tools.modal_churchorgan.main -- --out ~/Documents/SoundMatch
+blood run tools.modal_pipeorgan.main -- --out ~/Documents/SoundMatch
+blood run tools.modal_marimba.main -- --out ~/Documents/SoundMatch
+blood run tools.modal_vibraphone.main -- --out ~/Documents/SoundMatch
+blood run tools.modal_dulcimer.main -- --out ~/Documents/SoundMatch
+blood run tools.modal_gong.main     -- --out ~/Documents/SoundMatch
+# re-fit Modal Gong from a new recording instead (pure Blood; --release is faster):
+blood run --release tools.modal_gong.main -- path/to/gong-hit.wav --strike 0.56 --out ~/Documents/SoundMatch
+# optional: headless build
+blood run tools.modal_handbell.main -- --out /tmp/out --no-gui
+# install locally (macOS ~/Library/Audio/Plug-Ins/CLAP; Linux ~/.clap)
+tools/install_plugin.sh ~/Documents/SoundMatch/HandbellChoir.source/dist/HandbellChoir.clap
+```
+
+On Linux the generators stage and build the Blood `pkg/ui` GUI helper automatically when
+wgpu-native v29 is configured (see [Requirements](#requirements)); otherwise they fall back to
+a headless plugin and print a notice.
+
+## CLAP Harness
+
+- **Plugin browser**: scans `~/Library/Audio/Plug-Ins/CLAP`, `/Library/Audio/Plug-Ins/CLAP`,
+  `~/.clap`, `/usr/lib/clap`, `/usr/local/lib/clap`, every entry in `CLAP_PATH`, and
+  `~/Documents/SoundMatch` (SoundMatch exports) for `.clap` bundles/shared objects; the list
+  deduplicates identical names. **Open .clap…** loads any bundle/file directly. A bundle
+  exposing several plugins shows a sub-selection row.
+- **Play controls**: **Audition C4**, **All notes off**, **Reset plugin**, **Save state** /
+  **Load state** (uses the plugin's `clap.state` extension; file at
+  `~/Documents/SoundMatch/clap_harness_state.bin`), **Hold notes** toggle, volume slider,
+  output level meter (peak), **Start/Stop audio**.
+- **Keyboard**: 25 on-screen keys (C3–C5) plus the computer keyboard `A W S E D F T G Y H U J K`
+  for C4–C5. Click a key to play a short note, or turn on **Hold notes** to latch on-screen
+  keys until clicked again.
+- **Parameter knobs**: one rotary knob per `clap.params` parameter (up to 96 shown), drawn from
+  the plugin's own `get_info` (name, min, max, default, stepped flag) and formatted with
+  `value_to_text`. Drag horizontally across a knob (clicking anywhere jumps to that position);
+  **Reset to defaults** restores every parameter. Stepped parameters round to integers.
+- **Engine**: `harness/host_engine.c` (C, linked into the Blood app) implements the CLAP host
+  side with `dlopen`/`dlsym` and CoreAudio `AudioQueue` (macOS) or ALSA (Linux) output at
+  48 kHz: audio-ports (stereo
+  output; a quiet 220 Hz test tone is fed into audio inputs so effects make sound), note-ports
+  (CLAP core notes, or raw MIDI when the plugin only advertises MIDI), params (events at block
+  start), state (save/load with rescan on load), latency/tail, thread-check, and the host
+  extension callbacks (`request_restart`, `request_callback`, params/state/latency/note-ports/
+  audio-ports). One plugin instance is open at a time.
+- `CLAP_HARNESS_PLUGIN=/path/to/Foo.clap ./clap_harness` preloads a plugin at launch.
+
+## ScoreToDAW
+
+1. **Pages**: click **Add photos…** and choose one or more PNG/JPG photos of the sheet-music
+   pages (or launch with `SCORETODAW_PAGES=/a/page-1.jpg:/a/page-2.jpg`). Each row shows the
+   filename, size, validity (magic-byte/PNG-JPEG check) and any filename page-number hint
+   (`p.1`, `p.2`, …); reorder with ↑/↓ or remove with ✕.
+2. **Verify order**: **Verify page order** checks every image and that filename page numbers
+   ascend; the Analyze button stays disabled until the order is verified. Editing the page list
+   resets verification and any analysis results.
+3. **Configure**: Ollama URL (default `http://localhost:11434`) and vision model (default
+   `deepseek-v4.1-flash:1214-cloud`) are editable fields; the output `.dawproject` path is
+   auto-derived from the first page filename (e.g. `~/Downloads/mary-did-you-know.dawproject`).
+4. **Analyze & export**: each page is sent (base64 JPEG/PNG) to Ollama `POST /api/chat` with
+   `stream: false`, `format: json` and a schema prompt that also carries running context (previous
+   pages' measure count and beats) so measure numbering continues across pages. Each response
+   yields strict JSON with title/composer, page number, key/time signature, tempo marking and
+   estimate, instruments, form sections, chords, dynamics, tempo/time-signature changes,
+   articulations, slurs, ties, repeats, lyrics, notes (measure, beat, duration_beats, MIDI,
+   pitch, part, lyric, tie/slur) and observations. The app writes a schema-valid DAWproject 1.0
+   archive (`project.xml` + `metadata.xml` zipped as `<name>.dawproject`): master track plus one
+   note track per part (Melody first; ties merged), transport tempo/time signature with
+   `TempoAutomation`/`TimeSignatureAutomation` for changes, and arrangement cue markers for
+   pages, sections, chords, dynamics, tempo changes, slurs, ties and repeats. Lyrics, key,
+   instruments, articulations and observations go into the master track / metadata comments.
+   Every part track gets a playable CLAP instrument in `<Devices>`: **SoundMatch Bell**
+   (`com.soundmatch.bell-wav`) for Melody/voice/lead parts and **SoundMatch Pluck**
+   (`com.soundmatch.pluck-wav`) for piano/accompaniment parts, each with an embedded
+   `plugins/scoretodaw-track-N-*.clap-preset` Bitwig state file (`"clap"` magic + plugin ID +
+   `SMDF` default-state marker, so Bitwig keeps the SoundMatch learned patch).
+5. **Reveal output** opens the generated `.dawproject` in Finder; open it in Bitwig Studio with
+   File → Open (or double-click). Make sure the SoundMatch plugins are installed and scanned in
+   Bitwig (`tools/install_plugin.sh`); Bitwig ignores DAWproject `<BuiltinDevice>` instruments,
+   so plugins are referenced by their CLAP descriptor IDs.
+
+Environment preloads for the UI: `SCORETODAW_PAGES` (colon-separated paths), `SCORETODAW_OUT`,
+`SCORETODAW_MODEL`, `SCORETODAW_URL`.
+
+Headless equivalent (same prompt, parser and project builder):
+
+```sh
+blood run --release scoretodaw.cli.main -- --out ~/Downloads/mary-did-you-know.dawproject \
+  ~/Downloads/mary-did-you-know-page-1.jpg ... ~/Downloads/mary-did-you-know-page-5.jpg
+# flags: --out FILE --model NAME --url URL --json-dir DIR
+```
+
+`--json-dir DIR` caches each page's raw Ollama analysis JSON as `page_N.json` and reuses it on
+later runs (useful for regenerating the `.dawproject` after tweaks without re-querying Ollama).
+
+The model must support vision; Ollama cloud models need a logged-in local Ollama server. When
+`xmllint` is installed and a checkout of the official
+[bitwig/dawproject](https://github.com/bitwig/dawproject) schemas is available, the tests also
+validate generated XML against `Project.xsd` / `MetaData.xsd`. Point `DAWPROJECT_XSD_DIR` at
+the schema directory (e.g. `DAWPROJECT_XSD_DIR=~/src/github.com/bitwig/dawproject blood test -k
+scoretodaw`); otherwise that check is skipped.
+
+## SoundMatch
+
+1. **Load** a recording of a sound (WAV natively; AIFF, MP3, M4A, FLAC, CAF, OGG through macOS
+   `afconvert` or `ffmpeg` on Linux). SoundMatch trims silence, peak-normalizes, estimates a
+   pitch prior, and builds multi-resolution spectral features.
+2. **Train** with reinforcement learning: a cross-entropy policy search samples 32 candidate
+   synthesizer patches per iteration, renders each one, scores it against the target
+   (multi-resolution spectral convergence + log-frequency band energies + RMS envelope), and
+   refits its Gaussian policy to the 6 best elites for 120 iterations (~10–25 s). The app shows
+   the live best/mean reward and the 31 learned parameter values.
+3. **Listen** to the target and to the learned instrument with one click (`afplay` on macOS;
+   `pw-play`, `ffplay`, or `aplay` on Linux).
+4. **Export** the learned instrument as a CLAP plugin: SoundMatch writes a self-contained Blood
+   project (the trained synth + `@export` entry points), a small C CLAP shim (entry, factory,
+   audio/note ports, 31 host-automatable parameters, state save/load, sample-accurate
+   note/MIDI/param event handling), and a platform-aware `build.sh`. It then runs the build
+   with your installed `blood` compiler and C compiler, producing a macOS `.clap` bundle
+   directory or a Linux `.clap` shared object at
+   `~/Documents/SoundMatch/<Name>.source/dist/<Name>.clap`. (The desktop app UI itself is
+   macOS-first; headless training/export works on Linux via `train_cli` or codegen tests — see
+   [Platform support](#platform-support).)
+
+Optional environment variables for SoundMatch:
+
+| Variable | Meaning |
+|---|---|
+| `SOUNDMATCH_TARGET` | Preload this audio file at launch (e.g. `testdata/pluck.wav`). |
+| `SOUNDMATCH_EXPORT_DIR` | Where exported projects/bundles are written (default `~/Documents/SoundMatch`). |
+| `SOUNDMATCH_SRC` | Path to `src/synth.blood` copied into generated plugins. |
+| `SOUNDMATCH_CLAP_INCLUDE` | Directory containing `clap/clap.h` for the generated shim. |
+| `SOUNDMATCH_HOME` | Repo root used to find `src/synth.blood` and `vendor/clap/include`. |
+| `BLOOD` | `blood` binary used by generated `build.sh` (defaults to `$HOME/.local/bin/blood`, `$HOME/.blood/bin/blood`, then `blood` on `PATH`). |
+
+Generated `build.sh` scripts use `$HOME`-relative paths and runtime overrides
+(`BLOOD`, `SOUNDMATCH_CLAP_INCLUDE`) rather than baking in `/Users/<name>` or
+`/home/<name>`; all plugin/tool path helpers resolve `$HOME` at run time.
+
+When launched from `SoundMatch.app`, the bundle carries `src/synth.blood` and the CLAP headers
+under `Contents/Resources/`, and `blood` is found at `~/.local/bin/blood` or `~/.blood/bin/blood`
+even under Finder's minimal `PATH`.
+
+## CLAP plugins
+
+Each plugin has its own detailed README with its hero artwork, parameters, model notes and
+measurement results:
+
+- [Modal Gong](plugins/modal-gong/README.md) — modal-resonator gong synthesizer fitted to a recorded strike.
+- [Orchestral Chimes](plugins/orchestral-chimes/README.md) — tubular-bell modal chimes with tube-click GUI.
+- [Handbell Choir](plugins/handbell-choir/README.md) — fitted cast-handbell modal synth with gyratory swing.
+- [Music Box](plugins/music-box/README.md) — plucked-comb modal synth fitted from seven notes.
+- [Celesta](plugins/celesta/README.md) — metal-bar and felt-hammer modal celesta.
+- [Marimba](plugins/marimba/README.md) — rosewood-bar modal marimba with resonator tubes.
+- [Vibraphone](plugins/vibraphone/README.md) — aluminum-bar vibraphone with motor tremolo.
+- [Dulcimer](plugins/dulcimer/README.md) — hammered-dulcimer multi-string modal synth.
+- [Church Organ](plugins/church-organ/README.md) — sustained multi-rank church organ with diffusion reverb.
+- [Pipe Organ](plugins/pipe-organ/README.md) — rose-window sustained principal-plenum organ.
+
+## Try plugins in Bitwig Studio
+
+Copy a built plugin into your user CLAP folder (`~/Library/Audio/Plug-Ins/CLAP` on macOS,
+`~/.clap` on Linux), or install it on a remote Mac over SSH:
+
+```sh
+tools/install_plugin.sh path/to/Some.clap
+tools/install_plugin.sh path/to/Some.clap user@host
+```
+
+`tools/install_plugin.sh` works for both macOS bundle directories and Linux `.clap` shared
+objects locally; the optional second argument is macOS/`scp`-oriented. CLAP Harness also scans
+`~/.clap`, `/usr/lib/clap`, `/usr/local/lib/clap`, and `CLAP_PATH`.
+
+The modal plugins (`ModalGong.clap`, `OrchestralChimes.clap`, `HandbellChoir.clap`, `MusicBox.clap`, `Celesta.clap`, `ChurchOrgan.clap`, `PipeOrgan.clap`, `Marimba.clap`, `Vibraphone.clap`, `Dulcimer.clap`) are built by
+the generators above. SoundMatch plugins (`SoundMatch-bell-wav.clap`, `SoundMatch-pluck-wav.clap`)
+are generated from `testdata/bell.wav` and `testdata/pluck.wav` with SoundMatch.app or the headless
+trainer. In Bitwig: rescan plugins, add the instrument on an instrument track, play notes
+(standard tuning: C4 = 261.63 Hz, A4 = 440 Hz; SoundMatch learns the nearest MIDI root key — bell
+on C5, pluck on A3 — and transposes cleanly across the keyboard), and tweak the knobs. Plugins pass `clap-validator` (35/44; 0 failed, 9 skipped optional extensions) and
+the standalone host. Generated SoundMatch plugins implement `clap.preset-load/2` (and `.draft/2`)
+for non-`.clap-preset` preset files, and `clap.state.load` accepts either `SMP1` + parameter
+doubles (restore parameters) or the `SMDF` default-state marker (keep the baked-in learned
+defaults, used by ScoreToDAW). Bitwig's `.clap-preset` files are a container: ASCII `clap`,
+big-endian u32 plugin-ID length, plugin-ID bytes, then the raw `clap.state` payload.
+
+Without a DAW, open the plugin in **CLAP Harness.app** and use its knobs, keyboard and state
+buttons instead.
+
+## Icons and app bundles
+
+- `assets/icons/SoundMatch.icns`, `assets/icons/CLAPHarness.icns`, `assets/icons/ScoreToDAW.icns`
+  (+ `_1024.png` masters; ScoreToDAW is a smiling beamed eighth-note pair on a warm
+  pink-coral-amber plate) are generated by `python3 tools/make_icons.py` (Pillow + numpy +
+  `iconutil`).
+- `tools/package_apps.sh [soundmatch-binary] [clap-harness-binary] [scoretodaw-binary]` creates
+  `SoundMatch.app`, `CLAP Harness.app` and `ScoreToDAW.app` (Info.plist, `AppIcon.icns`,
+  PkgInfo, plus `Contents/Resources/` copies of `src/synth.blood` and the CLAP headers for
+  SoundMatch), refreshes Launch Services and touches the bundles. `tools/build_apps.sh` builds
+  all three binaries and calls it.
+- `.app` bundles and loose binaries are build outputs (gitignored).
+
+## Platform support
+
+| Component | macOS 15+ (Apple Silicon) | Linux x86-64 |
+|---|---|---|
+| SoundMatch.app, CLAP Harness.app, ScoreToDAW.app | Supported and tested | Blood sources build, but the `pkg/ui` Linux renderer needs wgpu-native v29 headers/libraries (not bundled); the desktop apps are not supported out of the box on Linux |
+| SoundMatch-exported `.clap` plugins | Supported (`<Name>.clap/Contents/MacOS/<Name>` bundle directory) | Supported (`dist/<Name>.clap` shared object file) |
+| Modal Gong / Orchestral Chimes / Handbell Choir / Music Box / Celesta / Church Organ | Supported (Cocoa GUI, or headless with `--no-gui`) | Supported with a **Blood `pkg/ui` GUI** (`dist/<Name>.clap` + `<Name>-gui` + `<Name>.rgba`; X11 embedded or floating) when wgpu-native v29 is available; otherwise headless / `--no-gui` |
+| `tools/validate_plugin.sh`, `tools/validate_modal.sh` | Supported | Supported (auto-detects bundle directory vs shared object) |
+| `tools/install_plugin.sh` | `~/Library/Audio/Plug-Ins/CLAP` | `~/.clap` |
+| CLAP Harness native host engine (`host_engine.c`) | CoreAudio AudioQueue | ALSA (`libasound2-dev`); compiled and smoke-tested loading a Linux plugin and rendering audio |
+
+Tested end-to-end on **macOS 15+ Apple Silicon** (Blood 0.0.23–0.0.25, Clang 16+) and on
+**Linux Mint 22.3 / Ubuntu 24.04 x86-64** (GCC 13 / Clang 18, Blood 0.0.24, wgpu-native
+v29.0.1.1, Vulkan lavapipe): the original three modal plugins and SoundMatch-exported plugins build on
+Linux and pass the C host harnesses plus `clap-validator` (35/44, 0 failed, 9 skipped);
+Music Box, Celesta and Church Organ share the same generator/Linux GUI helper framework and
+are validated on macOS with `tests/modal_host.c`. On
+Linux the modal plugins build with a **Blood `pkg/ui` GUI** embedded into the host X11 window
+(XEmbed) or shown as a floating window; knob/test IPC, host rescan/flush/request_process
+callbacks, hide/show, and destroy were verified under Xvfb with a C X11 CLAP GUI host. The
+desktop app UIs remain macOS-first (their Blood sources compile on Linux, but the `pkg/ui`
+Linux renderer needs wgpu-native; `clap_harness` was smoke-tested on Linux through its ALSA
+host engine rather than its window). The Cocoa plugin GUIs (`gui.m`) are macOS-only.
+
+## Requirements
+
+- **macOS** 15+ on Apple Silicon (tested with Blood 0.0.23, 0.0.24, and 0.0.25) or **Linux
+  x86-64** (tested on Mint 22.3/Ubuntu 24.04 with Blood 0.0.24), plus Clang 16+ (or GCC 13+ on
+  Linux), `cc`, `uname`, and a POSIX shell. `blood` is found at `~/.local/bin/blood`,
+  `~/.blood/bin/blood`, or on `PATH`; set `BLOOD` to override. The generated modal `build.sh`
+  honours `BLOOD` at generation time and `SOUNDMATCH_CLAP_INCLUDE` for the CLAP include
+  directory.
+- Linux extras: `libasound2-dev` for the CLAP Harness host engine; `ffmpeg` for SoundMatch
+  non-WAV decoding and `pw-play`/`ffplay`/`aplay` for SoundMatch preview playback; `zip`,
+  `curl`, and optional `xmllint` for ScoreToDAW. The modal plugin generators and WAV fitter
+  are Blood scripts (`tools/*.blood`) and need no Python.
+- **Linux modal GUI extras**: wgpu-native v29 headers/libs (`webgpu/webgpu.h`,
+  `webgpu/wgpu.h`, `libwgpu_native.so`), a Vulkan driver, the Wayland/XCB/xkbcommon/
+  FreeType/HarfBuzz/Fontconfig development packages, and a `BLOOD_CC` wrapper that adds the
+  wgpu-native include/lib paths and `-DUI_LINUX_HAS_WGPU=1` (see `pkg/ui/README.md`). The
+  generators auto-use `~/.local/bin/wgpu-cc` if `BLOOD_CC` is unset. Clang 19+ is recommended;
+  Clang 18 works via the checked-in `shaders_wgsl_fallback.inc` byte-array fallback for C23
+  `#embed`. If the helper build fails, the Linux generators fall back to a headless plugin.
+- Python 3 + Pillow + `numpy` are needed only for the optional artwork generators
+  (`tools/make_icons.py`, `tools/make_*_hero.py`, `tools/make_blood_clap_mascot.py`); the
+  generated `.icns`, `assets/*_hero.jpg`, and mascot files are already checked in. All modal
+  plugin generation and WAV fitting is pure Blood (`blood run tools.modal_*.main`).
+- Optional: Rust/Cargo + `clap-validator` for validator tests (`cargo install --git
+  https://github.com/free-audio/clap-validator --locked`); `xmllint` + a `bitwig/dawproject`
+  checkout for ScoreToDAW XSD validation.
+- Network is **not** needed: `pkg/` vendors the required Blood UI packages (`ui`, `ui.app`,
+  `ui.desktop` and dependencies); `vendor/clap/` and `harness/clap/` vendor the official CLAP
+  1.2.2 headers (MIT).
+- The modal generators embed their fitted parameter tables; no reference audio files are
+  required to build them.
+
+## Building the modal CLAP plugins (macOS and Linux)
+
+Each modal generator writes a self-contained `<Name>.source/` project under `--out` (default
+`~/Documents/SoundMatch`), copies in the C shim, headers, optional `gui.m`/`hero_image.h`, and a
+platform-aware `build.sh`. `build.sh` detects `uname -s`:
+
+```sh
+# both platforms:
+blood build <package> --emit staticlib -o libmgplugin.a
+# macOS bundle (GUI unless --no-gui):
+cc -O2 -std=c11 -c shim.c -I<clap include> -o shim.o
+cc -O2 -fobjc-arc -c gui.m -I. -o gui.o   # when GUI is enabled
+cc -dynamiclib -Wl,-force_load,libmgplugin.a shim.o [gui.o] \
+   -framework Cocoa -framework QuartzCore -framework CoreGraphics \
+   -o dist/<Name>.clap/Contents/MacOS/<Name>
+# Linux shared object with Blood pkg/ui GUI (when gui_helper + modal_gui_linux.c + hero.rgba
+# are staged by the generator):
+cc -O2 -std=c11 -fPIC -c shim.c -I<clap include> -o shim.o
+cc -O2 -std=c11 -fPIC -c modal_gui_linux.c -I. -I<clap include> -o modal_gui_linux.o
+cc -shared -Wl,--whole-archive libmgplugin.a -Wl,--no-whole-archive \
+   shim.o modal_gui_linux.o -lm -ldl -lpthread -o dist/<Name>.clap
+cp gui_helper dist/<Name>-gui
+cp hero.rgba dist/<Name>.rgba
+# Linux headless fallback (--no-gui, or helper unavailable):
+cc -O2 -std=c11 -fPIC -DMG_NO_GUI -c shim.c -I<clap include> -o shim.o
+cc -shared -Wl,--whole-archive libmgplugin.a -Wl,--no-whole-archive shim.o \
+   -lm -ldl -lpthread -o dist/<Name>.clap
+```
+
+Quick builds from the repo root (macOS or Linux with `blood` and a C compiler):
+
+```sh
+# one command for all ten (Modal Gong, Orchestral Chimes, Handbell Choir, Music Box, Celesta, Church Organ, Pipe Organ, Marimba, Vibraphone, Dulcimer):
+tools/build_modal_plugins.sh                 # -> ~/Documents/SoundMatch
+tools/build_modal_plugins.sh --no-gui /tmp/out
+
+# or individually (no recording needed; Modal Gong reads assets/modal_gong_fit.json):
+blood run tools.modal_chimes.main   -- --out ~/Documents/SoundMatch
+blood run tools.modal_handbell.main -- --out ~/Documents/SoundMatch
+blood run tools.modal_musicbox.main -- --out ~/Documents/SoundMatch
+blood run tools.modal_gong.main     -- --out ~/Documents/SoundMatch
+
+# headless (no Cocoa GUI) on macOS too:
+blood run tools.modal_chimes.main   -- --out /tmp/out --no-gui
+blood run tools.modal_handbell.main -- --out /tmp/out --no-gui
+blood run tools.modal_gong.main     -- --out /tmp/out --no-gui
+```
+
+On Linux with wgpu-native configured, the generators build the Blood `pkg/ui` helper
+(`modal_gui_linux.main` -> `<Name>.source/gui_helper`) and stage `hero.rgba` and
+`modal_gui_linux.c`, so `build.sh` links the Linux GUI shim and emits `<Name>.clap`,
+`<Name>-gui`, and `<Name>.rgba` under `dist/`. If the helper cannot be built, or with
+`--no-gui`, the generators emit the headless shared object instead (and print a notice). Use
+`--no-build` to generate the `.source` project without compiling. The generators resolve
+`BLOOD` (environment variable, `~/.local/bin/blood`, `~/.blood/bin/blood`, then `PATH`) and
+`SOUNDMATCH_CLAP_INCLUDE` (environment variable, else the repo's `vendor/clap/include`) while
+writing `build.sh`; those paths are embedded in the generated script, so re-run the generator
+on another machine (or adjust those variables before generating) if the paths differ.
+
+### Linux Blood UI plugin GUI
+
+The Linux modal GUI is generated by the Blood package `modal_gui_linux/` using the vendored
+`pkg/ui` toolkit, and launched by the plugin's C guest shim (`tools/modal_gui_linux.c`):
+
+- The helper is a sibling executable `<Name>-gui` next to `<Name>.clap`, with a raw
+  1040×660 RGBA hero image `<Name>.rgba` (`assets/*_hero.rgba`). It draws the ray-traced hero,
+  title/subtitle, custom canvas knobs with the same value formatters as the Cocoa GUI, and a
+  **TEST** button (D2 for Gong, C4 for Chimes/Handbell/Music Box/Celesta/Church Organ); clicking the artwork also strikes/plays.
+- `modal_shim.c` advertises `CLAP_WINDOW_API_X11` (and floating Wayland). On `set_parent`, the
+  shim receives the host X11 parent XID and passes it to the helper via
+  `BLOOD_UI_X11_PARENT`; the vendored `pkg/ui` X11 backend creates the window as a child of
+  that XID (with `_XEMBED_INFO`), giving Bitwig-style embedded hosting. Without a parent XID
+  the helper opens a floating top-level window.
+- Params sync both ways through files in a per-instance `/tmp/modal-gui-*` directory: the
+  shim's poller thread reads knob/test events (`event.txt`) and calls the plugin's atomic
+  param setter + `clap_host_params` rescan/flush/request_process; host automation and state
+  loads are written to `state.txt` for the helper's 50 ms tick.
+- `tools/install_plugin.sh` on Linux copies `<Name>.clap`, `<Name>-gui`, and `<Name>.rgba`
+  into `~/.clap`. `--no-gui` remains the headless fallback and is also what Clap-validator/C
+  hosts exercise when no GUI is needed.
+- The Linux GUI can be verified under Xvfb with `tools/validate_modal_gui.sh <Name>.clap`
+  (uses `tests/gui_host_linux.c` + xdotool when present): embedded window creation, knob
+  drag IPC, host rescan/flush/request_process, hide/show, and destroy all pass. The `pkg/ui` Linux host
+  carries two small local patches: `BLOOD_UI_X11_PARENT` embedding support and the C23
+  `#embed` fallback header for Clang < 19 (preserving the upstream `#embed` path).
+
+## Headless trainer and validators
+
+```sh
+# train on a fixture, print progress, write best.wav and build a macOS .clap bundle
+blood run --release soundmatch.train_cli.main -- testdata/pluck.wav /tmp/out 120 32
+# args: <target.wav> [out_dir] [iterations] [population] [init_sigma] [smoothing] [extra_sigma] [seed]
+
+# validate a SoundMatch-generated plugin (macOS bundle or Linux .clap shared object)
+tools/validate_plugin.sh /tmp/out/SoundMatch-pluck-wav.source/dist/SoundMatch-pluck-wav.clap
+
+# validate a modal plugin (ModalGong / OrchestralChimes / HandbellChoir / MusicBox / Celesta / ChurchOrgan / PipeOrgan) on macOS or Linux
+tools/validate_modal.sh ~/Documents/SoundMatch/HandbellChoir.source/dist/HandbellChoir.clap
+tools/validate_modal.sh ~/Documents/SoundMatch/HandbellChoir.source/dist/HandbellChoir.clap/Contents/MacOS/HandbellChoir
+tools/validate_modal.sh ~/Documents/SoundMatch/MusicBox.source/dist/MusicBox.clap
+tools/validate_modal.sh ~/Documents/SoundMatch/Celesta.source/dist/Celesta.clap
+tools/validate_modal.sh ~/Documents/SoundMatch/ChurchOrgan.source/dist/ChurchOrgan.clap
+```
+
+Both scripts compile the C host with `-lm -ldl` (needed on Linux) and, when `clap-validator`
+is on `PATH`, run it against the bundle/shared object; otherwise they print an install hint.
+
+`clap-validator` is optional: `cargo install --git https://github.com/free-audio/clap-validator --locked`.
+`tests/modal_host.c` adapts to each modal plugin's parameter count (12+; current 13 celesta, marimba or dulcimer/14 chimes/15 gong or vibraphone/16 music box/17 church organ or pipe organ/18 handbell params).
+
+## How it works
+
+- **Synth model** (`src/synth.blood`, std-only pure Blood): a single-voice, sample-rate-
+  independent instrument with 31 normalized parameters — pitch (55–4186 Hz, key-tracked),
+  sines/saw/square/triangle waveform blend, detuned unison, 2-op FM (ratio, index, decay),
+  pitch envelope, ADSR amp envelope (note-off releases with the decay time), state-variable
+  filter (cutoff, resonance, envelope amount/decay, continuous LP↔BP↔HP mode, dry/filter
+  blend), noise burst with decay, soft-clip drive, plus three inharmonic sine partials
+  (ratio/level each, shared decay) for bells, gongs and metallic percussion. The same file is
+  compiled into the app and copied (namespace-renamed) into every generated plugin.
+- **Reward** (`src/features.blood`): for STFT windows 512/2048/4096, mean per-frame spectral
+  convergence (`‖M_target − M_candidate‖ / ‖M_target‖`), log-frequency band-energy distance
+  (24/36/48 bands), and log-RMS envelope distance. Reward = `1 / (1 + loss)`.
+- **RL / policy search** (`src/optimizer.blood`): cross-entropy method over a diagonal Gaussian
+  policy. Starts from a musical prior patch with the pitch chosen by a coarse 25-point × 2-mode
+  sweep; each iteration samples a population, scores each episode by rendering the instrument,
+  keeps the elites, and refits mean/variance with smoothing and a small exploration floor.
+- **Code generation** (`src/codegen.blood`): writes `package.blood`, `plugin.blood`
+  (synth + `sm_init`, `sm_set_params`, `sm_note_on`, `sm_note_off`, `sm_reset`, `sm_process`
+  `@export`s), `shim.c` (CLAP 1.2.2 entry/factory/vtables with the learned parameters baked in
+  as the parameter defaults), `Info.plist`, and `build.sh`. The build runs
+  `blood build soundmatch_plugin --emit staticlib -o libsmplugin.a`, compiles `shim.c` against
+  the vendored CLAP headers, and links
+  `cc -dynamiclib -Wl,-force_load,libsmplugin.a shim.o -o dist/<Name>.clap/Contents/MacOS/<Name>`.
+  (A data symbol like `clap_entry` cannot be exported by `blood build --emit cdylib`, which is
+  why the staticlib + explicit link step is used.)
+
+## Tests
+
+```sh
+blood test -k soundmatch     # 22 tests: synth, WAV I/O, features, optimizer, codegen, pipeline
+blood test -k clap_harness   # 2 tests: keyboard/note helpers, path/text helpers
+blood test -k scoretodaw     # 5 tests: escaping, time sigs/pitches, JSON decode, XSD-valid DAWproject, pages
+blood test -k note_monotonic # 10 tests: FFT/estimator/transition logic for the pitch test
+blood run note_monotonic.main --release   # all 10 modal plugins, keys 24..108
+blood check
+blood lint src harness scoretodaw modal_gui_linux note_monotonic tools
+```
+
+The codegen/pipeline tests write a plugin project to a temp dir, run `blood build` on it, and
+assert the `.clap` bundle exists. `tools/validate_plugin.sh` additionally runs the C host
+harness and `clap-validator` on a built bundle.
+
+`note_monotonic` is a Blood integration test (`note_monotonic/`, workspace member): it
+loads the built plugin `.clap` binaries via `dlopen`/`dlsym`, renders every MIDI key with
+generator defaults, estimates base pitch with a harmonic-comb estimator over octave
+candidates, and fails if any upward half-step does not raise the base frequency (catching
+octave drops at anchor-table boundaries). Run a subset with
+`blood run note_monotonic.main -- ChurchOrgan Dulcimer --keys 40:68`; see
+`blood run note_monotonic.main -- --help`.
+
+## License
+
+This repository is licensed under the [Apache License, Version 2.0](LICENSE).
+
+Third-party components and provenance:
+
+- `vendor/clap/` and `harness/clap/` contain the official CLAP 1.2.2 headers, © Alexandre BIQUE,
+  MIT License — see `vendor/clap/LICENSE` (and `harness/clap/LICENSE`).
+- `pkg/` contains vendored Blood packages copied from
+  [anomalyco/blood](https://github.com/anomalyco/blood), MIT License — see `pkg/LICENSE.blood`.
+- `testdata/bell.wav` and `testdata/pluck.wav` are small audio fixtures used by tests.
+- No third-party audio recordings are included. Fitted parameter data is checked in at
+  `assets/modal_gong_fit.json` (Modal Gong), `assets/handbell_fit.json` (Handbell Choir, four
+  fitted anchor tables), `assets/musicbox_fit.json` (Music Box, seven fitted anchor tables),
+  and `assets/celesta_fit.json` (Celesta, seven fitted anchor tables). Hero/mascot artwork
+  (`assets/*_hero.*`, `assets/blood-clap-mascot.png`) is rendered by scripts in `tools/`
+  (the mascot depicts all ten CLAP plugins).

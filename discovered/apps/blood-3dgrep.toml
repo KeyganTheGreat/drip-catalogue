@@ -1,0 +1,11 @@
+id = "blood-3dgrep"
+name = "3dgrep"
+summary = "grep for 3D protein geometry — sub-second motif & drug-pocket search engine + capability-sandboxed MCP server in Blood"
+repo = "https://github.com/lupiochi/3dgrep"
+commit = "da267a26068ae8a29e95367915b8e5633f248775"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

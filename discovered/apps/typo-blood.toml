@@ -1,0 +1,11 @@
+id = "typo-blood"
+name = "typo-blood"
+summary = "Typo, the fast terminal coding agent, written in Blood. ~3 ms startup, 31 MB, and a blood-red default theme."
+repo = "https://github.com/TheFreeIntelligenceCompany/typo-blood"
+commit = "472e743c4cf8a81abcf92d7e4027abb5cc625c36"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

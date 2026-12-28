@@ -1,11 +1,11 @@
 id = "pulse"
 name = "pulse"
-summary = "Your Mac’s heartbeat. A native macOS menu bar monitor with a 15-minute history of CPU, memory, GPU and network acti..."
-repo = "https://github.com/cyriltovena/pulse"
-commit = "af7e1a1587d22bc50dfda13e0192df5ecfd20366"
+summary = "Pulse: if it stops, you're dead. A Redis-compatible in-memory store written in Blood."
+repo = "https://github.com/SnaetWarre/pulse"
+commit = "fcfbad6db66cb25d64b04f773f61be1f6531c354"
 entry = ""
 kind = "terminal"
-platforms = ["macos-arm64"]
+platforms = ["linux-x64"]
 licence = "MIT"
-categories = ["graphics"]
+categories = ["system"]
 listed_by = "community"

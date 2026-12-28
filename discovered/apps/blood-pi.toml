@@ -1,0 +1,11 @@
+id = "blood-pi"
+name = "blood-pi"
+summary = "No description on GitHub yet"
+repo = "https://github.com/mattleong/blood-pi"
+commit = "f1d6bc3fb061a0cbe269a3d742eb7032870fc60c"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

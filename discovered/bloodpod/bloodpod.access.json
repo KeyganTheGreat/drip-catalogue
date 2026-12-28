@@ -1,1 +1,0 @@
-{"known":true,"caps":["process","env","stdio","fs","clock","net","tty","random"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["ui","ui.app"],"window":true}

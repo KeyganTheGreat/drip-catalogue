@@ -14,6 +14,7 @@ from nothing in
 - Read, with the zoom you like, one page or two side by side, turned, or on the whole screen, in a light or a dark window.
 - Find words, whatever their case and accents, and select and copy text.
 - Follow the links and come back, and move by the contents of the document.
+- See or hide the layers of a plan or a map.
 - Open documents that have a password.
 
 F1 shows all the keys, and [the guide](docs/reader.md) explains them.
@@ -60,8 +61,8 @@ Blood 0.0.23 is pre-alpha, a very early stage, and so is this. Expect faults, an
 
 ## How it scores
 
-With the tests of [PDF Arena](https://pdf-arena.com), run by us on a MacBook with an M4, version 0.1.8 gets 0.991 to 0.992 out of 1:
-[the results, and what they do not say](docs/results.md).
+With the tests of [PDF Arena](https://pdf-arena.com), run by us on a MacBook with an M4, version 0.1.9 gets 0.993 out of 1:
+[the results, and what they do not say](docs/results.md). Version 0.2.0 has not been measured on macOS yet.
 
 ## More
 

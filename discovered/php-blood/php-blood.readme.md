@@ -170,7 +170,9 @@ The first `--defaults` comparison runs Laravel’s `PackageManifest::build()` ag
 
 Use `--artisan` instead of `--defaults` with a reference CLI that also includes DOM and mbstring to run the skeleton’s unchanged `artisan --version`, `artisan route:list --json`, `artisan help migrate --format=json`, `artisan config:show hashing.bcrypt` and `artisan env`. Only the reference warm-up has a shutdown hook to record included files. The comparison checks stdout, stderr and exit status against PHP 8.5.7, including the order, middleware and closure source locations of the four routes in the pinned fixture. Symfony scans its completion resources even for a version query, so the runner supplies that directory in filesystem order, with its files as binary assets. For `env`, Laravel renders a line template and Termwind measures the text with Symfony’s Unicode width table, even for an ASCII message.
 
-All five commands use PHP-generated caches. The help probe describes the migration command without running it. The configuration probe renders the heading and three values through Laravel’s two-column template. Listing all 125 commands with `list --format=json` still reaches Kin’s application step limit, even with `--short`.
+The sixth command, `artisan list --format=json --short`, lists all 125 commands in the pinned fixture. It omits argument and option definitions. The detailed listing without `--short` exceeded the runner’s 600-second timeout. All six probes use PHP-generated caches. The help probe describes the migration command without running it. The configuration probe renders the heading and three values through Laravel’s two-column template.
+
+The compiler groups the temporary slots released at the end of an expression into one instruction. Kin still releases them in reverse order and pauses for a pending destructor before touching the next slot. The short listing now fits within the same million-instruction application limit, with an independent ownership check after every instruction.
 
 Termwind parses console markup with legacy `DOMDocument::loadHTML()`. The opt-in `--dom-html` reader uses [libxml2](html.c) to parse up to 64 KiB of in-memory HTML and [Blood](dom.blood) to build a snapshot with tag lookup, attributes, child lists and siblings. The snapshot stops at 512 nodes, 32 levels or 256 KiB. Parser diagnostics, file loading, XML parsing, live updates and general DOM mutation are outside this probe. On libxml2 2.9.14, an unlabelled UTF-8 `é` becomes `Ã©` while `&#233;` becomes `é`. Termwind prefixes the document with `<?xml encoding="UTF-8">` so both produce `é`.
 
@@ -414,6 +416,8 @@ Run `python3 object_tests.py` for 108 dispatch combinations, 72 method contracts
 
 If a later constructor argument throws, PHP runs destructors for temporary arguments before recycling the unfinished object's ID. For nested `new` expressions the inner arguments go first, in the order PHP received them. The unfinished objects never run their own destructors.
 
+When two temporary objects are compared, their destructors can print before `var_dump()` prints the result. If each destructor prints its number, `(new T(1)) < (new T(2))` prints `12`, while `(new T(1)) > (new T(2))` prints `21`. PHP still constructs both objects left to right. It implements greater-than by swapping the operands of less-than, and frees those operands in the swapped order.
+
 Run `python3 exception_tests.py` for 60 combinations of control flow, catch types and `finally` blocks. Separate cases check rethrows, destructor failures, suppressed warnings, handler return values and uncaught traces. The allocation suite checks 100 requests that chain an `Error` to an `Exception` across frames.
 
 An exception subclass can put an object in `$message`. PHP can [run its `__toString()` after the last user frame has unwound](https://github.com/php/php-src/blob/php-8.5.7/Zend/tests/exceptions/exception_delayed_message.phpt). Kin handles this for `getMessage()`, explicit string output and uncaught exceptions. Conversion through other builtins and messages that are themselves exceptions remain incomplete.
@@ -608,7 +612,7 @@ For `$box->x += 2`, suppose the property is unset and the warning handler writes
 
 Moving `function take($x) {}` across a call to `take($a[])` changes whether a catch block can run. PHP rejects the read during compilation if it already knows the parameter takes a value. A forward or recursive call checks it at runtime instead. A reference parameter can append a new element.
 
-The CLI sets `$argv[0]` to `Standard input code` or the supplied absolute source name. Pass up to 1,024 script arguments after `--`. `$argc` includes the script name. These are ordinary globals, so a function must import them or use `$GLOBALS`. Kin never passes its own options or companion sources to the script.
+The CLI defaults `$argv[0]` to `Standard input code` or the supplied absolute source name. To model `php bin/task`, use `--source-name /app/bin/task --script-name bin/task`. The relative name must match whole trailing path components. PHP preserves that spelling in both argument arrays and in `PHP_SELF`, `SCRIPT_NAME`, `SCRIPT_FILENAME` and `PATH_TRANSLATED`, while `__FILE__` remains absolute. Pass up to 1,024 script arguments after `--`. `$argc` includes the script name. These are ordinary globals, so a function must import them or use `$GLOBALS`. Kin never passes its own options or companion sources to the script.
 
 CLI superglobals share storage across functions and methods. `$_SERVER['argv']` keeps its own snapshot. A direct mention of `$_ENV` or `$_REQUEST` in the main source activates it during compilation, even inside an uncalled function. Kin exposes only `LC_ALL` and `TZ` from the host. It does not process HTTP requests. Lazy activation in included code and insertion order after unsetting a variable can differ.
 
@@ -1413,12 +1417,6 @@ After `--source-name`, use `--directory-order config app.php,..,.,auth.php` only
 For a bare supplied filename, `stream_resolve_include_path` searches the include path and then the caller's directory. `fopen` with `use_include_path: true` also tries the current directory on a miss. That fallback leaves the bare name in the stream's `uri`. A successful lookup instead records the resolved absolute path, even for a local file URL.
 
 `stream_get_line` consumes the delimiter only when it fits entirely inside the length limit. `stream_copy_to_stream` copies between distinct buffers. An offset of zero keeps the current position, unlike `stream_get_contents`. A data URL also accepts `r+`, `rb+` and `r+b`. PHP rejects `fwrite` on it but lets `ftruncate` shorten its decoded buffer.
-
-[CSV](csv.blood) uses the same quoted-field reader for `str_getcsv` and `fgetcsv`. The length argument limits the first read. An open quote can make `fgetcsv` read past that limit to finish the record. Kin preserves unfinished fields across PHP read filter callbacks, up to 1 MiB per record. `fputcsv` can write a row even when `__toString()` throws: the failed field is empty, and later scalar fields still reach the stream before `catch` runs.
-
-Kin models `STDIN`, `STDOUT` and `STDERR` as resource values, without opening or closing host streams. An explicit cast to string produces `Resource id #2` for `STDOUT`, but passing it to `strlen` throws. `serialize` writes integer zero and `var_export` writes `NULL`.
-
-Writes to `STDOUT` and `php://stdout` bypass output buffering and leave headers unsent. `php://output` writes through the active buffer like `echo`. `STDERR` and `php://stderr` go to the diagnostic stream. Kin models the pipes used by the harness: `ftell(STDOUT)` returns `false` before a write and `0` after one byte. A terminal or regular file can behave differently. Kin collects the bytes until the request finishes, so `fflush` cannot drive an interactive session.
 
 
 *README shortened by Drip. The full text is at https://github.com/artisan-build/php-blood.*

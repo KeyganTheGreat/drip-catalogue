@@ -1,0 +1,11 @@
+id = "vkblood"
+name = "vkblood"
+summary = "Drop-in Linux Vulkan 1.0-1.4 loader, runtime validator, and C/C++ header generator written in Blood"
+repo = "https://github.com/obselate/vkblood"
+commit = "6f2c9a8f8bd068d3a817f3604b893f38355d1913"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"
