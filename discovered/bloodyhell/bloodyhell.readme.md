@@ -121,6 +121,31 @@ Exit codes:
 - `1`: failed to spawn the initial shell vein
 - `2`: failed to open the native desktop window
 
+### Named workspaces
+
+Use `--workspace NAME` or set `ICHOR_WORKSPACE` to keep projects separate.
+Names take 1–40 characters from `a-z`, `0-9`, `-` and `_`.
+
+```sh
+./ichor --workspace api-dev
+ICHOR_WORKSPACE=api-dev ./ichor
+./ichor --list-workspaces
+```
+
+Running the same command again brings that workspace forward. Use
+`Cmd+Ctrl+Left` and `Cmd+Ctrl+Right` to cycle through open named projects
+alphabetically. Quick Terminal has its own global shortcut.
+
+On clean window close, Ichor saves the tab and pane layout and known local
+working directories in `~/.ichor/workspace-NAME/session.json`. Reopen the same
+workspace to restore them. Transcripts require `save_session = true`. With
+[tmux enabled](#circulation), each workspace uses its own server. For example,
+run `tmux -L ichor-api-dev list-sessions` to inspect the shells for `api-dev`.
+
+On macOS, run `./ichor --quick` to start the floating `quick` workspace.
+Press `Control+Option+Space` to hide or summon it while Ichor runs.
+See [Quick Terminal](docs/quick-terminal.md) for setup and shortcut conflicts.
+
 ## macOS app bundle
 
 To get a double-clickable app with the icon, in the Dock and in Spotlight:
@@ -177,6 +202,8 @@ quietly.
 | `shell` | — | `"/bin/sh"` | Non-empty path or program name to spawn |
 | `shell_args` | — | *(empty)* | Whitespace-separated arguments (supports `'...'` and `"..."` with `\"` and `\\` escapes) |
 | `option_as_alt` | — | `none` | `none` (`false`), `left`, `right`, `both` (`true`) |
+| `tmux_path` | — | *(empty)* | Absolute path to a tmux executable for live sessions |
+| `save_session` | — | `false` | Save a local transcript and tab layout on clean window close |
 | `confirm_on_close` | `confirm_on_clamp` | `true` | Boolean: `true`/`yes`/`on`/`1` or `false`/`no`/`off`/`0` *(parsed and stored in `Marrow`; clamping a vein or closing a window currently completes immediately)* |
 
 Example marrow file:
@@ -208,6 +235,43 @@ selection foreground/background, and a light/dark `vt.ColorScheme`:
 
 Serum lookup trims whitespace and is case-insensitive.
 
+## Circulation
+
+Both settings are optional. To use live shells and disk recovery together,
+add these lines to your marrow file. Use the absolute path from `command -v tmux`.
+
+```ini
+tmux_path = /opt/homebrew/bin/tmux
+save_session = true
+```
+
+- **Live sessions** use one tmux session per Ichor pane on a separate server
+  (`tmux -L ichor list-sessions`). Close the window to detach. Reopen Ichor
+  to reconnect to surviving shells. **Cmd+W terminates the focused pane’s
+  tmux session. The tab × terminates every session in that tab.**
+  The server starts with an empty tmux configuration. Standard tmux behavior
+  applies, including `Ctrl+B` then `[` for history and `q` to leave copy mode.
+  Programs see tmux's terminal capabilities. Use an empty `tmux_path` for direct PTYs.
+- **Disk recovery** saves the layout, focused pane, local directories when known,
+  and up to 500 history rows plus the screen per pane on clean window close.
+  Direct shells report directories via OSC 7. Direct alternate screens are skipped.
+  After a reboot, Ichor starts fresh shells and restores the transcript into
+  Ichor's primary screen. A tmux client can cover that screen while attached.
+  Saved text is never sent as shell input. Live sessions take precedence over
+  saved transcripts. A crash can leave the disk copy out of date.
+- **Privacy** matters. The unencrypted snapshot (`~/.ichor/session.json` by default) can
+  include secrets printed by programs. It is created with owner-only permissions.
+  Disable `save_session` and delete the file to forget it. Closing the final tab
+  explicitly clears the snapshot when saving is enabled. Saves exceeding 64 panes
+  or 8 MiB leave the previous snapshot in place.
+- Use empty `shell_args` or `-l` for recovery. Other arguments disable it to
+  avoid repeating startup commands. A second instance opens independently while
+  the first holds the session lock.
+
+Run the optional live integration tests with
+`ICHOR_TEST_TMUX="$(command -v tmux)" BLOOD_NO_VERDICT_CACHE=1 blood test -k 'tmux '`.
+Each test uses an isolated server.
+
 ## Default Keybindings and Mouse Behavior
 
 Reflex keybindings are checked before key encoding and swallowed on key
@@ -218,11 +282,16 @@ auto-repeat.
 | Shortcut | Reflex | Repeatable | Notes |
 |---|---|---|---|
 | `Cmd+C` | `Aspirate` | No | Copies the active terminal selection to the clipboard |
+| `Cmd+A` | `SelectAll` | No | Selects the full active screen and retained history. Press `Cmd+C` to copy |
+| `Cmd+Shift+C` | `CopyViewport` | No | Copies the rows currently in view and keeps your selection and scroll position |
 | `Cmd+V` | `Transfuse` | No | Pastes clipboard text into the active vein (honours bracketed paste) |
-| `Cmd+T` | `Draw` | No | Draws a new shell vein and activates it |
-| `Cmd+W` | `Clamp` | No | Clamps the active vein; clamping the last vein quits |
-| `Cmd+Shift+]` (or `Cmd+Shift+}`) | `NextVein` | Yes | Switches to the next vein (wraps around) |
-| `Cmd+Shift+[` (or `Cmd+Shift+{`) | `PrevVein` | Yes | Switches to the previous vein (wraps around) |
+| `Cmd+T` | `Draw` | No | Creates a new tab and activates it |
+| `Cmd+1` through `Cmd+8` | `VeinAt` | No | Switches to the numbered tab, counting from the left. Missing positions do nothing |
+| `Cmd+9` | `LastVein` | No | Switches to the rightmost tab |
+| `Cmd+J` | `RecentVein` | No | Toggles between the current pane and the previously active pane if it is still open |
+| `Cmd+W` | `Clamp` | No | Closes the focused pane. Closing the last pane in a tab closes that tab. Closing the final tab quits |
+| `Cmd+Shift+]` (or `Cmd+Shift+}`) | `NextVein` | Yes | Switches to the next tab (wraps around) |
+| `Cmd+Shift+[` (or `Cmd+Shift+{`) | `PrevVein` | Yes | Switches to the previous tab (wraps around) |
 | `Cmd+=`, `Cmd++`, `Cmd+Shift+=`, `Cmd+Shift++` | `Dilate` | Yes | Increases font size by `1.0` pt (up to `256.0` pt) |
 | `Cmd+-` | `Constrict` | Yes | Decreases font size by `1.0` pt (down to `4.0` pt) |
 | `Cmd+0` | `Normalize` | No | Resets font size to `marrow.font_size` |
@@ -234,6 +303,37 @@ auto-repeat.
 | `Cmd+Down` | `NextPrompt` | Yes | Scrolls down to the next OSC 133 prompt row or returns to the live screen (no-op without marks) |
 | `Cmd+Shift+A` | `SelectLastOutput` | No | Selects the output region of the most recent finished OSC 133 command and copies it via `Aspirate` (no-op without marks) |
 | `Cmd+K` | `Flush` | No | Clears the clot (scrollback history) |
+
+### Split panes
+
+Each pane runs its own shell (a vein). Split the focused pane again to nest
+splits. Click a pane to focus it and drag a divider to resize adjacent panes.
+
+| Shortcut | Action |
+|---|---|
+| `Cmd+D` | Split side by side |
+| `Cmd+Shift+D` | Stack panes vertically |
+| `Cmd+Option` + arrow key | Focus the neighboring pane in that direction |
+| `Cmd+Shift+Enter` | Zoom the focused pane to fill the tab or restore the split layout |
+| `Cmd+W` | Close just the focused pane |
+| Tab `×` | Close the entire tab, including all its panes |
+
+### Search
+
+Press `Cmd+F` to search the focused pane’s screen and scrollback, or
+`Cmd+Shift+F` to search every pane in every tab. Type or paste with `Cmd+V`.
+Results refresh as you edit. Literal search ignores ASCII case by default.
+
+| While searching | Action |
+|---|---|
+| `Cmd+I` | Toggle case sensitivity |
+| `Cmd+R` | Toggle Blood regular expressions |
+| `Enter`, `Cmd+G` or `Down` | Next match, wrapping to the first |
+| `Shift+Enter`, `Cmd+Shift+G` or `Up` | Previous match, wrapping to the last |
+| `Esc` | Close search |
+
+Regular expressions match one trimmed display row at a time. Matches must
+contain at least one character and cannot span rows.
 
 ### Shell Integration (OSC 133)
 
@@ -264,12 +364,11 @@ Mouse and vein bar interactions:
 - Otherwise, left-drag selects characters, double-click selects a word,
   triple-click selects a line, `Option`+drag starts a block selection, and the
   mouse wheel scrolls the clot by 3 lines per notch.
-- When more than one vein is active, a 30 pt vein bar appears at the top with
-  clickable vein titles, per-vein clamp (`×`) buttons, and a `+` draw-vein button.
+- The vein bar has clickable tab titles, a `×` to close each tab and a `+` to create a tab.
 
 ## Module Layout
 
-All seven modules live in the package root:
+The core modules live in the package root.
 
 - [`marrow.blood`](marrow.blood) (`ichor.marrow`) — `Marrow` defaults,
   `key = value` parser (`parse`, `parse_over`, `load_file`), warning collection,
@@ -365,7 +464,6 @@ Remaining graphics gaps and other missing or unverified features:
   emitted by your shell (prompt jumping, last-output selection, and the
   flatline failure cue), but does not auto-inject integration scripts into
   `zsh`/`bash`/`fish`; configure your shell to emit OSC 133 sequences.
-- **Splits.** Veins are tabs only; there is no pane splitting.
 - **Ligatures and complex shaping** are untested.
 - **Mouse selection accuracy** is unverified. Pointer hit-testing offsets by the
   window padding but not the chrome strip; this looks correct because the events

@@ -1,8 +1,8 @@
 id = "hemoscout"
 name = "hemoscout"
-summary = "Small, limited Radarr and Sonarr searches for missing and upgradable items, written in Blood"
+summary = "Limited, scheduled searches for missing and upgradable items in Radarr, Sonarr, Lidarr, Readarr and Whisparr. One sma..."
 repo = "https://github.com/bontempa/hemoscout"
-commit = "711cc82bad68a3fef7fa1718120ee6d1c477d919"
+commit = "4ee0262d373e89a715869fe25f37eb3238100522"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]

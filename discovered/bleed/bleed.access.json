@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["libvcruntime.lib","wintrust.lib","crypt32.lib","ole32.lib","uuid.lib","comctl32.lib","kernel32.lib","advapi32.lib","shlwapi.lib","oleaut32.lib","taskschd.lib","srclient.lib","runtimeobject.lib","msi.lib","user32.lib","dwmapi.lib","gdi32.lib","shell32.lib"],"runs":[],"packages":["ui","ui.app"],"window":true}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["ui","walk","bsqlite"],"window":true}

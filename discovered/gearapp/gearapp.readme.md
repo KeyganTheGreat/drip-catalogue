@@ -118,12 +118,29 @@ AULA và MCHOSE dùng được cả qua dây lẫn đầu thu 2.4 GHz.
 
 - GMK87
 
+## Macro
+
+**Mới.** Phần ghi vào thiết bị mới chạy với thiết bị mô phỏng, chưa thử trên máy thật.
+
+- Bàn phím Akko, MonsGeek và AULA, trừ F68
+- Chuột ATK, VXE, MAD R, và Attack Shark X11, X11 SE, X3
+- Có thể xuất macro ra tệp để chia sẻ và nhập từ tệp
+
 ## Giới hạn
 
 - GearApp không cập nhật firmware cho thiết bị.
 - RGB, macro, keymap, profile, polling rate và Hall Effect phụ thuộc vào firmware của từng model.
 
 Nếu thiết bị của bạn chưa có trong danh sách hoặc không được nhận, hãy mở [issue trên GitHub](https://github.com/Dino-VN/GearApp/issues) kèm tên in trên thiết bị, kiểu kết nối, hệ điều hành và ảnh chụp màn hình.
+
+## Báo lỗi và quyền riêng tư
+
+GearApp tự gửi báo cáo tới [Sentry](https://sentry.io) (máy chủ ở EU) khi app bị đóng do lỗi, cập nhật không được, thiết bị từ chối lệnh, không lưu được cài đặt hoặc không tải được mô hình 3D. Tắt tại Cài đặt > Báo lỗi > **Tự gửi báo cáo lỗi**. Bạn cũng có thể tự viết và gửi báo cáo ở đó.
+
+- Báo cáo gồm lỗi, phiên bản GearApp, hệ điều hành, nơi đặt app và tên các thiết bị đang kết nối. Khi thiết bị từ chối lệnh, báo cáo có thêm phiên bản firmware và mã USB của nó.
+- Khi tự viết báo cáo, bạn chọn loại lỗi để gửi kèm thông tin của loại đó. Ví dụ, **Không nhận thiết bị** gửi tên và mã của các chuột, bàn phím đang nối với máy. App ghi rõ gửi kèm gì ở dưới ô viết.
+- Báo cáo không có nội dung macro, phím bạn gõ hay số sê-ri. Tên thư mục người dùng được bỏ khỏi đường dẫn.
+- Mỗi báo cáo có một mã, xem lại ở cùng trang. Khi mở issue, hãy ghi kèm mã này.
 
 ## Xem thử không cần thiết bị
 

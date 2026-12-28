@@ -1,1 +1,0 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["X11","Xtst","gtk-3","gdk-3","gobject-2.0","glib-2.0","ayatana-appindicator3","curl","comctl32","dwmapi","uxtheme","winhttp"],"runs":[],"packages":[],"window":false}

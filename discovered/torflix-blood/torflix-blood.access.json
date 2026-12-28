@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["torflix_engine","gcc_s","bcrypt","crypt32","dbghelp","iphlpapi","ntdll","secur32","userenv"],"runs":[],"packages":["http","tui","image"],"window":false}

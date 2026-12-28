@@ -1,0 +1,11 @@
+id = "bcache"
+name = "bcache"
+summary = "A Redis-compatible server and an embedded cache, written in Blood"
+repo = "https://github.com/armancharan/bcache"
+commit = "d0620e9ea67ee56c96a5dadc09c9776bf293bc07"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["network"]
+listed_by = "community"

@@ -5,9 +5,51 @@
 
 bcomp profiles and compiles context windows for AI coding agents in a single native [Blood](https://blood-lang.org) binary, without forking any IDE, CLI, or harness. It audits where agent tokens actually burn, compresses noisy tool outputs with zero dropped errors, packs hard-budgeted task capsules, and injects rules just-in-time while keeping prompt-cache prefixes intact.
 
-Early work: the read-only streaming session and Turn-0 token auditor (`bcomp audit`) is in place (Slice 0). Output compression (`bcomp filter`), task capsule packing (`bcomp pack`), and just-in-time rules (`bcomp rules`) are next.
+## What it does
 
-## Slice 0 numbers
+| Command | What you get |
+|---|---|
+| `bcomp run -- <cmd>` | Runs a command and prints compressed output. Error lines and the exit code are kept. |
+| `bcomp filter` | Compresses test, git, build, JSON, search, snapshot and MCP output from stdin or a file. Plain pipes pass through verbatim unless you add `--boundary tool-result`. |
+| `bcomp pack --task "..."` | Packs the files, callers, tests and commits a task needs into a hard token budget (4,000 by default). |
+| `bcomp rules match` | Prints only the rules that match the file or command at hand. |
+| `bcomp read-check` | Tells an agent when a file it already read has not changed. |
+| `bcomp audit`, `bcomp bench` | Show where the tokens in your local transcripts went. Read-only. |
+| `bcomp hook`, `bcomp mcp` | Plug the same features into Claude Code hooks or any MCP client. |
+
+`bcomp run` stays out of the way when it should:
+
+- Pack ranking adds 125 points for two distinct exact basename tokens or 250 for three or more, before test and documentation penalties. Directory and extension matches do not count toward this bonus.
+- **Machine output.** Within the capture limit, stdout passes through verbatim for a JSON object or array, NDJSON (two or more nonblank object or array lines), or data containing a NUL byte or the command has `--json` or `--porcelain`. `--force-compress` turns this off.
+- **Memory is capped.** Each stream keeps at most 32 MiB in RAM. Set `--max-capture-bytes N` to change it. The head and tail are kept and the command still runs to the end.
+- **A read-only `TMPDIR` is fine.** The raw log is skipped, with no extra noise, and the exit code is unchanged. Where raw logs can be saved, secrets are redacted and the file mode is `0600`.
+- **`BCOMP_OFF=1`** passes the wrapped command through untouched.
+
+`./bcomp torture-check --all` runs 16 adversarial checks on these promises (`16/16` pass).
+
+## Compress domain logs and compare retries
+
+```sh
+bcomp run --session retry -- vitest run
+bcomp run --kind tsc -- vue-tsc --noEmit
+bcomp run --kind ci -- gh run view --log-failed
+bcomp run --kind docker -- docker compose logs
+bcomp run --kind blood -- blood test
+```
+
+Both `filter` and `run` detect these formats. Use `--kind vitest` for Vitest or Jest. TypeScript groups repeated codes, keeps each distinct diagnostic and lists up to three sample locations. CI removes job and timestamp prefixes. Compose and PostgreSQL keep SQLSTATE codes and crash details. Blood keeps spans, notes, hints and failures.
+
+The first `--session ID` run saves hashes and redacted one-line summaries. Reuse the ID for retries. The delta reports unchanged, FIXED and NEW counts, lists fixed and unchanged summaries, and prints new failure blocks in full. Machine-output bypasses and truncated captures skip session updates. Files under `$TMPDIR/bcomp-sessions/` use sanitized IDs, atomic writes and mode `0600`. Session runs sweep snapshots after 24 hours. Unwritable storage silently falls back to the usual output.
+
+## Read definitions by range
+
+```sh
+bcomp pack --repo . --task "session_delta" --budget 800 --slices --json
+```
+
+`--slices` implies JSON. Each `slices` entry contains a repo-relative `path`, inclusive one-based `start_line` and `end_line`, `symbol` and `reason`. Pass the ranges to `code_read` with the same root. The slice allowance counts descriptors and source bytes against the requested budget at four bytes per token. The existing text capsule keeps its own budget.
+
+## Audit numbers
 
 Median of 5 rounds on Apple Silicon macOS with a 587 KB release binary (Blood 0.0.23) scanning a 230 MiB synthetic 50-session Claude JSONL corpus, read-only. Shorter bars are better. Each panel uses its own scale.
 
@@ -18,13 +60,13 @@ Median of 5 rounds on Apple Silicon macOS with a 587 KB release binary (Blood 0.
 </picture>
 <!-- end picture -->
 
-`bcomp audit` ran 3.2× faster at 1.3 GiB/s with 5.4× lower peak memory than an equivalent streaming `python3` (`json.loads`) scanner, using one reusable 256 KB buffer and zero-copy JSON scanning. Against a 4.24 GB multi-provider archive (1,559 sessions), it scanned end-to-end in 3.95 s (~1.07 GB/s) with zero malformed lines. Output compression and capsule benchmarks follow in Slices 1–2.
+`bcomp audit` ran 3.2× faster at 1.3 GiB/s with 5.4× lower peak memory than an equivalent streaming `python3` (`json.loads`) scanner, using one reusable 256 KB buffer and zero-copy JSON scanning. Against a 4.24 GB multi-provider archive (1,559 sessions), it scanned end-to-end in 3.95 s (~1.07 GB/s) with zero malformed lines. [Status](STATUS.md) has the compression and capsule numbers.
 
 ## Build
 
 ```sh
-blood check && blood test          # needs Blood 0.0.23
-blood build --release -o bcomp     # builds a ~590 KB native binary
+blood check && blood test          # needs Blood 0.0.25
+blood build --release -o bcomp     # builds a ~2.4 MB native binary
 ```
 
 Run `./bcomp audit` to profile local Claude (`~/.claude/projects`) and Codex (`~/.codex/sessions`) transcripts read-only, or `./bcomp --help` for options (`--days`, `--limit`, `--json`, `--claude-dir`, `--codex-dir`).

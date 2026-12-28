@@ -32,7 +32,7 @@ sudo mkdir -p /usr/local/bin
 sudo ln -s /Applications/RedReel.app/Contents/MacOS/redreel /usr/local/bin/redreel
 ```
 
-The app is not notarized by Apple yet. If you download the zip with a browser, macOS blocks it until you choose **Open Anyway** in System Settings > Privacy & Security.
+The app is signed with a Developer ID and notarized by Apple, so you can also download the zip with a browser.
 
 ## Build and run
 

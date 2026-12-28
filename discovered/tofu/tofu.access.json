@@ -1,1 +1,0 @@
-{"known":true,"caps":["clock","env","fs","net","random","stdio"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["sql","sql.sqlite","sql.pg","toml"],"window":false}

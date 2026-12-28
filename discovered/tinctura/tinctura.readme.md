@@ -10,7 +10,7 @@
 
 A small container registry for homelabs, built for AI agents to install, run and repair. Written in [Blood](https://blood-lang.org).
 
-> **Status: early development.** There is nothing to install yet. [The first test](docs/proof.md) passed, and the image store works. Next is pulling images.
+> **Status: early development.** There is nothing to install yet. Pulling images through Tinctura works, also without internet, and so does pushing your own. It stays under a disk limit. You can choose which images always stay. The cleanup is tested on a real, full disk. Next are permissions and the interface for agents.
 
 ## What it will do
 
@@ -23,6 +23,38 @@ Tinctura keeps copies of the images you pull and stores the ones you build, so y
 - Find and repair its own faults with `tinctura doctor`
 
 An agent does the work. Tinctura itself enforces what that agent may do, and deleting an image, adding a login or upgrading needs the owner's approval.
+
+## Try it
+
+Build it with [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25), then start it:
+
+```sh
+blood build tinctura.main -o target/tinctura
+target/tinctura serve --data ./data
+docker pull 127.0.0.1:5000/library/alpine
+docker pull 127.0.0.1:5000/ghcr.io/astral-sh/uv
+```
+
+Push your own images under a name that starts with `own/`, on the server itself:
+
+```sh
+docker tag my-app 127.0.0.1:5000/own/my-app:1
+docker push 127.0.0.1:5000/own/my-app:1
+```
+
+Podman needs `podman push --tls-verify=false`, because there is no encryption.
+
+Only this computer can connect, unless you add `--listen ADDRESS:PORT` with an address of the server, such as `192.168.1.5:5000`. There are no logins yet. **Everyone who can reach that address can pull,** also the images you pushed. **Everything that runs on the server can push,** also a tunnel or proxy there. With `--listen 0.0.0.0:5000`, nobody can push.
+
+Tinctura uses at most 20% of the disk, and never more than 50 GB. When it is full, the pulled images that were not used for the longest time are removed. Pushed images always stay. Choose which pulled images stay too, also while Tinctura runs:
+
+```sh
+target/tinctura keep --data ./data --add nginx:1.29
+target/tinctura keep --data ./data --limit 30GB
+target/tinctura keep --data ./data
+```
+
+Cleanup leaves everything from the last hour alone. When only pushed, kept and very new images are left, a push is refused, and k3s fetches new images from the internet itself. Use it only for testing for now. [Errors](docs/errors.md) explains every error code.
 
 ## Who it is for
 
@@ -40,9 +72,12 @@ One person with a home server, a few machines or a small k3s cluster, and an AI 
 
 | | x86-64 | arm64 | Limit |
 |---|---|---|---|
-| Program on Linux | 0.33 MB | 0.27 MB | 20 MB |
+| Program on Linux | 2.4 MB | 2.1 MB | 20 MB |
+| Memory when idle | 6.8 MB | 6.5 MB | 50 MB |
+| Highest memory use while Docker and k3s pull | 12.0 MB | 10.8 MB | 67 MB |
+| Highest memory use while pushing and cleaning up | 17.2 MB | 17.4 MB | 67 MB |
 
-Measured on 2026-12-27, after build plan 1. Every check on GitHub prints the current size.
+Measured on GitHub's machines on 2026-12-28, at the end of build plan 3. Every check on GitHub prints the current size, and [the pull test](tools/pull-test.sh) and [the push test](tools/push-test.sh) print the memory use.
 
 ## Documents
 
@@ -50,7 +85,9 @@ Measured on 2026-12-27, after build plan 1. Every check on GitHub prints the cur
 |---|---|
 | [Design](docs/design.md) | The goal, the choices made and what was left out |
 | [Build plan 1](docs/plans/1-proof-and-image-store.md) | The first of five plans, done: the test and the image store |
-| [Build plan 2](docs/plans/2-pull-and-cache.md) | The second: pull images through Tinctura, also offline |
+| [Build plan 2](docs/plans/2-pull-and-cache.md) | The second, done: pull images through Tinctura, also offline |
+| [Build plan 3](docs/plans/3-push-and-cleanup.md) | The third: store images you push, and stay under a disk limit |
+| [Errors](docs/errors.md) | Every error code, its cause and its repair |
 | [Decisions](docs/adr/README.md) | Important choices and why they were made |
 | [Rules](RULES.md) | The rules this project follows, and its exceptions |
 | [AGENTS.md](AGENTS.md) | Instructions for agents working on the code |

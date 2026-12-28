@@ -1,0 +1,11 @@
+id = "sangulum-engine"
+name = "sangulum-engine"
+summary = "🩸 Written in Blood. A Linux CLI for coding agents to fork local workspaces, replay commands, and restore VM checkp..."
+repo = "https://github.com/timfewi/sangulum-engine"
+commit = "afa97b6400a6802372aea58b81cbf13d447b6b50"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

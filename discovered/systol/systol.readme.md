@@ -4,7 +4,7 @@
 
 An unofficial macOS client for Spotify, written in [Blood](https://github.com/anomalyco/blood).
 
-Your playlists and albums fill the window with their covers. What plays sits in an island at the bottom, which opens on the lyrics, the next songs or the devices: press its icons, or pull it up. A press beside it closes it. The lyrics can also fill the screen. It also searches songs and controls play, seek, volume, shuffle, repeat, queue and likes. It plays on this Mac without the Spotify app, or on any other device where Spotify is open.
+Your playlists and albums fill the window with their covers. What plays sits in an island at the bottom, which opens on the lyrics, the next songs, the devices or your playlists: press its icons, or pull it up. A press beside it closes it. The lyrics can also fill the screen. It also searches songs, albums and artists, and controls play, seek, volume, shuffle, repeat, queue and likes. The + of a song adds it to one of your playlists or to a new, private one, and the − in a playlist of your own takes it out. It plays on this Mac without the Spotify app, or on any other device where Spotify is open.
 
 While a song plays, it takes 16 times less processor and 6.5 times less memory than Spotify's own app: see the [benchmark](#benchmark).
 
@@ -59,7 +59,7 @@ There is no client secret to copy: the sign-in uses PKCE. The client ID and the 
 
 Spotify ends a sign-in after 180 days. Systol then asks you to connect again. A dashboard app of this kind serves its owner and up to five other people.
 
-Spotify limits how many requests a developer account may send, over all its dashboard apps together, and does not say how many. When it refuses, Systol says when it will be back, sends nothing until then, and carries on by itself. To stay under the limit it asks what is playing every 5 to 20 seconds during a song and every 15 to 60 seconds otherwise. A change made on another device can take that long to show, or shows at once when you come back to the window.
+Spotify limits how many requests a developer account may send, over all its dashboard apps together, and does not say how many. When it refuses, Systol says when it will be back, sends nothing until then, and carries on by itself. To stay under the limit it asks what is playing every 5 to 20 seconds during a song and every 15 to 60 seconds otherwise. A change made on another device can take that long to show, or shows at once when you come back to the window. While this Mac plays, Systol asks only once a minute, because the player here tells it what changes.
 
 ## Play on this Mac
 
@@ -68,7 +68,11 @@ The sound comes from [Soloist](https://developer.spotify.com/documentation/soloi
 1. Copy your key from https://developer.spotify.com/dashboard/soloist and paste it. Systol downloads Soloist from Spotify and checks that Spotify signed it.
 2. Once only, open Spotify on this Mac, play a song and pick **Systol** in the list of devices. If the devices are greyed out, play another song first. The phone app may not show **Systol** before that. Soloist has no other way to sign in.
 
-Soloist runs only while Systol is open. A build works for 90 days, and Systol then downloads the next one by itself. The program, your key and its sign-in are in `~/Library/Application Support/Systol`, its cache in `~/Library/Caches/Systol`. **Sign out** deletes the key and the sign-in, or says that it could not.
+Play, pause, next, previous, the place in the song, the volume, shuffle, repeat and **Add to queue** then go straight to Soloist, over a connection that stays on this Mac. They do not count toward Spotify's limit, and they work while Spotify refuses more requests. To start a song from a list, Systol still asks Spotify. Soloist's connection has no password: while Systol is open, another program on this Mac could use it to control the music and to see what plays. It listens on `127.0.0.1` only, on a port that changes with each start, so other computers cannot reach it.
+
+Soloist runs only while Systol is open. It stops after five minutes without music here, and **Systol** then leaves the list of devices in other Spotify apps. Play brings it back in about a second, and so does opening **Devices**. If Soloist stops by itself, Systol starts it again after 2, 10 and then 30 seconds, and the music goes on where it was.
+
+A build works for 90 days. Systol gets the next one after 30, during such a pause, and checks each time that it is Soloist and that Spotify signed it. The program, your key and its sign-in are in `~/Library/Application Support/Systol`, its cache in `~/Library/Caches/Systol`. **Sign out** deletes the key and the sign-in, or says that it could not.
 
 ## Where you left off
 
@@ -162,6 +166,7 @@ A release is what `./install.sh` puts in the Applications folder, zipped with `d
 | `session.blood` | Tokens, their renewal, and what each refusal means |
 | `worker.blood` | Requests, in the background |
 | `speaker.blood` | Soloist: its download, its key, and its start and stop |
+| `socket.blood` | The connection to Soloist: what it tells, and the commands it takes |
 | `app.blood` | The state and how each message changes it, with no I/O |
 | `lyrics.blood` | LRCLIB: what is asked, and the lines that come back |
 | `view.blood` | The window: covers, lists, sign-in |

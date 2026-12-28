@@ -1,0 +1,11 @@
+id = "blood-search"
+name = "blood-search"
+summary = "Fast, zero-key developer & AI agent web search CLI, MCP server, and SearXNG-compatible HTTP daemon written in Blood"
+repo = "https://github.com/lkukec22/blood-search"
+commit = "4152f3eaee61d164b0f5d9aec76dcd07392d0027"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

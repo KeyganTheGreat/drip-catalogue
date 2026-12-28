@@ -19,13 +19,14 @@ Lichess.
 ## Draw first blood
 
 You need Blood 0.0.25 on Apple silicon or x86-64 Linux with AVX2 and BMI2. The script downloads that exact version and
-checks its hash.
+checks its hash. Building also needs Clang 16 or newer: `xcode-select --install` on a Mac, `sudo apt install clang lld`
+on Ubuntu 24.04 or newer.
 
 ```sh
 git clone https://github.com/Facug03/hemorook && cd hemorook
 scripts/get_blood.sh ~/blood-0.0.25 && export PATH=~/blood-0.0.25:$PATH
 blood build --opt 3 --lto thin -o build/hemorook
-build/hemorook bench
+build/hemorook bench             # the first number must match scripts/bench.expected
 ```
 
 Then add `build/hemorook` as a UCI engine in Cute Chess, En Croissant, Banksia or any other chess program.
@@ -45,7 +46,7 @@ Then add `build/hemorook` as a UCI engine in Cute Chess, En Croissant, Banksia o
 |---|---|---|
 | **Bones** | `bitboard` `position` `movegen` | Magic bitboards and legal move generation, checked against known move counts |
 | **Heart** | `search` `see` | Principal variation search with iterative deepening, pruning, reductions and extensions |
-| **Blood** | `nnue` `net_data` | A (768 → 512) × 2 → 1 network with 8 output buckets, updated move by move |
+| **Blood** | `nnue` `net_data` | A (768 → 512) × 2 → 1 network with 8 output buckets, mirrored by the king, updated move by move |
 | **Memory** | `tt` | A transposition table shared by every thread (Lazy SMP) |
 | **Voice** | `uci` | The UCI protocol and the clock |
 | **Marrow** | `train` `prep` | Turns Lichess evaluations into training data, and data into a network |
@@ -91,6 +92,21 @@ blood test --release            # move counts, position keys, exchanges, network
 scripts/lint.sh                 # every static check
 scripts/get_tools.sh            # match runner and opening book (Apple silicon only)
 scripts/sprt.sh NEW OLD         # does the change gain strength?
+```
+
+### Train the network
+
+The full data set is 20 downloads that become 8 GB of positions. One is enough to try it. On Ubuntu, install
+`python3-venv` first.
+
+```sh
+blood build hemorook.prep.main --opt 3 --lto thin -o build/prep
+blood build hemorook.train.main --opt 3 --lto thin -o build/train
+python3 -m venv train/.venv && train/.venv/bin/pip install numpy pyarrow
+train/.venv/bin/python train/fetch.py 0 19                  # first and last download
+cat train/data/evals_*.bin > train/data/all.bin
+build/train train/data/all.bin nets/new.net 512 200000 0.001 1 8   # units, steps, rate, king zones, threads
+python3 scripts/embed.py nets/new.net                       # then build the engine again
 ```
 
 - [`deploy/`](deploy/README.md) runs the bot on Lichess from any Ubuntu server.

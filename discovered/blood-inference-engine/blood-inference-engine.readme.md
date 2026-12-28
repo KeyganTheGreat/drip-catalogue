@@ -13,7 +13,7 @@ other ML library.
 - Runs several requests at once. Each gives the same result as it would alone, on any CPU and thread count.
 - Reads GGUF files with Q8_0, Q4_0, Q5_0, Q4_K, Q5_K, Q6_K, F16 and F32 weights.
 
-On the same machine and files it speaks 1.6 to 3.8 times as fast as qwentts.cpp, and transcribes 1.1 to 1.6 times as fast as
+On the same machine and files it speaks 1.7 to 4.5 times as fast as qwentts.cpp, and transcribes 1.1 to 1.6 times as fast as
 llama.cpp ([benchmarks](#benchmarks)). It is young software. Read [Limits](#limits) before you depend on it.
 
 ```console
@@ -36,11 +36,11 @@ One archive holds builds for x86-64 with AVX2, x86-64 with AVX-512 VNNI, and arm
 starts the one that suits your CPU. They are static, so they run on any 64-bit Linux.
 
 ```bash
-curl -fLO https://github.com/Conifer-Development/blood-inference-engine/releases/download/v0.2.0/bie-0.2.0-linux.tar.gz
-curl -fLO https://github.com/Conifer-Development/blood-inference-engine/releases/download/v0.2.0/bie-0.2.0-linux.tar.gz.sha256
-sha256sum -c bie-0.2.0-linux.tar.gz.sha256
-tar xzf bie-0.2.0-linux.tar.gz
-bie-0.2.0-linux/install.sh          # into ~/.local, or name another directory
+curl -fLO https://github.com/Conifer-Development/blood-inference-engine/releases/download/v0.3.0/bie-0.3.0-linux.tar.gz
+curl -fLO https://github.com/Conifer-Development/blood-inference-engine/releases/download/v0.3.0/bie-0.3.0-linux.tar.gz.sha256
+sha256sum -c bie-0.3.0-linux.tar.gz.sha256
+tar xzf bie-0.3.0-linux.tar.gz
+bie-0.3.0-linux/install.sh          # into ~/.local, or name another directory
 ```
 
 Then [get the voice models](#voice).
@@ -139,7 +139,7 @@ You: What is the capital of France?
 bie: Paris.
 ```
 
-The server took 2.6 GB of memory for this, most of it the model files. Leave out what you don't need: `bie serve --tts ...
+The server took 2.5 GB of memory for this, most of it the model files. Leave out what you don't need: `bie serve --tts ...
 --codec ...` alone is a speech server. [docs/api.md](docs/api.md) has every field of `/v1/audio/transcriptions` and
 `/v1/audio/speech`.
 
@@ -320,15 +320,16 @@ In a chat, Ctrl-C stops the answer, and at the prompt it leaves. So does Ctrl-D,
 
 ![A request goes from the server thread to the engine thread. The engine repeats five steps: admit, batch, forward pass, sample, text. The text returns to the server thread.](assets/how-it-works.svg)
 
-1. **Load.** The GGUF file is mapped into memory, not read into it. `bie` checks the metadata and the place
-   and shape of every tensor. A damaged file gives an error.
+1. **Load.** The GGUF file is mapped into memory. `bie` checks the metadata and the place and shape of every tensor. A
+   damaged file gives an error. The large matrices are then copied into tiles, 16 rows interleaved, so that one vector
+   instruction works on many rows, and the file's own pages are given back.
 2. **Admit.** A request becomes token ids and waits for a free slot, which is its part of the KV cache. If a
    slot still holds an earlier prompt with the same start, that part is not computed again.
 3. **Batch.** Each round runs one batch. Every sequence that is generating puts in one token. Prompts fill the
    rest, up to `--batch` tokens. So a long prompt doesn't stop the replies that are already running.
 4. **Forward pass.** The batch goes through the layers together. Activations are rounded to 8 bits and
-   multiplied with the 8-bit or 4-bit weights as integers. For more than two inputs, 16 rows of weights are first
-   interleaved into a tile, so that one vector instruction works on many rows. Threads split the rows.
+   multiplied with the 8-bit or 4-bit weights as integers. Threads split the rows, and each keeps to the same ones, which
+   often are still in its core's own cache.
 5. **Sample and send.** Each sequence that is past its prompt gets its next token. Its text goes to the client
    as soon as it is complete UTF-8 and can't be the start of a stop string.
 
@@ -347,24 +348,30 @@ The engines in a table run on the same machine with the same model files, and ta
 virtual ones with 8 vCPUs of a Zen 5 AMD EPYC, which have AVX-512 VNNI and are shared with other customers. All builds are for the
 CPU they ran on.
 
-**Speech**, against [qwentts.cpp](https://github.com/ServeurpersoCom/qwentts.cpp) at `f7e9ad5` with OpenBLAS, on an EPYC built
-like a desktop CPU. "Times real time" is seconds of speech made in one second.
+**Speech**, against [qwentts.cpp](https://github.com/ServeurpersoCom/qwentts.cpp) at `f7e9ad5` with OpenBLAS. "Times real
+time" is seconds of speech made in one second. Each cell has `bie` first, then qwentts.cpp. It uses 4 threads unless its code is
+changed, so it ran with 4 and with 8, and the table has the faster of the two.
 
-| Qwen3-TTS 0.6B Q8_0 | bie | qwentts.cpp |
+| Qwen3-TTS 0.6B Q8_0, bie / qwentts.cpp | Server-class EPYC | EPYC built like a desktop CPU |
 |---|---|---|
-| 1 client, times real time | **1.62** | 1.01 |
-| 1 client, first sound | **0.07 s** | 0.17 s |
-| 4 clients together, times real time | **2.08** | 0.75 |
-| 4 clients, first sound | **0.30 s** | 0.86 s |
-| Peak memory, 1 and 4 clients | **1.1 and 1.2 GiB** | 3.3 and 6.3 GiB |
-| Words that a transcriber got wrong, of 262 | 4 | **0 and 2** |
+| 1 client, times real time | **2.71** / 0.75 | **1.34** / 0.77 |
+| 1 client, first sound | **0.11 s** / 0.29 s | **0.09 s** / 0.22 s |
+| 4 clients together, times real time | **3.43** / 0.73 | **3.65** / 1.04 |
+| 4 clients, first sound | **0.61 s** / 1.11 s | **0.22 s** / 0.74 s |
+| Peak memory, 1 and 4 clients | **1.4 GiB** / 3.3 and 6.0 GiB | **1.0 and 1.2 GiB** / 3.3 and 6.2 GiB |
+| Words that a transcriber got wrong, of 262 | 4 / **0 and 2** | 4 / **0 and 2** |
 
-bie was faster in all 20 turns. On a Zen 4 EPYC, an earlier version of bie was 3.0 times as fast for one client (1.73 against
-0.57) and 3.8 times for four (2.38 against 0.62). There qwentts.cpp, which uses half the CPUs, was slower for one client with all
-8 (0.47) and faster for four (0.83).
+bie was faster in all 40 turns. Going by the median turn, qwentts.cpp took 3.6 and 4.5 times as long on the first machine, and
+1.7 and 3.6 times on the second. There memory is the limit for one client: every 80 ms of a voice read 1.7 GB of weights, and several
+voices share that work. Another machine of the second kind gave 1.9 and 3.4 times.
+
+The first column is from a build before the last changes, since we had no machine of that kind to repeat it on. It still took 1.4 GiB.
+Against v0.2.0, which makes the same samples bit for bit, that build was 1.8 and 2.3 times as fast there, and 1.3 and 1.5 times in
+quieter runs, as other customers share these machines. On the two machines of the second kind the present version is 1.1 to 1.2 times as
+fast as v0.2.0 for one client and 1.2 to 1.3 times for four, in no more memory. A speech server is ready after 0.2 s, where v0.2.0 took 0.6 s.
 
 A text of more than about 60 words is made in parts side by side. A text of 45 seconds took about 1.7 times as long before that,
-in three rounds on the first machine.
+in three rounds on the second machine.
 
 **Transcription**, against llama.cpp v1.2.0 on [LibriSpeech](https://www.openslr.org/12): one sentence from each of 40
 speakers, and eight recordings of two minutes, those on a server-class EPYC.
@@ -408,7 +415,9 @@ the second llama.cpp v1.2.0. **Bold** won in every one of at least four rounds. 
 | 32 clients, peak memory, MB | **1,035** / 1,622 | **853** / 1,578 | **2,374** / 3,542 |
 
 8 vCPUs of a server-class AMD EPYC with AVX-512 VNNI, 7 engine threads, `bie` at `04793da`. Both engines are built for
-that CPU, and llama.cpp has the batch settings that served 16 clients fastest in our trials.
+that CPU, and llama.cpp has the batch settings that served 16 clients fastest in our trials. Since then `bie` keeps a rearranged
+copy of the weights in place of the file's pages, and one reply is about a tenth faster. The peak is the same as before, but the
+copy belongs to one process, so two servers with the same file no longer share its memory.
 
 **A build that runs on any x86-64 CPU with AVX2** can't use VNNI. Against the same llama.cpp, it loses most Q4_0 rows:
 
@@ -444,7 +453,7 @@ which side. Every run is in [bench/results](bench/results).
 - **Takes turns, doesn't listen live.** A recording has to end before it is transcribed. `bie` can't tell by itself when a
   speaker has finished, and there is no realtime (WebSocket) API.
 - **WAV only,** in and out. No MP3 or Opus, no timestamps, no translation, no copying of voices.
-- **Two to three voices at once in real time** on 8 vCPUs. More clients at once wait longer than the speech lasts.
+- **Three to four voices at once in real time** on 8 vCPUs. More clients at once wait longer than the speech lasts.
 - **One model of each kind per process,** loaded from local files. `bie` doesn't download models.
 - **Chat is text only.** No tools, JSON mode, log probabilities, embeddings or images. The server refuses a
   request that asks for one of these, instead of ignoring it.

@@ -1,0 +1,11 @@
+id = "sift"
+name = "sift"
+summary = "A zero-GC fuzzy finder written in Blood, inspired by fzf."
+repo = "https://github.com/JeraldPascual/sift"
+commit = "ea6e29af177c62d96cf5e404caafd990de1c87c4"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

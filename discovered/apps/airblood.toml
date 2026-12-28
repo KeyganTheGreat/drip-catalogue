@@ -1,0 +1,11 @@
+id = "airblood"
+name = "AirBlood"
+summary = "AirLLM rewritten in Blood: runs LLMs layer by layer on the CPU in very little memory. About 3x faster per token than ..."
+repo = "https://github.com/aarochu/AirBlood"
+commit = "1797a9cb236a24577ef053f1454494e93fee20f2"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

@@ -4,7 +4,7 @@
 
 Blackbox is a local Linux system recorder written in [Blood](https://github.com/anomalyco/blood). Look back at a slowdown, compare CPU, memory, GPU and I/O peaks, and copy a time-stamped incident report. It works without root access or network requests. Recording is opt-in.
 
-**0.5.0** adds opt-in process history in the Omarchy viewer and CLI, plus an independent stability tracker. The CLI, terminal dashboard, SQLite archive and recorder also work without Omarchy.
+**0.8.0** adds standalone journal investigation and an optional Omarchy agent handoff. The CLI, terminal dashboard, SQLite archive and recorder also work without Omarchy.
 
 ![Blackbox timeline with example CPU activity](docs/timeline.png)
 
@@ -97,6 +97,77 @@ Queries take a window of 1–43200 minutes and an optional offset of 0–43200 m
 
 `--report` examines individual minutes before downsampling. It flags CPU, RAM or GPU at or above the configured threshold, CPU temperatures of at least 90°C, and disk reads or writes of at least 100 MiB/s. It counts all flagged minutes and prints the first 500. These are configurable diagnostics and fixed heuristics, not causal attribution. Incident reports remain aggregate even with process history enabled.
 
+## Crash and OOM investigation
+
+The **Crashes** tab reads the last 24 hours of visible crash and out-of-memory (OOM) records and a separate previous-boot check. Select an event to see up to five preceding minutes. **Refresh** repeats the journal query. **Copy report** copies the preview. Opening the tab does not launch an agent.
+
+![Blackbox crash evidence with synthetic data and confirmation before sharing](docs/crashes.png)
+
+### Standalone Linux
+
+Build Blackbox, then run these commands from the checkout. The installer copies the binary and, where systemctl is present, optional user units. No service is enabled by the installer.
+
+```sh
+tools/install-linux.sh
+blackbox --integration
+blackbox --crashes 1440
+blackbox --evidence "$(date +%s)" 5
+```
+
+Use `blackbox --evidence UNIX_SECONDS [MINUTES [PID]]` with the event's `at` and optional `pid` from the JSON listing. The lookback accepts 1–60 minutes. The event minute is excluded so peaks recorded later in that minute cannot contaminate the result. Each returned minute contains independent maxima. `warnings` counts visible warning-or-higher journal entries from the first minute through the event second, capped at 51. A value of -1 indicates a failed query. No journal text or core dump is attached. When process monitoring is on, a PID query can include matching top-five samples. PID reuse, restarts, missing sensors and gaps limit attribution.
+
+`--crashes` accepts 1–43200 minutes and examines up to 200 recent structured journal matches before filtering by user. It recognizes systemd-coredump, systemd-oomd and systemd unit OOM events, excluding parent slice OOM notifications. It may miss plain kernel messages, inaccessible records and crashes without journal entries. Only process monitoring enables executable basenames. The listing uses Unix seconds for event time and journal delivery time. A delayed dump can refer to an earlier event.
+
+`previous_boot` uses the previous boot's last visible log timestamp. A shutdown marker indicates a shutdown request. An absent marker flags a possible interruption, which can also result from log rotation or insufficient access. Null means the previous boot could not be checked. No elevated privileges are requested. The journal features require systemd's journalctl. Without it, the recorder and historical evidence queries still work.
+
+For optional standalone desktop notifications, install notify-send and start the user timer on a desktop with a notification daemon.
+
+```sh
+systemctl --user enable --now blackbox-crashes.timer
+systemctl --user list-timers blackbox-crashes.timer
+# Stop later
+systemctl --user disable --now blackbox-crashes.timer
+```
+
+The timer runs `--check-crashes` about every 30 seconds. The first check establishes a baseline. Later checks send at most one generic count per poll. After gaps over three minutes, checks reset the baseline to avoid replaying stale notifications. Only a timestamp is saved in `crash-check`. This timer is independent of the resource alerts and optional stability observer.
+
+### Omarchy integration
+
+`blackbox --integration` shows the configured mode, effective route and whether the native watcher is active. Use `blackbox --integration auto` to restore automatic detection. The preference lives in the Blackbox state directory.
+
+| Mode | Behavior |
+| --- | --- |
+| `auto` | Prefer Omarchy if its watcher is active or its packaged crash diagnosis command is installed. Otherwise use standalone mode. |
+| `omarchy` | Offer the Omarchy agent handoff and suppress standalone notifications. |
+| `standalone` | Hide the agent action. Allow standalone polling only while the native watcher is inactive. |
+| `off` | Keep local investigation available and suppress both Blackbox integrations. |
+
+These modes do not enable or disable native services. Leave the optional standalone timer disabled on Omarchy. The native crash notification continues to open Omarchy's own workflow. To include Blackbox evidence, open **Crashes → Diagnose with Omarchy**, review the exact preview, then choose **Share preview** or **Cancel**. The plugin invokes the Omarchy agent picker with a prompt referring to the native crash diagnosis skill for application crashes. No packaged skill or watcher is modified.
+
+The prompt includes the event type, time, PID and signal where applicable, numeric evidence and diagnostic instructions. It excludes executable names, paths, command lines and raw journal messages. A remote agent may receive the preview and an agent may have separate access to local tools. Check the provider and its permissions before sharing.
+
+## Sustained incidents and desktop alerts
+
+Open **Alerts** to see the last 24 hours of sustained incidents. Set the hold time and notification cooldown, toggle desktop delivery and click **Save alerts**. **Test notification** sends one test even when desktop alerts are off. It does not add an event.
+
+![Alerts tab with synthetic data](docs/alerts.png)
+
+```sh
+blackbox --alerts
+blackbox --alerts on 10 300
+blackbox --test-alert
+blackbox --incidents 1440
+blackbox --alerts off
+```
+
+The recorder automatically logs sustained resource pressure. Desktop notifications default to off. Optional delivery needs `notify-send` (libnotify) and a running desktop notification service. On Omarchy this uses the existing notification daemon. Crash and OOM handling stays with Omarchy. The recorder passes only numeric resource evidence and fixed labels to the notification helper. No process identities are included.
+
+The CPU, RAM and GPU threshold comes from Settings (90% by default). CPU temperature uses 90°C. Disk reads and writes each use 100 MiB/s. The recorder checks each metric independently at each sample. The first high reading starts a timer. The first reading still high after the hold time (1–3600 seconds, default 10) records one event. A lower or missing reading rearms that metric. Events at the same sample are combined. A recorder restart, a threshold or hold change, a backward clock jump or a gap exceeding three sample intervals plus one second resets pending streaks. Choose an interval shorter than the hold time for finer detection.
+
+The global desktop cooldown (10–86400 seconds, default 300) suppresses extra notifications, including retries after failed delivery. It resets when the recorder restarts. Local events still accumulate. A stalled notification helper can delay one reading by up to about a second. Settings are saved in `alerts.json`. Omitting both times preserves the existing policy.
+
+`--incidents [MINUTES]` prints the newest 200 matching events in UTC, defaulting to 1440 minutes (range 1–43200). The recorder keeps up to 2,048 events in `history.sqlite`, also subject to history retention. Events start when the upgraded recorder runs. **Incidents** and `--report` still show individual flagged minute peaks, including short spikes that never triggered an alert.
+
 ## Process history
 
 Turn on **Settings → Record process history** or use the CLI. New installations default to off. The recorder must be running for new snapshots to appear. Allow a sampling interval plus about ten seconds for the first write. Earlier aggregate history cannot be backfilled.
@@ -116,6 +187,24 @@ Blackbox scans up to 4,096 eligible processes at a time, checking real and effec
 
 `blackbox --process-monitor off` stops new collection at the next sample. Existing snapshots remain local in `processes.sqlite`, separate from raw logs and reports. While running, the recorder prunes to the shorter of configured retention and seven days, at most 20,160 peak rows at steady state. To clear them immediately, stop the recorder, close the viewer and remove that database and its sidecars. The private directory also contains the `process-monitor` preference.
 
+### Historical process explorer
+
+Open **Processes → History** or click an executable name in a peak list. Selecting a name opens the hour ending at that snapshot. Select **Compare with…** for a second executable, switch between CPU and RSS, and hover over the bars for peak values and local times. Both series share a scale. Choose 1h, 6h, 24h or 7d, use the arrows for earlier or later windows, or return to **Now**. The counts show distinct minutes observed out of minutes requested.
+
+![Two synthetic executables on a shared CPU scale, with a gap in the middle](docs/explorer.png)
+
+The explorer reads the existing top-five snapshots. Each bar is the largest observed single-process value for that executable name across both peak lists in the time bucket. Different PIDs, restarts and unrelated programs with the same basename are grouped. CPU and RSS peaks can come from different processes or minutes. Missing bars mean no observation for that metric. They cannot establish inactivity. Earlier spikes outside the saved snapshots cannot be reconstructed.
+
+The same read-only query works without Omarchy. The last example uses synthetic executable names.
+
+```sh
+blackbox --explore 60
+blackbox --explore 360 360
+blackbox --explore 1440 0 render-demo build-worker
+```
+
+Pass 1–10080 minutes, an optional offset in minutes back from now, then up to two distinct executable names to prioritize if observed. The total of duration and offset must fit seven days. JSON includes inclusive Unix minutes `first` and `last`, bucket width `step`, and up to 24 apps ranked by observed minutes with requested names first. Anonymous entries are omitted. Each app contains `seen`, `last`, peak `cpu_bp` and `rss_kib`, and up to 180 sparse points. Each point gives the bucket start and the source minutes for CPU and RSS. A CPU value and minute of -1 indicate an unknown delta. Treat output as private because it contains executable names.
+
 ## Stability experiment
 
 The optional Python 3.11+ observer runs separately from the Blood recorder. The Omarchy installer copies it and both user units. On other systemd desktops install `tools/blackbox-stability` in `~/.local/bin` and both `systemd/blackbox-stability.*` files in `~/.config/systemd/user`, then run `systemctl --user daemon-reload`. With Blackbox installed in `~/.local/bin`, run
@@ -129,6 +218,10 @@ blackbox-stability
 Every five minutes the observer checks service state, invocation changes, systemd restart count, RSS, CPU as a percentage of one core, archive sizes, raw sample gaps and end-to-end 24-hour timeline query latency. CPU needs two checks of the same invocation. It keeps 2,304 observations locally under `stability/checks.sqlite` and saves `24h.json`, `72h.json` and `168h.json` once each at the first check past those elapsed times. No process lists or query output are saved by the observer. Run `blackbox-stability` for the rolling summary. Disable with `systemctl --user disable --now blackbox-stability.timer`.
 
 Sleep, logout, clock changes and intentional stops can create gaps. Compare observer and sample gaps before diagnosing a crash. The observer reads at most 15 minutes of recent timestamps from bounded log tails. It can miss short outages and cannot reconstruct missing data.
+
+### Interpreting the stability experiment
+
+`blackbox-stability` evaluates the latest uninterrupted recorder invocation over about six hours. It compares three two-hour RSS medians, requiring at least 20 observations per window. A gap over ten minutes, a restart or missing RSS breaks continuity. A strictly rising series with at least 1 MiB and 10% total growth returns `investigate_growth`. Caches and workload changes can also cause growth. Inspect the trend before diagnosing a leak. The other outcomes are `insufficient_data` and `below_growth_threshold`.
 
 ## Background recorder
 
@@ -223,9 +316,12 @@ blood build --release -o blackbox
 python3 tools/smoke.py
 python3 tools/recorder.py
 python3 tools/processes.py
+python3 tools/explorer.py
 python3 tools/stability.py
 python3 tools/dashboard.py
 python3 tools/archive.py
+python3 tools/alerts.py
+python3 tools/crashes.py
 python3 tools/plugin.py
 # On Omarchy with Quickshell
 tools/test-plugin.sh
@@ -235,13 +331,6 @@ Python 3.11+ is used for development checks and the optional stability experimen
 
 ## Roadmap
 
-1. **Live CLI** — complete initial implementation.
-2. **Interactive dashboard** — complete with keyboard navigation and scrolling graphs.
-3. **Background recorder** — complete with rotation, recovery and a systemd user unit.
-4. **SQLite timeline** — minute peaks and bounded time-range queries.
-5. **Native viewer** — a Qt Quick window hosted by Omarchy.
-6. **Omarchy integration** — tray widget, theme, panel shortcut and service controls.
-7. **Incident summaries** — UTC reports from measured threshold crossings.
-8. **Process history** — per-peak CPU and RSS rankings with ongoing stability measurements.
+See the [phase-by-phase roadmap](ROADMAP.md) for resource alerts, standalone Linux diagnostics, integration with Omarchy’s crash watcher and optional AI troubleshooting.
 
 Independent experiment, unaffiliated with Omarchy or Blood. [MIT licensed](LICENSE).

@@ -1,0 +1,11 @@
+id = "rebootcheck"
+name = "rebootcheck"
+summary = "Before you reboot Linux, find drivers missing for the next kernel (experimental, written in Blood)"
+repo = "https://github.com/Burnaviour/rebootcheck"
+commit = "182951d43a9952f8c1bdbf06ce53aaf436de1d91"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "blood-theme"
+name = "blood-theme"
+summary = "Unofficial colorscheme for the Blood programming language — themes for Neovim, Ghostty, and Rex."
+repo = "https://github.com/jibone/blood-theme"
+commit = "23495bfbc50005d931d74531edeac804f43cd8a3"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Unlicense"
+categories = ["developer-tools"]
+listed_by = "community"

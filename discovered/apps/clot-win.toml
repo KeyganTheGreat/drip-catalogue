@@ -1,0 +1,11 @@
+id = "clot-win"
+name = "clot-win"
+summary = "WRITTEN IN BLOOD. A native Windows screen recorder with optional audio, smooth click zoom and click highlights."
+repo = "https://github.com/vertopolkaLF/clot-win"
+commit = "90e14db77a13f3501ce3e4fbdde00e4430ae2771"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

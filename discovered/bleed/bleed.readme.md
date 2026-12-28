@@ -1,68 +1,100 @@
-<p align="center"><img src="assets/bleed-512.png" width="112" alt=""></p>
-
 # Bleed
 
-A portable uninstaller for Windows 10 and 11 x64. Browse desktop and Store apps, run an uninstaller, then review the files, shortcuts and registry entries it left behind.
+Bleed shows what is using space on your Mac and which processes are writing to your SSD.
+It draws a treemap: a map of rectangles where each rectangle is a file or folder, sized by the space it takes.
+The map is drawn on the GPU with Metal and updates while Bleed watches disk writes in real time.
 
-**[Download bleed.exe](https://github.com/nathwn12/bleed/releases/download/v0.1.0/bleed.exe)** · [Release notes](RELEASE.md) · [Verification](docs/ARTIFACT-AUDIT.md)
+Bleed is read-only. It never deletes or changes your files.
 
-English · Unsigned · Windows 10/11 x64
+![Bleed storage treemap](docs/screenshot.png)
 
-The desktop list skips entries Windows marks as system components and MSI products without a program listing. **View → Show hidden entries** includes both for this session. The CLI still scans the full inventory.
+## Install
 
-## Remove an app
+1. Download `Bleed-0.1.0-macos-arm64.dmg` from [Releases](https://github.com/SphericalKat/bleed/releases).
+2. Open the disk image and drag `Bleed` to `Applications`.
+3. Open `Bleed` from `Applications`.
 
-1. Run `bleed.exe`. Type part of an app name to find it.
-2. Right-click the app and choose **Uninstall**, or use **Action → Uninstall**. **Enter** or **F10** opens the same menu for the selected app.
-3. If leftovers appear, expand folders and review the paths. **All matches start selected**, including possible matches. Clear anything you want to keep.
-4. Choose **Delete selected (N)** beside **Close**. The button changes to **Deleting N…**. Closing the summary requires no further cleanup action.
+Bleed runs on Apple silicon with macOS 15 or later.
+The app is ad-hoc signed and not notarized.
+If macOS blocks the first launch, open System Settings, go to Privacy & Security, and choose "Open Anyway" for Bleed.
 
-> [!WARNING]
-> **Force Removal** (`Shift+Del`) can clean selected findings and recycle the installation folder automatically, before you see a review screen. Back up app data first. Use this option only when you understand what the app owns.
+To install the command-line tool as well, run the packaging script with `--install` as shown below.
+It links `~/.local/bin/bleed` to the binary inside `/Applications/Bleed.app`.
+Keep `~/.local/bin` on your `PATH` to run `bleed` by name.
 
-## What can be recovered?
+## Use
 
-| Item | What Bleed does |
-| --- | --- |
-| Files, folders and shortcuts | Requests removal through the Recycle Bin. Check the bin before relying on recovery. |
-| Registry entries | Backs up eligible entries before deletion. Restoring files does not restore the registry. |
-| Services and scheduled tasks | Stops and removes services and deletes tasks. These changes have no Recycle Bin undo. |
+Run `bleed` with no arguments to open the window for the current folder, or pass a folder path:
 
-**Undo removal** is available only while folder removal is pending. Native cleanup runs synchronously and may briefly block interaction. The removal flow was tested end-to-end with a disposable per-user test app over the CLI (standard and force removal); see [Measurements](docs/10WH.md). Live GUI interaction remains to be exercised interactively.
-
-## Command line
-
-Removal also runs without the window (exact app names):
-
-```powershell
-.\bleed.exe --batch "App Name" --yes
-.\bleed.exe --batch "App Name" --force-batch --yes
+```sh
+bleed ~/Downloads
 ```
 
-## Build and test
+### Scan storage
 
-Use PowerShell 7 on Windows x64 with [Blood](https://github.com/anomalyco/blood), Clang, LLVM and `rcedit.exe` on PATH.
+```sh
+bleed scan
+bleed scan ~/Downloads --top 5
+bleed scan --json
+```
 
-```powershell
+`scan` prints the total size, a summary by category, and the largest files.
+`--top N` sets how many files to list.
+`--json` prints machine-readable output.
+
+### Watch SSD writes
+
+```sh
+bleed writes --once
+bleed writes --interval 2 --alert-gb 5
+bleed writes --json
+```
+
+`writes` shows the write rate for each process and the total written today.
+`--once` takes one sample and exits.
+`--interval SEC` sets the time between samples, from 1 to 86400 seconds.
+`--alert-gb F` sets the daily write threshold per app. The default is 5 GB.
+
+Run `bleed --help` for the full option list.
+
+## Build and package
+
+You need macOS 15 or later on Apple silicon, the Blood compiler `0.0.22`, and the Xcode command-line tools.
+The packaging script uses `codesign`, `iconutil`, `hdiutil`, and `ditto` from the command-line tools.
+
+Check, test, and lint the code:
+
+```sh
+export PATH="$HOME/.blood/bin:$PATH"
 blood check
-blood lint
 blood test
-pwsh -File .\build.ps1
+blood lint bleed
 ```
 
-The build produces the portable `bleed.exe` and a local console build for diagnostics:
+Build the app, disk image, ZIP, and checksums:
 
-```powershell
-.\bleed-cli.exe --help
-.\bleed-cli.exe --mode ultra-fast --json
+```sh
+./scripts/package-macos.sh 0.1.0 --install
 ```
 
-## Documentation
+This writes `dist/Bleed.app` and the `Bleed-<version>-macos-arm64` DMG, ZIP, and `.sha256` files.
+With `--install`, it also copies the app to `/Applications/Bleed.app` and links `~/.local/bin/bleed`.
+Leave out `--install` to only build the artifacts.
 
-| Start here | Guides |
-| --- | --- |
-| Using Bleed | [Capabilities](docs/CAPABILITIES.md) · [Uninstallers](docs/UNINSTALLERS.md) · [Store apps](docs/APPX-NOTES.md) |
-| Release evidence | [Changelog](CHANGELOG.md) · [Measurements](docs/10WH.md) · [Checklist](docs/RELEASE-CHECKLIST.md) |
-| Development | [Contributing](CONTRIBUTING.md) · [Rule schema](docs/RULE-SCHEMA.md) · [Performance](docs/PERFORMANCE.md) · [Roadmap](docs/ROADMAP.md) |
+The app icon is drawn by `scripts/gen-icon.py` with the Python standard library.
+You do not need to install any extra packages to build the icon or the app.
 
-[MIT license](LICENSE) · [Blood license](BLOOD-LICENSE.txt) · [Embedded Cinzel font license](assets/fonts/Cinzel-OFL.txt)
+## Repository layout
+
+- `main.blood` — command-line entry point and argument parsing
+- `app.blood` — desktop window, state, and drawing
+- `scanner.blood` — folder scanner and storage categories
+- `treemap.blood` — treemap layout and GPU triangles
+- `io_monitor.blood` — per-process write sampling and alerts
+- `history.blood` — daily write totals
+- `scripts/` — icon generation and macOS packaging
+- `tear/` — Tear prototype sources kept for reference
+
+## License
+
+MIT. See [LICENSE](LICENSE).

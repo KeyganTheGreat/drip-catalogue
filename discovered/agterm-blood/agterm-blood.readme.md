@@ -110,12 +110,33 @@ internal `paste`, `zmx present`, `session overlay run-job`, `page-serve` and `pa
 Four commands are this app's own: `clipboard.set`, behind `clipboard set` of the command line, which in agterm goes
 around the socket; `window.screenshot` with an absolute `path`; `palette.open`, which opens the
 command palette on a `query`; and `window.input`, which feeds mouse and key events to a window started with
-`AGTERM_BLOOD_HIDDEN=1` (tests only), drops things on it, chooses from the menu bar and reads the dialog of an install.
+`AGTERM_BLOOD_HIDDEN=1` (tests only), drops things on it, reads and chooses from the menu bar and the Dock's menu, gives
+the app folders, answers its folder dialog and reads the dialog of an install.
 Such an instance keeps web logins apart from the normal ones, and has a clipboard of its own.
 
 Refused with the reason: `update.check`, since a build from source has no update feed, and the steps of the original's
 own link between Macs, which this app replaces: `zmx.present` `catalog.op` `catalog.subscribe`
 `session.overlay.job.run` `session.overlay.page.serve` `session.companion.page.attach` `debug.appearance`.
+
+## Sidebar
+
+The pointer over a workspace brings up a "+" that opens a session there. Rested on a row or a button for a second it
+gets a tip, and from there the next one shows at once: a name or an info line that was cut, the status, the progress and
+whose it is, what a button does and its keys. The bar under a name is the progress of the terminal on top: an overlay's, else the scratch terminal's, else the
+focused pane's.
+
+A split session shows how it is split, also while the split is hidden; a workspace in the focus filter has a heavier
+icon. A folded parent keeps its own status, and a stack beside it takes the color of the most urgent companion inside.
+In the flagged view, the dashboard and the palettes that list sessions a companion is called `parent › companion`.
+
+Flagged sessions have an order of their own: a new flag goes last, and a drag in the flat flagged view or `session flag
+move` puts a session elsewhere. A remote window has its order on this Mac.
+
+`session info --markdown` takes bold, code, links without their target, and `^[text](color: "green")` or `^[text](dim:
+true)` for the twelve colors of a tint.
+
+The last two buttons of the footer turn the filter of focused workspaces and the flagged view on and off. Each is dimmed
+while there is nothing it could show.
 
 ## Notifications
 
@@ -125,6 +146,9 @@ and, for all windows together, on the Dock icon (99 at most), and sends a `notif
 
 Of the programs' notifications those less than a second after the last one are dropped, whatever session they come from,
 and for five seconds one that only repeats it. `notify` has no such limit.
+
+What programs send while the app is closed waits with their shells, the last 16 of each pane, and counts at the next
+start, all of it and without a sound.
 
 The pane you type in posts none, except through `notify`. A snoozed session shows no banner and its count is in no
 total until it wakes; `tree` reports it as `unseen` all the same. Coming to a session, its other pane or its window
@@ -145,6 +169,7 @@ macOS asks once whether AgtermBlood may notify, and notifications wait for the a
 | `badge_reset` | `first-key`, `enter`, `never` | Which key typed in a session clears its count |
 | `dock_bounce` | `off`, `once`, `until-focused` | How the Dock icon bounces for one that comes in the background, with banners off too |
 | `notification_sound` | a system sound, `""` | What the banner of a session plays; that of a failed command or hook is silent |
+| `snooze_wake` | `never`, `while-blocked`, `on-blocked` | How a new snooze wakes when it is not told, see [Snoozed sessions](#snoozed-sessions) |
 
 ## Agent status
 
@@ -169,14 +194,36 @@ Settings ▸ Status, or `config.toml`, changes how all this looks and works:
 | `auto_follow_seconds` | `0`, `5`, `10`, `30`, `60`, `300` | After so long without a key or a click the window goes to the session `blocked` longest, once per wait |
 | `auto_follow_from_active` | `true`, `false` | Whether it also leaves a session whose agent is at work |
 
-Auto-follow never leaves a `blocked` session, and does nothing while the settings, a palette, the dashboard or a zoomed
-pane is open, or while an input method has unfinished text in a terminal. A block you snoozed is not followed. From the
-quick terminal the attention keys step in the window behind it.
+Auto-follow never leaves a `blocked` session, and does nothing while the settings, a palette, the switcher, the
+dashboard or a zoomed pane is open, or while an input method has unfinished text in a terminal. A block you snoozed is
+not followed. From the quick terminal the attention keys step in the window behind it.
+
+## Snoozed sessions
+
+`agtermctl session snooze --for 4h` puts a session and its companions away until then: no row, no sound, no banner, no
+count. Next, previous, back, ⌘1-9, the attention keys, auto-follow, a workspace that is selected and a session that
+closes pass by the snoozed ones. Snoozing the session on screen goes to the most recent one that is left; when there is
+none, it stays there. To open a snoozed session from a palette, a notification, the dashboard, the switcher, a recent
+list or with `session select` ends its snooze, and its parent's; one that shows while it is blocked keeps it.
+
+`--wake`, or `snooze_wake` in the settings, says what happens when the session becomes `blocked`:
+
+- `never`: nothing. This is what a new snooze does unless told otherwise.
+- `while-blocked`: it shows and alerts for so long. The session on screen keeps its row until you leave it.
+- `on-blocked`: the snooze ends.
+
+A session that is blocked when it is snoozed waits for the next time, also when it is on another Mac and the link to it
+is lost meanwhile. A companion without a snooze of its own goes by its parent's: it shows with the parent beside it, or
+brings the parent back. `tree` reports `snoozeWake`, `snoozeShowing` and `snoozeEffectiveUntil` for both, `snoozedUntil`
+for a snooze of its own, and the setting as `snoozeWakeMode`. What is created or moved under a snoozed parent is away
+with it.
 
 ## Shells outlive the app
 
 Every session's shell runs under a small process of this same program (`agterm-blood __hold`), so it goes on
 when the app quits, crashes or is replaced, and the next start finds it again with its history.
+The app connects to these shells by itself after a start, a few at a time, so a session can be read and typed into
+before it was ever shown; one whose shell is gone starts a new one when it is shown, and is `not realized` until then.
 A `completed` status comes back too, if the shell it was reported from still runs; `active` and `blocked` do not.
 Closing a session ends its shell. Scratch terminals, overlays and the quick terminal end with the app.
 `AGTERM_BLOOD_HOLD=0` turns this off.
@@ -206,22 +253,33 @@ palette, or use the CLI:
 
 - ssh has to log in without asking. The host needs `agterm-blood` in `~/.local/bin`, `/usr/local/bin` or
   `/opt/homebrew/bin`, or `AgtermBlood.app` in `/Applications` or `~/Applications`.
-- Name, status, context, badge and a split opened there show here too, the badge as far as it rose while connected. The
-  terminal takes the size of whoever typed last.
+- Name, status with its color, shape and blinking, context, info line, HUD and progress bars show here too, and the
+  badge as far as it rose while connected. An info line or a HUD of this Mac goes before the host's, and a HUD leaves
+  when its time is over there. The terminal takes the size of whoever typed last.
+- A split opened, closed, hidden, shown, turned or swapped there changes here as well; the divider and the focus stay
+  yours. Hiding and showing it here does the same there and needs the connection. A pane closed here stays away until you
+  split again.
+- A companion made there later comes under the row by itself, without being selected. One you close here does not come
+  back, nor does one that was there when you attached the row without it, nor one that is a page without a terminal.
 - A new name, a cleared status and a badge seen here go to the other Mac too. Selecting the row or typing in it ends
   its status when that would end it there. A rename needs the connection; an empty name brings back the automatic one.
 - When the connection drops, the row's cloud is slashed, the line under it says why, and the pane keeps its last
-  screen under a panel with ssh's own message. It connects again by itself; any key, a click on the panel or
-  right-click ▸ Retry Connection does it at once. `tree` has the same under `presentation`.
-- When the ssh agent refuses to sign, as after a declined Touch ID prompt, nothing is tried again until you ask.
+  screen under a panel with ssh's own message. It connects again by itself after 1, 2, 4, 8 and 16 seconds, then every
+  30, and after eight failures about every five minutes; when the display wakes or the network changes, at once. So does
+  any key, a click on the panel or right-click ▸ Retry Connection. A pane that alone lost its connection comes back at
+  that Mac's next report, some ten seconds later. `tree` has the same under `presentation`.
+- When the ssh agent refuses to sign, as after a declined Touch ID prompt or one it gave up waiting for, nothing is tried
+  again until you ask. A prompt nobody answers for two minutes counts as a lost link and is tried again on the schedule.
   When only one pane's own login was refused, the others go on, but that Mac is not told of badges and statuses seen
-  here until you ask or the connection is made anew.
+  here, nor of a split hidden or shown, until you ask or the connection is made anew.
 - Closing the row here ends nothing there; closing the session there closes the row, once its undo time is over.
   `agtermctl session close --terminate` closes it there too, and the row goes when that Mac confirms. It can be undone
   only there, within its undo time.
 - `session new --remote` takes `--cwd`, `--command`, `--no-select`, `--origin-window` and a workspace there. It refuses
   `--name`, `--wait`, a tint and a place.
 - A new companion or scratch of such a row is a local shell.
+- `remote.opened` and `remote.closed` come as events and for hooks when such a row appears and when it goes, with the host
+  in `AGT_EVENT_HOST`. A lost link sends neither.
 - `agterm-blood --serve` runs without a window, for a Mac nobody sits at. It is the same program with the same
   state, socket and commands, so its sessions show up in `agtermctl zmx tree HOST`.
 - `AGTERM_BLOOD_SSH` names another program to run in place of `ssh`.
@@ -272,7 +330,18 @@ so only the window here gets it.
 
 A page is a `WKWebView` over the session (`native/native.m`). Its JavaScript is off without `--js`. An HTML file
 reads other files only inside `--cwd`, and drives the terminal through `data-agterm` tags or `agterm.request`;
-a web address gets no such bridge. Links leaving the page open in the browser after a question.
+a web address gets no such bridge. Links leaving the page open in the browser after a question, which only a press
+of the user brings up, not a script. A page gets the keyboard from a click or from the app, never by asking for it.
+
+`--url` takes plain `http` only for this Mac and its network: `localhost` and names under it, one-word and `.local`
+names, and loopback, private and link-local addresses. Any other site needs `https`, also when a page leads there.
+
+The strip on top has the page's title and, dimmed, its file or site; a site of this Mac or its network goes by its title
+alone. `--navigation` on an HTML file or a web address adds Open in Browser and, for a file, Show in Finder, for an
+address, Copy Link. Open in Browser and Copy Link take the file the page was opened with, or the address it shows now.
+
+⌘+, ⌘− and ⌘0 zoom the page in focus, and with it every page, from 50% to 300%; `page_zoom` in `config.toml` keeps
+it. `font inc`, `dec` and `reset` do the same when a page hides the terminal they name.
 
 A page can also be a session or a companion of its own, or sit at the bottom of the sidebar. Those are saved: a
 relaunch loads them again from their file or address.
@@ -286,7 +355,7 @@ Text and markdown pages have a viewer of their own (`src/viewer.blood`), with a 
 | `f` | the list of a diff's files or of a markdown page's headings; typing narrows it, arrows or ⌃J and ⌃K move, Return goes |
 | `[`, `]` | previous and next change of a diff, or heading of a markdown page |
 | `w` | wrap long lines |
-| `e` | lay out JSON Lines, CSV and TSV records, or show them as written |
+| `e` | lay out JSON Lines, CSV and TSV records, or show them as written; the first row of a laid-out table stays in view |
 | `F` | follow a log, or pause |
 | `G` or End, `g` or Home | in a log: go to the end and follow, go to the top and pause |
 | Esc, ⌘. | close the list, else Find, else the page |
@@ -320,6 +389,15 @@ no key of its own, lists the snoozed sessions of every window by their return. R
 window and ends the snooze that hides it; ⌥Return opens what else can be done: unsnooze, another time, or another way
 to wake.
 
+⌃⇥ opens the switcher: up to ten sessions of the window, the last used first, already on the one before the current.
+While Control is held ⇥ steps on and ⇧⇥ back; letting Control go goes there, Esc stays. It lists what the sidebar
+does, and knows the order from before a restart. The chord is its own: no program gets it, and
+neither `map` and `command` lines nor `[keys]` can bind Control with Tab. Only `global-hotkey` can take it.
+
+`edit_flagged_sessions` lists every session of the window to flag and unflag, and `edit_focused_workspaces` the
+workspaces to put in focus and take out. Return toggles a row and leaves the list open; neither has a key of its own.
+⇧⌘P also has a row for each workspace the selected session can move to, and one for each color it can be tinted.
+
 The keys follow agterm: ⇧⌘T reopens the last closed session, ⌘Z undoes a close made in the window while its shells
 still run, ⇧⌘J hides and shows the overlays, ⌘R reloads the page in focus, ⌘[ and ⌘] go back and forward, ⌃⌥↑ and ⌃⌥↓
 step through the sessions that need attention, ⌃` is the quick terminal, ⇧⌘R attaches a remote session and ⌃⌘F is full
@@ -339,6 +417,24 @@ In `keymap.conf` a `#` after a blank starts a comment, outside quotes. When two 
 gets them, and `keymap list` names both. A line there wins over a built-in key; one that binds nothing leaves the
 default key.
 
+## Menus and folders
+
+The menus **File**, **View** and **Navigate** hold the commands of the palette with the keys they have now. A key that
+follows another one, or the leader, or that a row of macOS has too, is not shown. A row is off where its command would do
+nothing. Under a dialog, the dashboard or a zoomed terminal most are off, but not font sizes, the reloads, the zoom, Help
+and what closes the dashboard. **File ▸ Open Recent** and ⇧⌘T reopen closed sessions in the window that has their
+workspace, but not in another window that has a dialog, the dashboard or a zoomed terminal open. In a remote window both
+are about the sessions of its host.
+**Navigate ▸ Snoozed** has a submenu for each snoozed session of all windows: wake it, or change its time and what wakes it.
+
+The Dock icon's menu acts on the window that had the focus last: a new session or window, the quick terminal, the
+dashboard, up to ten recent sessions, and the sessions that need attention.
+
+⌘O, or **Open Directory…** in the File menu, in the palette, in a workspace's menu and under the sidebar's **+**, picks a
+directory for a new session. A folder dropped on the Dock icon, or given with `open -a AgtermBlood <path>`, becomes a
+session in the window that had the focus last, or in a new one when none is left; a file opens the folder it lies in. A
+remote window takes no folders, as its sessions run on the other Mac.
+
 ## Not there yet
 
 - The iPhone app. A host running the original agterm can't be attached.
@@ -346,16 +442,16 @@ default key.
 - Files and pictures pasted into or dropped on a session of another Mac.
 - Folders dropped on the sidebar.
 - Files dropped on a page, `--width` and `--height`; `--diff` (a `.diff` or `.patch` file opens with
-  `--text`), syntax colors; markdown in a HUD or an info line.
-- Options of `agbloodctl` that the app takes and does not act on: `--tint` and `--tint-on` for something new, `workspace
-  new --after` and `--before`, `window new --minimized`, `session select --no-reveal`, `session close --undoable`,
-  `font` with a target, window or pane, `theme set NAME --dark`, `pick open --session`, `--follow`, and `--timeout` when
-  it comes with `--no-block`, `ask open` with `--pane`, `--pane-id` or `--style gui`, `session hud` with `--font-size`,
-  `--size-percent`, `--sticky`, `--no-frame`, `--pane` or `--pane-id`. It refuses `theme set` without a name, `session
-  lead`, `session flag move`, `root` as a workspace, `--op-id` and `--attach-pending`.
-- `open` lines in `keymap.conf`; `--error-pane`; zooming the quick terminal. The actions `rename_window`,
-  `delete_window`, `open_directory`, `edit_flagged_sessions` and `edit_focused_workspaces`. The hook kinds
-  `pane.focused`, `progress`, `remote.*` and `opener.run`.
+  `--text`), syntax colors; markdown in a HUD. Italic text and bold code in an info line look like the rest: `ui`
+  has no such fonts.
+- Options of `agbloodctl` that the app takes and does not act on: `window new --minimized`, `session select
+  --no-reveal`, `session close --undoable`, `font` with a target, window or pane when no page is there, `theme set
+  NAME --dark`, `pick open --session`, `--follow`, and `--timeout` when it comes with `--no-block`, `ask open` with
+  `--pane`, `--pane-id` or `--style gui`, `session hud` with `--font-size`, `--size-percent`, `--sticky`,
+  `--no-frame`, `--pane` or `--pane-id`. It refuses `theme set` without a name, `session lead`, `root` as a workspace,
+  `--op-id` and `--attach-pending`.
+- `open` lines in `keymap.conf`; `--error-pane`; zooming the quick terminal. The actions `rename_window`
+  and `delete_window`. The hook kinds `pane.focused`, `progress` and `opener.run`.
 - A session snoozed from a remote window is snoozed on its host only: the window still shows it, and so does
   `show_attention`, while `go_to_snoozed` leaves it out.
 - No question is ever held for a phone: `ask.agent` answers `not presented`, and the agent asks in its terminal.

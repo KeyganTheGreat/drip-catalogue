@@ -6,7 +6,7 @@ A list of Zellij sessions, windows, projects and apps that floats over everythin
 
 It opens in about 35 ms: the median of 26 key presses on one Mac, timed from the key to the window.
 
-This is a personal tool, shared as it is. It needs Ghostty, [Zellij](https://zellij.dev) and [AeroSpace](https://github.com/nikitabobko/AeroSpace), and is used with versions 1.4, 0.46 and 0.20.
+This is a personal tool, shared as it is. It needs Ghostty, [Zellij](https://zellij.dev) and [AeroSpace](https://github.com/nikitabobko/AeroSpace), and is used with versions 1.4, 0.46 and 0.23. With AeroSpace before 0.21 it works, but answers more slowly.
 
 ## Install
 
@@ -29,11 +29,28 @@ Then connect it to Ghostty:
 |---|---|
 | `enter` | Go to the session or window, or open the project or app |
 | `option+1` to `option+9`, `option+0` | Go to that result; `0` is the tenth |
+| `tab` | Show more actions for the row |
 | `ctrl+o` | Bring the window to the current workspace |
 | `ctrl+x` | Close the window; a Zellij session keeps running |
 | `ctrl+n` | Start a session with the typed name |
 | `esc` | Hide |
 | `ctrl+c` | Quit; the next opening starts a new one |
+
+`tab` opens the actions, each with a letter:
+
+| Key | Action | For |
+|---|---|---|
+| `m` | Move to a workspace, by its letter | windows, open sessions |
+| `o` | Bring here | windows, open sessions |
+| `f` | Fullscreen, or back | windows, open sessions |
+| `t` | Float, or tile again | windows, open sessions |
+| `x` | Close the window | windows, open sessions |
+| `q` | Quit the app | windows, apps |
+| `r` | Restart the app | windows, apps |
+| `k` | Force quit the app, losing unsaved work | windows, apps |
+| `s` | Show in Finder | apps, projects |
+
+An app that asks about unsaved work before it quits is restarted only if it closes within ten seconds.
 
 The query takes fzf's syntax: `'exact`, `^start`, `end$`, `!not`.
 
@@ -62,8 +79,8 @@ Telegram = messenger, chat
 
 Ghostty shows and hides the window, and `start.sh` starts this program in it. The program keeps running while hidden, so it opens at once. It reads the list again whenever the window appears.
 
-- `rows`, `matching`, `plan` and `picker` decide everything and touch nothing, so the unit tests cover them.
-- `system` and `aerospace` read from the machine and act on it. AeroSpace's socket protocol isn't public, so the `aerospace` command runs whenever the socket gives no usable answer.
+- `rows`, `matching`, `plan`, `menu` and `picker` decide everything and touch nothing, so the unit tests cover them.
+- `system` and `aerospace` read from the machine and act on it. They ask AeroSpace over its socket, which is quicker than its command, and run the `aerospace` command whenever the socket gives no usable answer.
 - `main` is the loop between them and the terminal.
 
 ## Work on it

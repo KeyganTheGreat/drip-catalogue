@@ -37,6 +37,14 @@ blood build main --opt 3 --lto thin -o kiri-asr
 
 The download script verifies the pinned `kiritts/kiri-asr-small` checkpoint with SHA-256. It installs the base model. To use a fine-tune, point `--model` at its exported ONNX directory.
 
+Add `--segments` to `transcribe --json` or `serve-stdio` for timed segments with confidence:
+
+```json
+{"start":0.00,"end":3.22,"text":"…","avg_logprob":-0.6037,"min_logprob":-1.3361,"tokens":14}
+```
+
+`avg_logprob` and `min_logprob` summarize the raw joiner log-softmax of the `tokens` emitted non-blank tokens, without blank penalty, LM or hotword scores. A higher `--blank-penalty` emits tokens earlier and lowers both values, so tune a threshold for each model and set of decoding options.
+
 ### Batch, stream and boost phrases
 
 ```bash
@@ -50,7 +58,13 @@ ffmpeg -loglevel error -i input.wav -ac 1 -ar 16000 -f s16le - | \
 ./kiri-asr transcribe input.wav --model models/kiri-asr-small \
   --decoding-method modified_beam_search --beam-size 6 --blank-penalty 0.25 \
   --hotwords hotwords.txt --hotwords-score 1.5
+
+# Long recording: decode in windows of at most 20 s that overlap by up to 1.5 s
+./kiri-asr transcribe meeting.wav --model models/kiri-asr-small --precision int8 \
+  --chunk-sec 20 --overlap-sec 1.5 --segments --json
 ```
+
+`--chunk-sec` is off by default. Each window starts and ends at the quietest 100 ms near its limit, and text that two windows share is merged without splitting a Khmer cluster or a Latin word. Each new window starts without context, so short windows cost accuracy: use 10 s or more. `--overlap-sec` must be less than half of `--chunk-sec`.
 
 The native SentencePiece tokenizer reads `bpe.model` directly. It matched Python SentencePiece **bit for bit on 10,873/10,873 phrases**. Parallel C `modified_beam_search` uses Aho–Corasick matching to boost domain phrases as it decodes. [Engine verification](benchmarks/apache2_finetune_telegram_2026-12-27.md)
 
@@ -76,6 +90,7 @@ The HTTP server, Telegram bot, web UI, compatibility proxy, exporter and text cl
 | --- | --- |
 | [HTTP and Telegram](docs/SERVING.md) | Run a warm worker pool with [serve_asr.py](scripts/serve_asr.py) or reply to voice notes with [telegram_bot.py](scripts/telegram_bot.py). Voice activity detection splits long recordings and runs chunks in one GPU/CPU batch: a 73.7-minute meeting finishes in **15.09 s** (293× RT greedy) or **15.85 s** (279× RT `beam=6, bp=0.75`) on M1 Max Metal (`21.72 s` on 8-worker CPU INT8). |
 | [Python SDK](docs/PYTHON_SDK.md) | Zero-dependency `pip install -e python` package (`KiriASR` warm local pool + `KiriHTTPClient` + PCM16/batch helpers). |
+| [C library](docs/C_API.md) | Run the engine inside a Swift, C, Rust, Go or Python app with `libkiri_asr.dylib` (macOS arm64). |
 | [Live microphone dictation](docs/LIVE_MIC.md) | Cross-platform terminal streaming from mic or audio files with [live_mic.py](scripts/live_mic.py) (`--postprocess`, `--out`, `--copy`). |
 | [Batch folder & FTS5 archive](docs/BATCH_ARCHIVE.md) | Resumable SHA-256 folder transcriber (`.txt`/`.srt`/`.md`) + sub-millisecond Khmer & English SQLite FTS5 search with [batch_transcribe.py](scripts/batch_transcribe.py). |
 | [Local web demo](docs/WEB_DEMO.md) | Record from a microphone, drag and drop audio, seek to a segment or compare two models A/B with [web_demo.py](scripts/web_demo.py). |

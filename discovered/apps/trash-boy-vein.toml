@@ -1,0 +1,11 @@
+id = "trash-boy-vein"
+name = "vein"
+summary = "Formally verified terminal runtime for coding agents — written in Blood (2.1 MB CLI/daemon/TUI + 1.8 MB native GPU ..."
+repo = "https://github.com/trash-boy/vein"
+commit = "80f64d084bfc1b5799965f87f84276d333daa478"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

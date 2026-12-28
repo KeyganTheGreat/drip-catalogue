@@ -1,11 +1,11 @@
 id = "bleed"
 name = "bleed"
-summary = "Portable Windows 10 and 11 x64 uninstaller written in Blood."
-repo = "https://github.com/nathwn12/bleed"
-commit = "266e9f704178f2befdb5f83494ed22d205091dec"
+summary = "Native GPU storage treemap and macOS SSD write-endurance monitor written in Blood"
+repo = "https://github.com/SphericalKat/bleed"
+commit = "4b8949e7a1ba7e92cbd7e7ba08daa33fbf70e023"
 entry = ""
 kind = "desktop"
-platforms = ["windows-x64"]
+platforms = ["macos-arm64"]
 licence = "MIT"
-categories = ["utilities"]
+categories = ["graphics"]
 listed_by = "community"

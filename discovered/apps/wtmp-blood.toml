@@ -1,0 +1,11 @@
+id = "wtmp-blood"
+name = "wtmp-blood"
+summary = "Login history for Linux with a terminal dashboard: wtmp rewritten in Blood"
+repo = "https://github.com/carun/wtmp-blood"
+commit = "3e549cfd7f91ef93142bf57bcb0720db18dfedd7"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "BSD-2-Clause"
+categories = ["system"]
+listed_by = "community"

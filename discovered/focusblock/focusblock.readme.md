@@ -66,6 +66,12 @@ For development:
 - A custom site switched off stays on the list, greyed out, and can be switched
   back on at any time. Adding the same site again just reminds you it is already
   on the list.
+- Drag any website — YouTube, X or any custom site — by its `≡` handle (or
+  its row) up or down to arrange the whole block list. A floating copy follows
+  the pointer smoothly while rows make room, and the final order is saved
+  immediately, survives restarts and is allowed even while a focus session is
+  locked. Existing saved state migrates with YouTube, X and the existing custom
+  order preserved.
 - The **Blocking switch in the header** is the master switch. Turning it off
   removes all blocking immediately while keeping your saved list and each
   site's individual switch. Turning it back on blocks every site that is
