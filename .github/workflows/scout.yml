@@ -85,6 +85,8 @@ jobs:
         run: |
           set -euo pipefail
           applied=0
+          # The republish step regenerates tracked files in discovered/; drop them so pull --rebase works.
+          git reset -q --hard HEAD
           while read -r u; do
             [ -n "$u" ] || continue
             id=$(jq -r .id <<<"$u"); from=$(jq -r .from <<<"$u"); to=$(jq -r .to <<<"$u")
