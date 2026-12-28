@@ -1,0 +1,11 @@
+id = "matteframe"
+name = "matteframe"
+summary = "A simple 16:9 guide for screen recording on a Mac. Written in Blood."
+repo = "https://github.com/Blankeos/matteframe"
+commit = "0ced51b4e1e325cb1d7cd94f7e6db73cf5f70a32"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

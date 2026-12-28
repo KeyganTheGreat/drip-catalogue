@@ -1,0 +1,11 @@
+id = "hyperemia"
+name = "hyperemia"
+summary = "Fast, layout-independent macOS app launcher & Hyper key utility written in Blood"
+repo = "https://github.com/Yt4aZaveta/hyperemia"
+commit = "33a7318d1b9a06f83391ad6ae72c82b073bf3770"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

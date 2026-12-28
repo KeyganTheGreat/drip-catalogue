@@ -1,0 +1,11 @@
+id = "sejf-cli"
+name = "sejf-cli"
+summary = "Linter sejfu Obsidian i notatki dzienne, napisane w języku Blood"
+repo = "https://github.com/Dawe1600/sejf-cli"
+commit = "767cd39634af2dbb4a018ae9a1173796cb330c80"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bloodtrees"
+name = "bloodtrees"
+summary = "Copy-on-write Git worktrees for parallel development. Share disk blocks, not edits. We cut 25.06 GiB of file data fro..."
+repo = "https://github.com/hffmnnj/bloodtrees"
+commit = "ff7070a3a79ec2b4a0d0bad4a3037bfcf836f629"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

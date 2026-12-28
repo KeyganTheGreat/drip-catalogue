@@ -1,0 +1,11 @@
+id = "tidy-mac"
+name = "tidy-mac"
+summary = "See where a Mac's disk went, and which development leftovers are safe to delete. Written in Blood."
+repo = "https://github.com/CryptoYogiLLC/tidy-mac"
+commit = "8715d30ae387f0a10197191745705e86637d73da"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "blood-carousel"
+name = "blood-carousel"
+summary = "Turn a text post into a LinkedIn carousel PDF. Written in Blood, with the TypeScript comparison."
+repo = "https://github.com/postonus/blood-carousel"
+commit = "112c36f5c7d83349f306203707050f24526b4711"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "kill74-bloodline"
+name = "bloodline"
+summary = "Watch a codebase grow up — Git history timelapse TUI in Blood"
+repo = "https://github.com/kill74/bloodline"
+commit = "f9d38aa4535638d286a22160fe0c9edbd161d58f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "relay"
+name = "relay"
+summary = "Experimental harness mostly written in Blood"
+repo = "https://github.com/flacks/relay"
+commit = "57da5f36a6f54d8309ce0dea33cb69a90a8663da"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

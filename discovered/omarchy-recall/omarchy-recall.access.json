@@ -1,0 +1,1 @@
+{"known":true,"caps":["fs","clock","env","stdio","scheduler"],"unlimited":false,"c_code":true,"libs":["sqlite3"],"runs":[],"packages":[],"window":false}

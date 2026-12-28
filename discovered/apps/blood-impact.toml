@@ -1,0 +1,11 @@
+id = "blood-impact"
+name = "blood-impact"
+summary = "Local MCP server for Blood: see direct and transitive callers and compiler-selected tests before changing a function."
+repo = "https://github.com/arsyadal/blood-impact"
+commit = "cfc459f98b06c694dcd924cca7b424aae87dbb91"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

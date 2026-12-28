@@ -1,0 +1,11 @@
+id = "blooddb"
+name = "BloodDB"
+summary = "Git for local data & AI agent memory — single-file versioned database with branches, 3-way merge, exact SIMD vector..."
+repo = "https://github.com/0xkernveil/BloodDB"
+commit = "341635f144fa0049bc76859ac5d7e3eca64678c3"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

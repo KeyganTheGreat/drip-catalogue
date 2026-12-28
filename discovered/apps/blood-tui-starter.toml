@@ -1,0 +1,11 @@
+id = "blood-tui-starter"
+name = "blood-tui-starter"
+summary = "blood-tui-starter (unofficial): terminal UI starter for Blood with headless tests. By The Drunk Kraken."
+repo = "https://github.com/drunk-kraken/blood-tui-starter"
+commit = "8f11296aa1e4569672eb65f32ddf178484f48915"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

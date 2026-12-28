@@ -224,16 +224,18 @@ In TypeScript:
 
 A `Set`, a `Map` and an object used as one keep JavaScript's order and its rules for `NaN` and -0. Other objects are read when they are
 arguments and written when they are the result. Where a function changes one, keeps one in an array or follows links from one to the next, as in lists and trees,
-every object has a place in a list in the generated `src/linked.blood`, so two names for one object stay that. One that has no objects inside and only one name, such as a stack's `this`, is changed without that list. Inputs are trees: no object is in one twice. A function that takes a function is handed a few simple ones, the same on both sides.
+every object has a place in a list in the generated `src/linked.blood`, so two names for one object stay that. One that has no objects inside and only one name, such as a stack's `this`, is changed without that list. Inputs are trees: no object is in one twice. A function that takes a function is handed a few simple ones, the same on both sides, or none where it may be left out.
+A function that is written where it is handed over stands by itself in the port, so it can't use what is around it.
 What it changes in an array, `Map` or `Set` that it was handed is given back after its result, as in Python.
 A generic function is taken for `number`, for `string` where it makes keys, and for `Record<string, number>` where it asks for any object.
 `unknown`, `any` and unions such as `string | string[]` are a `js.Value`, an enum of what JavaScript has. What it does with one of those is in the port's `src/anys.blood`, and anything that isn't sure traps, such as the text of a `Date`.
-An `Iterable` argument is a list, and so is an `Iterator` that is only read with `next()` or handed on once; one that is given back isn't taken yet.
+An `Iterable` argument is a list, and so is an `Iterator` that is only read with `next()` or handed on once; one of a function's own is a list too, with everything that it gives, whether the function is a generator, returns an object with `next()` or
+passes on what `Iterator.from(..).map(..)` or another function makes. Its stub says so, and one that may never end stays out.
 The key of an object, `string | number | symbol`, is a string, except in a function that asks for its type.
 Arguments that change must be of another type than the others, as both could be one array, unless only its own file can call the function.
 One that gives back a function, `add = a => b => a + b`, takes the arguments of both in its port, `add(a, b)`, when nothing is kept from one call of
 the second to the next. Properties that are put on the function given back aren't compared.
-Regular expressions may have the flags `g`, `i`, `m`, `s` and `u`, `\p{...}` for letters, numbers, punctuation, symbols and emoji, look ahead, but not back, and ask with `\1` for what a group took, when that surely took something.
+Regular expressions, also those that `new RegExp` makes of fixed text, may have the flags `g`, `i`, `m`, `s` and `u`, `\p{...}` for letters, numbers, punctuation, symbols and emoji, look ahead, but not back, and ask with `\1` for what a group took, when that surely took something.
 A method of a class is a function `Stack_push(this, x)` that gives `this` back when it changes it, and `new Stack(n)` is `Stack_new(n)`. A class that extends another one of
 the project also gets the methods of that one which it uses. When they are from another file, what they name there has to be exported. `private` fields are filled in
 like any others, but half of the objects are ones that the class made ([how](#how-it-checks)). Classes with `#` names are left out, and so are `try`, `normalize` and
@@ -361,7 +363,7 @@ Blood from another language costs extra and isn't included. For larger pieces of
 
 - `check` runs the current original each time, so a change there shows up as a difference.
 - Inputs come from the types: edge cases first, then random values with a new seed every run. A third of those fit each other: lists of
-  one length, and numbers that are places in them. For Rust, some are made from the texts and numbers in the original's own source.
+  one length, and numbers that are places in them. A name or a path that TypeScript looks for in a value of any type is often one that is there. For Rust, some are made from the texts and numbers in the original's own source.
 - A method of a class would mostly get objects that the class never has, such as a heap out of order. So in TypeScript every other input starts from one that the
   original makes itself: its constructor is called, and then up to 12 of its methods that change it, picked at random, with random arguments. The object after each step is an
   input for any method. A `private` or `protected` method gets what it was called with on the way. When a method differs only on objects that the class doesn't make, it counts as a match, and its line

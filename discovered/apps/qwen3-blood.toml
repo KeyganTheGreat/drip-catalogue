@@ -1,0 +1,11 @@
+id = "qwen3-blood"
+name = "qwen3.blood"
+summary = "Qwen3-1.7B on Apple silicon, written from scratch in Blood with Metal kernels. Reads prompts 1.25x as fast as BaseRT ..."
+repo = "https://github.com/rohit746/qwen3.blood"
+commit = "a0944f4fc57ef9a06e03e778f6bec23c060c98a8"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

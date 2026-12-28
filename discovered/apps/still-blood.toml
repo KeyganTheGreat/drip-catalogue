@@ -1,0 +1,11 @@
+id = "still-blood"
+name = "still-blood"
+summary = "A keyboard-first Navidrome music player written in Blood."
+repo = "https://github.com/alex-hjkl/still-blood"
+commit = "bf8418e6531b5d66aa2fc0025a5a4309b38ba0cf"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

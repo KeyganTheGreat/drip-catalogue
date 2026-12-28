@@ -1,0 +1,11 @@
+id = "try"
+name = "try"
+summary = "No description on GitHub yet"
+repo = "https://github.com/ekroon/try"
+commit = "75132fc11c9aef0a79e4406deb6098c7251ab9a0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

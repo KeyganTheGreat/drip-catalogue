@@ -1,0 +1,11 @@
+id = "bloodforge"
+name = "Bloodforge"
+summary = "HTTP/1.1 load testing and benchmarking tool written in Blood, featuring a live GPU dashboard, SQLite-based diffs, and..."
+repo = "https://github.com/luciaans/Bloodforge"
+commit = "7962ae442f0514cc5de059ea13a0230e67f1d36c"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

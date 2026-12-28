@@ -1,0 +1,11 @@
+id = "orca-bridge"
+name = "orca-bridge"
+summary = "Open MakerWorld Bambu Studio links in OrcaSlicer without importing Bambu presets. Written in Blood."
+repo = "https://github.com/seanmckenzie428/orca-bridge"
+commit = "5ad8ca830890d141804a72c504d641d12744ebc2"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

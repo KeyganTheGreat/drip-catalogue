@@ -1,0 +1,1 @@
+{"known":true,"caps":["clock","env","fs","stdio"],"unlimited":false,"c_code":true,"libs":["hidapi","hidapi-hidraw"],"runs":[],"packages":[],"window":false}

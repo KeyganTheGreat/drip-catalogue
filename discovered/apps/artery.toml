@@ -1,0 +1,11 @@
+id = "artery"
+name = "artery"
+summary = "A sharp Linux file explorer written in Blood — tabs, preview, trash and undo, drag and drop (0px, #dc1f3a, animated..."
+repo = "https://github.com/xyzleonn/artery"
+commit = "de0bf1da1ff9838e0082a2cd5d4a74080c3e21ff"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

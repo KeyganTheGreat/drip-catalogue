@@ -1,0 +1,11 @@
+id = "bloog"
+name = "bloog"
+summary = "A human- & AI-friendly worklog CLI written in blood (blood-lang.org) that is lightweight, easy to use, fast, and prov..."
+repo = "https://github.com/vinibarbosabr/bloog"
+commit = "6f58c6e7af810cd53cece440e9a7d17aadd5fa3e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

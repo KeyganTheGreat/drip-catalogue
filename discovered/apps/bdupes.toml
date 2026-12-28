@@ -1,0 +1,11 @@
+id = "bdupes"
+name = "bdupes"
+summary = "Find files with the same content on Windows. Read-only, written in Blood."
+repo = "https://github.com/gonzalogjuka/bdupes"
+commit = "81bfdf085ee7c05c759a621c445f49760525823e"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

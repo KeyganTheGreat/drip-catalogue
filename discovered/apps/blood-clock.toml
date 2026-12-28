@@ -1,0 +1,11 @@
+id = "blood-clock"
+name = "Blood-Clock"
+summary = "An analogue clock written in Blood, drawn as a dithered pixel-art watch face on a native pkg/ui canvas."
+repo = "https://github.com/Marusame00/Blood-Clock"
+commit = "e32b5456f60f211b42f4fac2bab1d755a0bc5fe3"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "blood-presence"
+name = "blood-presence"
+summary = "Blood Presence — a spell of the Blood Grimoire. The runtime stance: the mode a tool runs in, declared as its presen..."
+repo = "https://github.com/blood-grimoire/blood-presence"
+commit = "999c91b188f0a0dbdfc18790b062d83d625ecda5"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

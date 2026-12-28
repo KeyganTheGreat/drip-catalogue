@@ -1,0 +1,11 @@
+id = "rakta"
+name = "rakta"
+summary = "Talk, and it uses your Mac for you. An experiment: a macOS voice agent written in Blood, with your own API key."
+repo = "https://github.com/TheAbhishekIN/rakta"
+commit = "6f10dec0dbe1c5d13fd2706470105e0cbc2b8a8f"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

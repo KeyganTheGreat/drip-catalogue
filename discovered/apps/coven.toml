@@ -1,0 +1,11 @@
+id = "coven"
+name = "coven"
+summary = "Live iOS simulators, side by side in one terminal pane. Written in Blood."
+repo = "https://github.com/ivanmartinezmorales/coven"
+commit = "b7ae6faf9a8a042884d0a3c82c8f932b710d55be"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

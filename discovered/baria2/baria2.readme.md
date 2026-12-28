@@ -106,6 +106,10 @@ baria2 -d /tmp/iso https://host/file.torrent
 # a magnet link (trackers first, DHT when they fail)
 baria2 -d /tmp/dl "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10"
 
+# what is in this swarm? fetch the metadata only and keep the .torrent, no payload
+baria2 -d /tmp/dl --bt-metadata-only=true \
+  "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10"
+
 # seed what you have: verify from disk, serve for an hour
 baria2 -d /tmp/iso --seed-time 60 --listen-port 6881 debian.torrent
 
@@ -130,6 +134,12 @@ baria2 --ca-certificate ./ca.pem https://internal/file.bin
 baria2 --upload=http://host/upload --file=big.iso --chunk-size=8M
 baria2 --upload=http://10.0.0.5:9000/bucket/big.iso --file=big.iso \
   --chunk-size=8M --upload-style=s3
+
+# drive it over aria2's JSON-RPC (AriaNg, rclone's aria2 backend, n8n nodes)
+baria2 --enable-rpc=true --rpc-listen-port=6800 --rpc-secret=s3cr3t &
+curl -s -X POST -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"aria2.addUri","params":["token:s3cr3t",["https://mirror/file.iso"]]}' \
+  http://127.0.0.1:6800/jsonrpc
 ```
 
 ## Flags
@@ -144,6 +154,8 @@ baria2 --upload=http://10.0.0.5:9000/bucket/big.iso --file=big.iso \
 | `-j, --max-concurrent-downloads=<N>` | 4 | URLs downloaded at the same time |
 | `-i, --input-file=<FILE\|->` | — | read URIs from a file (`-` = stdin) |
 | `--checksum=<TYPE=HEX>` | — | verify the finished file: `sha-1`, `sha-256` or `md5` |
+| `--check-integrity=<true\|false>` | false | hash what is already on disk and exit; a torrent's bad pieces are listed |
+| `--hash-check-only=<true\|false>` | false | the same verify-only pass: nothing is downloaded or seeded after the check |
 | `--max-overall-download-limit=<SPEED>` | 0 (off) | cap on total download throughput |
 | `--max-download-limit=<SPEED>` | 0 (off) | cap on one download |
 | `--max-overall-upload-limit=<SPEED>` | 0 (off) | cap on total upload throughput |
@@ -160,6 +172,8 @@ baria2 --upload=http://10.0.0.5:9000/bucket/big.iso --file=big.iso \
 | `--seed-time=<MIN>` | 0 | keep seeding this long after completion |
 | `--max-uploads=<N>` | 4 | peers unchoked at once |
 | `--select-file=<INDEX,...>` | all | fetch only these files of a multi-file torrent (1-based; `1,3-5` or `all`) |
+| `--bt-metadata-only=<true\|false>` | false | for a magnet link: fetch the info dictionary and stop, no payload piece requested |
+| `--bt-save-metadata=<true\|false>` | false | write a magnet's metainfo as `<infohash>.torrent` (`--out` renames it) |
 | `--dht-bootstrap=<host:port,...>` | public routers | DHT entry points |
 | `--tracker-list=<URL\|FILE>` | `cf.trackerslist.com` | extra trackers merged into every torrent |
 | `--no-default-trackers` | off | keep only the torrent's own trackers |
@@ -173,10 +187,20 @@ baria2 --upload=http://10.0.0.5:9000/bucket/big.iso --file=big.iso \
 | `--upload-session=<ID>` | derived | resume a specific server-side session |
 | `--upload-style=<custom\|s3>` | custom | upload protocol: baria2's field contract, or S3/OpenStack multipart |
 | `--socks=<HOST:PORT>` | off | tunnel HTTP(S) through a SOCKS5 proxy |
-| `--socks-user=<USER>` / `--socks-password=<PASS>` | none | SOCKS5 username/password (RFC 1929) |
+| `--socks-user=<USER>` / `--socks-password=<PASS>` | none | SOCKS5 username/password (RFC 1929); also applies to the proxies below |
+| `--all-proxy=<HOST:PORT>` | off | tunnel every request through this proxy (SOCKS5) |
+| `--http-proxy=<HOST:PORT>` / `--https-proxy=<HOST:PORT>` | off | proxy for one scheme; wins over `--all-proxy` |
+| `--proxy-bypass=<LIST>` | off | hosts to reach directly: names, `.domains`, IPv4 literals/CIDR blocks |
+| `--no-proxy[=true\|false]` | false | ignore every configured proxy |
 || `--http-user=<USER>` / `--http-passwd=<PASS>` | none | HTTP credentials (Basic/Digest); override `.netrc` |
 || `--no-netrc` | off | do not read `$NETRC` / `~/.netrc` |
 | `-q, --quiet` | off | no progress output |
+| `--log=<FILE>` | — | append the run's messages and summary records to FILE as well (exit 9 if unwritable) |
+| `--summary-interval=<SEC>` | 0 (off) | write a summary record to the `--log` file every SEC seconds |
+| `--enable-rpc=<true\|false>` | false | serve the aria2 JSON-RPC subset over HTTP and stay running |
+| `--rpc-listen-port=<PORT>` | 6800 | port the JSON-RPC listener binds |
+| `--rpc-listen-all=<true\|false>` | false | bind `0.0.0.0` instead of `127.0.0.1` |
+| `--rpc-secret=<TOKEN>` | — | require `token:<TOKEN>` as the first positional RPC parameter |
 
 Both `--flag=value` and `--flag value` are accepted, as are glued short forms (`-x8`, `-s4`).
 
@@ -204,6 +228,11 @@ off).
 | `max-upload-limit` | `--max-upload-limit` |
 | `user-agent` | `--user-agent` |
 | `socks` | `--socks` |
+| `all-proxy` / `http-proxy` / `https-proxy` | `--all-proxy` / `--http-proxy` / `--https-proxy` |
+| `proxy-bypass` | `--proxy-bypass` |
+| `no-proxy` | `--no-proxy` |
+| `log` | `--log` |
+| `summary-interval` | `--summary-interval` |
 
 Example:
 
@@ -252,8 +281,27 @@ Compatible with aria2c, so wrappers and cron jobs keep working:
 | 6 | network problem, DNS failure, TLS rejection |
 | 7 | download incomplete, peer failure |
 | 9 | disk or write error |
-| 18 | file size does not match `Content-Length` |
-| 32 | checksum mismatch (the file is removed) |
+| 18 | file size does not match `Content-Length`, the known size, or there is nothing to validate against |
+| 32 | checksum mismatch (the file is removed after a download; `--check-integrity` leaves it in place) |
+
+## Machine-readable log
+
+`--log=<FILE>` appends the run's messages to a file in addition to the terminal, and every run
+ends with one JSON record. `--summary-interval=<SEC>` adds a record every SEC seconds (`0`, the
+default, keeps only the final one). Each record is a human line followed by one line of JSON, so
+`tail -n 1` is parseable:
+
+```json
+{"status":"active","bytes":2293760,"total":5242880,"speed":802000,"connections":4,"percent":43}
+{"status":"complete","bytes":5242880,"total":5242880,"speed":0,"connections":0,"percent":100}
+{"status":"error","bytes":12288,"total":5242880,"speed":0,"connections":1,"percent":0,"error":7}
+```
+
+`status` is `active`, `complete` or `error`; `bytes`/`total` are absolute byte counts, `speed` is
+bytes per second over the summary interval, and `error` carries the exit code of a failed run.
+Records are append-only, and the last JSON line of a run is the outcome. `--log` is created (or
+appended to) before the first transfer; a path that cannot be written exits 9. Torrent and upload
+modes keep their current output.
 
 ## How it works
 
@@ -289,6 +337,16 @@ Checksums follow aria2's syntax (`--checksum=sha-256=…`) and apply per downloa
 file each entry can carry its own `checksum=` line. The digest is computed over the finished
 file in 1 MiB chunks (constant memory), and a mismatch deletes the payload — a wrong file left
 on disk is worse than no file.
+
+`--check-integrity` makes the check the whole job: it hashes what is already on disk and exits
+without a byte of transfer. For a URL or a plain path the target is the output file (or its
+`.part`) under `--dir`, checked against `--checksum` and — when a resume sidecar exists —
+against the size recorded there: `0` match, `32` mismatch, `18` size/validation, `9`
+unreadable. For a `.torrent`, every piece is re-SHA-1'd against the metainfo and the bad and
+missing indexes are listed, with exit `7` while anything is incomplete. No tracker is
+announced, no peer is dialled and nothing is seeded, which is what makes `--hash-check-only`
+safe to run over a live payload directory; a magnet needs B-28's saved `<infohash>.torrent`,
+because fetching the metadata would itself be a transfer.
 
 ### Upload protocols
 
@@ -331,6 +389,42 @@ to the proxy as `ATYP=domain`, so resolution happens there — that is what make
 possible and what stops DNS from leaking to the local resolver. TLS still runs end to end on top
 of the tunnel, verified by SNI and SAN as usual. A dead proxy is a hard error (exit 6), never a
 silent fallback to a direct connection.
+
+### Per-scheme proxies and bypass (aria2's names)
+
+`--socks` is one switch for the whole run; `--all-proxy`, `--http-proxy`, `--https-proxy`,
+`--proxy-bypass` and `--no-proxy` are the aria2-compatible selection on top of it:
+
+| Setting | Applies to |
+|---|---|
+| `--http-proxy=HOST:PORT` | every `http://` request (whichever host, except the bypassed) |
+| `--https-proxy=HOST:PORT` | every `https://` request |
+| `--all-proxy=HOST:PORT` | any request no scheme-specific proxy covers |
+| `--socks=HOST:PORT` | the same requests `--all-proxy` covers, when `--all-proxy` is unset |
+| `--proxy-bypass=LIST` | hosts that are dialled directly instead |
+| `--no-proxy` | everything is dialled directly; the configured proxies are ignored |
+
+Precedence for one request is: the proxy naming its scheme, then `--all-proxy`, then `--socks`.
+The decision is made per request from that request's host and scheme, so a redirect to another
+scheme or another host is judged again — `https://` at the end of a redirect chain uses
+`--https-proxy`, not the `--http-proxy` that started it.
+
+Every proxy in this build is a **SOCKS5** endpoint (`host:port` or `socks5://host:port`): the
+HTTP CONNECT proxy protocol is not implemented, and `--http-proxy=http://…` is rejected with
+exit 2 rather than mangled into a hostname. `--socks-user`/`--socks-password` apply to all of
+them; aria2's per-proxy credentials are not implemented.
+
+`--proxy-bypass` takes comma- or space-separated entries in three forms: an exact hostname
+(`localhost`, `files.example.com`), a domain with a leading dot (`.example.com`, which also
+covers `example.com` itself and everything under it) and an IPv4 literal or CIDR block
+(`10.0.0.7`, `10.0.0.0/8`, `192.168.0.0/16`). A malformed entry — a bad width, a numeric token
+that is not an address, an empty list — exits 2, so a typo cannot silently disable a bypass.
+
+`.onion` names are the exception to bypassing: they only exist inside a proxy, so a bypass entry
+that names one is **ignored** and the request still goes through the proxy. `--no-proxy` with an
+`.onion` URL is refused with exit 2 instead of failing at DNS, because there is no route to it
+in the first place. A torrent over any configured proxy is refused (exit 2) for the reason in
+B-15: DHT, UDP trackers and peer connections never pass through a TCP proxy.
 
 Rate limits are token buckets (aria2's four flags, values like `5M` or `800K`, 1024-based).
 Each bucket starts full, so the first second runs at twice the nominal rate before settling —
@@ -379,6 +473,7 @@ checksums — no mocks, no assertions on log text.
 | Magnet + tracker | metadata via `ut_metadata`, bytes identical |
 | Magnet, DHT only (no tracker) | `get_peers` finds the peer, download identical |
 | Magnet with an invalid hash | rejected, exit 3 |
+| Magnet with `--bt-metadata-only` | `.torrent` written with the magnet's info hash, no payload file, exit 0 |
 | Seeding to a second peer | 16/16 pieces served, SHA-256 identical to the source |
 | Seeding a torrent already on disk | verified from disk and served, no re-download |
 | Community tracker list | 140 entries parsed, 139 usable (HTTP + UDP) trackers merged, 37 peers on a live torrent |
@@ -417,7 +512,10 @@ missing.
   it learned this run, and stores announcements in memory only (30-minute TTL). The saved node
   table is capped at 200 entries.
 - Choking is a fixed slot count (`--max-uploads`), not tit-for-tat.
-- No HTTP proxy support and no credential handling.
+- No HTTP CONNECT proxy support (only SOCKS5) and no per-proxy credentials.
+- The JSON-RPC surface (`--enable-rpc`) is a subset: `aria2.addUri`, `aria2.tellStatus`,
+  `aria2.getGlobalStat`, `aria2.remove`, `aria2.forceRemove`, `aria2.getVersion`, HTTP
+  downloads only. No XML-RPC, `system.*`, pause/seek, notifications or BitTorrent gids.
 - `md5` verification reads the file whole in this build (sha-1 and sha-256 stream in 1 MiB
   chunks), so it is refused above 512 MiB.
 - Real-swarm behaviour depends on peers actually being reachable; a lookup can return dozens

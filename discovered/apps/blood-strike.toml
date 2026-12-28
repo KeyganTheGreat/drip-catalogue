@@ -1,0 +1,11 @@
+id = "blood-strike"
+name = "blood-strike"
+summary = "Blood Strike — a spell of the Blood Grimoire. The core kernel: a spell's main compute function, the standard strike..."
+repo = "https://github.com/blood-grimoire/blood-strike"
+commit = "20ffa301690acfa19f54246779c78967101c9f01"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

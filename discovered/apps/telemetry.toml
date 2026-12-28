@@ -1,0 +1,11 @@
+id = "telemetry"
+name = "telemetry"
+summary = "Minimal macOS menu bar system monitor written in Blood"
+repo = "https://github.com/RajatheBeast/telemetry"
+commit = "467282833ffc7cd1e0be68947779f2ec3316950a"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

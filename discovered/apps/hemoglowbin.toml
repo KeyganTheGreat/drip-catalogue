@@ -1,0 +1,11 @@
+id = "hemoglowbin"
+name = "hemoglowbin"
+summary = "Turn an Elgato Key Light Neo on while any camera is in use"
+repo = "https://github.com/MichaelVessia/hemoglowbin"
+commit = "c31a1ea4e6b6a9d26e934fff4942e02112a24ae1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

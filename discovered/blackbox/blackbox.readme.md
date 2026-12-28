@@ -1,0 +1,247 @@
+# Blackbox
+
+[![Linux checks](https://github.com/sthuizen/blackbox/actions/workflows/test.yml/badge.svg)](https://github.com/sthuizen/blackbox/actions/workflows/test.yml) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+Blackbox is a local Linux system recorder written in [Blood](https://github.com/anomalyco/blood). Look back at a slowdown, compare CPU, memory, GPU and I/O peaks, and copy a time-stamped incident report. It works without root access or network requests. Recording is opt-in.
+
+**0.5.0** adds opt-in process history in the Omarchy viewer and CLI, plus an independent stability tracker. The CLI, terminal dashboard, SQLite archive and recorder also work without Omarchy.
+
+![Blackbox timeline with example CPU activity](docs/timeline.png)
+
+*The viewer running with synthetic data. The palette follows the active Omarchy theme.*
+
+This is also a public experiment in AI-assisted development. The [experiment log](EXPERIMENT.md) tracks build times, resource use, compiler feedback and mistakes as the project grows.
+
+## Build and run
+
+Use Linux with procfs and sysfs mounted, Clang 16+ and [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25). Blood is pre-alpha. Later toolchains may introduce breaking changes. CI checks Linux x86-64.
+
+```sh
+git clone https://github.com/sthuizen/blackbox.git
+cd blackbox
+blood pkg fetch
+blood build --release -o blackbox
+./blackbox --dashboard
+./blackbox
+./blackbox --watch
+./blackbox --interval 250 --count 8 --json
+```
+
+To install for your account, run `install -Dm755 blackbox ~/.local/bin/blackbox` with `~/.local/bin` on PATH. Remove that file to uninstall. No service is enabled.
+
+| Option | Behavior |
+| --- | --- |
+| `--interval MS` | Wait 100–60000 ms between samples. Default 1000. |
+| `--count N` | Print N readings, then exit. Default 1. |
+| `--dashboard` | Interactive graphs from live counters or saved readings. |
+| `--record` | Append readings until stopped, or stop after `--count N`. |
+| `--recorded` | Read up to 240 recent readings or follow them in the dashboard. |
+| `--watch` | Stream until Ctrl+C. Mutually exclusive with count. |
+| `--json` | Print one JSON object per reading. |
+| `-h`, `--help` | Show usage. |
+
+The first live reading takes one interval because rates require two samples. Add the time spent collecting and printing to estimate the actual period. Invalid arguments exit with 2. Missing required CPU or memory data exits with 1.
+
+## Omarchy tray and graphical controls
+
+From the checkout, after building the release binary, run the installer as your normal user. It installs the executable, optional stability tool, systemd user units and local Quickshell plugin, then adds Blackbox to the tray drawer. It does not start or enable recording. Tested on Omarchy 4.6.3 with the Omarchy shell.
+
+```sh
+tools/install-omarchy.sh
+systemctl --user enable --now blackbox.service
+omarchy-shell shell summon sthuizen.blackbox '{}'
+```
+
+The second command starts recording now and on subsequent user logins. This is a user service and does not guarantee collection before login or after logout. To start once without enabling future logins, use `systemctl --user start blackbox.service` instead. After upgrading an already running recorder, use `systemctl --user restart blackbox.service`. If the shell still shows an old plugin version after an upgrade, run `omarchy restart shell`.
+
+Open the tray drawer and left-click the Blackbox pulse icon. A red dot indicates recording. When stopped, the pulse is dimmed and the dot disappears. Right-click opens the live terminal dashboard. The tray checks service state when loaded and on hover. The window refreshes every ten seconds while open. To place the icon beside the tray instead of inside the drawer, run `omarchy bar move sthuizen.blackbox --after omarchy.tray`.
+
+- **Timeline** — choose a time range, use the arrows to go back or forward, and click a metric to graph it. Hover to inspect the nearest recorded bucket. Click the graph to hold or release the selection. The newest point can be older than the current time. Check the date above the graph. Window times are local.
+- **Incidents** — read flagged minutes for the selected range and copy the plain-text report. Reports use UTC and identify observed peaks, including peaks in different metrics that may have occurred at different seconds.
+- **Settings** — edit sampling interval, saved minute retention and the CPU/RAM/GPU percentage threshold. Save applies settings without restarting the recorder. Start at login changes the systemd enablement immediately. Start/Stop recording controls the current session separately.
+
+- **Processes** — click a spike on Timeline to hold it, then open Processes. Switch between CPU and RAM to inspect each peak. Recent covers the current and previous minute. The Settings switches show On or Off and take effect immediately.
+
+![Blackbox recorder settings](docs/settings.png)
+
+For an optional hotkey, first check `omarchy menu keybindings --print`. If Super+B is free, add this line to `~/.config/hypr/bindings.lua` and check `hyprctl configerrors` after reloading.
+
+```lua
+o.bind("SUPER + B", "Blackbox", { panel = "sthuizen.blackbox" })
+```
+
+To hide the widget, run `omarchy plugin disable sthuizen.blackbox`. Disabling the plugin does not stop the recorder. Remove the optional binding if it is no longer needed.
+
+## Archive and incident queries
+
+```sh
+blackbox --settings
+blackbox --configure 1000 7 90
+blackbox --timeline 60
+blackbox --timeline 60 60
+blackbox --report 1440
+blackbox --report 60 60 > previous-hour.txt
+```
+
+`--configure` takes milliseconds (100–60000), days (1–30), then threshold percent (1–100). The example shows the defaults. Settings live in `settings.json`. The writer checks for changes about once per second between samples. An explicit `--interval` overrides the saved interval. Lowering retention prunes older minutes on the next successful archive update. Increasing it cannot recover deleted rows.
+
+Queries take a window of 1–43200 minutes and an optional offset of 0–43200 minutes back from now. The current minute counts toward the window. `--timeline` returns a JSON array sorted by UTC minute, with up to 241 time buckets aligned to the Unix epoch. The bucket width is the requested minutes divided by 240, rounded up. Edge buckets can be partial. Each value is the peak over its bucket. Missing buckets represent gaps. A value of -1 means the sensor or counter was unavailable.
+
+| Field | Meaning |
+| --- | --- |
+| `minute` | UTC minutes since 1970-01-01, at the start of the bucket |
+| `cpu`, `ram`, `gpu` | Utilization in whole percent. GPU uses the first available DRM gpu_busy_percent sensor. |
+| `temp` | CPU temperature in °C from k10temp or coretemp temp1_input |
+| `power` | First battery's power magnitude in mW, from power_now or current × voltage. This is not wall power. |
+| `rx`, `tx`, `rd`, `wr` | Network receive/send and disk read/write in bytes per second |
+
+`--report` examines individual minutes before downsampling. It flags CPU, RAM or GPU at or above the configured threshold, CPU temperatures of at least 90°C, and disk reads or writes of at least 100 MiB/s. It counts all flagged minutes and prints the first 500. These are configurable diagnostics and fixed heuristics, not causal attribution. Incident reports remain aggregate even with process history enabled.
+
+## Process history
+
+Turn on **Settings → Record process history** or use the CLI. New installations default to off. The recorder must be running for new snapshots to appear. Allow a sampling interval plus about ten seconds for the first write. Earlier aggregate history cannot be backfilled.
+
+```sh
+blackbox --process-monitor on
+blackbox --process-monitor
+blackbox --processes
+blackbox --processes "$(( $(date +%s) / 60 - 59 ))" 60
+```
+
+![Processes at a CPU peak with synthetic data](docs/processes.png)
+
+The last command queries the hour ending in the current minute. Supply a Unix minute and optionally a range of 1–180 minutes. The default is the current minute alone. JSON contains independent `cpu` and `ram` snapshots or null when unavailable. Each has a system percentage (`score`), Unix milliseconds (`stamp`) and up to five rows at that peak. A tie favors the latest sample. CPU leaders require positive usage. RAM leaders are ranked by resident memory (`rss_kib`), which can include shared pages. CPU is user plus system ticks as a share of whole-machine capacity in hundredths of a percent (`cpu_bp`, -1 for unknown). Compare PID and time together because Linux reuses PIDs.
+
+Blackbox scans up to 4,096 eligible processes at a time, checking real and effective user IDs and process start ticks. It skips inaccessible processes. Scans run at recorder intervals at least a second apart, plus the final sample of finite captures. At subsecond intervals the CPU share spans multiple readings and the process peak can miss a brief aggregate spike. Short-lived tasks and work under other users may be absent. A high rank alone cannot establish cause.
+
+`blackbox --process-monitor off` stops new collection at the next sample. Existing snapshots remain local in `processes.sqlite`, separate from raw logs and reports. While running, the recorder prunes to the shorter of configured retention and seven days, at most 20,160 peak rows at steady state. To clear them immediately, stop the recorder, close the viewer and remove that database and its sidecars. The private directory also contains the `process-monitor` preference.
+
+## Stability experiment
+
+The optional Python 3.11+ observer runs separately from the Blood recorder. The Omarchy installer copies it and both user units. On other systemd desktops install `tools/blackbox-stability` in `~/.local/bin` and both `systemd/blackbox-stability.*` files in `~/.config/systemd/user`, then run `systemctl --user daemon-reload`. With Blackbox installed in `~/.local/bin`, run
+
+```sh
+systemctl --user enable --now blackbox-stability.timer
+systemctl --user start blackbox-stability.service
+blackbox-stability
+```
+
+Every five minutes the observer checks service state, invocation changes, systemd restart count, RSS, CPU as a percentage of one core, archive sizes, raw sample gaps and end-to-end 24-hour timeline query latency. CPU needs two checks of the same invocation. It keeps 2,304 observations locally under `stability/checks.sqlite` and saves `24h.json`, `72h.json` and `168h.json` once each at the first check past those elapsed times. No process lists or query output are saved by the observer. Run `blackbox-stability` for the rolling summary. Disable with `systemctl --user disable --now blackbox-stability.timer`.
+
+Sleep, logout, clock changes and intentional stops can create gaps. Compare observer and sample gaps before diagnosing a crash. The observer reads at most 15 minutes of recent timestamps from bounded log tails. It can miss short outages and cannot reconstruct missing data.
+
+## Background recorder
+
+Try a short capture without installing a service. This writes to the same local history used by the service. Only one writer is allowed per state directory.
+
+```sh
+blackbox --record --count 10
+blackbox --recorded
+blackbox --recorded --count 10 --json
+blackbox --recorded --dashboard
+```
+
+### Run at login with systemd
+
+Install the binary as described above, then run these commands from the checkout. Omit `enable --now` if you only want to install the unit. For a one-off session use `systemctl --user start blackbox.service`.
+
+```sh
+install -Dm644 systemd/blackbox.service ~/.config/systemd/user/blackbox.service
+systemctl --user daemon-reload
+systemctl --user enable --now blackbox.service
+systemctl --user status blackbox.service
+```
+
+The recorder samples once per second by default. It runs under your user manager, independently of the terminal. It restarts five seconds after a failure, subject to systemd start limits. Exit 3 indicates another writer and suppresses restart. Inspect errors with `journalctl --user -u blackbox.service -n 30`. Stop recording and disable future starts with `systemctl --user disable --now blackbox.service`. This preserves saved data. To uninstall, remove the unit and executable after stopping, then run `systemctl --user daemon-reload`.
+
+### Reading saved data
+
+`--recorded` shows the last available reading, even if the recorder is stopped. Add `--count 1` through `--count 240` for the most recent N in chronological order. With no readable data the command exits 1. In `--recorded --dashboard`, **SAVED** means the viewer follows the files. Check the UTC date and time to judge freshness. The dashboard waits for data if the recorder has not started. Its interval controls polling only. Gaps between sessions are not filled. Use the regular `--dashboard` for independent live sampling.
+
+### Storage and privacy
+
+Blackbox records UTC timestamps, sample durations and aggregate CPU, RAM, disk and network counters. Optional process history also stores executable basenames, PIDs, CPU and RSS. Executable names can reveal which apps you use. Arguments, full paths, window titles and network payloads are excluded. Activity patterns may still reveal when you use your computer.
+
+Files live in `$XDG_STATE_HOME/blackbox`, falling back to `~/.local/state/blackbox`. The recorder service uses a private directory (0700) and umask 0077. A kernel lock on `writer.lock` prevents duplicate writers. Leave that file in place while recording. To clear history, stop the recorder and remove `current.jsonl` and `previous.jsonl` from this directory.
+
+Each segment holds up to 8 MiB of newline-delimited JSON. Rotation replaces the previous segment, keeping at most 16 MiB of log data. At one sample per second, the measured average record size suggests roughly 13–26 hours of history after the first rotation. Actual retention depends on record size and cadence. The viewer reads bounded tails and skips malformed rows. For older data, inspect the files directly. The raw files and the SQLite archive have independent retention limits.
+
+The writer requests a data flush about every 30 seconds, on rotation and on the last sample of a finite run. A crash can lose recent data. The reader ignores incomplete final records, and a restarted writer trims an unfinished suffix. This is a diagnostic log, not a durable audit trail.
+
+The additional `history.sqlite` archive keeps one peak row per UTC minute for seven days by default. It is outside the 16 MiB raw log limit. The recorder saves the first reading in each minute, updates about every ten seconds and finalizes at the next minute boundary or finite capture end. An abrupt stop can lose the latest peak update. The archive starts with new samples after upgrading. Existing raw files remain readable. Archive errors go to the service journal and raw recording can continue.
+
+To remove all collected history, stop the recorder and stability timer and close the viewer first. In the Blackbox state directory remove the two JSONL files and the `stability/` directory, `processes.sqlite` and `history.sqlite` together with any associated `-wal` and `-shm` files. Keep `settings.json` to preserve preferences.
+
+## Terminal dashboard
+
+Run `blackbox --dashboard` in a UTF-8 terminal at least 48 columns wide and 12 rows tall. Try `blackbox --dashboard --interval 250` for a faster trace. The dashboard uses the alternate screen and adapts when the window changes size.
+
+```text
+ BLACKBOX    LIVE    1000 ms    24/240
+ 12:00:00 UTC   now   RAM 4200/15872 MiB
+› CPU             8%  │▁▁▂▂▁▁▂▅▇█▆▂▂▁▂▁▁▁▂▂▁▂▁▁
+  RAM            26%  │▂▂▂▂▂▂▂▂▂▃▃▃▃▃▂▂▂▂▂▂▂▂▂▂
+  RX        31 KiB/s  │····▁▂▅▇█▅▂·········▁▂▁▂
+  TX         2 KiB/s  │····▁▁▂▂█▁▁···▂▂···▁▃▁▁▁
+  READ         0 B/s  │···▂█▅··················
+  WRITE      6 MiB/s  │·········▂▇▇█··········▃
+ CPU     peak 98%   / 24 samples
+ ↑↓ select  ←→ seek  Space pause/live  ?  q quit
+```
+
+Each column in this example represents one sample. The right edge is the selected reading. Values at left and the UTC clock follow that reading. CPU and RAM use a fixed 0–100% scale. Each I/O graph scales independently to its visible peak. A dot means zero and × means unavailable.
+
+| Key | Action |
+| --- | --- |
+| ↑ / ↓ or k / j | Select the metric for the peak summary |
+| ← / → or h / l | Step one reading back or forward. Reaching the newest reading resumes live mode. |
+| Space | Hold the current view or jump back to live |
+| ? | Show or dismiss help |
+| q or Ctrl+C | Exit |
+
+Collection continues during pause. The negative number beside the clock counts samples behind live. When the selected sample expires, the cursor follows the oldest retained reading. At the default interval the buffer holds about four minutes. At 250 ms it holds about one minute. Closing the dashboard discards its memory buffer. A separately running recorder continues collecting.
+
+## Reading the numbers
+
+| JSON fields | Meaning |
+| --- | --- |
+| `time`, `elapsed_ms` | UTC timestamp and measured monotonic interval in whole milliseconds |
+| `cpu_pct` | Aggregate busy percentage rounded to an integer. Idle includes I/O wait. Guest time is already in user and nice. |
+| `ram_used_kib`, `ram_total_kib` | MemTotal minus MemAvailable, and MemTotal, in KiB |
+| `rx_bps`, `tx_bps` | Receive and transmit **bytes per second** across non-loopback interfaces, including virtual ones |
+| `read_bps`, `write_bps` | Read and write bytes per second using 512-byte Linux diskstats sectors, limited to devices with a /sys/block/NAME/device entry |
+
+A dash in text or null in JSON means no usable interval. New, removed or reset devices are skipped for that interval. Network bridges, tunnels and virtual interfaces can count traffic more than once. Disk filtering avoids partitions and most stacked devices but can omit virtual storage. Container-visible CPU and memory counters may describe the host.
+
+## Development
+
+```sh
+blood test
+blood check
+blood lint
+blood build --release -o blackbox
+python3 tools/smoke.py
+python3 tools/recorder.py
+python3 tools/processes.py
+python3 tools/stability.py
+python3 tools/dashboard.py
+python3 tools/archive.py
+python3 tools/plugin.py
+# On Omarchy with Quickshell
+tools/test-plugin.sh
+```
+
+Python 3.11+ is used for development checks and the optional stability experiment. The monitor uses Blood’s standard library and first-party TUI stack. The lockfile pins nine packages, including Blood’s SQL and SQLite implementations. The graphical plugin uses Qt Quick and Quickshell. The offscreen GUI test uses a mock service manager and temporary state. Terminal handling uses environment and native-call permissions. See [contributing](CONTRIBUTING.md).
+
+## Roadmap
+
+1. **Live CLI** — complete initial implementation.
+2. **Interactive dashboard** — complete with keyboard navigation and scrolling graphs.
+3. **Background recorder** — complete with rotation, recovery and a systemd user unit.
+4. **SQLite timeline** — minute peaks and bounded time-range queries.
+5. **Native viewer** — a Qt Quick window hosted by Omarchy.
+6. **Omarchy integration** — tray widget, theme, panel shortcut and service controls.
+7. **Incident summaries** — UTC reports from measured threshold crossings.
+8. **Process history** — per-peak CPU and RSS rankings with ongoing stability measurements.
+
+Independent experiment, unaffiliated with Omarchy or Blood. [MIT licensed](LICENSE).

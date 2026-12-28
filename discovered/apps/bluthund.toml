@@ -1,0 +1,11 @@
+id = "bluthund"
+name = "bluthund"
+summary = "Find any file on Windows in milliseconds and see what's eating your disk. Written in Blood."
+repo = "https://github.com/KlugesBuch1/bluthund"
+commit = "2130c3539708da6299a55176124f30ae2a6ba8b0"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

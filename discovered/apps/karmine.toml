@@ -1,0 +1,11 @@
+id = "karmine"
+name = "karmine"
+summary = "Floating frosted-glass telemetry & utility bar for Windows 11, written 100% in pure Blood (zero C/C++)"
+repo = "https://github.com/joaojsrbr/karmine"
+commit = "acb33f63905feeb3319e10dbc051137a0fd7b7e0"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

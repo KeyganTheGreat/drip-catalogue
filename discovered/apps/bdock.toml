@@ -1,0 +1,11 @@
+id = "bdock"
+name = "bdock"
+summary = "Run Docker on Windows without Docker Desktop, with a tiny terminal client written in Blood"
+repo = "https://github.com/lilre11/bdock"
+commit = "27e4a57fab444937401efa5846b4868c3f015054"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

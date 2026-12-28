@@ -1,0 +1,11 @@
+id = "wiliyantoro-bloodgate"
+name = "bloodgate"
+summary = "OpenAI-compatible LLM gateway/router written in Blood, routing by model prefix to local HTTP upstreams with fallback"
+repo = "https://github.com/Wiliyantoro/bloodgate"
+commit = "9274c1fd598678bfd31300a461074e49ec16d24c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

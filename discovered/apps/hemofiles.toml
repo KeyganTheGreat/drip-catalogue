@@ -1,0 +1,11 @@
+id = "hemofiles"
+name = "hemofiles"
+summary = "A web file manager for the disks of one Linux machine, written in Blood"
+repo = "https://github.com/bontempa/hemofiles"
+commit = "5d163b8a88f10986cfbd06922b343ca45ead5b03"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

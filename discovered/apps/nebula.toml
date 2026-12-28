@@ -1,0 +1,11 @@
+id = "nebula"
+name = "nebula"
+summary = "Learn the Blood language by building a 3D dashboard: a step-by-step tutorial with a software 3D renderer"
+repo = "https://github.com/distorx/nebula"
+commit = "2feb2cbdfb531fe7e5b7aba653e8e2399ae47521"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

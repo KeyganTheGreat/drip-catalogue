@@ -1,0 +1,11 @@
+id = "repo-switcher"
+name = "repo.switcher"
+summary = "Floating switcher for Zellij sessions, windows, projects and apps on macOS, written in Blood"
+repo = "https://github.com/theoryzhenkov/repo.switcher"
+commit = "f5a348f0b4167f51a5063aff1de6613ee04c28dd"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

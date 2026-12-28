@@ -1,0 +1,11 @@
+id = "akanyane-bloodline"
+name = "bloodline"
+summary = "A live web chat with rooms and accounts, written in Blood"
+repo = "https://github.com/akanyane/bloodline"
+commit = "4e868383b6a2c91eab867fe4611336949d2a91dd"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

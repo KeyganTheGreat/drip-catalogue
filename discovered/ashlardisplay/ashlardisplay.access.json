@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["dxva2","gdiplus","dwmapi","d2d1","runtimeobject","shlwapi","version","mmdevapi","avrt","winhttp","bcrypt"],"runs":[],"packages":["ui"],"window":true}

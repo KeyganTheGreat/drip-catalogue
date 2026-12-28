@@ -1,0 +1,11 @@
+id = "rune-tap"
+name = "rune-tap"
+summary = "Rune Tap — a spell of the Blood Grimoire. Self-heal, light: a recovery function that restores a tool or dataset to ..."
+repo = "https://github.com/blood-grimoire/rune-tap"
+commit = "582cd7d6ef0267ac5348ef233782f51f90188828"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "diskanalyzer"
+name = "DiskAnalyzer"
+summary = "Нативный анализатор дискового пространства для Windows на Blood 0.0.22: B..."
+repo = "https://github.com/UglyRacoon/DiskAnalyzer"
+commit = "023929fa0e80880fc2904168583c648368f3a401"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

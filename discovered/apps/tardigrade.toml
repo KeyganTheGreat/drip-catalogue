@@ -1,0 +1,11 @@
+id = "tardigrade"
+name = "tardigrade"
+summary = "Read-only SSH slow-query and slow-page monitor for Postgres, ClickHouse, MongoDB, and Redis written in Blood"
+repo = "https://github.com/tedin7/tardigrade"
+commit = "47357c6b5ca4723e7f4c9ba610c58bd3f6b7796e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

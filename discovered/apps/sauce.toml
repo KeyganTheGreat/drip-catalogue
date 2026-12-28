@@ -1,0 +1,11 @@
+id = "sauce"
+name = "sauce"
+summary = "Mac Menu bar layout & Stats"
+repo = "https://github.com/mtkl6/sauce"
+commit = "198c7a7593063e63fd2884ec402690c30f109942"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "Apache-2.0"
+categories = ["system"]
+listed_by = "community"

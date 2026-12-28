@@ -1,0 +1,11 @@
+id = "will-of-the-necropolis"
+name = "will-of-the-necropolis"
+summary = "Will of the Necropolis — a spell of the Blood Grimoire. The failsafe at the threshold: below a declared line, damag..."
+repo = "https://github.com/blood-grimoire/will-of-the-necropolis"
+commit = "64c6c5882156fe840bb2196ab0c8b42e17ac302b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

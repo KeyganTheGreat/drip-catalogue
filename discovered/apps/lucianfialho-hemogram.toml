@@ -1,0 +1,11 @@
+id = "lucianfialho-hemogram"
+name = "hemogram"
+summary = "Mermaid-syntax flowcharts to SVG, written in Blood. CLI and WebAssembly playground."
+repo = "https://github.com/lucianfialho/hemogram"
+commit = "4eba8065c9e44e351fcbc82400ef95e5cdcbc695"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

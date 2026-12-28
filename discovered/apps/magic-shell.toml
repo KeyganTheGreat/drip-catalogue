@@ -1,0 +1,11 @@
+id = "magic-shell"
+name = "magic-shell"
+summary = "Type what you mean, execute what you need."
+repo = "https://github.com/designxdevelop/magic-shell"
+commit = "882cd3ba4ecfff46cf45c1bf076551a8c3ad962f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

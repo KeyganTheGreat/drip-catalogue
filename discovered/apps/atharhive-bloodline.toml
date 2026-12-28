@@ -1,0 +1,11 @@
+id = "atharhive-bloodline"
+name = "bloodline"
+summary = "Watch code evolve: a glowing creature whose body is a real sorting network, evolved in your browser by an engine writ..."
+repo = "https://github.com/atharhive/bloodline"
+commit = "b3bb1f41c0c5f281288d57b50dffa2a0b441935e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

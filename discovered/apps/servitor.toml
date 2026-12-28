@@ -1,0 +1,11 @@
+id = "servitor"
+name = "servitor"
+summary = "Bot Discord pour un petit groupe, écrit en Blood"
+repo = "https://github.com/Thanaen/servitor"
+commit = "367eb859704b27f0e0acc9fdfcf33453bc246dfa"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "aclarkk-blood-pressure"
+name = "blood-pressure"
+summary = "A small macOS menu bar app that keeps your Mac awake, written in Blood"
+repo = "https://github.com/aclarkk/blood-pressure"
+commit = "6691cc560e44b68c51ed71cefe118982da6c1ebb"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

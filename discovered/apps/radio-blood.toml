@@ -1,0 +1,11 @@
+id = "radio-blood"
+name = "radio-blood"
+summary = "Blood everywhere."
+repo = "https://github.com/kayotimoteo/radio-blood"
+commit = "a14ee1afaf6909b4e112bd8d33946bbe42ce8aa1"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

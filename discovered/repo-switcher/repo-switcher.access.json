@@ -1,0 +1,1 @@
+{"known":true,"caps":["env","fs","net","process","stdio","tty","clock","scheduler"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["fuzzy","terminal","ui.tokens"],"window":false}

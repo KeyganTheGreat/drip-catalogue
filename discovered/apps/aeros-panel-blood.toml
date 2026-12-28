@@ -1,0 +1,11 @@
+id = "aeros-panel-blood"
+name = "Aeros-Panel-Blood"
+summary = "Experimental Linux server panel written in Blood. Manage user services, Git deployments, backups and logs from one na..."
+repo = "https://github.com/DevModee/Aeros-Panel-Blood"
+commit = "bd17fb0de8fa5bd932e2b7e098cd4f6ac89a3375"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

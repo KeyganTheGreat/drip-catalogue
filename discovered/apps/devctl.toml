@@ -1,0 +1,11 @@
+id = "devctl"
+name = "devctl"
+summary = "Easily start developing in monorepos with docker-compose"
+repo = "https://github.com/maktouch/devctl"
+commit = "1f1bcae0d645f8f230639aea8fb77c31f165f82a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

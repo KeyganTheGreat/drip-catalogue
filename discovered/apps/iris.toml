@@ -1,0 +1,11 @@
+id = "iris"
+name = "iris"
+summary = "A sharp Linux image, PDF and document viewer with vector markup written in Blood — companion to Artery (0px, #dc1f3a)"
+repo = "https://github.com/xyzleonn/iris"
+commit = "1ffc3ec9e28a089d1b02a3285a77466287772555"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

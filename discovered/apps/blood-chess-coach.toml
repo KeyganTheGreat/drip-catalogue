@@ -1,0 +1,11 @@
+id = "blood-chess-coach"
+name = "blood-chess-coach"
+summary = "A free chess game that explains every move you make, and stops you after a bad one. Written in Blood."
+repo = "https://github.com/HandsleyD/blood-chess-coach"
+commit = "ec478823f0dfc12661a0d1359df4a17f8afe5326"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

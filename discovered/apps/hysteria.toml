@@ -1,0 +1,11 @@
+id = "hysteria"
+name = "hysteria"
+summary = "Hysteria — a spell of the Blood Grimoire. Overclock with a cost: burst mode that trades a hard, pre-declared budget..."
+repo = "https://github.com/blood-grimoire/hysteria"
+commit = "def058dd2e2e84a73f76fd28defd9a0c50d7db04"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

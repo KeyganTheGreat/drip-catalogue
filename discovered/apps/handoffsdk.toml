@@ -1,0 +1,11 @@
+id = "handoffsdk"
+name = "handoffSDK"
+summary = "Move Git workspaces and conversations between coding agents with temporary API access. Built with Blood and TypeScript."
+repo = "https://github.com/matthieu-pm/handoffSDK"
+commit = "2d451fe930a80579589200f6d098976a167c1e85"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

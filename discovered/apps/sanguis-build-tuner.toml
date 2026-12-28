@@ -1,0 +1,11 @@
+id = "sanguis-build-tuner"
+name = "sanguis-build-tuner"
+summary = "A personal agent for reproducible build optimization using Sanguis Engine and Blood."
+repo = "https://github.com/timfewi/sanguis-build-tuner"
+commit = "ecdfa69f6b6852d7d566878f2c01d589494aee97"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

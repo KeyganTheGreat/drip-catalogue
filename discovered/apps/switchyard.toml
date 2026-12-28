@@ -1,0 +1,11 @@
+id = "switchyard"
+name = "switchyard"
+summary = "Loopback TCP/HTTP chaos proxy written in Blood 0.0.25 with a live railway-interlocking Canvas 2D web panel"
+repo = "https://github.com/aadct/switchyard"
+commit = "276745cfe58ff62f2726069e8290738470a24848"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bfff"
+name = "bfff"
+summary = "Typo-resistant fuzzy file finder and grep: the search core of fff, rewritten in Blood"
+repo = "https://github.com/ManzoliW/bfff"
+commit = "ec9be9470d0142355261d261a4361b9ef8d5d20a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

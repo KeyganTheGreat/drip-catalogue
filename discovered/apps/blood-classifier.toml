@@ -1,0 +1,11 @@
+id = "blood-classifier"
+name = "blood-classifier"
+summary = "Native Blood + Apple Metal 4 inference engine and OpenAPI 3.1 server for pplx-decider-flash-v1.3"
+repo = "https://github.com/spachava753/blood-classifier"
+commit = "85f67cf8ff5569004cde983648782d9fe69797e6"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

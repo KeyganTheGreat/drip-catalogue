@@ -1,0 +1,11 @@
+id = "bloodworms"
+name = "bloodworms"
+summary = "Bloodworms — a spell of the Blood Grimoire. Spawn many tiny jailed checker processes off a host tool; they crawl a ..."
+repo = "https://github.com/blood-grimoire/bloodworms"
+commit = "915c2772d5cc48db346e2d14f16003ed32f7f958"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

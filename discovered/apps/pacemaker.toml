@@ -1,0 +1,11 @@
+id = "pacemaker"
+name = "pacemaker"
+summary = "Blazing-fast, lightweight Blood-native system monitor & statistical anomaly detector designed for AI agents (macOS + ..."
+repo = "https://github.com/gofastercloud/pacemaker"
+commit = "bd71244cf53b8fee12cc5f7960e13ca76679772e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

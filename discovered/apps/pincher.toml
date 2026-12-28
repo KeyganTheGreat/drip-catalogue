@@ -1,0 +1,11 @@
+id = "pincher"
+name = "pincher"
+summary = "Turns a picture into an SVG. Written in Blood."
+repo = "https://github.com/40verse/pincher"
+commit = "b10c756aed63960fc54a1515f8ee1de88de89763"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

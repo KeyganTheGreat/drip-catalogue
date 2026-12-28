@@ -15,7 +15,7 @@ with no Electron, no ffmpeg and no C.
 **Windows may warn you** about an unknown publisher, because the program is not signed: *More info*, then *Run anyway*. The checksum of the file is on the
 [release page](https://github.com/tuancookiez-hub/bloodscreen/releases/latest).
 
-Version 0.2.0. It was made on one PC with an NVIDIA card, so [some things are untried](#not-done-yet). An independent project, not affiliated with
+Version 0.2.1. It was made on one PC with an NVIDIA card, so [some things are untried](#not-done-yet). An independent project, not affiliated with
 OpenScreen or the Blood team.
 
 [What it does](#what-it-does) · [How it is built](#how-it-is-built) · [Numbers](#numbers) · [Build it](#build-it) · [Not done yet](#not-done-yet) · [Credits](#credits)
@@ -42,11 +42,14 @@ OpenScreen or the Blood team.
 
 - **Takes screenshots.** Press `Ctrl+PrtSc`, or a shortcut of your own. The screen freezes, and you choose an area, a window, a whole screen or a free shape. The picture is
   copied and saved at once.
-- **Draws on them:** pen, highlighter, lines, arrows, shapes, words, crop, and a mosaic or blur to paint over what is private. The next screenshot takes the place of the last one
+- **Draws on them:** pen, highlighter, lines, arrows, shapes, words, crop, and a mosaic or blur to paint over what is private. What you draw goes to the clipboard by itself, so pasting gives the marked picture. The saved screenshot stays as it was; `Ctrl+S` saves the marked one beside it.
+- **Reads the text in a picture,** with Windows on your PC. Select words to copy them, copy all, or hide the emails and phone numbers it finds. Look over the result: it can miss some.
+- **Goes on from there:** put emoji on it, share it, open the folder, save somewhere else, open it in Paint, or print. The screenshots folder can be changed.
+- **Keeps one window.** The next screenshot takes the place of the last one
   in the same window. It asks first when a drawing is not saved.
 - **Can take over `PrtSc`.** That is a switch behind the gear on the bar, off at first. Windows' own switch for Snipping Tool is then off for as long as Bloodscreen waits, and is put
   back afterwards. It holds back no other key and notes none.
-- **Waits lightly.** A small copy of the program stays beside the clock for the key, without the graphics card.
+- **Stays beside the clock when closed,** ready for the keys and without the graphics card. *Quit* there ends all of it. A switch in the settings makes closing the end of it at once.
 
 | Keys | |
 |---|---|
@@ -134,7 +137,6 @@ Recordings go to `Videos/Bloodscreen`, settings to `%APPDATA%/bloodscreen`. With
 
 - [ ] **Microphone and webcam:** written, never tried with a real one. Make a short test first.
 - [ ] **Other graphics cards** than the NVIDIA one it was written on.
-- [ ] **Copying text out of a screenshot,** which Snipping Tool can.
 - [ ] **An updater.** New versions are on the [releases page](https://github.com/tuancookiez-hub/bloodscreen/releases).
 - [ ] **All texts in 12 other languages:** what OpenScreen has no translation for stays English.
 - [ ] **macOS and Linux:** not planned. OpenScreen runs there.

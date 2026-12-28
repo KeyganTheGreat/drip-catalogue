@@ -1,0 +1,11 @@
+id = "portpulse"
+name = "Portpulse"
+summary = "No description on GitHub yet"
+repo = "https://github.com/rezaularif/Portpulse"
+commit = "cf3073d3ed4a9d7c02005c3c4441d4fd42d5a1c2"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

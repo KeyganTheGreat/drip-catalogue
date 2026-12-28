@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["kernel32\n                user32\n                gdi32\n                gdiplus\n                shell32\n                advapi32\n                dwmapi\n                pdh\n                ole32\n                comdlg32"],"runs":[],"packages":[],"window":false}

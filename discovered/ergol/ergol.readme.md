@@ -19,7 +19,7 @@ Its window opens 7.4 times sooner than that of Rocket.Chat's own app, and it tak
 - **Pictures and files:** see pictures in the conversation, save files, and send your own from the Finder or the clipboard.
 - **Finding things:** ⌘K jumps to a room or a person. Search, pinned and starred messages, and members open at the right.
 - **Nothing gets lost:** drafts and messages that did not leave are still there after a restart, and you can send them again.
-- **Several servers:** up to four in one window.
+- **Several servers:** up to four in one window, one click or Cmd+1 to Cmd+4 apart. Each shows how much waits there.
 - **Notifications** in macOS, with a badge on the Dock. The server decides what deserves one.
 - **Light and dark**, and less motion when macOS asks for it.
 
@@ -52,7 +52,7 @@ Then, in a clone of this repository:
 ./install.sh
 ```
 
-It builds Ergol and puts it in the Applications folder. Run it again after a change, then quit and reopen Ergol. `package.blood` pins **Blood 0.0.23**. If a newer Blood refuses that version as too old, run `blood toolchain install 0.0.23`, then `export BLOOD_TOOLCHAIN=0.0.23`.
+It builds Ergol and puts it in the Applications folder. Run it again after a change, then quit and reopen Ergol. `package.blood` pins **Blood 0.0.25**. If a newer Blood refuses that version as too old, run `blood toolchain install 0.0.25`, then `export BLOOD_TOOLCHAIN=0.0.25`.
 
 ## Sign in
 

@@ -1,0 +1,11 @@
+id = "styptic"
+name = "styptic"
+summary = "Find the API keys your AI coding agent saved to disk. Fast, offline, read-only. Written in Blood."
+repo = "https://github.com/Anishpras/styptic"
+commit = "504faae2c5a5c52a1c5e096e18463f74fc2a04a1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

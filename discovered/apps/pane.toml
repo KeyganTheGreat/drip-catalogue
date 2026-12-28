@@ -1,0 +1,11 @@
+id = "pane"
+name = "pane"
+summary = "A tiny browser window for your second monitor: tabs, splits and nothing else. Written in Blood, drawn by macOS's own ..."
+repo = "https://github.com/aryanranderiya/pane"
+commit = "76a59c414b01cf2ebf389a7896d476bdbc31ad87"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

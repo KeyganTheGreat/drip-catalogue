@@ -1,0 +1,256 @@
+<p align="center">
+  <img src="resources/Bloodcast.png" width="112" alt="Bloodcast icon">
+</p>
+
+<h1 align="center">Bloodcast</h1>
+
+<p align="center">
+  <strong>A small keyboard launcher for Apple Silicon Macs.</strong><br>
+  Open apps, do math, tile windows, find a clip, or keep your Mac awake.
+</p>
+
+<p align="center">
+  <a href="#get-started">Get started</a> ·
+  <a href="#shortcuts">Shortcuts</a> ·
+  <a href="#dotfiles">Dotfiles</a> ·
+  <a href="#development">Development</a>
+</p>
+
+> **Bloodcast is personal software.** I build it for the way I use my Mac. I’m sharing it under the [MIT License](LICENSE) so you can make it your own.
+>
+> I encourage you to clone it and adapt it to your workflow. Change the shortcuts, cut features you don’t need, and add your own. Please don’t open issues or submit pull requests here.
+
+<p align="center">
+  <img src="docs/screenshots/launcher.png" width="660" alt="Bloodcast launcher showing clipboard history, Caffeinate, Settings and window commands">
+</p>
+
+I built Bloodcast around the handful of things I reach for every day in [Tinycast](https://github.com/abue-ammar/tinycast) and [Raycast](https://www.raycast.com/). It lives in the menu bar, uses native macOS controls, and keeps its settings in one JSON file that travels with my dotfiles.
+
+## Get started
+
+You'll need **macOS 15 or later**, an **Apple Silicon** Mac, Xcode Command Line Tools, and [Blood](https://github.com/anomalyco/blood#get-started) on your `PATH`. Bloodcast is tested with Blood **0.0.23**.
+
+```sh
+git clone https://github.com/drewrawitz/bloodcast.git
+cd bloodcast
+make run
+```
+
+This builds, signs locally, and opens `build/Bloodcast.app`. Press <kbd>⌘ Space</kbd> or click the menu bar icon. Type to search, use <kbd>↑</kbd> and <kbd>↓</kbd> to move, and press <kbd>Return</kbd> to select.
+
+> **If Spotlight opens instead**, right-click the Bloodcast menu bar icon and choose **Settings → Shortcuts**. Record a different combination or reassign Spotlight in **System Settings → Keyboard → Keyboard Shortcuts → Spotlight**.
+
+### Install and manage Bloodcast
+
+For a persistent installation, run `bin/bloodcast setup` from the clone. It runs the [local signing setup](#local-signing), builds the committed Git revision, and opens `~/Applications/Bloodcast.app`. To use ad hoc signing instead, skip setup and run `bin/bloodcast install` followed by `bin/bloodcast`.
+
+Keep the clone and add its `bin` directory to your PATH, or symlink `bin/bloodcast` into a directory already on PATH. The CLI resolves that link back to the checkout.
+
+| Command | What it does |
+| --- | --- |
+| `bloodcast` | Open the installed app. |
+| `bloodcast setup` | Set up signing, install, and open the app. |
+| `bloodcast install` | Install the committed revision without launching or quitting the app. |
+| `bloodcast update` | Fast-forward the checkout from its Git upstream, install, and open it. |
+| `bloodcast restart` | Restart using the installed copy. |
+| `bloodcast quit` | Stop the installed or development copy. |
+| `bloodcast version` | Print the Git revision of the installed app. |
+| `bloodcast dev` | Build and launch the working tree, including uncommitted edits. |
+| `bloodcast stable` | Switch to the installed app without rebuilding. |
+| `bloodcast help` | List available commands. |
+
+The installer builds and signs in a temporary directory before switching. It refuses to overwrite an unmanaged app. Set `BLOODCAST_WORKSPACE` to use another development checkout.
+
+## Try it
+
+| Type or press | What happens |
+| --- | --- |
+| `term` | Search for Terminal by name. Initials work too. |
+| `1` | Find apps like 1Password. A number alone stays an app search. |
+| <kbd>⌘ K</kbd> | Open the selected app’s actions, including aliases and visibility. |
+| <kbd>⌘ Return</kbd> | Reveal the selected app in Finder. |
+| `(85 + 15) * 20%` | See `20` and press Return to copy it. |
+| `caf 45m` | Keep the display awake for 45 minutes. |
+| `sleep` | Press Return to put your Mac to sleep immediately, without a confirmation dialog. |
+| `restart`, `shut down`, or `log out` | Press Return to open the macOS confirmation dialog. Press Escape to cancel. |
+| <kbd>⇧ ⌘ V</kbd> | Open clipboard history from any app. |
+| <kbd>⌘ Y</kbd> | Search copied text and images while the launcher is open. |
+| <kbd>⌘ ,</kbd> | Open Settings from the launcher. |
+
+### Find an app
+
+Bloodcast watches your Applications folders for installs, renames, and removals. If an app is missing, run **Refresh Applications**.
+
+Exact aliases come first, followed by exact names, name prefixes, word prefixes, substrings, and finally letters matched in order with gaps. Within each partial match type, apps you open frequently or recently through Bloodcast get a small boost. Each launch loses half its weight every week. Bloodcast saves a score and timestamp per app locally on this Mac. It never saves your searches.
+
+### Keep your Mac awake
+
+Type `caf` and press <kbd>Tab</kbd> to move through hours, minutes, and seconds. Press Return to start the timer, or select **Caffeinate** to stay awake indefinitely.
+
+<p align="center">
+  <img src="docs/screenshots/caffeinate.png" width="660" alt="Caffeinate with a custom timer of one hour and thirty minutes">
+</p>
+
+In a hurry? Try `caf 30s`, `caf 45` or `caf 2h`. Bare numbers after `caf` mean minutes. The launcher shows a live countdown. Choose **Extend Caffeinate** to add 15 minutes to the existing timer, or **Decaffeinate** to stop early. Hover over the menu bar icon to see when the timer ends. Quitting Bloodcast also ends the session.
+
+### Find a clip
+
+Clipboard history is **off by default**. Enable it in **Settings → General** to collect newly copied text and images. Press <kbd>⇧ ⌘ V</kbd> to open it. Search for `image` to see thumbnails.
+
+| Key | Action |
+| --- | --- |
+| Return | Copy the clip and paste it into the app you came from |
+| ⌘ C | Copy only, preserving the original text or image |
+| ⌘ K or right-click | Copy, paste, preview, edit text, or delete a clip |
+| Space | Toggle a scrollable text or image preview |
+| ↑ / ↓ | Browse clips, including while previewing |
+| ⌘ Delete | Remove the selected entry from history, leaving the system clipboard alone |
+| Esc | Close the preview, go back to app search, or dismiss the launcher |
+
+Use Shift-Space for a literal space in a search. Direct paste needs Accessibility permission. If permission is missing or the destination app changes, Bloodcast leaves the clip ready for manual paste.
+
+Clips survive restarts. **Edit** updates the text in history and leaves the system clipboard alone. Run **Clear Clipboard History** to empty the list while keeping capture on. Disabling history stops capture and removes saved clips.
+
+<details>
+<summary>Clipboard limits and privacy</summary>
+
+- Bloodcast saves history locally in `~/Library/Application Support/Bloodcast/Clipboard/history.sqlite`, outside your dotfiles. The database is owner-only and is not encrypted by Bloodcast. The folder is marked for exclusion from backups.
+- History holds up to 100 entries or 64 MiB of data and thumbnails. Bloodcast checks for changes every half second, so rapid copies can be missed.
+- Text is limited to 65,536 UTF-16 units per clip. Images up to 64 megapixels retain their original bytes. Supported pasteboard types include PNG, TIFF, JPEG, HEIC, GIF and WebP when available through ImageIO.
+- Copy the image itself to capture it. Copying a file in Finder can put a file reference on the pasteboard instead.
+- Bloodcast skips common concealed, transient and autogenerated pasteboard markers. Unmarked secrets can still appear in history. Copy confirmations omit the clip contents.
+
+</details>
+
+## Shortcuts
+
+<p align="center">
+  <a href="docs/screenshots/applications.png"><img src="docs/screenshots/applications.png" width="48%" alt="Applications settings filtered to show apps with aliases"></a>
+  <a href="docs/screenshots/shortcuts.png"><img src="docs/screenshots/shortcuts.png" width="48%" alt="Default launcher and window shortcuts with individual reset buttons"></a>
+</p>
+
+**Give apps names you actually type.** In **Settings → Applications**, add `files` as an alias for Finder or `shell` for Terminal. Exact aliases outrank app names. Right-click a search result to edit its aliases or hide it. Use **Visible**, **Hidden**, and **Aliases** to review your choices or restore an app.
+
+**Move the focused window.** Click any binding in **Settings → Shortcuts** to change it. Press Escape to cancel or choose Reset to restore the default.
+
+| Default | Action |
+| --- | --- |
+| <kbd>⌘ Space</kbd> | Show or hide Bloodcast |
+| <kbd>⇧ ⌘ V</kbd> | Show or hide clipboard history |
+| <kbd>⌃ ⌘ ←</kbd> | First third |
+| <kbd>⌃ ⌘ ↓</kbd> | Center third |
+| <kbd>⌃ ⌘ →</kbd> | Last third |
+| <kbd>⌃ ⌘ Space</kbd> | Maximize within the visible desktop |
+
+Some apps enforce minimum window sizes. Window commands need **System Settings → Privacy & Security → Accessibility** access. Check **Bloodcast Settings → Shortcuts** or **Snippets** for the running copy’s status. Choose **Fix Access** to see its path, show it in Finder, or open Accessibility. If the switch is already on but Bloodcast reports no access, remove the old entry with the minus button and add the exact app from Finder. Keep Bloodcast Settings open while granting access so snippet expansion can restart automatically.
+
+The installed and development apps have the same name. With ad hoc signing, approving one build can leave the other without access. To reopen the existing development build without rebuilding, run `open build/Bloodcast.app` from the checkout after quitting Bloodcast. Use [local signing](#local-signing) for a consistent identity across builds.
+
+### Open quicklinks
+
+Type an alias in the launcher and press Return to open it in your default browser. An exact alias takes the first result. For example, `gh` opens GitHub, `gh Owner/Repo` opens that repository, `g C++ tips` searches Google, and both `hn` and `news` open Hacker News.
+
+Type `quicklinks` and press Return to open **Settings → Quicklinks**. Separate aliases with commas, like `g, google`. Each alias is one word and matches regardless of case. Typing `new` suggests `news` ahead of the News app. Use the full alias before a query. Enter a fixed HTTP or HTTPS URL, or put `{query}` in the path or search parameters to insert the text following the alias. Bloodcast encodes that text and preserves slashes in paths. Entries with identical URLs are grouped into one editable row.
+
+Bloodcast adds these defaults when the shared `config.json` has no `quicklinks` key. An empty object keeps the list empty.
+
+```json
+{
+  "quicklinks": {
+    "g": "https://www.google.com/search?q={query}",
+    "gh": "https://github.com/{query}",
+    "hn, news": "https://news.ycombinator.com"
+  }
+}
+```
+
+### Browse and expand snippets
+
+Type `snippets` in the launcher and press Return to open **Bloodcast Snippets**. Search by trigger or replacement, use ↑ and ↓ to select a snippet, then press Return to copy its full text. Press ⌘ K or right-click a snippet to copy it, paste it into the previous app, or edit it in Settings. Esc goes back. This works even when automatic expansion is off. A lock marks private snippets, which Bloodcast skips in clipboard history.
+
+Open **Settings → Snippets**, click **Add**, and enter a trigger such as `:hello` and its replacement. Turn on **Automatically expand snippets** and grant Bloodcast Accessibility access. Type the trigger in another app to expand it immediately. Double-click a row to edit it.
+
+Triggers are case-sensitive. Use a colon followed by ASCII letters, digits, underscores or hyphens. Because expansion is immediate, one trigger cannot be a prefix of another. Replacements are literal text. Bloodcast sends Unicode keyboard events without using the clipboard. It skips expansion in Bloodcast and while macOS Secure Input is active.
+
+Shared snippets live in `config.json` under `"snippets"`, for example `{":hello": "Hello there!"}`. The switch saves `snippetsEnabled`, which defaults to false. Select **Private** when creating a snippet to save it in an owner-only `private.json` beside the config file. Keep that file out of version control. Both files store plain text.
+
+## Projects
+
+Add `"projectDirectories": ["~/www"]` to `config.json` or `private.json`. Bloodcast combines both lists and checks the immediate, non-hidden children of each directory when you open the launcher. Discovery is off by default.
+
+Commit a `bloodcast.json` at the root of a project along with its executable scripts.
+
+```json
+{
+  "name": "Example Site",
+  "aliases": ["site"],
+  "icon": "folder.fill",
+  "commands": [
+    { "name": "Start Development Server", "icon": "play.fill", "run": "scripts/start" },
+    { "name": "Open Website", "url": "http://localhost:8080" }
+  ]
+}
+```
+
+Type `site` and press Return to browse the commands in file order. Type to filter, press Return to select, or press Escape to go back. You can also type `site start` from the home screen.
+
+- Use an SF Symbol name for an optional icon. Give each command a unique name and either an HTTP(S) URL or a relative executable path inside the checkout.
+- Give scripts a shebang and run `chmod +x scripts/start`. Bloodcast runs them directly from the project root in the background. Put arguments and any PATH setup in the script. The app inherits the macOS GUI environment.
+- Print `bloodcast: Waiting for services…` on its own line for progress. Print `bloodcast-result: Ready` for a custom success message. On failure, exit with a nonzero status and Bloodcast shows the end of the output.
+- For personal changes, add a gitignored `bloodcast.local.json` with a `commands` array. Matching names replace shared commands in place. New commands follow them.
+
+Bloodcast asks for trust before the first action and again when either manifest or a directly listed executable changes. Approval stays on this Mac and applies to the whole checkout. Scripts run with your permissions and can load other files whose changes Bloodcast doesn't track. Review the repository before approving it.
+
+## Dotfiles
+
+Bloodcast creates **`~/.config/bloodcast/config.json`** on first launch. If the app receives an absolute `XDG_CONFIG_HOME`, it uses `$XDG_CONFIG_HOME/bloodcast/config.json` instead. Find the active file under **Settings → General → Show in Finder**.
+
+You can symlink the file into your dotfiles repository. Bloodcast preserves the link when saving and rereads the file when you open the launcher or Settings. Syncing `clipboardHistoryEnabled: true` enables local capture on each Mac. The file never contains your clips.
+
+**Launch at login** is off by default. To start quietly in the menu bar, turn it on in **Settings → General** and turn off **Show launcher when Bloodcast starts**. Both switches sync through the config file. If macOS requires approval on a Mac, choose **Check Login Items** there.
+
+<details>
+<summary>Example config with app aliases and a hidden app</summary>
+
+```json
+{
+  "launcherShortcut": "cmd+space",
+  "clipboardShortcut": "shift+cmd+v",
+  "firstThirdShortcut": "ctrl+cmd+left",
+  "centerThirdShortcut": "ctrl+cmd+down",
+  "lastThirdShortcut": "ctrl+cmd+right",
+  "maximizeShortcut": "ctrl+cmd+space",
+  "launchAtLogin": false,
+  "showLauncherOnStartup": true,
+  "clipboardHistoryEnabled": false,
+  "apps": {
+    "com.apple.finder": { "aliases": ["files", "browse"] },
+    "com.apple.Terminal": { "aliases": ["shell", "term"] },
+    "com.apple.Magnifier": { "hidden": true }
+  }
+}
+```
+
+Use the app's bundle identifier as its key, or the app filename if there's no identifier. For shortcuts, combine `cmd`, `opt` or `ctrl` with optional `shift` and a letter, digit, `space`, `left`, `right`, `up` or `down`. Names follow physical US keyboard positions. A shortcut conflict on one Mac leaves the synced file intact.
+
+</details>
+
+## Development
+
+[Blood](https://github.com/anomalyco/blood) handles [search ranking, timers and window placement](main.blood) and the [arithmetic parser](calculator.blood). [Objective-C](mac.m) connects the launcher to AppKit and macOS services.
+
+```sh
+make test            # Blood tests, checks, lint, config, login items, indexing and ranking
+make test-clipboard  # Image and text round trips on a private macOS pasteboard
+make app             # Build the app without launching it
+```
+
+Only one Bloodcast session runs at a time. Opening a second copy leaves the first session alone. To explicitly switch between builds, use `make switch` to rebuild and start the workspace copy or `make switch-installed` to start `~/Applications/Bloodcast.app`. Both commands end the previous session and stop Caffeinate. Saved clipboard history carries over between builds that support it.
+
+### Local signing
+
+By default, `make app` signs ad hoc. This requires no developer account, but macOS may ask for Accessibility access again when the executable changes.
+
+Run `bin/bloodcast setup --sign-only` to set up signing without installing. Choose a temporary passphrase, repeat it in the macOS import dialog, and approve code-signing trust for **Bloodcast Local Development**. The [setup script](scripts/setup-signing.sh) imports a non-exportable key into your login keychain, authorizes `/usr/bin/codesign`, and saves the public certificate in `~/Library/Application Support/Bloodcast/signing.pem`. Trust is limited to code signing for your user. Rerunning setup keeps an existing certificate or resumes a cancelled trust prompt.
+
+The build uses the fingerprint of that specific certificate. It never searches for a developer account or picks another signing identity. An invalid certificate or missing private key stops the build. Keep the certificate file in place and use the same `build/Bloodcast.app` path. Grant Accessibility once after switching identities.

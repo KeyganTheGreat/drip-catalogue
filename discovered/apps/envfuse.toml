@@ -1,0 +1,11 @@
+id = "envfuse"
+name = "envfuse"
+summary = "Infuse your environment variables from different sources"
+repo = "https://github.com/lukeshay/envfuse"
+commit = "c6eeac0b55225a019f1413c2c9864a50da74a0cc"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["text"]
+listed_by = "community"

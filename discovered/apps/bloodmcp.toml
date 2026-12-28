@@ -1,0 +1,11 @@
+id = "bloodmcp"
+name = "bloodmcp"
+summary = "The six official MCP reference servers in one tiny native binary, plus tool pinning, a lazy supervisor and config mig..."
+repo = "https://github.com/ahmed-dev25/bloodmcp"
+commit = "b3cca3dae95a1ca0c3cb718e06232427acd7f198"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bport"
+name = "bport"
+summary = "See which program is using a port on Windows, and free it. Written in Blood."
+repo = "https://github.com/gonzalogjuka/bport"
+commit = "d2123ea541bb4a70774e79c65ac5034580b527db"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

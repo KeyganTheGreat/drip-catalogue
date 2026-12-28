@@ -1,0 +1,11 @@
+id = "bdify"
+name = "bdify"
+summary = "No description on GitHub yet"
+repo = "https://github.com/jihchi/bdify"
+commit = "0d7ea3424cca2d2113cc7509ea8a304cad74bb10"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

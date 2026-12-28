@@ -1,0 +1,11 @@
+id = "bad-apple-blood"
+name = "bad-apple-blood"
+summary = "BAD APPLE!! reconstructed live by parallel 1D Complex Fourier Series + 2D Discrete Sine Transform in 7 KB Blood WASM ..."
+repo = "https://github.com/x0rium/bad-apple-blood"
+commit = "5da3f863bc7a8b605ca410bf1f11f8dc119f3390"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

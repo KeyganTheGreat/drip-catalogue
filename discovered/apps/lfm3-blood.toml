@@ -1,0 +1,11 @@
+id = "lfm3-blood"
+name = "lfm3.blood"
+summary = "LFM3-1.7B on a plain CPU, written from scratch in Blood. Generates about 1.6x as fast as llama.cpp on a 4 vCPU server..."
+repo = "https://github.com/rohit746/lfm3.blood"
+commit = "6f1127df960400bc3f89da4201aa851409bc631d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

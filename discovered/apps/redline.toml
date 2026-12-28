@@ -1,11 +1,11 @@
 id = "redline"
 name = "redline"
-summary = "No description on GitHub yet"
-repo = "https://github.com/drewradcliff/redline"
-commit = "b10db70a9c8259338620bd6d34e123b4955d9e0e"
+summary = "A tiny FPS and frame-time monitor for Windows 11 games, written in Blood. In-game overlay, stutter detection, benchma..."
+repo = "https://github.com/nethangabrielb/redline"
+commit = "1b9596d66bef74e566ee9aa684e71366ea410bd8"
 entry = ""
-kind = "terminal"
-platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+kind = "desktop"
+platforms = ["windows-x64"]
 licence = "MIT"
-categories = ["utilities"]
+categories = ["games"]
 listed_by = "community"

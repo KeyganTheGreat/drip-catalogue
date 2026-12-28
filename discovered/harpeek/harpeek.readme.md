@@ -36,7 +36,7 @@ exports from browser DevTools):
   when different cache use makes them unfair.
 - **[Scan](https://harpeek.dev/guides/scanning/)** a capture for what it
   would leak if you shared it: tokens, session cookies, API keys and
-  personal data, named but never printed.
+  personal data, named with their values masked.
 - **[Inspect](https://harpeek.dev/guides/inspector/)** it full screen in
   the terminal: requests, a waterfall, findings and exposures, down to a
   single request.
@@ -45,8 +45,12 @@ Reports come as text, [Markdown for pull requests, or JSON for
 scripts](https://harpeek.dev/guides/reports/). Captures can be piped in on
 stdin.
 
+Coding agents can run it too, instead of reading a multi-megabyte HAR
+full of secrets: the [Harpeek skill](skills/harpeek/SKILL.md) tells them
+how ([setup](https://harpeek.dev/guides/agents/)).
+
 <p align="center">
-  <img src="docs/src/assets/screens/inspect-requests.svg" alt="harpeek inspect: the request list beside one request's details, timing phases and sizes">
+  <img src="docs/public/demo.svg" alt="Demo: harpeek analyze, inspect, compare and scan on the example captures">
 </p>
 
 It is written in [Blood](https://github.com/anomalyco/blood) and is young:
@@ -59,12 +63,33 @@ bodies. Harpeek runs entirely on your machine and never uploads anything.
 Its reports identify requests by entry number (`#12`) and never include
 URLs, headers, cookies, page titles or bodies; hosts appear only when you
 ask. The inspector shows redacted paths (`/api/users/:id/orders`), and
-`harpeek scan` names what it finds, never the values. Details are in
+`harpeek scan` names what it finds and masks the values (at most the
+first 4 and last 2 characters of a long token). Details are in
 [Privacy](https://harpeek.dev/privacy/).
 
 ## Install
 
-Each [release](https://github.com/rvanhoepen/harpeek/releases) has a
+On a Mac with Apple silicon or on Linux on x86-64, the
+[install script](docs/public/install.sh) picks your build, checks it and
+puts it in `~/.local/bin`:
+
+```sh
+curl -fsSL https://harpeek.dev/install.sh | sh
+```
+
+With [Homebrew](https://brew.sh):
+
+```sh
+brew install rvanhoepen/tap/harpeek
+```
+
+or with [mise](https://mise.jdx.dev):
+
+```sh
+mise use -g github:rvanhoepen/harpeek
+```
+
+Or download it: each [release](https://github.com/rvanhoepen/harpeek/releases) has a
 binary for Linux on x86-64 (glibc 2.34 or newer) and for Macs with Apple
 silicon (macOS 14.4 or newer), with checksums and a build provenance attestation. On Linux:
 

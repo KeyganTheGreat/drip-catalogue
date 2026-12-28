@@ -1,0 +1,11 @@
+id = "attack-shark-r5-ultra-battery"
+name = "attack-shark-r5-ultra-battery"
+summary = "System tray & CLI battery monitor for Attack Shark R5 Ultra on Linux, written in Blood"
+repo = "https://github.com/N0bra1n/attack-shark-r5-ultra-battery"
+commit = "5aed89cd0aaac1aec8024783ecdbc82f534b8b70"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

@@ -32,6 +32,13 @@ Truncation counts only text bytes and moves media without joining the
 entire transcript. Shortened output text loses invalid annotations and
 log probabilities; retained slices keep their source and classification.
 
+The same target checks `codex_protocol_test_support.ContentItemTestExt`
+against Rust in an isolated consumer. Input and output text are moved
+out of the context library's shared content type. Image and audio inputs
+must fail with `expected text content`, without printing the media ID.
+Blood identifies the failing test and helper, not Rust's precise caller
+location. The CLI does not depend on the assertion package.
+
 ## Inspect approval presets offline
 
 `cib approval-presets` prints the three built-in presets as JSON, including
@@ -257,7 +264,10 @@ the new one. Snapshots stay in memory and are released with the session.
 
 For default trust, the translated factory rules reject partial macOS
 proxy overrides and require a successful manual-proxy check if neither
-proxy is set. Windows requires explicit HTTP, HTTPS and bypass values.
+proxy is set. A scoped worker collects platform settings once per request,
+even for cache hits. The driver compares that snapshot before reusing a
+connection, without a second Security.framework read. Domains over 16 MiB
+disable sharing. Windows requires explicit HTTP, HTTPS and bypass values.
 Explicit CA bundles use the CLI's separate byte-keyed connection cache.
 That cache also checks macOS platform trust because libcurl can use
 native roots alongside the supplied bundle. `make proxy-parity` compares
@@ -595,6 +605,12 @@ label in selection order. CIB omits the filesystem paths from the request.
 The model can update each label once per response. CIB rejects unknown
 labels, duplicate headers, additions, deletions, moves and unmatched edits.
 It allows one retry and discards all changes from the failed attempt.
+The retry omits empty patch envelopes and failed replies over 4 KiB.
+Counting only the additional message content with tiktoken 0.14.0
+(`o200k_base`), an empty envelope costs 21 instead of 26 tokens.
+The deliberately malformed 150 KB fixture (`bad` repeated 50,000 times)
+costs 18 instead of 50,019. These exclude the original source, message
+framing and model output; they are not whole-request savings.
 It checks the selected files against the original snapshots before writing.
 
 **Valid edits are written immediately.** The local patch command's path
@@ -1062,11 +1078,55 @@ up to 16 MiB each. Blood's `tls` library parses the anchors and reports
 skipped entries. Its acceptance rules may differ from rustls. The production
 CLI continues to use libcurl for connection verification.
 
+Native Responses requests use `factory.HttpClientFactory` for proxy selection.
+Default routing skips system discovery. System routing uses the original
+scheme for environment fallback, even when the platform resolver receives
+an HTTP equivalent for a WebSocket URL. Only the selected cache key is
+computed. Allowing bootstrap fallback alone neither reroutes nor retries.
+
+`resolve_proxy_route_async` needs `factory.Resolver` and `std.tasks.Tasks`.
+The CLI supplies `LiveResolver` and `PoolTasks`. On macOS and Windows a cache
+miss runs platform discovery in a scoped worker. Other targets use inline
+environment fallback. A cancelled worker waiting for the discovery permit
+skips the platform call after acquisition. Cancellation is not an
+unavailable proxy decision and never triggers environment fallback.
+
+Library callers can share a factory across requests. A shared handle retains
+the network policy and configured cookie jar; replacing a jar affects only
+the new handle. Release each factory with `HttpClientFactory.close` and
+each policy returned by `network_policy()` with `NetworkPolicy.close`.
+The CLI does not opt into ChatGPT cookies. Use `pool_policy(options)` with
+`Pool.from_options` to carry managed routing and sensitive-header protection
+into a route-aware pool. The host supplies platform resolution and I/O.
+
 Native Responses requests use `client_builder.HttpClientBuilder` with
 logging and redirects disabled. The builder separates request defaults
 from transport options. It represents HTTP/2, keepalive, connection timeout
 and cookie settings for transport consumers; it does not enable those
 features in the CLI or replace the libcurl driver.
+
+For a reusable library client, compare `factory.reuse_key(env)` with the
+cached settings using `HttpClientReuseKey.matches`. Supply the same proxy
+environment to both the factory and transport. A missing key forbids
+sharing. `with_reuse_key` retains a handle; close the caller's key separately.
+Use `options.proxy_routing` when constructing the transport to honor a direct
+pin. The legacy `build_with_custom_ca_fallback_using` helper marks all copies
+of the key before retrying with system roots. It is not enabled for CLI
+requests, where a custom certificate failure remains an error.
+
+For strict transports, create `client_tls.HttpClientTlsConfig` with
+`with_root_certificate_pem` and/or `with_client_identity_pem`. The latter
+accepts a combined certificate chain and unencrypted private key. Wipe
+the caller's PEM buffer after parsing. `client_tls.build_with_tls` consumes
+the configuration and builder. Close the result with `StrictClient.close`.
+When an identity is present, the pool rejects plaintext destinations and
+redirects before proxy resolution. The transport builder receives the
+route class, route, build mode, options and material. It must use the
+explicit roots **instead of** environment and system roots, release any
+handle returned by `roots()`, and use `with_identity` for scoped key access.
+The CLI does not yet provide a mutual TLS handshake adapter. The isolated
+consumer test imports an ephemeral clientAuth-only identity over stdin;
+the Blood tests exercise key mismatch and redirect policy with a mock driver.
 
 For retry-sensitive requests pass a fresh `std.sync.Shared.new_atomic(false)`
 to `with_redirect_tracking` and use `Pool.from_options`. Manual redirects
@@ -1078,7 +1138,7 @@ Release the caller's atomic and close the transport options and pool
 independently; a shared pool retains its own observer handle.
 
 `make generate` calls `rust2blood http-library CODEX_RS codex_http_client`
-once for all 20 modules. The workspace audit compares every generated file
+once for all 22 modules. The workspace audit compares every generated file
 and the manifest with the checkout. The process reader enforces permit checks and response limits.
 Buffered and streaming CLI requests use the same byte budget. The native
 transfer driver and its adapter still live in the CLI. This partial library is excluded from the
@@ -1120,17 +1180,58 @@ and opening deadline through header receipt.
 `make workspace` uses Cargo metadata and the host release settings to
 translate supported Cargo packages into a separate check package. See
 `.migration/packages.tsv` for reasons a package was skipped. On the
-reference checkout, 43 of 182 packages pass, including the fuzzy matcher
+reference checkout, 48 of 182 packages pass, including the fuzzy matcher
 with a generated character table and the rustls provider with an external
-library. The 42 local libraries include codex-utils-plugins, codex-uds (Unix target), codex-context-fragments,
+library. The 47 local libraries include codex-execpolicy-rules (Unix target),
+codex-http-headers-helper (Unix target),
+codex-experimental-api-macros,
+codex-utils-cargo-bin (Unix target),
+codex-utils-plugins, codex-uds (Unix target), codex-context-fragments,
 codex-utils-output-truncation, codex-utils-approval-presets,
 codex-turn-milestones, codex-thread-context-ids,
-codex-thread-context-ids-test-support and the following packages:
+codex-thread-context-ids-test-support, codex-protocol-test-support and the following packages:
 codex-ansi-escape, codex-core-plugin-common, codex-terminal-detection, codex-async-utils, codex-attachment-store, codex-backend-openapi-models, codex-build-info, codex-diagnostics, codex-direct-tool-timing, codex-environment-id, codex-extension-items, codex-install-context, codex-network-policy-types, codex-app-server-protocol-noop-macros, codex-tool-call-id, codex-utils-absolute-path, codex-utils-cache, codex-utils-cached-str, codex-utils-critical-path, codex-utils-elapsed, codex-utils-fuzzy-match, codex-utils-head-tail-buffer, codex-utils-home-dir, codex-utils-json-equality, codex-utils-json-to-toml, codex-utils-model-facing-id, codex-utils-path, codex-utils-path-uri, codex-utils-process, codex-utils-redacted-string, codex-utils-stream-parser, codex-utils-string, codex-utils-template and codex-collaboration-mode-templates
 under `crates/`. The generated `codex-utils-rustls-provider` in
 `bindings/` runs in the linked workspace probe. This count excludes
 partial ports and treats development-only targets separately.
 The main agent still requires Rust.
+
+`make execpolicy-parity` compares 835 cases against the original Rust
+execution policy library: decisions and matched-rule JSON, preservation
+of managed rules, fingerprints, allowed prefixes, host normalization
+and example diagnostics. It also compares canonical keys for all
+1,112,064 Unicode scalars and selected combining-mark sequences.
+The Blood evaluator indexes exact and canonical prefixes separately.
+It resolves executable paths only when requested and no exact rule
+matches. Policy fingerprints intentionally omit host and network state;
+use `preserves_managed_requirements`, not fingerprint equality, when
+checking overlays. This library does not parse Starlark or replace the
+agent's enforcement path.
+
+The native diagnostics endpoint gets its experimental capability reason
+from a Blood derive on the generated RPC method enum. Run
+`make experimental-parity` to compare all 200 method annotations (86
+experimental) against the Rust declaration table and all 94 exported
+field registrations against the linked Rust protocol inventory. The
+field list is generated at build time, not by linker registration.
+This does not implement all RPC handlers or inspect arbitrary payloads.
+
+`make headers-helper-parity` exercises executable and shell helpers with
+synthetic data. It compares 20 cases against Rust and tests Blood task
+cancellation separately. The helper rejects output above 64 KiB, checks
+duplicates before map insertion, and shares a ten-second deadline between
+reading stdout and waiting for exit. Both successful and failed runs
+release the owned process group. Header display is redacted; use
+`HeaderValue.expose()` only when handing a value to the transport.
+The library accepts UTF-8 command arguments and environment entries on
+macOS and Linux. It does not enable helper execution in the CLI.
+
+`make cargo-bin-parity` compares 24 Cargo and Bazel lookups and error
+cases against the Rust crate, then checks two executable fixtures in Blood
+including mode bits and literal shell characters. The port targets UTF-8
+paths on macOS and Linux. Pass caller metadata via `BuildContext` and the
+target triple to `cargo_bin_from` for target-specific runners. Generated
+libraries do not embed the translating machine's checkout path.
 
 `make async-utils-parity` compares 510 exponential retry delays with
 the original Rust arithmetic, supplying the same jitter values to both
@@ -1457,6 +1558,10 @@ and populated values for each proxy variable. It also checks that changing
 the fingerprint closes the idle libcurl session. Blood tests exercise
 the 256-entry system decision cache, expiry after 60 seconds for success
 and 5 seconds for unavailability, and overlapping resolver calls.
+Cache hits can finish while another URL waits on PAC or WinHTTP. Misses
+share one discovery permit per cache and recheck the result after waiting.
+The scoped caller joins the worker even on cancellation, so an in-flight
+platform call can delay cancellation until it returns.
 
 The native driver defaults to libcurl routing. To opt into system
 discovery for native exec, chat or edit, set `CIB_PROXY_POLICY=system`.
@@ -1525,12 +1630,14 @@ default headers once. Routed dispatch leaves the draft for the host pool. The tr
 adapter requires the original authorized destination and POST method. It
 only accepts content type and encoding from the draft. The two optional account selectors and API key are supplied separately.
 
-Run `make request-draft-parity` for 96 offline comparisons with the Rust
-builder and reqwest, covering URL credentials, repeated headers, query
-pairs, body replacement and invalid inputs. Blood tests exercise the
-redirect policy, including sensitive header removal and the cumulative
-timeout. Live API requests still refuse redirects. The generated draft
-does not implement the full route-aware transport or streaming uploads.
+Run `make request-draft-parity` for 96 buffered and 8 streaming comparisons
+with the Rust builder and reqwest. The offline probe checks URL credentials,
+repeated headers, query pairs, body replacement, invalid inputs, binary
+chunk boundaries and whether a stream is replayable. Blood tests cover
+pending reads, cancellation, source failure, TLS retry refusal and redirects
+that drop rather than replay the body. The generated streaming builder
+hands the driver a one-shot upload. The live CLI still uses buffered
+request bodies and refuses redirects.
 
 The Codex backend compression path is exercised offline. Run
 `make request-body-parity` with zstd and cached Cargo dependencies to

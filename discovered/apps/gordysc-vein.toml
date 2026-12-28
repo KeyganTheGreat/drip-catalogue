@@ -1,0 +1,11 @@
+id = "gordysc-vein"
+name = "vein"
+summary = "A web browser written in Blood"
+repo = "https://github.com/gordysc/vein"
+commit = "bd303b67121def4650be396e58fbbda2a51c7d42"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

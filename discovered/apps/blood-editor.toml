@@ -1,0 +1,11 @@
+id = "blood-editor"
+name = "blood-editor"
+summary = "Native text editor for big files and a particle demo, written in Blood"
+repo = "https://github.com/Dima-369/blood-editor"
+commit = "a5f924f745774347c2ceb6d0b7ae8744c9f23829"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

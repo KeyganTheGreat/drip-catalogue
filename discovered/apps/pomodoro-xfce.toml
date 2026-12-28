@@ -1,0 +1,11 @@
+id = "pomodoro-xfce"
+name = "pomodoro-xfce"
+summary = "A lightweight, security-hardened Pomodoro timer widget for the XFCE panel (GenMon), written in Blood."
+repo = "https://github.com/mehdignu/pomodoro-xfce"
+commit = "3fde1bfa5cf697f76eecd4ea9eb093077f01ee6c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

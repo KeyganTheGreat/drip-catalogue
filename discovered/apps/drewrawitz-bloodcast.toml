@@ -1,0 +1,11 @@
+id = "drewrawitz-bloodcast"
+name = "bloodcast"
+summary = "A keyboard launcher for Apple Silicon Macs, built with Blood and AppKit. Launch apps, calculate, tile windows, search..."
+repo = "https://github.com/drewrawitz/bloodcast"
+commit = "8c1f3409a2fa5d33cc86f7c76423abecd1d93b36"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "death-strike"
+name = "death-strike"
+summary = "Death Strike — a spell of the Blood Grimoire. Self-heal, heavy: cleanup that heals more the more damage is on the t..."
+repo = "https://github.com/blood-grimoire/death-strike"
+commit = "4d329bd50c382d0d854c7dd774462a157f5889d5"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

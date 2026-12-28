@@ -1,0 +1,11 @@
+id = "workspace-mcp"
+name = "workspace-mcp"
+summary = "Native Blood v0.0.25 single-binary CLI & stdio MCP server for workspace/disk intelligence and guarded 2-layer cache c..."
+repo = "https://github.com/sorrortor/workspace-mcp"
+commit = "aa7e1808f8428350eec7c30264202eb1547202f7"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

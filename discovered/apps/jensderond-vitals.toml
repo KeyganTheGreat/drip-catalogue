@@ -1,0 +1,11 @@
+id = "jensderond-vitals"
+name = "vitals"
+summary = "A system monitor that fits your screen, from a phone to a big terminal. For Linux and macOS, written in Blood."
+repo = "https://github.com/Jensderond/vitals"
+commit = "b6f1b645e447d75ec091d51cf54f195bb6d9e216"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

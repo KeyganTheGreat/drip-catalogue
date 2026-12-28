@@ -1,0 +1,11 @@
+id = "barometer"
+name = "Barometer"
+summary = "A network weather map for your Linux machines: live latency, loss, DNS and Wi-Fi health with plain-English diagnoses,..."
+repo = "https://github.com/DanielMellen-University/Barometer"
+commit = "bbba8a7d61272ec90ccd501cc6dc5431314beddf"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

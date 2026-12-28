@@ -1,0 +1,11 @@
+id = "workspace-launcher"
+name = "workspace-launcher"
+summary = "A terminal workspace picker written in Blood. Search folders, Git branches, and root labels, then switch directories ..."
+repo = "https://github.com/lalvarezt/workspace-launcher"
+commit = "147f80c798132c1c75ee7e9e511a954144b22575"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

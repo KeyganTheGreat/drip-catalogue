@@ -1,0 +1,11 @@
+id = "trama"
+name = "trama"
+summary = "A light terminal with vertical and horizontal tabs, tab groups and split panes, written in Blood"
+repo = "https://github.com/waner11/trama"
+commit = "3ce61d8cd267e9b075e38d1f64ca3724303c03db"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

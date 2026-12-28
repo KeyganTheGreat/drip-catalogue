@@ -1,0 +1,11 @@
+id = "okiro"
+name = "okiro"
+summary = "Minimal silent macOS keep-awake daemon in Blood for SketchyBar"
+repo = "https://github.com/zillydev/okiro"
+commit = "862810cbcd2840daa71627f59775258ce7ff06e9"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

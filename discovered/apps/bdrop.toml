@@ -1,0 +1,11 @@
+id = "bdrop"
+name = "bdrop"
+summary = "Hyper-fast cross-platform file & image transfer in Blood: BLAKE3 chunked transfers, resume, dedup, JSON API, web UI"
+repo = "https://github.com/Markgatcha/bdrop"
+commit = "e4fe4ac4477d40e76f343ab15fc1a7bfa6712d1e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"
