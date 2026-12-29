@@ -1,1 +1,0 @@
-{"known":true,"caps":["env","stdio","clock","fs","net","process","random","scheduler"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["fuzzy","log","image","ui","ui.desktop","mpv","http","subsonic"],"window":true}

@@ -1,0 +1,11 @@
+id = "bloodrecord"
+name = "BloodRecord"
+summary = "No description on GitHub yet"
+repo = "https://github.com/brusacco/BloodRecord"
+commit = "9b2032164d56c5802f64d7e566e08bf0bb19346a"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

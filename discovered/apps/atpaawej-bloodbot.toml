@@ -1,0 +1,11 @@
+id = "atpaawej-bloodbot"
+name = "bloodbot"
+summary = "Lightweight Hermes-style personal coding agent built in Blood with typed effects"
+repo = "https://github.com/atpaawej/bloodbot"
+commit = "41bcc0aa09c7ff24f6af5b1d8970dc12751dd91a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

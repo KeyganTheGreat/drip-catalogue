@@ -1,0 +1,11 @@
+id = "capillary"
+name = "capillary"
+summary = "No description on GitHub yet"
+repo = "https://github.com/orteez/capillary"
+commit = "046e0a3fddd23bd5474b4b7745cb9282b8f5c780"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

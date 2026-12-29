@@ -1,0 +1,11 @@
+id = "drewradcliff-redline"
+name = "redline"
+summary = "No description on GitHub yet"
+repo = "https://github.com/drewradcliff/redline"
+commit = "120f2050b14784715f513a36b642c27630cb022c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

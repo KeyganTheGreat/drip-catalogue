@@ -1,0 +1,11 @@
+id = "lolblood"
+name = "lolblood"
+summary = "lolcat for motion: pipe any terminal tool through it and the terminal becomes a pool of blood that ripples where the ..."
+repo = "https://github.com/scaryrawr/lolblood"
+commit = "992d7a80c571e69dfd4551c672538889c85f6aa9"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

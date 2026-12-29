@@ -1,0 +1,11 @@
+id = "sm"
+name = "sm"
+summary = "No description on GitHub yet"
+repo = "https://github.com/unlocalhosted/sm"
+commit = "a3dc5d55aba6ab543bf3ba1651adcb50d2b77933"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

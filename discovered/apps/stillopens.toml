@@ -1,0 +1,11 @@
+id = "stillopens"
+name = "stillopens"
+summary = "Will your files still open? Finds damaged photos, PDFs, Office files, archives, databases and FLAC music in a folder ..."
+repo = "https://github.com/Raman-kr1/stillopens"
+commit = "06b722718833852c9eee6575af8b5b7f0c69144a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

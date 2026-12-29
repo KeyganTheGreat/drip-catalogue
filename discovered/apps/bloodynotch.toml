@@ -1,0 +1,11 @@
+id = "bloodynotch"
+name = "bloodynotch"
+summary = "One notch for everything: music, calendar, files, volume and brightness. It also drinks your windows and gives them b..."
+repo = "https://github.com/kpostaagasi/bloodynotch"
+commit = "2f2ec90f409c93316399ef6b020a5e6aa6827500"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "blood-fts"
+name = "blood-fts"
+summary = "Local full-text search engine written in Blood, benchmarked against SQLite FTS5"
+repo = "https://github.com/ygxio/blood-fts"
+commit = "b25fb6d49008387104231357a956c4bb4359076c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

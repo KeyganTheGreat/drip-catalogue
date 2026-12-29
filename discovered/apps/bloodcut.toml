@@ -1,0 +1,11 @@
+id = "bloodcut"
+name = "bloodcut"
+summary = "Fast native macOS video clipper in Blood — QuickTime immediacy, LosslessCut utility, simultaneous hover-to-preview ..."
+repo = "https://github.com/mneves75/bloodcut"
+commit = "df0b1f21904df9b1a3200ad6157b029595f2fbac"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

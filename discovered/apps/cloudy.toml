@@ -1,0 +1,11 @@
+id = "cloudy"
+name = "Cloudy"
+summary = "Only 567 KB - A lightweight, open-source macOS menu bar app for monitoring Cloudflare Workers. Track requests, usage ..."
+repo = "https://github.com/rezaularif/Cloudy"
+commit = "3a703b24bf792bd62f9f768ea4a0bbc7018ebf2d"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

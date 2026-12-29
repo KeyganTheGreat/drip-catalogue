@@ -1,11 +1,11 @@
 id = "clot"
 name = "clot"
-summary = "The sub-100ms local gate, tech-debt ratchet, and serialized merge-queue engine for AI-coded repositories, written in ..."
+summary = "Sub-100ms local CI gate, AI anti-cheat linter, secret scanner, issue board, and merge queue for AI-coded repos."
 repo = "https://github.com/henriquemeireles7/clot"
-commit = "ec6af37716d586e6fbbe8af4f6cf3a2a7f495e52"
+commit = "2079f04834210f716c79c4bde8f4708d654cafa2"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
-licence = "MIT"
+licence = "Apache-2.0"
 categories = ["ai"]
 listed_by = "community"

@@ -1,0 +1,11 @@
+id = "focusblock"
+name = "focusblock"
+summary = "System-wide website blocker for Omarchy/Linux, written in Blood"
+repo = "https://github.com/shriar/focusblock"
+commit = "11a9c18e9f073c14f2b5f649671b448fe6135adc"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

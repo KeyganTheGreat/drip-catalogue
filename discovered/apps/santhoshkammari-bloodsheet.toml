@@ -1,11 +1,11 @@
 id = "santhoshkammari-bloodsheet"
 name = "bloodsheet"
-summary = "A Linux spreadsheet that looks like Excel online, starts in milliseconds and opens 10-million-row CSVs. Written in Bl..."
+summary = "A 2.4 MB Linux spreadsheet that looks like Excel online, Millions rows in ms. Written in Blood."
 repo = "https://github.com/santhoshkammari/bloodsheet"
-commit = "703820be9ca76d9f6704285d2148d2f1bd5af328"
+commit = "9254e5b6933ccecd5230d6a867c52d4e8b46207f"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64"]
 licence = "MIT"
-categories = ["text"]
+categories = ["utilities"]
 listed_by = "community"

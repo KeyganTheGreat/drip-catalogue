@@ -48,9 +48,27 @@ The last line builds the application and puts it into `/Applications`. To try it
 
 Most of it works with the mouse and the menus as well. All keys are in [docs/keys.md](docs/keys.md), and settings, themes and the command line in [docs/settings.md](docs/settings.md).
 
+## Small and fast
+
+Measured on 29 December 2026 on a MacBook Air with M4 and 16 GB, macOS 27.3, on its 60 Hz screen, all in one session:
+
+| | Hyssop | Preview | Skim | Sioyek |
+|---|---|---|---|---|
+| Opening a paper, until its first page is sharp | 350 ms | 510 | 780 | 970 |
+| Pictures a second, scrolling with the key held down | 60 | 30 | 30 | 30 |
+| Memory with ten documents open | 190 MB | 840 | 600 | 2740 |
+| Size of the application | 7 MB | in macOS | 22 | 68 |
+
+For size alone: PDF Expert has 229 MB and Acrobat 2.6 GB.
+
+These are medians of 10 starts, 3 films and 5 rounds with ten documents. The paper has 15 pages, and the application was closed before. The key repeats as quickly as macOS allows. With a trackpad all four come near 60, and Preview takes less processor time for the same scrolling.
+
+Sioyek may do better than this: its build for the Mac is made for Intel and runs translated.
+
 ## Good to know
 
 - **Our files**: nothing is written before `:w`, or before we answer Save when a document closes. Highlights and notes are standard annotations, so other readers show them. A crash while saving leaves the old file or the new one.
+- **Signed, encrypted and damaged PDFs**: saving into a signed PDF makes other readers say that it was changed after signing, and a certified one, as many government documents are, loses its certificate, so Hyssop asks before the first save. `:w copy.pdf` keeps the original as it is. Encrypted and damaged PDFs can be read, as far as they open, but not saved into.
 - **Privacy**: Hyssop has no account and sends nothing. Each PDF is read by a process of its own, in a sandbox that cannot write files, start programs or use the network.
 - **Our own setup**: themes and keys are text files in `~/.config/hyssop`. An AI agent can write them for us, beginning with `hyssop guide`.
 - **What it cannot do**: open a PDF that needs a password, fill in forms, sign, change the text or the order of the pages, or find text in a scan that has none.

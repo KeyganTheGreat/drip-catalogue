@@ -1,0 +1,141 @@
+# Kipinä
+
+*A small fox. A dark ship. A very late letter.*
+
+**[Play it in the browser](https://pabot.org/kipina/)** · [Watch the trailer](https://youtu.be/idLqYKGnvZg) (45 seconds)
+
+[![The title, a small robot fox in a dark ship, and two moments from the game](web/preview.jpg)](https://pabot.org/kipina/)
+
+A comic-book metroidvania for the browser. Kipinä, a courier the size of a fox, falls into the
+starship Revontuli with a letter that is far too late. The lights are out, nine thousand people are
+asleep, and somebody on board is still awake.
+
+Seventeen rooms, two guardians, puzzle rooms, a post office, a garden, a hall that is never the same
+twice, and a story told in panels and letters. The rules of the game are written in
+[Blood](https://github.com/anomalyco/blood), a new programming language, and compiled to WebAssembly;
+the page around them is plain JavaScript with no libraries.
+
+## Play
+
+Play at [pabot.org/kipina](https://pabot.org/kipina/), or download the project and open `web/index.html`:
+there is nothing to install or build, and it works straight from the disk.
+
+To put a copy of your own online, serve the `web` folder from any static host. On GitHub Pages, start the
+workflow "Publish the game" by hand. Put your address in `og:url` and `og:image` in `web/index.html`, which
+other sites read when somebody shares the link.
+
+| | Keyboard | Xbox | PlayStation | Nintendo | Touch |
+|---|---|---|---|---|---|
+| Walk | Arrows or A and D | Stick or D-pad | Stick or D-pad | Stick or D-pad | Left pad |
+| Jump (hold for higher) | Space or Z | A | ✕ | B | Jump |
+| Swipe (aim with up and down) | X or J | X | □ | Y | Swipe |
+| Dash, once found | C or Shift | B or RT | ○ or R2 | A or ZR | Dash |
+| Spark: light, start, water, talk, choose | E or F | Y or LT | △ or L2 | X or ZL | Spark |
+| Map | M | View | Create | Minus | Map |
+| Pause | Esc | Menu | Options | Plus | Pause |
+
+Every key can be changed under Controls. The first room teaches the basics by having you do them.
+Running charges the fox's tail with static, and a spark from it lights lamps. Lit lamps mend you.
+Charging stations save the game. **Brave** is the intended difficulty; **Gentle** gives more health and
+slower dangers, and is a good start on a touch screen. You can switch between them in the middle of a
+game under Options, which also has music, effects, screen shake, vibration and a clock for the hurried.
+
+On a **Steam Deck**, Steam shows the browser a keyboard and a mouse unless told otherwise. The game can be
+played that way, and names the right buttons (R2 swipes, L2 sparks, L1 dashes). To get the gamepad itself,
+hold the Menu button (three lines) for a moment on the desktop, or choose a gamepad layout in the controller
+settings in gaming mode. If the browser still sees no gamepad, it may lack the permission. For Chrome from
+Flathub: `flatpak override --user --filesystem=/run/udev:ro com.google.Chrome`, then start it again.
+
+On a phone the game is best held sideways. **Full screen** on the title screen hides the browser's bars.
+iPhones do not allow that, so there the button tells how to put the game on the home screen instead.
+
+The game saves in the browser's own storage. It sends nothing anywhere.
+
+## How it is made
+
+| Folder | What is in it |
+|---|---|
+| `engine/` | The rules, in Blood: movement, machines, guardians, puzzles, rooms, saving, and their tests |
+| `web/` | The page: drawing on a canvas, sound, input, the words of the story, pictures and music |
+| `tools/art/` | The orders for every picture and track, and the scripts that made, cut and packed them |
+| `tools/play/` | A player made of code that finishes the game, and scripts that check the page |
+
+The engine knows nothing about pictures. The page asks it for one step sixty times a second, and reads
+back a flat sheet of numbers and a list of events. Because a step depends only on the state and the
+buttons, the same code can be searched. `engine/search.blood` tries every way of walking, jumping and
+dashing from a place, and `engine/route_tests.blood` uses it to check which rooms each new move opens
+and to look for places with no way back. It looks at movement only, with the shutters open, and does
+not try bouncing off machines.
+
+To see the search run, choose **How it was made** on the title screen: it looks for a way through the
+ship in your browser, live, and then walks it. The same page can turn on an X-ray view that shows the
+boxes and numbers the rules work with.
+
+### What was checked, and what was not
+
+- A player made of code plays the real game from the first room to the ending in one run: it finds
+  everything, lights every lamp, solves the puzzles, shops, gardens and beats both guardians. It knows
+  where things are and may think between steps. In the two big fights it reacts slowly, like a person,
+  and does not know what the guardian will do next.
+- Phones, a tablet and three kinds of controller are simulated in a browser. No real ones were used.
+- No person has played this version from start to end yet.
+
+### Build and test
+
+You need Blood 0.0.26, and Clang with `wasm-ld` for `wasm32`.
+
+```sh
+sh tools/build.sh             # engine/*.blood -> web/js/wasm.js
+sh tools/fresh.sh             # is that file built from the engine as it is now?
+blood test --release engine   # rules, routes and saves
+blood lint
+```
+
+The page checks need Node and Playwright with a Chromium browser:
+
+```sh
+sh tools/play/all.sh                              # the coded player goes through every part of the game
+sh tools/play/all.sh 3000 whole                   # and all of it in one run, which takes a quarter of an hour
+node tools/play/replay.mjs out/runs/story.json    # and its run is shown on the real page
+node tools/play/opening.mjs                       # pictures of each lesson in the first rooms
+node tools/play/tour.mjs                          # pictures of every room and screen
+node tools/play/hunt.mjs                          # how fast the search is
+node tools/play/trailer.mjs                       # a trailer from recorded runs, needs ffmpeg
+node tools/play/preview.mjs                       # the picture shown when the link is shared
+node tools/play/devices.mjs                       # phones, tablets, controllers, a Steam Deck, saving
+node tools/play/small.mjs                         # every screen on small phones, quick taps, near misses
+node tools/play/music.mjs                         # which track plays where, looping, the first touch
+node tools/play/corners.mjs                       # endings seen twice, lost pictures and other corners
+node tools/play/props.mjs                         # everything that stands in the ship stands on floor
+node tools/play/slow.mjs                          # late pictures must not move or stretch any button
+node tools/play/monkey.mjs                        # random buttons from many saves
+node tools/play/site.mjs https://pabot.org/kipina/ # the public page has every file and starts
+```
+
+`KIPINA_CHROME` can point at the browser to use. `tools/mac.sh` runs the heavy steps on another machine.
+
+### Make the art and music again
+
+The pictures were made with `gemini-nano-banana-3` and the music with `lyria-4`, from the orders in
+`tools/art/*.json`. The full-size originals are not in the repository. To make new ones, set
+`GEMINI_API_KEY` and run `node tools/art/gen.mjs tools/art/<file>.json` or
+`node tools/art/audio.mjs tools/art/<file>.json`. **This costs money**; the scripts keep a ledger and stop
+at a limit. Then `python tools/art/pack.py` packs the pictures and `sh tools/art/master.sh` evens out the music.
+Sound effects are not recordings: the page plays them from a few lines of code each.
+
+## Credits
+
+- Art and music were made with Google's Gemini models, chosen, cut and corrected for the game.
+- Code, words, rooms and rules were written with [Claude Code](https://claude.com/claude-code).
+- Lettering: [Bangers](https://github.com/googlefonts/bangers) and
+  [Comic Neue](https://github.com/crozynski/comicneue), both under the SIL Open Font License, included in `web/fonts`.
+- *Kipinä* is Finnish for "spark". *Revontulet*, the northern lights, means "fox fires".
+
+## Licence
+
+- **Code, words, rooms and rules:** the [MIT licence](LICENSE).
+- **Art and music** (`web/art`, `web/music` and `web/icon.png`): [Creative Commons Attribution 4.0](LICENSE-ART.txt).
+  To give credit, write "Kipinä by Mikko Korpela, CC BY 4.0" and link here. They were made with AI models, so in
+  some countries they may have little or no copyright to license; use them under these terms wherever they do.
+- **Not ours:** the fonts keep their [Open Font](web/fonts/Bangers-OFL.txt) [licences](web/fonts/ComicNeue-OFL.txt),
+  and the parts of Blood inside `web/js/wasm.js` keep [Blood's MIT licence](web/js/Blood-LICENSE.txt).

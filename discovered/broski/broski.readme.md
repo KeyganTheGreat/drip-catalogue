@@ -4,9 +4,58 @@ Broski keeps track of work on your machine. If a model stalls on one task,
 you can still check another. If a message might have gone out before a
 crash, Broski holds it for review instead of sending it twice.
 
-**Offline preview.** You can start the daemon and check its status from
-the terminal. The [test lab](LAB.md) uses simulated conversations and
-model responses. Keep personal data and live accounts out of this build.
+## Talk to Broski
+
+On Linux, with the build tools below and a running OpenCode 2.6.7 service
+signed in to OpenAI with access to `gpt-6.3-astra`:
+
+```sh
+mise trust
+mise install
+mise run talk-build
+./broski talk
+```
+
+Each line sends a message and the current conversation to OpenAI through
+OpenCode. Try `I have 11 mugs. Two broke. How many are left?` and then
+`What if I buy three more?` Use `/new` to clear the conversation or `/quit`
+to exit. Keep sensitive information out of prompts.
+
+This preview only answers questions. It has no tools, access to your files
+or connection to the offline daemon. [Terminal details](docs/cli.md)
+
+## Save an investigation on Linux
+
+With the same build and OpenCode login, start a private instance:
+
+```sh
+mkdir -m 700 pilot
+cd pilot
+../broski init
+../broski daemon --live
+```
+
+In another terminal, from `pilot`:
+
+```sh
+echo '[run-17 / test] Expected 8 rows, got 7. What failed?' | ../broski chat 7 101 --think
+../broski recent
+../broski inspect 7
+```
+
+Use synthetic examples. `--think` sends the supplied text through OpenCode
+to OpenAI. Each request stands alone. The daemon saves your question and
+returns a receipt while it works. You can read a saved answer after restarting
+with plain `../broski daemon`. If a reply was lost, check `inspect` before
+asking again. The provider may still be working.
+
+## Investigate a failed GitHub Actions run
+
+On Linux, with a local daemon running and GitHub CLI signed in, run
+`broski ci OWNER/REPO latest` from the instance directory. Broski checks
+one failed job and saves a finding with a link and a suggested next step.
+It makes read-only GitHub requests and uses no model.
+[Choose a specific run and attempt](docs/cli.md#github-actions-linux)
 
 ## Try it offline
 
@@ -14,7 +63,7 @@ Start in a checkout with [mise](https://mise.jdx.dev/), Clang, `ar`,
 `curl` and `unzip`. The build needs libcurl 7.80 or later with HTTPS
 and development headers. On macOS, install the Xcode Command Line Tools.
 On Ubuntu 24.04, install `libcurl4-openssl-dev`.
-The [first build](LAB.md#run-the-lab) downloads dependencies. You can
+The [first build](docs/lab.md#run-the-lab) downloads dependencies. You can
 disconnect after setup.
 
 ```sh
@@ -53,5 +102,5 @@ The distinction matters when you stop a task. A saved stop prevents new
 work. It takes separate evidence to know whether a remote action finished.
 The [recovery tests](lab/integrated.md) kill processes between those steps.
 
-[Terminal guide](CLI.md) · [Run the tests](LAB.md#run-the-lab) ·
+[Terminal guide](docs/cli.md) · [Run the tests](docs/lab.md#run-the-lab) ·
 [Roadmap](https://github.com/altaywtf/broski/issues/1) · [MIT license](LICENSE)

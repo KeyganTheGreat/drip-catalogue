@@ -24,6 +24,22 @@ Tinctura keeps copies of the images you pull and stores the ones you build, so y
 
 An agent does the work. Tinctura itself enforces what that agent may do, and adding a login or upgrading needs the owner's approval. A deleted image can be brought back for 7 days.
 
+## Install
+
+Not possible yet, because there is no release. From the first one on, this command installs Tinctura as a service on Debian 12 and 13 and Ubuntu 24.04 and 26.04:
+
+```sh
+curl -fsSL https://github.com/numinosumworks/tinctura/releases/latest/download/install.sh | sudo sh
+```
+
+It checks the owner's signature before anything runs, and asks nothing. Only the server itself can connect, until you choose one of its addresses:
+
+```sh
+curl -fsSL https://github.com/numinosumworks/tinctura/releases/latest/download/install.sh | sudo sh -s -- --listen 192.168.1.5:5000
+```
+
+Run the same command again to change the address. Images are in `/var/lib/tinctura`, or in the folder you choose with `--data` at the first installation. Your agent must run as a user without `sudo`, who is in the group `tinctura`.
+
 ## Try it
 
 Build it with [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26), then start it:
@@ -160,8 +176,10 @@ Measured on GitHub's machines on 2026-12-28, at the end of build plan 4. Every c
 | [Build plan 1](docs/plans/1-proof-and-image-store.md) | The first of five plans, done: the test and the image store |
 | [Build plan 2](docs/plans/2-pull-and-cache.md) | The second, done: pull images through Tinctura, also offline |
 | [Build plan 3](docs/plans/3-push-and-cleanup.md) | The third, done: store images you push, and stay under a disk limit |
-| [Build plan 4](docs/plans/4-agent-interface.md) | The fourth: tools for agents, and what only the owner may do |
+| [Build plan 4](docs/plans/4-agent-interface.md) | The fourth, done: tools for agents, and what only the owner may do |
 | [Build plan 5](docs/plans/5-install-and-release.md) | The fifth: install, connect, upgrade and the first release |
+| [Build plan 6](docs/plans/6-screens.md) | Later, after the first release: a screen in the terminal |
+| [Build plan 7](docs/plans/7-scanning.md) | Later, after the first release: scan images for known problems |
 | [Errors](docs/errors.md) | Every error code, its cause and its repair |
 | [Decisions](docs/adr/README.md) | Important choices and why they were made |
 | [Rules](RULES.md) | The rules this project follows, and its exceptions |

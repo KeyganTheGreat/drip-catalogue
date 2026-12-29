@@ -1,0 +1,11 @@
+id = "blooddoc"
+name = "blooddoc"
+summary = "1.08 MiB native born-digital PDF & Office -> LLM Markdown/JSON/RAG engine + stdio MCP server written in Blood"
+repo = "https://github.com/IAmUnbounded/blooddoc"
+commit = "bac3dbaa1ae4303a57c39cf2e1b3d84fa14a3005"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

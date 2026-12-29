@@ -1,0 +1,11 @@
+id = "bpcap"
+name = "bpcap"
+summary = "849 KB zero-dependency .pcap/.pcapng analyzer, automated network triage engine & MCP server in pure Blood — 1M pack..."
+repo = "https://github.com/sn41lz/bpcap"
+commit = "9fbc20d44439ddc1fbdb0ac4fc41dc7d6a9ceeb8"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bnpm"
+name = "bnpm"
+summary = "A fast, secure Node.js package manager written in Blood: global virtual store, pnpm-style isolation, npm/pnpm/Bun-com..."
+repo = "https://github.com/kumarrishav/bnpm"
+commit = "70daaf712da37d268fbfa53272b75a7b4368cd06"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

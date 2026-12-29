@@ -1,0 +1,11 @@
+id = "findanyfile"
+name = "findanyfile"
+summary = "Fast macOS file search with combinable rules and no index, written in Blood"
+repo = "https://github.com/0xAHC/findanyfile"
+commit = "d31fab2ae5563ee13ee797d1762114af4d823dbe"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

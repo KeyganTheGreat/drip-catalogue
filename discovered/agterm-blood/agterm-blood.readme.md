@@ -613,10 +613,10 @@ palette, or use the CLI:
   30, and after eight failures about every five minutes; when the display wakes or the network changes, at once. So does
   any key, a click on the panel or right-click ▸ Retry Connection. A pane that alone lost its connection comes back at
   that Mac's next report, some ten seconds later. `tree` has the same under `presentation`.
-- When the ssh agent refuses to sign, as after a declined Touch ID prompt or one it gave up waiting for, nothing is tried
-  again until you ask. A prompt nobody answers for two minutes counts as a lost link and is tried again on the schedule.
-  When only one pane's own login was refused, the others go on, but that Mac is not told of badges and statuses seen
-  here, nor of a split hidden or shown, until you ask or the connection is made anew.
+- When the ssh agent refuses to sign, as after a declined Touch ID prompt or one it gave up waiting for, nothing is
+  tried again until you ask. A prompt nobody answers for two minutes counts as a lost link and is tried again on the
+  schedule. When only the own login of one pane or overlay was refused, the others go on, but that Mac is not told of
+  badges and statuses seen here, nor of a split hidden or shown, until you ask or the connection is made anew.
 - Closing the row here ends nothing there; closing the session there closes the row, at once or when its undo time is
   over. `agtermctl session close --terminate` closes it there too, and the row goes when that Mac confirms. It can be
   undone only there, with `--undoable` and within its undo time. When a whole window is closed there, the rows of its
@@ -642,16 +642,38 @@ palette, or use the CLI:
   up by itself takes no answer for half a second, as a question does.
 - What you type for one Mac does not go to another: no question comes up over a program that runs on this Mac, such as
   an overlay over a session of the other one. One that is out of sight there goes down again, with what was typed in it.
-- None comes up over a page either, and one that is open goes down when a page opens under it. A question waits until no
-  page lies over its session or in a pane of it, a picker until a session of that Mac without a page is in front. A question
-  of the terminal style about one pane minds only a page over that pane. A strip over the other Mac's page says who asks and
-  what, and all you type goes to the page. Where a page of this Mac has the keyboard there is no strip. A host with
-  `--serve` refuses a question for a session that is a page.
+- None comes up by itself while a page is on screen with its session, over all of it or in one pane, nor for a second and a
+  half after a page lost the keyboard. A strip over the page says who asks and what, and all you type goes to the page,
+  until you click **Show** there: then the question lies over the page and has the keys. A click counts only for the strip as
+  it is drawn, and not in the first half second after it came, moved or changed. When something else comes on screen under
+  the question, as when the page closes, a pane is zoomed or the scratch terminal opens, it goes down with what was typed in
+  it, and waits again. A question about one pane has no strip while the scratch terminal hides that pane or anything is
+  zoomed. Nor has one that would lie over a pane with a page of this Mac, or one about the whole session while such a page
+  has the keyboard: there the message that something waits shows over the page.
 - One Mac has at most 16 questions and pickers open here. One whose request is over 128 KB stays on its Mac.
 - In `tree` a question or picker has `remote` where it was asked and `replica` where it shows, with `waiting` while it has
   no place there yet. A pane has `remote` when the next one goes elsewhere, and a session has `presenters`, the rows on
   other Macs that show it. The sound for a new blocked status plays on the same Mac as a question about the pane would show,
   and only there: it is that Mac's own setting, so with none set there it is silent. A sound named with `--sound` always plays on the session's own Mac.
+- The program of `overlay open` for such a session shows on the Mac that a question about it would go to. It runs on the
+  session's own Mac, in the directory and with the variables it has there, and starts when the other Mac shows it. That Mac
+  hears that there is an overlay, and never the command. The session on its own Mac stays uncovered, its place is taken, and
+  `overlay result`, `close` and `resize` go on working there. `text`, `copy`, `hide`, `show`, `toggle` and
+  `session progress` for it answer `overlay is shown on another Mac`; a bar that the program itself writes shows there.
+  What the app opens itself, as the editor of File ▸ Edit Keymap…, stays on its own Mac.
+- An overlay stays on the Mac that has it, also when the lead moves. It ends when it is closed on either Mac, when its
+  ssh ends, with its session or pane, or when the app on the session's own Mac ends. Then `overlay result` says `overlay
+  ended: canceled`; `launch-failed` means that it did not start, and `unknown` that nobody can say. It goes on while
+  only the link between the two apps is made again.
+- An overlay from another Mac opens over terminals of that same Mac only, and when you have not typed for a second and a
+  half. While the session has a page open that is not hidden, over another overlay, or beside a split of this Mac, it
+  waits. One that is open already and would get the keyboard as a page loses it goes out of sight until no page is open
+  there. When nobody has shown it for 30 seconds, or its ssh failed, it opens on the session's own Mac. With `--serve` it
+  ends there as `launch-failed`, but waits as long as no Mac is attached, or the one that has it waits for a place. One
+  Mac has at most 16 here, and they open half a second apart, later each time when its ssh fails. After a login that you
+  declined none opens here until you ask. `--follow` neither selects the row on another Mac nor raises a window there.
+- In `tree` such an overlay is in the list `remoteOverlays`, with its `pane` and `sizePercent`: on its own Mac as long as it
+  has its place, and with `replica` on the other one while it waits. `waiting` means that it is not open yet.
 - `remote.opened` and `remote.closed` come as events and for hooks when such a row appears and when it goes, with the host
   in `AGT_EVENT_HOST`. A lost link sends neither.
 - `agterm-blood --serve` runs without a window, for a Mac nobody sits at. It is the same program with the same
@@ -791,8 +813,9 @@ address, Copy Link. Open in Browser and Copy Link take the file the page was ope
 ⌘+, ⌘− and ⌘0 zoom the page in focus, and with it every page, from 50% to 300%; `page_zoom` in `config.toml` keeps
 it. `font inc`, `dec` and `reset` do the same when a page hides the terminal they name.
 
-Web views lie above all that the app draws, so a page gets holes where a HUD, a floating overlay or a strip of another
-Mac is over it. A click on the HUD goes to the page, and with ⌘ to the link there. One on a strip is for the strip.
+Web views lie above all that the app draws, so a page gets holes where a HUD, a message, a floating overlay or a strip of
+another Mac is over it. A click on the HUD or a message goes to the page, and one with ⌘ on the HUD to the
+link there. One on a strip is for the strip.
 Behind a floating overlay a page is dimmed, and keys, clicks and drops do not reach it.
 
 Files never reach a page from a drop or a paste, since its script could read them. Two options allow it. With `--html`,
@@ -1017,7 +1040,7 @@ remote window takes no folders, as its sessions run on the other Mac.
 - The other keys of Ghostty in `ghostty.conf`, such as fallback fonts, `selection-foreground` and `minimum-contrast`, and a
   `command` with arguments.
 - `agbloodctl` refuses `--op-id` and `--attach-pending`.
-- An overlay, a program or a page, over a session that another Mac shows opens on the session's own Mac only.
+- A page over a session that another Mac shows opens on the session's own Mac only.
 - On Linux an é typed as one character does not find one written as e and an accent, and such an accent counts towards the
   length of the text of a HUD.
 - With no window open and a hotkey for the quick terminal in the settings, that one starts its shell at once, at home, and

@@ -15,7 +15,7 @@
 
 💜 *A qBittorrent-style BitTorrent client for the terminal, drawn in Blood* 💜
 
-**Version 0.0.1** ▀▄▀▄ *First Draw Edition*
+**Version 0.1.4** ▀▄▀▄ *First Draw Edition*
 
 </div>
 
@@ -53,9 +53,12 @@
 
 <table align="center">
 <tr>
-<td align="center" valign="top" width="33%"><img src="images/screen-outrun.png" width="250"><br><sub><b>Outrun</b><br>Hot pink and amber on near-black.</sub></td>
-<td align="center" valign="top" width="33%"><img src="images/screen-nord.png" width="250"><br><sub><b>Nord</b><br>The muted blue-grey end of the range.</sub></td>
-<td align="center" valign="top" width="34%"><img src="images/screen-latte.png" width="250"><br><sub><b>Catppuccin Latte</b><br>Light themes too: 19 in all, changed in F11 or Ctrl+P.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-transfusion.png" width="380"><br><sub><b>Transfusion</b><br>Its own theme: crimson and arterial red on clotted black, plasma straw for headers.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-outrun.png" width="380"><br><sub><b>Outrun</b><br>Hot pink and amber on near-black.</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="images/screen-nord.png" width="380"><br><sub><b>Nord</b><br>The muted blue-grey end of the range.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-latte.png" width="380"><br><sub><b>Catppuccin Latte</b><br>Light themes too: 19 in all, changed in F11 or Ctrl+P.</sub></td>
 </tr>
 </table>
 
@@ -65,7 +68,7 @@
 
 A torrent client is a blood bank: you take what the swarm gives and give back
 what you can. Transfusion is a terminal client in the spirit of qBittorrent -
-sidebar filters, a transfer list, details tabs, F-keys - lit in synthwave neon.
+sidebar filters, a transfer list, details tabs, F-keys - lit in synthwave neon by default, or its own blood red, or 17 more themes.
 
 Every themed word has a plain meaning beside it, so you never have to guess:
 
@@ -91,6 +94,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 ### 🗂️ The ward
 - **Sidebar filters** by status, category, tag and tracker, combined as in qBittorrent, with counts
 - **Transfer list** sorted by any column, by key or header click; columns drop as the window narrows, the name never
+- **Columns** shown, hidden and reordered with `C` or a right-click on the header
 - **Marks** with Space or Insert, so pause, resume, recheck and remove act on many at once; Ctrl+A marks all
 - **Find by name** with Ctrl+S or `/`
 
@@ -104,16 +108,24 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Speed limits** (F9), normal and alternative, switched with `t`
 - **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing
 - **Options** (F11): 19 themes, the terminal's own background, key hints, confirmation
+- **Settings kept** in `config.toml` - options, columns, sort and the details panel - in `~/.config/transfusion/` on Linux, `~/Library/Application Support/transfusion/` on macOS, `%APPDATA%\transfusion\` on Windows
 
 ### 🖱️ Everywhere
 - F-keys, vim keys and the mouse, with the wheel
 - Resizes down to tiny terminals without falling over
 
+### 🧪 The first of the engine
+- **`transfusion info FILE.torrent`** - name, info-hash, size and pieces, privacy, trackers by tier, web seeds and files
+- **`transfusion check FILE.torrent DIR`** - the Blood test: which pieces are already in `DIR`, file by file, hashed on every core; exits 0 if all are there, 3 if some are missing
+- Reads what real torrents get wrong (unsorted keys, odd numbers, old non-UTF-8 names) and says so
+- The info-hash is taken of the `info` bytes exactly as written, never of a tidied copy
+- File names from strangers are made safe: `..` is refused, `/` and, on Windows, `<>:"\|?*`, `CON`, `NUL.txt` and friends are rewritten, and files that would land on each other are kept apart
+
 ---
 
 ## 🛣️ The road ahead
 
-1. **Plasma** - bencode, .torrent parsing, the info-hash, rechecking data on disk
+1. ~~**Plasma** - bencode, .torrent parsing, the info-hash, rechecking data on disk, network groundwork~~ done
 2. **First donation** - trackers, the peer wire, downloading and seeding a real torrent
 3. **The ward on the real engine** - this interface, with resume data
 4. **Magnets and the swarm** - magnet links, UDP trackers, DHT, peer exchange
@@ -138,6 +150,7 @@ F1 lists them all inside Transfusion.
 | `F8` / `Del` / `d` | Remove (`D` or `Shift+Del`: with files) |
 | `F9` / `t` | Speed limits / alternative limits on or off |
 | `F11` | Options |
+| `C` | Columns |
 | `Ctrl+S` / `/` | Find by name |
 | `Space` / `Insert` | Mark rows; `Esc` clears |
 | `Tab` / `Shift+Tab` | Filters, transfers, details |
@@ -161,10 +174,15 @@ blood test                                  # run the tests
 blood lint                                  # check the style
 ```
 
-`transfusion --version` prints the version.
+`transfusion --version` prints the version, `transfusion --help` the commands.
 
 Linux is tested. macOS (Apple Silicon) and Windows are targets from the start,
 but have not been run yet.
+
+Pushing a tag like `v0.1.4` (matching `version` in `package.blood`) runs the
+release workflow: it tests on Linux (x86_64 and ARM64), macOS and Windows,
+builds binaries for those and Intel macOS, and puts them on a GitHub release.
+Tags with `alpha`, `beta` or `rc` in them are marked pre-release.
 
 ### 📁 Layout
 
@@ -173,6 +191,12 @@ but have not been run yet.
 | `src/model/` | The contract between interface and engine: snapshots in, commands out |
 | `src/demo/` | The demo engine the interface runs on for now |
 | `src/ui/` | The interface: state, keys, drawing, themes |
+| `src/config/` | Settings in `config.toml`, in each platform's folder |
+| `src/bencode/` | Bencode: a lenient reader that keeps every value's bytes, a canonical writer |
+| `src/meta/` | .torrent files: pieces, files, trackers, safe names, the info-hash |
+| `src/storage/` | Data on disk: recheck so far |
+| `src/net/` | Network groundwork: message framing, socket calls with deadlines, addresses, tracker URLs, DNS |
+| `src/cli.blood` | The command line: `info`, `check`, `--help`, `--version` |
 | `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |
 | `vendor/batatui/` | Batatui, vendored with a Windows console fix ([VENDORED.md](vendor/batatui/VENDORED.md)) |
 

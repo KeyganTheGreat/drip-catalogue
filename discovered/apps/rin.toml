@@ -1,0 +1,11 @@
+id = "rin"
+name = "rin"
+summary = "Rin Agent — minimal coding agent (MVP) in Blood; OpenCode Go provider only"
+repo = "https://github.com/kyrin-labs/rin"
+commit = "6dd848a2cd007f4471573e665117803256360255"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

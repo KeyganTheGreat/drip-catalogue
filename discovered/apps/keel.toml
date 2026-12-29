@@ -1,0 +1,11 @@
+id = "keel"
+name = "keel"
+summary = "A native macOS window for Neovim, written in Blood"
+repo = "https://github.com/rashedInt32/keel"
+commit = "e86c151a2a382c4b2c0fd2f87a4a0273160ec2d5"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

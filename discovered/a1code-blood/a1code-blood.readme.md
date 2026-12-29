@@ -89,7 +89,7 @@ Ou, sans compiler, le binaire de la [dernière release](https://github.com/agonn
 dans `~/.cache/a1code`) :
 
 ```sh
-curl -fsSLO https://github.com/agonn78/a1code-blood/releases/download/v0.1.2-effort/a1code
+curl -fsSLO https://github.com/agonn78/a1code-blood/releases/download/v0.1.3-patch1/a1code
 chmod +x a1code
 ./a1code --version
 ```
@@ -211,7 +211,7 @@ src/
 ## Développement
 
 ```sh
-blood test                 # 461 tests, aucun réseau externe requis (services doublés ; serveur local python3)
+blood test                 # 466 tests, aucun réseau externe requis (services doublés ; serveur local python3)
 blood check                # types, ownership, effets
 blood lint                 # gate bloquant (warnings) ; les advice restent affichés
 blood build a1code.main -o a1code --release --opt=z --lto=full
@@ -220,7 +220,7 @@ blood build a1code.main -o a1code --release --opt=z --lto=full
 La CI (GitHub Actions, Ubuntu + Clang/lld + Blood 0.0.22 épinglé) exécute
 `pkg lock`, les tests, le check, le lint (bloquant sur les warnings) et un
 build+smoke à chaque push et pull request. Un seul build Blood produit le binaire
-brut (smokes) et le packé (plafond de taille et `--version`) via
+brut (smokes) et le packé (`--version`) via
 `tools/build-slim.sh --pack --raw-out`.
 
 Performances mesurées en local (build `--release`) : tour agent scripté ≈ 6 µs et

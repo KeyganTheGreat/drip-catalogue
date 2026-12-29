@@ -1,0 +1,11 @@
+id = "blooddraw"
+name = "blooddraw"
+summary = "A whiteboard for quick, hand-drawn sketches and diagrams, in the browser"
+repo = "https://github.com/anything-that-has-blood/blooddraw"
+commit = "0675bcbb209d6b6a6a0e71a4856897ae745274ba"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

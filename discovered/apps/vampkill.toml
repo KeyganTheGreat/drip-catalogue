@@ -1,0 +1,11 @@
+id = "vampkill"
+name = "vampkill"
+summary = "Find and delete node_modules and other build folders, fast. An npkill alternative written in Blood."
+repo = "https://github.com/vonzweigbergksamuel/vampkill"
+commit = "2c1a3cc8cc0ae107d02b927da1793642a3dfc85f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

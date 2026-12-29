@@ -1,0 +1,11 @@
+id = "bguard"
+name = "bguard"
+summary = "Pure-Blood 0.0.25 universal fail-closed Shell-AST PreToolUse AI firewall for all providers"
+repo = "https://github.com/vilmerfrost/bguard"
+commit = "c908817b9f5095229850a27e5a740d791d47e0f9"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

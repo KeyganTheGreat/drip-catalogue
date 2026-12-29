@@ -1,0 +1,11 @@
+id = "hemorook"
+name = "hemorook"
+summary = "A chess engine written from scratch in Blood, with its own neural network"
+repo = "https://github.com/Facug03/hemorook"
+commit = "3b851873e8adf4d03edd61a51d0dcc6b2ee252fb"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

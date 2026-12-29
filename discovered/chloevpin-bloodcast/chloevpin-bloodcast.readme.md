@@ -45,7 +45,7 @@ Press **Option+Space**, or Alt+Space on Linux, type a few letters, press **Retur
 
 It speaks 50 languages besides English, such as Chinese, Spanish and Arabic, and follows the one of your computer. Settings, General has another one.
 
-<img src="docs/screenshot.png" alt="Bloodcast with the menu of an app open" width="480">
+<img src="docs/screenshot.png" alt="The search as it opens, in black and glass" width="600">
 
 ## Documentation
 

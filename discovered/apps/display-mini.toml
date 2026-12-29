@@ -1,0 +1,11 @@
+id = "display-mini"
+name = "display-mini"
+summary = "A native macOS menu bar utility for display brightness, resolution, monitor volume, and connection control."
+repo = "https://github.com/albert2704/display-mini"
+commit = "83139e8d1ba694b7b9c49e34dd0251e98648714c"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

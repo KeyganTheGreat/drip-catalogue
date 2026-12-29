@@ -1,0 +1,11 @@
+id = "mcp-blood-template"
+name = "mcp-blood-template"
+summary = "Blood template for Model Context Protocol servers over HTTP and stdio."
+repo = "https://github.com/nickytonline/mcp-blood-template"
+commit = "26693fd06921cef8ad0e6b938f79bb1c836ef826"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

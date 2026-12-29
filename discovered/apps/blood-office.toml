@@ -1,11 +1,11 @@
 id = "blood-office"
 name = "Blood-Office"
-summary = "Native desktop office suite — Writer, Calc, and Slides — written in the Blood programming language. Reads and wri..."
+summary = "Native desktop office suite — Writer, Calc and Slides — written in the Blood programming language. Reads and writ..."
 repo = "https://github.com/saboorsarem/Blood-Office"
-commit = "7db48829a69f33142502e4719c7052b7f97b1313"
+commit = "a03e5232c34ac2f0fda1a4dd491d1578eaecf4f8"
 entry = ""
 kind = "desktop"
-platforms = ["windows-x64"]
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
 categories = ["graphics"]
 listed_by = "community"

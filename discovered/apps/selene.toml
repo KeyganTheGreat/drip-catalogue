@@ -1,0 +1,11 @@
+id = "selene"
+name = "selene"
+summary = "GPU-accelerated Wayland/Vulkan terminal emulator for Omarchy — written in Blood"
+repo = "https://github.com/ArchDaemon87/selene"
+commit = "779d648bc6728bffc8b8cbc9e814d735f6ae3582"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

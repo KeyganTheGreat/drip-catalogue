@@ -1,0 +1,11 @@
+id = "kipina"
+name = "kipina"
+summary = "A comic-book metroidvania in the browser: a small robot fox, a dark ship, a very late letter. Rules in the Blood prog..."
+repo = "https://github.com/mkorpela/kipina"
+commit = "9162ff161eda5f6b9eef71338da6197ac015f920"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

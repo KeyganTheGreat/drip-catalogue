@@ -1,0 +1,11 @@
+id = "frostwire-icebase"
+name = "frostwire-icebase"
+summary = "Self-hosted, anonymous error, crash and freeze reports for Java applications"
+repo = "https://github.com/frostwire/frostwire-icebase"
+commit = "77f2cae6b9736dcfe5f02ffcd5354893e54896f1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

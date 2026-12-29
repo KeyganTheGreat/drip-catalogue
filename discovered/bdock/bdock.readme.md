@@ -1,0 +1,119 @@
+# bdock
+
+Run Docker on Windows without Docker Desktop, and manage it from a tiny terminal app written in
+[Blood](https://github.com/anomalyco/blood).
+
+![bdock listing seven containers, most of them in two Compose projects](screenshot.svg)
+
+There are two parts, and you can use either one alone:
+
+- **`setup.sh`** installs Docker Engine inside Ubuntu on WSL2 and can keep it running in the background.
+- **`bdock`** is a single 1.4 MB program that lists containers, starts and stops them, follows logs and
+  frees disk space. It talks straight to Docker's socket.
+
+This is a young hobby project on a pre-alpha language. If you want something mature, use
+[lazydocker](https://github.com/jesseduffield/lazydocker).
+
+## Install
+
+You need Windows with WSL2, and Ubuntu 24.04 or newer on x86-64. If you don't have Ubuntu yet, run
+`wsl --install -d Ubuntu-24.04` in PowerShell.
+
+Then, inside Ubuntu:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/lilre11/bdock/main/setup.sh
+less setup.sh    # read it first: it uses sudo
+bash setup.sh
+```
+
+The script asks before it installs packages, adds you to the `docker` group, or creates
+`.wslconfig`. It never edits a `.wslconfig` you already have.
+
+Already have Docker on Linux? Skip the script, download `bdock-linux-x86_64` from the
+[latest release](https://github.com/lilre11/bdock/releases/latest) and make it executable.
+
+## Use
+
+Type `bdock` to open the app, or `bdock ls` to print the containers and exit. `bdock ls` writes one
+line per container with tab-separated fields: name, image, status, ports and Compose project (empty
+when there is none).
+
+Containers that `docker compose` started are grouped by project, A to Z, with the project's name in
+the PROJECT column; the rest come last. Within each group they are sorted by name, so a recreated
+container keeps its place.
+
+`S`, `R` and `D` always act on the whole project, including any of its containers that `/` or `f` hides.
+
+While containers are running, the CPU and MEM columns show how busy each one is, refreshed with the
+list. CPU is like `docker stats`: 100% is one full core, so a container using two cores shows 200%.
+MEM is the memory it uses, without the file cache the kernel can free at any time.
+
+A status is green while its container runs, and red when its health check is failing.
+
+| Key | What it does |
+| --- | --- |
+| Up, Down | Choose a container |
+| `s` | Start it, or stop it after asking |
+| `r` | Restart it, after asking |
+| `S` | Stop its whole Compose project after asking, or start it if none of it is running |
+| `R` | Restart its whole Compose project, after asking |
+| `D` | Remove its whole Compose project for good, after asking: its containers and the networks Compose made. All of it has to be stopped, and volumes and images are kept |
+| Del | Remove it for good, after asking. It has to be stopped, and its volumes are kept |
+| `x` | Open a shell in it: bash if it has one, otherwise sh. Type exit to come back |
+| `o` | Open its published port in your Windows browser, at http://localhost. With more than one, the lowest |
+| `/` | Find containers by name, image or project. The list narrows as you type; Enter keeps it that way and Esc shows all again |
+| `f` | Show only running containers, then only stopped ones, then all |
+| Enter | Follow its logs. Up and Down scroll, Left and Right show long lines, End follows again |
+| `/` | In the logs, find text in the last 500 lines. Then `n` goes to older lines with it, `N` to newer ones, and Esc ends the search |
+| `d` | Show disk use, and the volumes no container uses; `i` shows such images instead and `v` the volumes again. Then `p` cleans up and Del removes the chosen volume or image, each after asking |
+| Esc, `q` | Go back, quit |
+
+The shell and the project keys run the `docker` command, which `setup.sh` installs, on the same socket
+as bdock. If the shell could not open, the note at the bottom says so with docker's exit code. The
+project keys also need Docker Compose, which it installs too. They work without the
+compose file and follow its start order. As with `docker compose`, starting or restarting a project
+also runs its finished one-off containers again. `o` asks Windows to open the page, so it
+needs WSL; elsewhere the note shows the address to open yourself.
+
+Some tools, such as the Supabase CLI, label their containers as a Compose project without
+using Compose, so `docker compose` can't find them. bdock still groups them, and there `S`, `R`
+and `D` act on each container directly, A to Z by name, without the `docker` command. `D` keeps
+their network.
+
+Set `BDOCK_SOCKET` to use a socket other than `/var/run/docker.sock`.
+
+## Good to know
+
+- **Clean-up is careful on purpose.** It removes only untagged images that no container uses, and build
+  cache. Unlike `docker system prune`, it keeps stopped containers, because one may hold the only copy
+  of its data, and networks, because a stopped container can't start again without its own. To remove
+  a finished Compose project's containers and networks, stop it with `S` and press `D`. Volumes are
+  never cleaned up in bulk: on the disk screen, Del removes one you no longer need, such as one left by
+  a project you removed with `D`. Tagged images aren't cleaned up either: press `i` on the disk screen
+  to see the ones no container uses, largest first, and Del removes one.
+- **Docker access is powerful.** Anyone in the `docker` group effectively has root inside that Ubuntu, and
+  Ubuntu can normally reach your Windows files. This is true of any Docker setup like this one. Only run
+  images you trust.
+- **It is separate from Docker Desktop.** Images, containers and volumes don't carry over. If you keep
+  Docker Desktop, turn off its WSL integration for this Ubuntu so the two don't clash.
+- **Keep projects inside Ubuntu**, such as in `~/projects`. Files under `/mnt/c` are much slower.
+- **Keep-running uses memory** until you run `wsl --shutdown`, which also stops your containers. Delete
+  the two timeout lines from `%USERPROFILE%\.wslconfig` to undo it.
+- **Not there yet:** ARM.
+
+## Build it yourself
+
+Install Blood 0.0.25 and `sudo apt install clang lld`, then run `bash build.sh`. It runs the tests, builds
+`bdock` and installs it into `~/.local/bin`. `bash release.sh` builds the portable download in Docker.
+
+| File | What's in it |
+| --- | --- |
+| `docker.blood` | The Docker client: HTTP over a Unix socket, and reading the replies |
+| `main.blood` | The app: screens, keys and background tasks |
+| `*_tests.blood` | Tests. They need no Docker |
+
+## License
+
+[MIT](LICENSE). The download also contains parts of Blood; their licenses are in
+`THIRD-PARTY-LICENSES.txt` in each release. Not affiliated with Docker, Inc.

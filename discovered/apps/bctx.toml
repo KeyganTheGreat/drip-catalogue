@@ -1,0 +1,11 @@
+id = "bctx"
+name = "bctx"
+summary = "Local codebase context engine for AI coding agents written in Blood"
+repo = "https://github.com/saadel/bctx"
+commit = "ea86bef70f75638e9152c39c229fecd5ce8bd5bc"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

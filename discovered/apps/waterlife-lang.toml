@@ -1,8 +1,8 @@
 id = "waterlife-lang"
 name = "waterlife-lang"
-summary = "A stupidly fast programming-language for AI agents."
+summary = "WaterLife: a stupidly fast programming language for AI agents."
 repo = "https://github.com/rxtkweb/waterlife-lang"
-commit = "e42fc93ca4a0bf0bac6aea0ef0d12be91379a4bc"
+commit = "73f9bebfad9b112d29879214c093031ba500b2ca"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]

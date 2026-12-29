@@ -1,0 +1,11 @@
+id = "vasilvestre-hemogram"
+name = "hemogram"
+summary = "A complete count of your repositories, for your coding agents. Written in Blood."
+repo = "https://github.com/vasilvestre/hemogram"
+commit = "d4e88184506c88afb8d7937b7ee03a2c2e3a10af"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

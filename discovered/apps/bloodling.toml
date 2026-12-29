@@ -1,0 +1,11 @@
+id = "bloodling"
+name = "bloodling"
+summary = "Docling's document conversion, rewritten in Blood. Unofficial."
+repo = "https://github.com/Mamdouh66/bloodling"
+commit = "4cb65ccfef6e8affda63c65aee4444f17f5b1e34"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "ardia-companion"
+name = "ardia-companion"
+summary = "Floating native companion for Ardia, built in Blood. A fun alpha experiment in observe/apply browser tools, OpenCode ..."
+repo = "https://github.com/SalahThabet1/ardia-companion"
+commit = "02ec686f1d896d2035306714cfe1a91d9aa1005f"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

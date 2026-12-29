@@ -1,0 +1,11 @@
+id = "blurt"
+name = "blurt"
+summary = "A macOS command-line tool that speaks text aloud in a natural voice, using a local model"
+repo = "https://github.com/royvandewater/blurt"
+commit = "890995eb259872ad3b715383f4e05713ee32e353"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

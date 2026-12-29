@@ -1,0 +1,1 @@
+{"known":true,"caps":["random","stdio","fs","env","clock"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["tls_client","tls_client.native"],"window":false}

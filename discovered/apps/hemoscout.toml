@@ -1,0 +1,11 @@
+id = "hemoscout"
+name = "hemoscout"
+summary = "Limited, scheduled searches for missing and upgradable items in Radarr, Sonarr, Lidarr, Readarr and Whisparr. One sma..."
+repo = "https://github.com/bontempa/hemoscout"
+commit = "70f6ac5328ed1e9998b49abe833bb3d25994eb44"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

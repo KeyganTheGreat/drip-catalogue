@@ -1,0 +1,11 @@
+id = "cabrinha-vial"
+name = "vial"
+summary = "A tiny, fast, pure-Blood OpenTelemetry (OTLP/HTTP) collector for Traces, Metrics, and Logs with YAML/JSON/TOML config..."
+repo = "https://github.com/cabrinha/vial"
+commit = "755b77ba6383f8fb5e5ac73f6a12d9a881815f03"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

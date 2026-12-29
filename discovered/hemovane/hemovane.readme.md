@@ -6,14 +6,16 @@
 [![Version](https://img.shields.io/badge/version-0.3.0-blue)](package.blood)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-A small system monitor written in [Blood](https://github.com/anomalyco/blood), for Linux and macOS. It shows processors, memory, temperatures, network, disks, storage, containers and processes, in a browser, live in the terminal, or as plain text and JSON. It keeps a day of history, raises alerts and can send its readings to 22 other systems.
+Monitor processors, memory, temperatures, network, disks, storage, containers and processes on Linux and macOS. View readings in a browser, live in the terminal, or as plain text and JSON. hemovane keeps a day of history, raises alerts and can send readings to 22 other systems. One [Blood](https://github.com/anomalyco/blood) executable, with no separate database or metrics service.
+
+[Hemo Suite](https://github.com/bontempa/hemo-suite) · [Hemodock](https://github.com/bontempa/hemodock) · [Hemofiles](https://github.com/bontempa/hemofiles) · [HemoGate](https://github.com/bontempa/hemogate) · [Hemoscout](https://github.com/bontempa/hemoscout) · [Hemovane](https://github.com/bontempa/hemovane)
+
+[Run hemovane](#use) · [Run with Docker](#run-with-docker) · [Web page and API](#web-page-and-api)
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/web-light.png">
   <img src="docs/web-dark.png" width="820" alt="The web page with invented data: system status, processor, memory, disk and temperature with small charts, then network, storage, programs and containers">
 </picture>
-
-One executable, with no separate database or metrics service.
 
 ## Build
 
@@ -32,7 +34,34 @@ Set `BLOOD_CPU=generic` when building for an older processor than your own.
 
 CI builds and tests Linux x86-64, Linux ARM64 and macOS ARM64. Linux x86-64 also runs the history restart test and checks the dashboard in Chromium with synthetic readings.
 
-Every successful build includes a tested archive. Pushing a `vX.Y.Z` tag publishes all three archives and `SHA256SUMS` to [Releases](https://github.com/bontempa/hemovane/releases) after the matrix passes. Compare the SHA-256 digest of your download with `SHA256SUMS`, then extract `hemovane` and `LICENSE` with `tar -xzf <archive>`.
+Every successful build includes a tested archive. Pushing a `vX.Y.Z` tag publishes all three archives and `SHA256SUMS` to [Releases](https://github.com/bontempa/hemovane/releases) after the matrix passes. Compare the SHA-256 digest of your download with `SHA256SUMS`, then extract `hemovane`, `LICENSE` and `hemovane.example.conf` with `tar -xzf <archive>`.
+
+## Run with Docker
+
+Tagged releases publish `ghcr.io/bontempa/hemovane:VERSION` for Linux `amd64` and `arm64`. CI builds each image from the same executable it tests for the native release, then starts the image and checks `/healthz` before publishing.
+
+Set `version` to a published release number without the leading `v`. Start the container and check its health from the host:
+
+```sh
+version=0.3.0
+docker run -d --name hemovane --read-only --cap-drop ALL \
+  --security-opt no-new-privileges \
+  -p 127.0.0.1:61209:61209 "ghcr.io/bontempa/hemovane:$version"
+curl -fsS http://127.0.0.1:61209/healthz
+```
+
+Open `http://127.0.0.1:61209` in your browser. The image runs as `10001:10001`, mounts no host data or Docker socket, and keeps history in memory by default. Readings reflect what the container can see. Keep the published port on loopback and keep untrusted containers off its network: the default server does not require a password.
+
+To keep graphs, mount a dedicated volume writable by `10001:10001` at `/state`. Pass the full command after the image name: `--serve --bind 0.0.0.0 --port 61209 --history-dir /state/graphs`.
+
+To build the image yourself, use a tested Linux executable for your image architecture, built on Ubuntu 24.04 as in CI. Extract its archive into a clean directory and set `context` to that directory. From the checkout matching the archive's source, record the commit and use only those files as the Docker build context:
+
+```sh
+revision=$(git rev-parse HEAD)
+printf '%s\n' "$revision" > "$context/SOURCE_REVISION"
+docker build --build-arg SOURCE_REVISION="$revision" -f Dockerfile \
+  -t hemovane:local "$context"
+```
 
 ## Use
 
@@ -115,6 +144,8 @@ A locked, damaged or unwritable store, or a changed disabled-source list, logs a
 ### Trends and minute peaks
 
 `GET /api/5/dashboard` returns the same JSON values as the seven individual readings from one sample. An unavailable or disabled reading is `null`. The web page uses the existing `/api/report` and `/api/history` requests. Nothing polls the host on demand.
+
+While a chart or the Minute peaks slider has focus, loaded history holds still and the page skips history requests. Move focus away to resume history on the next refresh. Reports still refresh, so the page can tell you when an inspected process disappears. Use **Pause** to stop both automatic requests until you choose **Resume**; this does not stop the server from collecting readings.
 
 * **Storage** estimates days until free space runs out if recent use continues. `forecast_days` uses the mount names in that response (including `--mount-prefix` on v5). The server tracks up to 64 writable mounts, one observation per five minutes or slower, for a day. It needs at least seven samples spanning 30 minutes, three decreases and a falling linear fit (R² ≥ 0.7). Full disks show zero; read-only, flat, recovering or uncertain trends show `null`. Detach, resize or a long gap resets the estimate.
 * **Above baseline** notes compare current CPU, memory, disk writes and hottest temperature with at least ten previous minute averages in the last hour. A rise must exceed four standard deviations and reach 25 or 10 percentage points, 10 MiB/s or 8 °C respectively. `anomalies` contains only short labels, never names. These observations do not trigger commands or change alert thresholds.

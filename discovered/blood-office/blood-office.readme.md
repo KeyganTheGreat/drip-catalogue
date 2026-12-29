@@ -6,10 +6,13 @@
 
 [![CI](https://github.com/saboorsarem/Blood-Office/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/saboorsarem/Blood-Office/actions/workflows/windows.yml)
 [![Release](docs/assets/badges/release.svg)](https://github.com/saboorsarem/Blood-Office/releases/latest)
+[![Windows](docs/assets/badges/windows.svg)](https://github.com/saboorsarem/Blood-Office/releases/latest)
+[![Linux](docs/assets/badges/linux.svg)](https://github.com/saboorsarem/Blood-Office/releases/latest)
+[![macOS](docs/assets/badges/macos.svg)](https://github.com/saboorsarem/Blood-Office/releases/latest)
 [![Downloads](docs/assets/badges/downloads.svg)](https://github.com/saboorsarem/Blood-Office/releases)
 [![License: MIT](docs/assets/badges/license.svg)](LICENSE)
 [![Blood 0.0.26](docs/assets/badges/blood.svg)](https://github.com/anomalyco/blood)
-[![Project site](docs/assets/badges/site.svg)](https://saboorsarem.github.io/Blood-Office/)
+[![Project site](docs/assets/badges/site.svg)](https://saboorsarem.com)
 
 **A native desktop office suite — Writer, Calc, and Slides — written in the [Blood](https://github.com/anomalyco/blood) programming language.**
 
@@ -21,7 +24,7 @@
 
 </div>
 
-Blood Office runs three full document studios inside one GPU-accelerated window on Blood's own `ui` / `ui.app` / `ui.desktop` packages (Win32 + Direct3D 12 + DirectWrite on Windows). Document models, the spreadsheet formula engine, OpenXML codecs, CSV/Markdown support, and the PDF 1.4 writer are pure Blood source files — no Electron, no browser engine, no C# or Python runtime in the app.
+Blood Office runs three full document studios inside one GPU-accelerated window on Blood's own `ui` / `ui.app` / `ui.desktop` packages (Win32 + Direct3D 12 + DirectWrite on Windows, Vulkan on Linux, Metal on macOS). Document models, the spreadsheet formula engine, OpenXML codecs, CSV/Markdown support, and the PDF 1.4 writer are pure Blood source files — no Electron, no browser engine, no C# or Python runtime in the app.
 
 
 > **Language status:** Blood is pre-alpha. Blood Office pins compiler and packages to **`0.0.26`** in `package.blood` and `package.lock`.
@@ -109,9 +112,15 @@ Rendered by Blood Office's native Direct3D 12 + DirectWrite pipeline (1440×900 
 
 | Platform | Asset | Status |
 | --- | --- | --- |
-| Windows x64 (10/11, Direct3D 12) | `blood-office-windows-x86_64.zip`, `blood-office-v0.14.0.exe` | Stable |
+| Windows x64 (10/11, Direct3D 12) | `blood-office-windows-x86_64.zip`, `blood-office-v0.15.0.exe` | Stable |
 | Linux x86-64 (glibc 2.34+, Vulkan) | `blood-office-linux-x86_64.AppImage`, `blood-office-linux-x86_64.tar.gz` | Stable — file dialogs need `xdg-desktop-portal` |
-| macOS arm64 (15+) | — | Pending — branch `macos-local`, awaiting a verified Apple Silicon / CI run |
+| macOS arm64 (15+, Metal) | `blood-office-macos-arm64.zip` | Verified — not notarised, [open it once by hand](#macos-build) |
+
+### macOS build
+
+Unzip `blood-office-macos-arm64.zip` and move `Blood Office.app` to Applications. The app is not signed with an Apple Developer ID, so macOS blocks the first launch of a downloaded copy: try to open it once, then choose **Open Anyway** in System Settings → Privacy & Security.
+
+Open documents from inside the app. Double-clicking a document in Finder does not open it in Blood Office yet.
 
 ### Prebuilt Linux build
 
@@ -226,7 +235,7 @@ On Ubuntu 22.04 or newer, `scripts/linux-build-deps.sh` installs what the build 
 
 Use the standard Blood flow (`blood pkg lock && blood test --engine vm --all-reaching && blood build office.main -o blood-office`) with upstream `pkg/ui` requirements:
 
-- **macOS 15+ Apple Silicon:** Xcode Command Line Tools 16.3+.
+- **macOS 15+ Apple Silicon:** Xcode Command Line Tools 16.3+. `python3 scripts/build_macos_app.py` writes `Blood Office.app` and `blood-office-macos-arm64.zip` to `dist/`, and `scripts/smoke-macos.sh` tests them.
 - **Linux x86-64:** Clang 19+, a Vulkan driver, `wgpu-native` v29, and development packages for Wayland, XCB, xkbcommon, FreeType, HarfBuzz, Fontconfig, and D-Bus.
 
 Native file dialogs and links go through `ui.desktop` on Windows and macOS, and through `xdg-desktop-portal` on Linux, so the desktop's own file chooser opens. Linux needs the portal service and a file chooser backend, which GNOME and KDE install by default.

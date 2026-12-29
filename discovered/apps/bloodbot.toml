@@ -1,11 +1,11 @@
 id = "bloodbot"
 name = "bloodbot"
-summary = "Lightweight Hermes-style personal coding agent built in Blood with typed effects"
-repo = "https://github.com/atpaawej/bloodbot"
-commit = "41bcc0aa09c7ff24f6af5b1d8970dc12751dd91a"
+summary = "Subscription-native AI Agent OS and Mission Control written in Blood: Claude, Codex, Gemini, OpenCode, Kanban board, ..."
+repo = "https://github.com/henriquemeireles7/bloodbot"
+commit = "34f2d950e9973d34ad2529a210b922abe19291e9"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
-licence = "MIT"
+licence = "Apache-2.0"
 categories = ["ai"]
 listed_by = "community"

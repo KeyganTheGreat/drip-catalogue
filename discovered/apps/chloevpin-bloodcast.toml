@@ -1,11 +1,11 @@
 id = "chloevpin-bloodcast"
 name = "Bloodcast"
-summary = "A small macOS launcher written in Blood, with native Liquid Glass."
+summary = "A small launcher for macOS and Linux, written in Blood, with native Liquid Glass."
 repo = "https://github.com/ChloeVPin/Bloodcast"
-commit = "5f3cf7eedaaace889e01f2b233f42fcede1ee04b"
+commit = "2b5828994a4c34b39e71f99e4d9e06c97c071e0d"
 entry = ""
 kind = "desktop"
-platforms = ["macos-arm64"]
+platforms = ["linux-x64", "macos-arm64"]
 licence = "MIT"
 categories = ["system"]
 listed_by = "community"

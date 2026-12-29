@@ -32,7 +32,8 @@ Requires Apple Silicon, macOS 26 or newer and 7 GB of free disk. On an [8 GB Mac
   Vietnamese, and detects the language automatically.
 - **Tells your microphone from the Mac's sound** in the transcript, if you use headphones.
 - **Exports** subtitles (`.srt` or `.vtt`) or word and sentence times (`.json`). Click **Export** next to Copy or choose **File › Export**.
-- **Plays** from any timestamp you click, and **searches** across all your recordings.
+- **Plays** from any timestamp you click, and marks each word as you hear it, also at double speed.
+- **Searches** across all your recordings.
 
 No live transcription, no speaker labels and no summaries.
 
@@ -81,9 +82,12 @@ Edit the Markdown files in `~/Vein` with any editor, or ask your agent to do it.
 `~/Vein/Originals` with estimated word times. Exports use those words, not your edits. Vein asks first if the text has changed.
 To share a corrected passage, copy it from the window instead.
 
+**An edited transcript marks paragraphs, not words, while it plays.** The marks on words come back if the text matches the original again.
+To turn them off, choose **View › Highlight Spoken Words**.
+
 - **Delete in Vein** to move the Markdown, original and any audio Vein keeps in `Audio` to the Trash together. Undo with ⌘Z.
   Audio you opened from Finder stays where it was. Deleting just the Markdown in Finder leaves both the original and audio in place.
-- **Transcripts from before 0.2.0** have no word times. Transcribing again adds them if you still have the audio, but moves the
+- **Transcripts from before 0.2.0** have no word times, so only their paragraphs are marked. Transcribing again adds them if you still have the audio, but moves the
   previous transcript, including your corrections, to the Trash.
 
 ## For agents

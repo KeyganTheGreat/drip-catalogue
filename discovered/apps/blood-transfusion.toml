@@ -1,11 +1,11 @@
 id = "blood-transfusion"
 name = "blood-transfusion"
-summary = "Send files between two computers with a short code. End-to-end encrypted, no accounts. Written in Blood, with a small..."
-repo = "https://github.com/robzilla1738/blood-transfusion"
-commit = "f24e7a22d3384f22dbf46c682a323a1b9dcabf01"
+summary = "Sub-millisecond, prompt-cache-aware local LLM proxy written in Blood — catch silent cache busts and cut agent token..."
+repo = "https://github.com/monabji/blood-transfusion"
+commit = "5aca6c31dd8094c9d9098428e0dd55e87015710e"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
-licence = "MIT"
-categories = ["developer-tools"]
+licence = "Apache-2.0"
+categories = ["ai"]
 listed_by = "community"

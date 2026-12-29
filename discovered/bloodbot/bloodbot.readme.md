@@ -1,137 +1,207 @@
-<p align="center">
-  <img src="assets/bloodbot-logo.png" alt="bloodbot" width="420" />
+<!-- standalone-oss-split: henriquemeireles7/bloodbot (Apache-2.0) from getzenyOS -->
+<div align="center">
+
+<img src="assets/bloodbot-logo.svg" alt="bloodbot" width="220">
+
+<p><strong>An open-source, subscription-native AI Agent Operating System written in <a href="https://blood-lang.org">Blood</a>.</strong><br>
+One compiled native binary (~5 MB). Embedded pure-Blood SQLite (<code>bsqlite</code>). Zero Electron. Zero LLM API keys required:<br>
+runs directly on your existing <strong>Claude</strong>, <strong>OpenAI Codex</strong>, and <strong>Google Gemini</strong> subscriptions, <strong>OpenCode</strong> free models, or the offline <code>mock</code> driver.</p>
+
+<p>
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-18191b"></a>
+  <img alt="Blood 0.0.23" src="https://img.shields.io/badge/Blood-0.0.23-dc1f3a">
+  <img alt="Zero Electron" src="https://img.shields.io/badge/Zero%20Electron-native%205MB-18191b">
+  <img alt="Zero API Keys" src="https://img.shields.io/badge/Zero%20API%20Keys-subscription--native-18191b">
 </p>
 
-<p align="center">
-  <strong>A fast, lightweight personal agent that lives in your terminal.</strong>
+<p>
+  <a href="#quickstart-60-seconds">Quickstart</a> ·
+  <a href="examples/README.md">Examples</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="skills/bloodbot/SKILL.md">Agent Skill</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-<p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#benchmarks">Benchmarks</a> ·
-  <a href="#what-you-can-do">Features</a> ·
-  <a href="#commands">Commands</a> ·
-  <a href="#build-and-verify">Build</a>
-</p>
+</div>
 
-`bloodbot` is a personal agent inspired by Hermes Agent and OpenClaw. It connects to the models and tools you already use, remembers your conversations across folders, and opens directly in your normal terminal scrollback.
+> [!NOTE]
+> **Status & Trust:** Pre-1.0 (`v0.5.0`); CLI flags and SQLite schema evolve with additive migrations until `1.0`.
+> **Zero telemetry & fail-closed local-first:** `bloodbot` never phones home; it invokes only your configured local CLIs/MCP tools, keeps vaults AES-256-GCM encrypted (stdin-only, never printed), enforces `Host`/`Origin` CSRF checks, and binds `127.0.0.1` by default.
 
-## Why try bloodbot
+## Quickstart (60 seconds)
 
-- **Starts fast and stays light.** One small native binary. No heavy runtime to babysit, no background daemon eating RAM.
-- **Feels at home in your terminal.** Keeps your scrollback intact, streams replies word by word, formats tables and links cleanly, and lets you type your next message while it is still working.
-- **Follows you everywhere.** Conversations are not locked to a single repo. Pick up yesterday's thread from any folder, rename or archive old chats, and search everything you have talked about.
-- **Works with the models you want.** Sign in with ChatGPT / Codex, paste an API key for OpenAI, Anthropic, Grok, OpenRouter, Gemini, DeepSeek, Groq, or Mistral, run local models with Ollama, or plug in any custom endpoint in seconds.
-- **Connects to your real tools.** Add MCP servers with one command or inside the chat menu, sign in with browser OAuth when required, reuse your existing `SKILL.md` library, and let it read, edit, search, and run commands locally.
+### 1. Install (1-line or inspectable checksum-verified route)
 
-## Benchmarks
+**One-line install** (macOS Apple silicon & Linux x86-64; verifies `SHA256SUMS` before installing to `~/.local/bin`):
 
-Measured head-to-head against Hermes Agent on Linux (lower is better):
-
-| Metric | `bloodbot` | Hermes | Difference |
-|---|---|---|---|
-| **Install size on disk** | `1.81 MB` | `2,021.59 MB` | **1,117× smaller** |
-| **CLI startup (`--help`, median wall)** | `2.45 ms` | `1,263.39 ms` | **515× faster** |
-| **CLI startup (`--help`, median CPU)** | `<10 ms` | `1,250.00 ms` | `0 ms` vs `1,250 ms` |
-| **CLI startup (`--help`, peak RSS)** | `2.48 MB` | `72.55 MB` | **29× less RAM** |
-
-On its own, a 2-turn local read loop in `bloodbot` completes in **`24.76 ms`** (`1.62 ms` tool dispatch delta).
-
-## Quick start
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/atpaawej/bloodbot/main/install.sh | sh
+```sh
+curl -fsSL https://raw.githubusercontent.com/henriquemeireles7/bloodbot/main/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+bloodbot version
 ```
 
-*Prebuilt binaries target Linux `x86_64` and macOS `arm64` for `v0.0.1-alpha` (use WSL on Windows).*
+**Inspectable / dry-run verified install** (review script and preview changes before touching services or apps):
 
-```bash
-bloodbot                        # start chatting
-bloodbot "summarize my notes"   # ask one question and exit
-bloodbot -c                     # continue your latest conversation
-bloodbot -r                     # pick a past conversation to resume
+```sh
+curl -fsSL https://raw.githubusercontent.com/henriquemeireles7/bloodbot/main/install.sh -o install-bloodbot.sh
+less install-bloodbot.sh
+sh install-bloodbot.sh --dry-run
+sh install-bloodbot.sh --no-service --no-app
+export PATH="$HOME/.local/bin:$PATH"
+bloodbot version
 ```
 
-Once inside, type `/` to browse commands and installed skills, press `Esc` once to close a menu or stop a reply, press `Esc` twice to clear your draft, and press `Ctrl+C` twice to exit.
+### Platform & Prerequisites
 
-## What you can do
-
-### Use any model or endpoint
-Run `/providers` to switch between **OpenAI** (ChatGPT / Codex sign-in or API key), **xAI · Grok**, **Anthropic**, **OpenRouter**, **Google Gemini**, **DeepSeek**, **Groq**, **Mistral**, and **Ollama**. Choose **+ Add custom provider** to point at your own endpoint, fetch its live model list, and save it for next time.
-
-### Connect MCP servers
-Run `/mcp` to add, connect, enable, disable, inspect, or remove HTTP and stdio MCP servers. If an HTTP server asks for auth and you leave the token blank, `bloodbot` starts browser OAuth automatically.
-
-```bash
-bloodbot mcp add <name> <url>
-bloodbot mcp add <name> -- <command> [args...]
-bloodbot mcp login <name>
-```
-
-### Keep your history organized
-Run `/resume` (or `bloodbot -r`) to search and reopen any past conversation with its transcript restored. Rename inline (`Ctrl+R`), archive or unarchive (`Ctrl+E`), toggle archived chats (`Ctrl+S`), or delete (`Ctrl+D` twice).
-
-```bash
-bloodbot sessions list
-bloodbot sessions rename <id> "<title>"
-bloodbot sessions archive <id>
-bloodbot sessions delete <id>
-```
-
-### Bring your skills
-Drop any `SKILL.md` into your workspace (`.agents/skills`) or home folder (`~/.agents/skills`). It shows up immediately in the `/` menu as `/<skill-name>`.
-
-## Commands
-
-| Command | Alias | Action |
+| Platform | Prebuilt status | Requirements |
 |---|---|---|
-| `/help` | | Show all commands |
-| `/models` | | Pick a model from your configured providers |
-| `/providers` | | Switch providers, sign in, or add a custom endpoint |
-| `/login` | | Sign in to a provider |
-| `/logout` | | Remove a saved credential |
-| `/new` | `/clear` | Start a fresh conversation |
-| `/resume` | `/sessions` | Pick, rename, archive, delete, or resume a conversation |
-| `/fork` | | Branch the current conversation |
-| `/undo` | | Undo the last turn |
-| `/redo` | | Restore the last undone turn |
-| `/rename` | `/title` | Rename the current conversation |
-| `/delete` | | Delete a saved conversation |
-| `/mcp` | `/mcps` | Manage MCP servers |
-| `/skills` | | List installed skills |
-| `/memory` | | Search past conversations |
-| `/status` | | Show active provider, model, session, and workspace |
-| `/compact` | | Summarize history into a checkpoint |
-| `/quit` | `/exit` | Exit `bloodbot` |
+| macOS 15+ Apple Silicon (`arm64`) | Shipped (`v0.5.0`+) | Optional provider CLI (`claude`, `codex`, `gemini`, `opencode`) or built-in offline `mock` |
+| Linux x86-64 | Shipped (`v0.5.0`+) | glibc 2.28+, optional provider CLI or built-in `mock` |
+| Linux arm64 (`aarch64`) | Source (`0.5.0`) | Build from source with Blood `0.0.23` + Clang 16+ |
+| Windows WSL2 | Shipped via Linux x86-64 binary | WSL2 x86-64; Mission Control opens via `http://127.0.0.1:7777` |
 
-## Configuration
+- **Cache / Update / Uninstall:** State lives in `~/.bloodbot/` (override with `--db <path>`). Update via `bloodbot update` or re-running `install.sh`; uninstall with `bloodbot service uninstall; bloodbot app uninstall; rm -f ~/.local/bin/bloodbot` (optionally `rm -rf ~/.bloodbot`).
 
-Set any of these environment variables before launching:
+### 2. First Value in 30 seconds (zero API keys, reversible)
 
-| Variable | Default | Purpose |
+Inspect detected providers and run your first agent turn offline in a disposable database (zero edits to `~/.bloodbot`), or open Mission Control immediately:
+
+```sh
+# Read-only environment check (Claude, Codex, Gemini, OpenCode, clot, blood-browser)
+bloodbot doctor --json
+
+# Instant offline first turn using the built-in mock provider (auto-cleaned on exit)
+(
+  demo=$(mktemp -d) && trap 'rm -rf -- "$demo"' EXIT
+  bloodbot --db "$demo/demo.db" agent add demo-bot --provider mock --workspace "$demo"
+  bloodbot --db "$demo/demo.db" chat demo-bot "Summarize what you can inspect here"
+)
+
+# Launch Mission Control locally (http://127.0.0.1:7777) — zero API keys needed with OpenCode free models
+bloodbot serve --port 7777
+```
+
+See the full runnable walkthrough in [`examples/quickstart/README.md`](examples/quickstart/README.md) and more guides in [`examples/README.md`](examples/README.md), [Getting started](docs/GETTING-STARTED.md), [Providers](docs/PROVIDERS.md), [Approvals](docs/APPROVALS.md), [Benchmarks](docs/BENCHMARKS.md), [OpenBot parity](docs/PARITY.md), and [Changelog](CHANGELOG.md).
+
+### AI Agent Quickstart (read-only discovery first)
+
+Paste into Claude Code, Codex, Gemini, or Cursor to inspect your local setup and discover MCP tools before writing config or starting services:
+
+```text
+Read skills/bloodbot/SKILL.md first. Use the installed bloodbot binary to run `bloodbot version`, `bloodbot doctor --json`, and `bloodbot status --json`. To inspect the built-in MCP tool catalog without mutating state, send a JSON-RPC `initialize` + `tools/list` request to `bloodbot mcp-bridge`. Report detected providers, database state, and available tools. Stop before creating agents, reading vaults, running migrations with --apply, or installing background services until I confirm.
+```
+
+Connect `bloodbot mcp-bridge` to any stdio MCP client:
+
+```json
+{"mcpServers":{"bloodbot":{"command":"bloodbot","args":["mcp-bridge"]}}}
+```
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="assets/mission-control-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/mission-control.png">
+    <img src="assets/mission-control.png" alt="bloodbot Mission Control and Chat UI (dark and light themes)" width="820">
+  </picture>
+</p>
+
+## Architecture
+
+`bloodbot` compiles into one self-contained ~5 MB native binary built on Layer 1 [`bloodkit`](https://github.com/henriquemeireles7/bloodkit) primitives (`http`, `sqlite`, `mcp`, `vault`, `proc`, `resilience`, `search`, `extract`) and Layer 0 pure [`clot.lib`](https://github.com/henriquemeireles7/clot):
+
+| Capability | What ships in the binary |
+|---|---|
+| **Multi-provider runtime** | Persistent named agents on Claude (`claude`), OpenAI Codex (`codex`), Google Gemini / Antigravity (ACP), OpenCode free models, and an offline `mock` driver with session resume and zero extra API keys |
+| **Mission Control + Chat SPA** | Zero-build, zero-CDN web UI served over pure-Blood HTTP/1.1 + SSE with dark/light parity, streaming tool cards, charts/Mermaid/HTML blocks, file library, approvals, and an installable desktop app |
+| **Background runs & subagents** | Detached worker processes (`spawn`, `runs`) with live event streams, per-thread ordering, mid-turn `steer`, full process-tree `stop`, `$0` wake-gated routines, group channels, and async mailbox |
+| **Built-in MCP bridge** | `bloodbot mcp-bridge` exposes the Work Board, shared SQLite tables, memories, mailbox, approvals, usage, traces, and `blood-browser` MCP to every turn, plus external MCP server management (`bloodbot mcp`) |
+| **Vault & security guards** | AES-256-GCM encrypted local vault (owner-only key, stdin-only save, never printed), localhost `Host`/`Origin` DNS-rebinding & CSRF checks, and secret redaction on streams and logs |
+| **OpenBot dry-run migration** | `bloodbot migrate-openbot` previews agents (`AGENTS.md`), skills, and non-sensitive shared tables before applying, and never reads vaults, cookies, tokens, or secrets |
+
+## Speed
+
+Measured with `bun tools/bench.ts --bin ./bloodbot` on v0.5 (`--opt z`) using a throwaway home folder and the built-in `mock` provider (measures bloodbot's own overhead, excluding model latency):
+
+| Measure | macOS (Apple silicon) | Linux (x86-64, busy 8-core server) |
 |---|---|---|
-| `BLOODBOT_BASE_URL` | `https://openrouter.ai/api/v1` | Default API base URL (falls back to `OPENAI_BASE_URL`) |
-| `BLOODBOT_API_KEY` | `""` | Default API key (falls back to `OPENAI_API_KEY`) |
-| `BLOODBOT_MODEL` | `openai/gpt-4o-mini` | Default model |
-| `BLOODBOT_WORKSPACE` | `.` | Working folder for file and shell tools |
-| `BLOODBOT_STATE_DIR` | `~/.bloodbot` | Where sessions, skills, credentials, and custom providers live |
-| `BLOODBOT_SESSION` | `default` | Initial session name |
-| `BLOODBOT_NO_BROWSER` | `""` | Set to `1` to print sign-in URLs instead of opening a browser |
+| Binary | 4.89 MB | 5.46 MB |
+| Cold start, launch to first reply | 3.0 ms | 7.3 ms |
+| Memory, idle | 6.4 MB | 9.0 MB |
+| Memory per extra agent | 8 to 39 KB | 7 to 8 KB |
+| Turn dispatch, p50 / p95 | 2.6 / 4.2 ms | 9.4 / 29 ms |
+| Server CPU per turn | 1 ms | 1.3 to 3.7 ms |
+| `GET /`, p50 | 0.09 ms | 0.3 ms |
 
-## Build and verify
+Each agent is a SQLite row until it takes a turn, which is why additional idle agents cost only kilobytes. See [docs/BENCHMARKS.md](docs/BENCHMARKS.md) for build flags, size breakdowns, and per-round numbers.
 
-Built in [Blood](https://github.com/anomalyco/blood) (`0.0.19+`) with Clang `16+`.
+## CLI overview
 
-```bash
+```sh
+bloodbot <doctor|status|init|serve|open|service|app|update>
+bloodbot <agent|thread|chat|spawn|runs|board|approvals|mailbox|channel>
+bloodbot <tables|memories|skills|routines|usage|traces|vault|mcp|companion|template>
+bloodbot <browser|policy|hooks|mcp-bridge|migrate-openbot|fleet>
+```
+
+See [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) for full subcommand flags and workflows, and [CHANGELOG.md](CHANGELOG.md) for release history.
+
+## Build from source (contributors)
+
+<details>
+<summary>Build and test from source (Blood 0.0.23 + Clang 16+)</summary>
+
+```sh
+blood pkg fetch
 blood check
-blood test --engine vm
 blood test
-blood build bloodbot.main -o build/bloodbot
-bash tools/ci/verify.sh
+blood build -o build/bloodbot
+
+./build/bloodbot doctor --json           # inspect Claude, Codex, Gemini, OpenCode, blood-browser & clot
+./build/bloodbot init                    # initialize ~/.bloodbot/bloodbot.db & mcp-config.json
+./build/bloodbot migrate-openbot         # dry-run preview (pass --apply to import)
+./build/bloodbot serve --port 7777       # launch Mission Control on http://127.0.0.1:7777
 ```
 
-For technical design details, see [ARCHITECTURE.md](ARCHITECTURE.md). For the latest verified test counts, see [VERIFYING.md](VERIFYING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md) for contribution workflow, engineering invariants, and private security reporting.
+
+</details>
+
+## Repository Map
+
+| Path | Purpose |
+|---|---|
+| `src/` | Pure-Blood CLI, runtime, SQLite store, HTTP/SSE server, MCP bridge, vault & tests |
+| `web/` | Embedded zero-build Mission Control + Chat SPA assets |
+| `desktop/` | Lightweight native desktop wrapper metadata & installer assets |
+| `docs/` | Getting started, providers, approvals, benchmarks, remote access & parity guides |
+| `examples/` | Disposable offline [60s quickstart](examples/quickstart/README.md) & [examples index](examples/README.md) |
+| `skills/` | AI agent skills including [`skills/bloodbot/SKILL.md`](skills/bloodbot/SKILL.md) and [`board-workflow`](skills/board-workflow/SKILL.md) |
+| `tools/` | Benchmark harness (`bench.ts`), asset generator, and release helpers |
+
+## Troubleshooting & FAQ
+
+- **`bloodbot: command not found` (`PATH` not updated):** Add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` or `~/.bashrc`, open a new shell, and run `bloodbot version`.
+- **Missing `blood`, `clang`, or OpenSSL:** Prebuilt releases need none of them. Building from source requires Blood `0.0.23` (see [`blood-toolchain.toml`](blood-toolchain.toml)), Clang 16+, and system TLS headers for `bloodkit.http`.
+- **Port `7777` already in use:** Pass another port (`bloodbot serve --port 7788`) or check an existing background instance with `bloodbot status --json`.
+- **Uninstall or reset cleanly:** Stop and remove services with `bloodbot service uninstall; bloodbot app uninstall; rm -f ~/.local/bin/bloodbot`. For an isolated clean reset without deleting `~/.bloodbot`, test with `--db "$(mktemp -d)/test.db"`.
+
+## Blood Ecosystem (`Apache-2.0`)
+
+All 10 core [Blood](https://blood-lang.org) infrastructure repositories are open source under `Apache-2.0`:
+
+| Repository | Layer | Role |
+|---|---|---|
+| [`clot`](https://github.com/henriquemeireles7/clot) | Layer 0 | Sub-100 ms local CI gate, AI anti-cheat linter, secret scanner, issue board & merge queue |
+| [`bloodkit`](https://github.com/henriquemeireles7/bloodkit) | Layer 1 | Hardened runtime primitives (`http`, `sqlite`, `mcp`, `vault`, `resilience`, `otel_sink`, `proc`, `browser`, `visual`) |
+| **[`bloodbot`](https://github.com/henriquemeireles7/bloodbot)** _(this repo)_ | Layer 2 | Subscription-native AI Agent OS, Mission Control UI, Kanban board & stdio MCP bridge |
+| [`freewill`](https://github.com/henriquemeireles7/freewill) | Layer 2 | Headless decision ledger, For-You ranking, CRM, Four-Stops money locks & execution telemetry |
+| [`openvein`](https://github.com/henriquemeireles7/openvein) | Layer 2 | Pure-Blood LLM router & minimalist Pi agent loop for commercial apps and local models |
+| [`hollyblood`](https://github.com/henriquemeireles7/hollyblood) | Layer 2 | Headless video editing, BYO-key AI media generation & 3D motion graphics engine |
+| [`bloodui`](https://github.com/henriquemeireles7/bloodui) | Layer 2 | Headless & styled UI primitives, WCAG 2.2 AA themes & static Website/Blog/Docs kit |
+| [`bloodflows`](https://github.com/henriquemeireles7/bloodflows) | Layer 2 | Headless transactional workflow engine, reusable business blueprints & SQLite/UI adapters |
+| [`bloodserver`](https://github.com/henriquemeireles7/bloodserver) | Layer 2 | Self-hosted fleet control plane: compute balancer, SSH deployer, storage cleaner & macOS cockpit |
+| [`spine`](https://github.com/henriquemeireles7/spine) | Layer 3 | Opinionated single-binary full-stack Blood framework composing web, SQLite WAL, auth, jobs, payments, UI & workflows |
 
 ## License
 
-MIT
+[Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for retained MIT attribution from earlier releases.

@@ -1,0 +1,11 @@
+id = "dsh-mirror-blood"
+name = "dsh-mirror-blood"
+summary = "Watch DeepSeek Harness (DSH) sessions work, and join in, from your terminal. One small native program, written in Blood."
+repo = "https://github.com/chrisedington/dsh-mirror-blood"
+commit = "91c4842c997205c3870e4f674b1c714608884bc4"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

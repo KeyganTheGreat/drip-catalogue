@@ -1,0 +1,11 @@
+id = "prism"
+name = "prism"
+summary = "Prism — a Liquid Glass macOS menu-bar system monitor written in Blood and AppKit"
+repo = "https://github.com/rbalage/prism"
+commit = "8057668b5a1f56c17e98b7f003ea325feb158369"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

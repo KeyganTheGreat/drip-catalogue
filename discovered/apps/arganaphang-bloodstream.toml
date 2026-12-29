@@ -1,0 +1,11 @@
+id = "arganaphang-bloodstream"
+name = "bloodstream"
+summary = "Pixel-art guitar pedalboard for macOS. Plug in through your audio interface, drag pedals into any order, and play wit..."
+repo = "https://github.com/arganaphang/bloodstream"
+commit = "7c5a802e84d1f9284607064d094439f7bfb478ff"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

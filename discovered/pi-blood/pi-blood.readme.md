@@ -6,7 +6,7 @@
 [Blood](https://blood-lang.org/).
 
 > [!WARNING]
-> **pi-blood is alpha (`0.1.6-alpha`) and will change a lot, with no backward compatibility before `1.0`.** It targets
+> **pi-blood is alpha (`0.1.8-alpha`) and will change a lot, with no backward compatibility before `1.0`.** It targets
 > Blood `0.0.23`.
 
 > [!NOTE]
@@ -32,13 +32,14 @@ irm https://raw.githubusercontent.com/arhen/pi-blood/main/install.ps1 | iex
 ```
 
 It puts `pi-blood.exe` in `%LOCALAPPDATA%\Programs\pi-blood` and says how to add that to your PATH. Then run `pi-blood` and sign in with `/login`. Files are kept in
-`~/.pi-blood/`. `pi-blood update --self` installs a newer release.
+`~/.pi-blood/`. `pi-blood update --self` installs a newer release. pi-blood says at its start when there
+is one; `PI_SKIP_VERSION_CHECK=1` turns that check off.
 
 ## Versions
 
 | | Version |
 |---|---|
-| pi-blood | 0.1.6-alpha |
+| pi-blood | 0.1.8-alpha |
 | pi it is ported from | 1.12.0 |
 | Blood | 0.0.23 |
 

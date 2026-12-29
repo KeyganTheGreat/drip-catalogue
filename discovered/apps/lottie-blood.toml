@@ -1,0 +1,11 @@
+id = "lottie-blood"
+name = "lottie-blood"
+summary = "Render Lottie animations to video, or play them in the browser. One small engine written in Blood."
+repo = "https://github.com/mangerik/lottie-blood"
+commit = "ad49ec0882efce85e09990897ea16c8087dd1dea"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

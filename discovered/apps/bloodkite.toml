@@ -1,0 +1,11 @@
+id = "bloodkite"
+name = "bloodkite"
+summary = "Declarative, typesafe, compile-time checked Buildkite Pipelines in Blood"
+repo = "https://github.com/zachgrayio/bloodkite"
+commit = "34a0c67c097bfb04ebb84d739b33667716f5b63c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "ciforge"
+name = "ciforge"
+summary = "A fast CI engine for Node.js and Maven projects, ending in a Docker image. Written in Blood."
+repo = "https://github.com/kumarrishav/ciforge"
+commit = "6bc218c034e08d35b9ca98ba335bc1377279afb8"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "potatui"
+name = "potatui"
+summary = "A very minimal TUI IDE build on Blood"
+repo = "https://github.com/rezzadtyp/potatui"
+commit = "f54adf628e6a07cd7fb9ccad9e00cfbba7b1b4d4"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

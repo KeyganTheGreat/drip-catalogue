@@ -1,0 +1,166 @@
+<div align="center">
+
+<img src="docs/logo.svg" alt="Bloonk" width="380">
+
+**Clojure syntax for the [Blood](https://blood-lang.org) language.**
+
+[Website](https://esshka.github.io/bloonk/) · [Get started](#get-started) · [Guide](GUIDE.md) · [Examples](examples) · [Changelog](CHANGELOG.md)
+
+</div>
+
+Bloonk turns a `.bloonk` file into plain Blood source that you can read.
+Then Blood checks the types, ownership, effects and proofs, and makes a native program.
+There is no virtual machine and no garbage collector.
+
+> [!WARNING]
+> **This is an early version.** Blood is pre-alpha, and Bloonk is younger. Both will change.
+> Many parts of Clojure are [not here yet](#what-works).
+
+You write this:
+
+```clojure
+(ns demo.sum)
+
+(defn sum-to [n :- i64] :- i64
+  {:pre [(>= n 0)] :post [(>= % n)]}
+  (loop [i 0, acc 0]
+    (if (> i n)
+      acc
+      (recur (inc i) (+ acc i)))))
+```
+
+Bloonk writes this:
+
+```rust
+namespace demo.sum
+
+pub fn sum_to(n: i64) -> i64
+    requires (n >= 0)
+    ensures { _PERCENT_ => (_PERCENT_ >= n) }
+{
+    loop (i: i64 = 0, acc: i64 = 0) {
+        if (i > n) {
+            break acc
+        } else {
+            continue((i + 1), (acc + i))
+        }
+    }
+}
+```
+
+## Get started
+
+```sh
+curl -fsSL https://blood-lang.org/install.sh | sh -s -- --version 0.0.24
+export PATH="$HOME/.blood/bin:$PATH"
+
+git clone https://github.com/esshka/bloonk && cd bloonk
+blood build bloonk.main -o bloonk
+./bloonk run examples/hello.bloonk
+```
+
+Bloonk is tested on macOS with Apple silicon. Blood also runs on Linux, but Bloonk is not tested there yet.
+
+To start your own program, make a folder with two files:
+
+```sh
+mkdir hello
+echo 'Package { name: "hello" }' > hello/package.blood
+cat > hello/hello.bloonk <<'END'
+(ns hello.main)
+
+(defn main []
+  (println "Hello, world!"))
+END
+./bloonk run hello/hello.bloonk
+```
+
+## What you get
+
+- **Types when you want them.** `(defn older [user years] ..)` works on plain maps, keywords and EDN, as in Clojure. Add `:- User`, and Blood checks it before the program runs.
+- **Mistakes stop early.** A missing `match` case, a number out of range or a `:linear` value that you forgot to close is refused before the program runs. The error shows your own line.
+- **Values never change.** `conj` and `assoc` work in place when nobody else uses the value, and on a copy when somebody does. Bloonk decides, and Blood checks it.
+- **Your own macros.** `defmacro` works as in Clojure. A macro runs while Bloonk compiles, and Blood checks the code that it makes. An error in that code still shows your own line.
+- **No hidden outside world.** A function says that it needs files, a clock or your own service. `provide` decides who gives it: the real thing in the program, and memory in a test.
+- **Blood code is one call away.** `(std.text.trim s)` works with no bindings. Bloonk reads the signature and adds `move`, `.clone()`, `?`, `needs` and `fails`.
+- **Proofs.** `defproperty` tries random values. `defmodel` visits every state of a small model.
+
+`./bloonk test examples/airlock.bloonk` says:
+
+```text
+airlock: Proved for all 3 states and 4 steps of the model
+airlock: 1 broken twin(s) Violated, as they must be
+toggle-twice: no counterexample in 200 random cases (this is not a proof)
+```
+
+A proof is about the model, not about other code. The [guide](GUIDE.md#proofs) explains it.
+
+## What works
+
+| Today | Not yet |
+|---|---|
+| functions, `& more`, `{:keys [a]}`, `[a b]` | lazy sequences |
+| `loop`, `cond`, `case`, `if-let`, `doseq`, `->`, `->>` | a REPL |
+| functions as values, `partial`, `comp`, `apply` | `clojure.string` and other libraries |
+| your own macros, also from another file | |
+| `try`, `catch`, `finally`, and failures with types | |
+| services, layers, `provide`, `defer` | |
+| tasks: `pmap`, `pvalues`, `race`, `with-timeout` | |
+| structs, enums, `match`, types with rules | |
+| vectors, maps, keywords, EDN, `map`, `filter`, `reduce` | |
+| `deftest`, contracts, models, properties | |
+| calls to Blood functions, methods and fields | |
+
+The [guide](GUIDE.md) has every form, and a list of the [differences from Clojure](GUIDE.md#different-from-clojure).
+
+## Examples
+
+| File | Shows |
+|---|---|
+| [hello](examples/hello.bloonk) | the smallest program |
+| [sum](examples/sum.bloonk) | contracts with `:pre` and `:post` |
+| [numbers](examples/numbers.bloonk) | loops, `cond` and text |
+| [collections](examples/collections.bloonk) | vectors and maps |
+| [shapes](examples/shapes.bloonk) | structs, enums, types with rules, JSON |
+| [functions](examples/functions.bloonk) | functions that you store, pass and return |
+| [daily](examples/daily.bloonk) | `{:keys [a]}`, `& more`, `if-let`, `case`, `doseq` |
+| [macros](examples/macros.bloonk) | your own macros |
+| [edn](examples/edn.bloonk) | code with no types: maps, keywords and EDN |
+| [users](examples/users.bloonk) | a struct that goes to EDN and back |
+| [failures](examples/failures.bloonk) | `throw`, `try`, `catch`, `finally` |
+| [services](examples/services.bloonk) | one program with files, and with memory in its tests |
+| [tasks](examples/tasks.bloonk) | work that runs at the same time |
+| [lines](examples/lines.bloonk) | files, and calls to Blood code |
+| [airlock](examples/airlock.bloonk) | a model and its proof |
+
+## How Bloonk itself is checked
+
+Blood checks each program that Bloonk makes: a mistake in Bloonk cannot break the memory safety of your program. The core of Bloonk has its own checks too:
+
+| What must be true | How it is checked | Kind |
+|---|---|---|
+| Commands at the same time on one package never build wrong files, also when one crashes | [a model](verify/at-once.bloonk) with three commands, in Bloonk itself | **proved**, for all states of the model |
+| A program means the same in Bloonk and in Clojure | [random programs](test/random.clj) run in both | tested |
+| The compiler never crashes, and never makes text with open brackets | [thousands of broken programs](compiler/laws_tests.blood) | tested |
+| Plain data, numbers, atoms and copies follow their laws | [random values](runtime/laws_tests.blood) against simple versions | tested |
+| These checks can find mistakes | [ten breaks on purpose](verify/mutants.py), and all are found | tested |
+
+A proof is about the model. The other checks find mistakes, but they cannot show that there are none.
+
+## Work on Bloonk
+
+Bloonk is written in Blood.
+
+- `compiler/`: the steps are `read`, `analyze`, `adapt` and `emit`, and each one is a file. Tests sit next to the code.
+- `core/`: `when`, `cond`, `case`, `->` and others, written in Bloonk. After a change there, run `./bloonk macros core/macros.bloonk`.
+- `runtime/`: the code behind plain data. After a change there, run `runtime/embed.sh`.
+- `verify/`: the proof, and the breaks on purpose.
+- `examples/`, `test/`, and `docs/` for the website.
+
+`test/all.sh` runs every check. It also runs nine of the examples on real Clojure, which must agree, so it needs `clojure`.
+
+## License
+
+[MIT](LICENSE). The website uses the [OpenMono](docs/fonts/OFL.txt) typeface.
+
+Bloonk is an independent project. It is not made by the Blood team.

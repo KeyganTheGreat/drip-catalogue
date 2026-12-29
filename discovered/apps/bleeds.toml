@@ -1,0 +1,11 @@
+id = "bleeds"
+name = "bleeds"
+summary = "5.6 MB pure-Blood local SQLite task graph for AI coding agents — zero-daemon drop-in replacement for Beads (bd)"
+repo = "https://github.com/WynterJones/bleeds"
+commit = "c4e9397d4a3ecb73ad937030f7470709646f3449"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

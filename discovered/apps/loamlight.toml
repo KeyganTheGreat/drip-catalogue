@@ -1,0 +1,11 @@
+id = "loamlight"
+name = "loamlight"
+summary = "No description on GitHub yet"
+repo = "https://github.com/TGasG/loamlight"
+commit = "69ad4ac56501064ba9901228e1091ae3df332c5c"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

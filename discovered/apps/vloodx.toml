@@ -1,0 +1,11 @@
+id = "vloodx"
+name = "vloodx"
+summary = "Vloodx is an open-source, reusable physical-pixel simulation engine written in Blood."
+repo = "https://github.com/EnzoVezzaro/vloodx"
+commit = "59176c8e1e742fc2aad34638893289b7ce1af740"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

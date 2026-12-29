@@ -1,0 +1,11 @@
+id = "blood-chat"
+name = "blood-chat"
+summary = "A chat app for two people or a group, with a server written in Blood"
+repo = "https://github.com/4tolexx/blood-chat"
+commit = "0b787a116a8ce0376b3ca12c804dcae5d8b97816"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

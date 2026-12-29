@@ -1,0 +1,11 @@
+id = "pdf2excel"
+name = "pdf2excel"
+summary = "纯 Blood 实现的多格式文档转换工具（PDF/Word/Excel/CSV/JSON/Markdown/TXT），含原生 macOS GUI"
+repo = "https://github.com/IBRANCE/pdf2excel"
+commit = "8f42033cf6bc63338bd5145626c1a784eec3ba53"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

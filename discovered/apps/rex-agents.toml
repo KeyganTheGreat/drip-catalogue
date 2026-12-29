@@ -1,0 +1,11 @@
+id = "rex-agents"
+name = "rex-agents"
+summary = "Safety-gated CLI companion for managing AI coding agents (Claude, Codex, AGY) inside Rex terminal panes, written in B..."
+repo = "https://github.com/EvanOman/rex-agents"
+commit = "22e3b2d9a4c3824c3b5543b61fe78515764e022c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

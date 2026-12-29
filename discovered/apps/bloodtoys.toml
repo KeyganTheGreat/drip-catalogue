@@ -1,0 +1,11 @@
+id = "bloodtoys"
+name = "bloodtoys"
+summary = "BloodToys — fast native Windows power tools written in Blood: Alt+Space launcher and keyboard remapping"
+repo = "https://github.com/BunhourLong/bloodtoys"
+commit = "9096fc0b75d24256ba70f4ae9fe18e3bdfda8866"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

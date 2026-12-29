@@ -1,0 +1,11 @@
+id = "blackbox"
+name = "blackbox"
+summary = "A local Linux flight recorder built in Blood with an Omarchy tray viewer, SQLite history and incident reports. An exp..."
+repo = "https://github.com/sthuizen/blackbox"
+commit = "7a75a0ea1b4de7cb37d6f5239216aea14a33f383"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

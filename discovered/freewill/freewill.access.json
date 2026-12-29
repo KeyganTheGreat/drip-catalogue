@@ -1,0 +1,1 @@
+{"known":true,"caps":["fs","env","stdio","clock","process","net","random","scheduler"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["bsqlite","clot.lib","bloodkit.http","bloodkit.sqlite","bloodkit.mcp","bloodkit.otel_sink","bloodkit.proc","bloodkit.resilience","bloodkit.vault","bloodkit.search","bloodkit.queue"],"window":false}

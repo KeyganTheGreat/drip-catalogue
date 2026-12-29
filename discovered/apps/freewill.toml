@@ -1,0 +1,11 @@
+id = "freewill"
+name = "freewill"
+summary = "Headless decision ledger, For-You ranking, CRM, Four-Stops money locks, and execution telemetry written in Blood."
+repo = "https://github.com/henriquemeireles7/freewill"
+commit = "aeafd96e44571516f284583ef8c56da6cc815916"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

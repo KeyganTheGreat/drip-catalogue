@@ -1,0 +1,11 @@
+id = "bloodstain"
+name = "BloodStain"
+summary = "A blood-themed screenshot app for macOS, written in Blood"
+repo = "https://github.com/vsahishnu/BloodStain"
+commit = "9600297c14bdf544603f2c8554890b8da1bf1c4a"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

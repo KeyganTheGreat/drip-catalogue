@@ -1,0 +1,11 @@
+id = "bleedout"
+name = "bleedout"
+summary = "Swipe through your Mac's downloads and screenshots: left cuts, right keeps. Previews STL and 3MF. It bleeds."
+repo = "https://github.com/TechHQUSA/bleedout"
+commit = "96788a55ad976c4c19a9aaf1f1fe4c43d95f0be5"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bsqlc"
+name = "bsqlc"
+summary = "Predictable, type-safe SQL to Blood code generator for PostgreSQL, MySQL, and SQLite"
+repo = "https://github.com/immannino/bsqlc"
+commit = "8deb2bcbe47c7590ddde2c2e888c81ff9571a7b4"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

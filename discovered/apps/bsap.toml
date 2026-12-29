@@ -1,0 +1,11 @@
+id = "bsap"
+name = "bsap"
+summary = "Pure-Blood 0.0.25 instant APFS/FICLONE copy-on-write Git worktrees and warm pool (MIT fork of rtzll/sap)"
+repo = "https://github.com/vilmerfrost/bsap"
+commit = "bb107c1e2727ccd13242f10e5109577f5e78b49f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

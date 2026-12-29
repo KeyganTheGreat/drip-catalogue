@@ -1,0 +1,11 @@
+id = "torpedo-search"
+name = "torpedo-search"
+summary = "Native macOS Spotlight file search app and JSON-first CLI written in Blood"
+repo = "https://github.com/chucktrukk/torpedo-search"
+commit = "94845e85aa365757fc215d2974f8346e434fd609"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

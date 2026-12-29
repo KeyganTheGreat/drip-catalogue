@@ -1,0 +1,11 @@
+id = "inside"
+name = "inside"
+summary = "Shows what's inside a program, and what could go. Written in Blood."
+repo = "https://github.com/tyrannyme/inside"
+commit = "0c25f24045c2a7f8deb8859e616bfa6a12aae3e4"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

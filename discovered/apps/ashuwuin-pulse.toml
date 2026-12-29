@@ -1,0 +1,11 @@
+id = "ashuwuin-pulse"
+name = "pulse"
+summary = "btop-style native terminal web browser written in Blood"
+repo = "https://github.com/ashuwuin/pulse"
+commit = "76bdf3313865d3e8d3f51330683ef26b6ae2e2ea"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

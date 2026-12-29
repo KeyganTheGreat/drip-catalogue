@@ -1,0 +1,11 @@
+id = "veil"
+name = "veil"
+summary = "Fast, reader-first translucent Markdown reader & quick notes app for macOS — written 100% in pure Blood."
+repo = "https://github.com/joeynyc/veil"
+commit = "569734b5ad55ed5df21c133f2805b6300e7649c6"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

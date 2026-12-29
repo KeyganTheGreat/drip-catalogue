@@ -1,0 +1,11 @@
+id = "samtux"
+name = "samtux"
+summary = "Android mirroring and control for Linux: a scrcpy client written in Blood"
+repo = "https://github.com/SamHavocH/samtux"
+commit = "37b0ffc11ea34a3c136376aca36b9bdeef446029"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

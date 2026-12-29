@@ -1,0 +1,11 @@
+id = "malm"
+name = "malm"
+summary = "Local Metal 3 inference engine for Qwen4-35B-A3B on Apple M2 Max (32 GB), built in Blood with a native Swift macOS app"
+repo = "https://github.com/HelgeSverre/malm"
+commit = "39904b17419951372f5c775751f870edff6f9dcd"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

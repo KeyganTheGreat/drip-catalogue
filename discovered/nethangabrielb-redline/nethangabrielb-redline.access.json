@@ -1,0 +1,1 @@
+{"known":true,"caps":["clock","env","fs","scheduler","stdio"],"unlimited":false,"c_code":true,"libs":["redline_present","libvcruntime","winsqlite3","pdh","powrprof","psapi","dwmapi","dxgi","oleaut32","tdh","version","shlwapi","comctl32","shcore","ntdll","netapi32"],"runs":[],"packages":["ui","ui.tokens"],"window":true}

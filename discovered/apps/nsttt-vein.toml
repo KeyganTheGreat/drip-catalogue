@@ -1,0 +1,11 @@
+id = "nsttt-vein"
+name = "vein"
+summary = "A virtual Ethernet switch, written in Blood"
+repo = "https://github.com/Nsttt/vein"
+commit = "ed308cb02a5dc7b0c4f7364aea229ec740030051"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

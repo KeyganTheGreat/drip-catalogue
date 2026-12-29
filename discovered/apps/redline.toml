@@ -1,11 +1,11 @@
 id = "redline"
 name = "redline"
-summary = "A tiny FPS and frame-time monitor for Windows 11 games, written in Blood. In-game overlay, stutter detection, benchma..."
-repo = "https://github.com/nethangabrielb/redline"
-commit = "9d703c2f94631d371c5781603cabe15e06bcf246"
+summary = "A word processor for Linux on Wayland, written in Blood. Opens and saves Word files."
+repo = "https://github.com/qwlp/redline"
+commit = "605aef5baa34bc512c25ec21617bdff880d11e4b"
 entry = ""
 kind = "desktop"
-platforms = ["windows-x64"]
+platforms = ["linux-x64"]
 licence = "MIT"
-categories = ["games"]
+categories = ["text"]
 listed_by = "community"

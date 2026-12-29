@@ -1,0 +1,11 @@
+id = "burl"
+name = "burl"
+summary = "curl, but faster for everyday downloads"
+repo = "https://github.com/maria-rcks/burl"
+commit = "ceffe39615e9e954ae610e854e8fd9747ee7d159"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

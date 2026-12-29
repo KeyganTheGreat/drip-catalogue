@@ -1,0 +1,11 @@
+id = "bloodorrent"
+name = "bloodorrent"
+summary = "A fast BitTorrent client for the terminal, written in Blood"
+repo = "https://github.com/DmarshalTU/bloodorrent"
+commit = "1eb8095aef8bb7dd3ae6db01bdc139c4cab24aa8"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "detour"
+name = "detour"
+summary = "Free, open-source HTTP and HTTPS debugging proxy for macOS with Map Local, Map Remote and Repeat. A Charles Proxy alt..."
+repo = "https://github.com/whatthehanan/detour"
+commit = "7409cc69d9c94405d0c99d750fd056b28c6ff4ce"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

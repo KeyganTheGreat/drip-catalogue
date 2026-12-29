@@ -1,0 +1,11 @@
+id = "bproxy"
+name = "bproxy"
+summary = "Pure-Blood transparent HTTP/SSE and MCP stdio flight recorder, loop circuit breaker, deterministic replay, and live q..."
+repo = "https://github.com/vilmerfrost/bproxy"
+commit = "967e4edb26eb52f1e23a495ec42e51fa27b2ad72"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

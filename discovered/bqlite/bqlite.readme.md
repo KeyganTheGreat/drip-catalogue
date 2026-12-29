@@ -1,0 +1,273 @@
+# bqlite
+
+bqlite is a small SQL database that keeps everything in one file, which the real `sqlite3` can read and write too. It has a shell to type SQL, needs no server, and is written in [Blood](https://blood-lang.org/).
+
+**It was made to learn how a database works. Do not keep data in it that you need.** It runs on macOS on Apple silicon, and was tested nowhere else.
+
+## Build it
+
+```sh
+tools/fetch-blood              # once: download the pinned Blood release into .toolchain/
+tools/blood build -o bqlite    # make the program ./bqlite
+```
+
+## The first five minutes
+
+```text
+$ echo "2,Bob" > new.csv
+$ ./bqlite school.db
+bqlite 0.1.0. school.db does not exist yet. The first statement that writes makes it.
+For help, type .help
+bqlite> CREATE TABLE people(id INTEGER PRIMARY KEY, name TEXT);
+bqlite> INSERT INTO people VALUES (1, 'Ann');
+bqlite> .mode box
+bqlite> SELECT * FROM people;
+╭────┬──────╮
+│ id │ name │
+╞════╪══════╡
+│  1 │ Ann  │
+╰────┴──────╯
+bqlite> .import new.csv people
+bqlite> .dump
+PRAGMA foreign_keys=OFF;
+BEGIN TRANSACTION;
+CREATE TABLE people(id INTEGER PRIMARY KEY, name TEXT);
+INSERT INTO people VALUES(1,'Ann');
+INSERT INTO people VALUES(2,'Bob');
+COMMIT;
+bqlite> .exit
+$ ./bqlite school.db "SELECT count(*) FROM people"
+2
+```
+
+A line that starts with a dot is a command of the shell. `.help` lists them all, and `.help .mode` explains one. A person gets a table with names, as above, so `.mode box` only says it again. If a statement is wrong, a mark shows the place:
+
+```text
+$ ./bqlite school.db
+bqlite 0.1.0. The file is school.db.
+For help, type .help
+bqlite> SELECT name FORM people;
+error: line 1, column 18: expected the end of the statement, but found people
+  SELECT name FORM people;
+                   ^--- error here
+bqlite> .tables
+people
+bqlite> .exit
+```
+
+The arrow keys and a history come with `rlwrap ./bqlite school.db`, if you have [rlwrap](https://github.com/hanslub42/rlwrap).
+
+### In scripts
+
+With SQL or dot commands behind the name of the file, or with a file as its input, bqlite prints plain lines, no greeting, and no names of columns. These are the lines of `sqlite3`. An error gives the exit status 1.
+
+```text
+$ ./bqlite school.db .dump > school.sql
+$ ./bqlite copy.db < school.sql
+$ ./bqlite copy.db ".headers on" ".mode csv" ".once people.csv" "SELECT * FROM people"
+$ cat people.csv
+id,name
+1,Ann
+2,Bob
+$ ./bqlite copy.db ".import --csv people.csv again" ".mode json" "SELECT * FROM again"
+[{"id":1,"name":"Ann"},
+{"id":2,"name":"Bob"}]
+```
+
+- **`.mode`** prints rows as `box`, `table`, `column`, `markdown`, `list`, `csv`, `tabs`, `line`, `json`, `quote`, or `insert TABLE`. The first four keep all rows in memory to find the widths.
+- **`.dump`** writes SQL that makes the same database again, in `sqlite3` too. With an enum or a domain, only bqlite can run it. bqlite has no triggers and no `AUTOINCREMENT`, so only `sqlite3` can run a dump with one of them.
+- **`.import FILE TABLE`** adds the lines of a CSV file. If there is no such table, the first line has the names of the columns. A line that breaks a rule of the table is reported and left out.
+- **`.read FILE`** runs a file, and says in which line an error is.
+
+## More SQL
+
+Each example from here on starts with an empty file, as in `./bqlite more.db`.
+
+```sql
+CREATE TABLE people(id INTEGER PRIMARY KEY, name TEXT, age INTEGER);
+INSERT INTO people(name, age) VALUES ('Ann', 30), ('Bob', 25);
+SELECT name FROM people WHERE age > 26 ORDER BY name;
+CREATE INDEX by_age ON people(age);
+EXPLAIN SELECT name FROM people WHERE age = 30;  -- the steps of the query, with the index
+ANALYZE;                                          -- count the rows and values
+EXPLAIN ANALYZE SELECT name FROM people WHERE age = 30;  -- run it, and compare the estimate with the real rows
+```
+
+## What it can do
+
+- **File format:** SQLite's. The real `sqlite3` reads bqlite's files, and the tests use it as the judge.
+- **Power loss:** a change is done completely or not at all, and a finished change survives. Tests cut the power on a simulated disk to check this.
+- **Write-ahead log:** after `PRAGMA journal_mode = WAL`, a commit adds the new pages to a second file, `school.db-wal`, with one sync instead of five. `PRAGMA wal_checkpoint` copies them into the database. bqlite also does that when the log is long, and when it closes the file. Then the log starts again from its beginning, so it stays below about 10 MB, also when many sessions write without a pause. Only a long read or a very large transaction can make it longer, until it is over. Several programs, `sqlite3` too, can read such a file while one of them writes. Each transaction sees one state of the data until it ends.
+- **Concurrent transactions:** with such a log, `BEGIN CONCURRENT` starts a transaction that waits for nobody and that nobody waits for. At `COMMIT`, bqlite checks whether another commit changed something that the transaction read. If not, both count, even if they changed the same page. If so, the transaction fails, and the message says what happened. Then run it again. The result is always as if the transactions ran one after another.
+- **Threads:** each session can run in its own thread. With a write-ahead log, one sync saves the commits of all sessions that write at the same time, with `BEGIN CONCURRENT` or with a single `INSERT`, `UPDATE`, or `DELETE`. So 8 writers make about 4 times as many commits per second as one. No session gets an answer before its commit is saved, and before everything that it saw is saved.
+- **Waiting:** only one transaction can write at a time. While the disk saves a single statement, the next one can already run. If the disk then cannot save the first one, both are taken back, and both sessions get an error. With `PRAGMA busy_timeout = 5000`, a statement that needs the lock of another session or program waits for up to 5 seconds, and then gives the usual error. The sessions of one process stand in line, and the next one is woken at once. For other programs, bqlite asks again and again, as `sqlite3` does. A statement that waited sees the newest rows. In the shell the time is 0, as in `sqlite3`, and in `parallel` it is 5,000 ms. As in `sqlite3`, a transaction that already read something and then wants to write is refused at once if somebody else writes. `BEGIN IMMEDIATE` avoids that.
+- **Indexes:** `CREATE INDEX`, `UNIQUE`, and `PRIMARY KEY` on any columns, with `DESC`, `COLLATE`, and `WHERE`. Each change keeps them right. Queries use them to find rows, to skip a sort, and for `min` and `max`. `NOT INDEXED` after a table forbids them, and `INDEXED BY name` forces one.
+- **Plans by cost:** for each table, bqlite estimates how many pages and rows the scan and each index would read, and takes the cheapest way. `ANALYZE` counts the rows and values, into the same table `sqlite_stat1` as `sqlite3`. `EXPLAIN` shows the steps with the estimated rows. `EXPLAIN ANALYZE` also runs the query, and shows the real rows next to them. Wrong or old numbers make a query slower, but never wrong.
+- **Joins:** bqlite chooses the order of the tables, up to 64 of them, and how to join each one: it searches an index for each row, or it reads both inputs once and keeps the smaller one in memory as a hash table. This table must fit in memory. A million rows with two values take about 390 MB. Nothing moves over an outer join, and `CROSS JOIN` keeps the order that you wrote, as in `sqlite3`.
+- **Your own types:** `CREATE TYPE ... AS ENUM` makes a type from a list of labels, and `CREATE DOMAIN` one from a base type and rules. See [below](#your-own-types).
+- **Changes that answer:** `RETURNING` after an `INSERT`, `UPDATE`, or `DELETE` shows the changed rows, for example the new `id`. Without `BEGIN`, nobody sees them before the commit is saved. With `ON CONFLICT (word) DO UPDATE SET n = n + excluded.n`, an `INSERT` changes the row that has this key already, and with `DO NOTHING` it leaves it alone.
+- **Names for queries:** `WITH young AS (SELECT ...)` gives a query a name for one statement, and `CREATE VIEW` for as long as you want. The file stores a view as `sqlite3` does, so both programs can use it. A view or a name that only picks rows and columns costs nothing: a condition outside of it uses the indexes of the tables inside. If a statement reads a name of `WITH` more than once, the query runs once and its rows stay in memory. See [below](#queries-with-a-name).
+- **Tables that change:** `ALTER TABLE` gives a table or a column another name, adds and drops columns, and adds and drops `NOT NULL` and `CHECK` rules. See [below](#changing-a-table).
+- **Functions:** dates (`date`, `strftime`, `julianday`, `timediff`, ...), `printf`, mathematics, `iif`, `random`, `changes()`, and the functions for texts, with the answers of SQLite 3.55. The time stands still during a statement. See [below](#functions).
+- **Foreign keys:** checked, until `PRAGMA foreign_keys = OFF`. `sqlite3` checks them only after `PRAGMA foreign_keys = ON`.
+
+[docs/design.md](docs/design.md) lists the blocks in which this project is built, and their limits.
+
+### Several sessions
+
+Two transactions at the same time need two sessions, and `.session 2` goes on as another one. `.sessions` shows them all. This uses the table from [More SQL](#more-sql).
+
+```sql
+PRAGMA journal_mode = WAL;
+BEGIN CONCURRENT;
+UPDATE people SET age = 31 WHERE name = 'Ann';
+.session 2
+BEGIN CONCURRENT;
+INSERT INTO people(name, age) VALUES ('Cid', 40);
+COMMIT;
+.session 1
+COMMIT;  -- fails: to find Ann, this transaction read all rows, and session 2 inserted one
+```
+
+`parallel school.db a.sql b.sql` runs several files at the same time, each one in its own session and thread. When all are done, it prints a line `--- a.sql` and what this file printed, then the same for the next file. Errors are between the rows, where they happened. The sessions wait for each other, so statements that need no `BEGIN` all succeed. bqlite does not run a failed transaction again. To see answers at once, let a file write them into another one with `.output FILE`. In a session without a transaction, `.sessions` says which commit the last transaction saw, which one it made, and how many commits its sync saved.
+
+### Your own types
+
+```sql
+CREATE TYPE size AS ENUM ('small', 'medium', 'large');
+CREATE DOMAIN email AS TEXT CHECK (VALUE LIKE '%_@_%');
+CREATE TABLE shirts (id INTEGER PRIMARY KEY, s size, contact email);
+INSERT INTO shirts(s, contact) VALUES ('large', 'ann@home'), ('medium', 'bob@home'), ('small', NULL);
+SELECT * FROM shirts WHERE s > 'small' ORDER BY s;      -- 2|medium|bob@home, 1|large|ann@home: medium comes before large
+INSERT INTO shirts(s) VALUES ('big');                   -- error: this is not a label of size
+INSERT INTO shirts(contact) VALUES ('nobody');          -- error: this breaks the rule of email
+ALTER TYPE size ADD VALUE 'huge';                       -- always the last label
+```
+
+The file has the number of the label, so an index on `s` has the order of the labels. `sqlite3` opens the file and shows these numbers, and the table `bqlite_types` says what they mean. It does not check the rules of a domain, and it can write a number without a label. Then bqlite says which row is wrong, and how to repair it. A value of an enum goes only with the same enum or a label in quotes. `CAST(s AS TEXT)` gives the label as a text.
+
+### Queries with a name
+
+```sql
+CREATE TABLE staff(id INTEGER PRIMARY KEY, name TEXT, boss INTEGER);
+INSERT INTO staff VALUES (1, 'Ann', NULL), (2, 'Bob', 1), (3, 'Cid', 1), (4, 'Dora', 2);
+CREATE VIEW pairs AS SELECT a.id, a.name, b.name AS boss FROM staff a LEFT JOIN staff b ON a.boss = b.id;
+SELECT * FROM pairs WHERE id = 4;                       -- 4|Dora|Bob
+EXPLAIN SELECT * FROM pairs WHERE id = 4;               -- it searches for row 4 and does not read all rows
+
+WITH RECURSIVE below(id, name, depth) AS (
+  SELECT id, name, 0 FROM staff WHERE name = 'Ann'      -- the first row
+  UNION ALL
+  SELECT staff.id, staff.name, depth + 1 FROM staff JOIN below ON staff.boss = below.id  -- more rows from each row
+) SELECT depth, name FROM below;                        -- 0|Ann, 1|Bob, 1|Cid, 2|Dora
+```
+
+A query that reads its own name works through a queue of rows. `UNION ALL` needs memory only for the rows that wait. `UNION` remembers all rows, so it also ends if the rows lead back to each other in a circle. With `ORDER BY depth DESC` before the last parenthesis, it goes down each branch first.
+
+A view cannot change, so `INSERT`, `UPDATE`, and `DELETE` refuse it. A condition does not go into a query with `DISTINCT`, `GROUP BY`, an aggregate function, `LIMIT`, or `UNION`. Such a query finds all its rows first. `sqlite3` moves some conditions into these too. bqlite takes at most 64 queries and views inside each other, and it does not support `CREATE TEMP VIEW`.
+
+### Changing a table
+
+```sql
+CREATE TABLE people(id INTEGER PRIMARY KEY, name TEXT);
+INSERT INTO people(name) VALUES ('Ann'), ('Bob');
+ALTER TABLE people RENAME TO persons;
+ALTER TABLE persons RENAME COLUMN name TO full_name;      -- also in indexes, views, triggers, CHECK, and foreign keys
+ALTER TABLE persons ADD COLUMN age INT DEFAULT 18 CHECK (age > 0);
+ALTER TABLE persons ALTER COLUMN full_name SET NOT NULL;  -- or DROP NOT NULL
+ALTER TABLE persons ADD CONSTRAINT adult CHECK (age > 17);
+ALTER TABLE persons DROP CONSTRAINT adult;
+ALTER TABLE persons DROP COLUMN age;
+SELECT sql FROM sqlite_master WHERE name = 'persons';     -- CREATE TABLE "persons"(id INTEGER PRIMARY KEY, full_name TEXT NOT NULL)
+```
+
+Only `DROP COLUMN` writes the rows again. The other forms change the texts in the list of tables, and a new rule reads the rows once. The texts are those of `sqlite3`, with every space and comment. A change that would break something is refused, such as dropping a column that an index or a view uses. If a view or a trigger of `sqlite3` has something that bqlite cannot read, such as a window function, and also the name that would change, bqlite refuses too and says so. Then use `sqlite3`.
+
+### Functions
+
+```sql
+CREATE TABLE lessons(id INTEGER PRIMARY KEY, day TEXT, minutes INTEGER);
+INSERT INTO lessons(day, minutes) VALUES ('2026-01-31', 45), ('2026-02-14', 90), ('2026-02-15', 30);
+SELECT strftime('%Y-%m', day) AS month, sum(minutes) FROM lessons GROUP BY month;   -- 2026-01|45, 2026-02|120
+SELECT date(day, 'start of month', '+1 month', '-1 day') FROM lessons WHERE id = 2; -- 2026-02-28, the last day of the month
+SELECT printf('%05d %.1f h', id, minutes / 60.0) FROM lessons WHERE id = 2;         -- 00002 1.5 h
+SELECT iif(minutes > 60, 'long', 'short') FROM lessons WHERE id = 2;                -- long
+CREATE INDEX by_month ON lessons(day) WHERE strftime('%d', day) = '01';
+CREATE INDEX new_ones ON lessons(day) WHERE day > date('now');                      -- error: tomorrow, other rows would fulfil this
+```
+
+In a statement, `date('now')` is the same for each row, and `random()` is another number in each call. The condition of an index can use neither of them, and a `CHECK` cannot use the time, because the answer for a row would change later. Both can be a `DEFAULT`. `likely(x)` and `unlikely(x)` give `x`, and an index still works for the condition inside.
+
+The last digit of a number can differ for functions such as `sin` and `log`, because they come from another library. A text or blob of more than 100,000,000 bytes is an error, and also a text that is not UTF-8. Functions for JSON and window functions do not exist yet.
+
+## Test it
+
+```sh
+tools/test-all    # everything below, in about two minutes
+```
+
+Most scripts answer the syncs of bqlite at once, because a sync matters only if the power fails, and the unit tests try that. This needs the C compiler `cc`. Without it, the scripts wait for the disk, and take about twice as long.
+
+`tests/compare_parser.py` and `tests/compare_slt.py` need the public sqllogictest files, which are not in this repository. Without them they stop and say where to get them.
+
+It runs `tools/blood check`, `lint`, and `test` (unit tests and simulated power losses). Then it runs the scripts that compare bqlite with the real `sqlite3`:
+
+| Script | Compares |
+|---|---|
+| `tests/compare_sqlite.py` | Both programs read and write the same rows |
+| `tests/compare_sql.py` | Random statements on random tables, most with random indexes and some with random wrong statistics, print the same and leave the same rows, also with `RETURNING` and `ON CONFLICT`. It fails if too few queries use an index |
+| `tests/compare_constraints.py` | Both accept and refuse the same random changes to tables with rules and unique indexes, name the same rule, show the same rows with `RETURNING`, and keep the same rows. It fails if a kind of `ON CONFLICT` never happens |
+| `tests/compare_queries.py` | Random joins, groups, subqueries, and UNIONs, inside each other, give the same rows, with and without indexes, with wrong statistics, and with every kind of join |
+| `tests/compare_names.py` | The same random queries with `WITH`, recursive `WITH`, and views, inside each other, also before `INSERT`, `UPDATE`, and `DELETE`. Both refuse the same wrong ones. Each program reads the views that the other one made. Counting to a million takes no more memory than counting to ten |
+| `tests/compare_joins.py` | Random joins of up to 5 tables, whose columns have almost equal values such as `1`, `'1'`, and 2^53 + 1, give the same rows with the chosen plan, with hash joins, with loops, and in random orders. On larger tables, the script prints how often the chosen plan needs at most twice the pages and the time of the best one, and the worst case |
+| `tests/compare_slt.py` | bqlite's answers to the public queries. All of them must be right |
+| `tests/compare_tree.py` | The same for tables of many pages, up to a million rows. It also prints how many pages a search and a scan read |
+| `tests/compare_indexes.py` | The same for indexes, each checked after every kind of change. It also prints how long a large index takes |
+| `tests/compare_statistics.py` | `ANALYZE` of both programs writes the same numbers, and each one uses those of the other. Random queries on 100,000 rows give the same rows with every index that can be forced. The plan that bqlite chooses seldom reads more than twice the pages of the best one, and the script prints the worst case |
+| `tests/compare_types.py` | Random statements on tables with enums and domains give the rows that `sqlite3` gives for plain numbers and texts, with and without indexes and with every kind of join. `sqlite3` finds the same rules in the files of bqlite, and changes them in the same way |
+| `tests/compare_alter.py` | Random `ALTER TABLE` statements, some of them wrong, on random tables with indexes, foreign keys, views, and triggers, with odd names, comments, and spaces. After each one, the list of tables, all rows, and the reason of an error are the same, and `sqlite3` finds no damage. The programs go on with the file of the other one. Fixed cases cover what random tables reach too seldom |
+| `tests/compare_functions.py` | Each function gives the same value of the same type, for fixed corners in several time zones and for random arguments. The script runs a second judge, the SQLite of Python, because old and new versions differ. It also tries the functions in indexes, `CHECK`, `DEFAULT`, views, and `ALTER TABLE`, compares `changes()` and its relatives after random changes, and checks that the time stands still in a statement. `--full` tries more |
+| `tests/compare_long_rows.py` | The same for rows longer than a page, and for pages used again |
+| `tests/compare_parser.py` | Both read the same SQL the same way: 154,705 public queries, random expressions, and broken texts |
+| `tests/compare_recovery.py` | Both programs repair and share files alike |
+| `tests/compare_wal.py` | Each program continues with the log that the other one left after a kill, a power loss, or damage |
+| `tests/compare_shared.py` | Several programs of both kinds use one file with a log at the same time, and some are killed. No reader sees half of a commit, and no commit is lost |
+| `tests/compare_transactions.py` | Random transactions run at the same time in several sessions, and `sqlite3` writes in between. Then `sqlite3` runs those that were committed one after another, and must give the same answers and the same rows. In some histories the sessions take turns, and in the others they are threads of `parallel`. There, a transaction may be refused only for something that it read. In three quarters of the histories, the way to join is fixed or random. The script also counts how many failures were not needed, and how many syncs saved more than one commit, also of statements without `BEGIN` |
+| `tests/compare_known.py` | A session keeps the list of tables and plans between its statements. In between, another session, `sqlite3`, or the session itself changes tables, views, indexes, types, or many rows, some with `ROLLBACK`. The next statements must do what `sqlite3` does in the new state |
+| `tests/compare_parallel.py` | `parallel` prints the same as `shell`. When it is killed, all answered commits are left, with `BEGIN CONCURRENT` and without `BEGIN`, and `sqlite3` finds the file in order. `sqlite3` gets its turn next to 8 busy sessions, whatever kind of transaction they use, and the script prints its longest wait |
+| `tests/compare_shell.py` | Rows with odd names and values look the same in every mode and with every setting, byte for byte. `.dump` writes the same text, each program makes the same database from the text of the other one, and a dump of a damaged file does not look complete. `.import` and `.read` do the same as in `sqlite3`. A pseudo terminal plays a person, and the examples of this file run as they stand |
+| `tests/compare_waiting.py` | bqlite and `sqlite3` wait for the same locks, in every combination of the two programs, and refuse the same statements at once. When many sessions of `parallel` write at the same time, nobody is refused and nothing is lost |
+
+`tests/compare_transactions.py 5000` plays 5,000 random histories of each kind instead of 120 and 80. A second number is the first seed, and a history that fails is written to a file. `tests/compare_parallel.py 500` kills 500 times instead of 40, and `tests/compare_shell.py 2000` plays 2,000 random sessions instead of 120.
+
+`python3 -I tests/postgres_types.py` compares enums and domains with PostgreSQL 18: about 14,000 random statements must give the same rows and the same refusals. It also has the list of all differences on purpose, with their reasons. It needs Docker, so `tools/test-all` does not run it, and it takes about 15 seconds.
+
+`python3 -I tests/damage_pages.py` damages a small file in thousands of ways. This version must answer each one like the version at the tag `block-11`, with the same rows or the same refusal. The only difference allowed is a new refusal where the old version made the damage worse. It takes about 20 seconds, and with `--all`, for every value of every byte, about 7 minutes. `tools/test-all` has a smaller unit test for it.
+
+`python3 -I tests/same_tokens.py` shows all public queries and 200,000 broken texts to this version and to the one at the tag `block-12a`. Both must split them into the same tokens and read the same statements in them. It takes about 20 seconds, and `tools/test-all` has a smaller unit test for it.
+
+`python3 -I tests/measure_indexes.py` is not a check. It shows on a million rows how many pages and how much time an index saves, and when it is slower than reading the whole table. It takes about a minute.
+
+`python3 -I tests/measure_wal.py` is not a check either. It counts the commits per second and the syncs per commit, with a journal and with a log, next to SQLite. It needs the C compiler `cc`.
+
+`python3 -I tests/measure_readers.py` shows how often a reader or a writer is refused while another program works, with a journal and with a log, and how long the log gets while one reader stays open. It takes about 70 seconds.
+
+`python3 -I tests/measure_writers.py` counts the commits and syncs per second of 1 to 16 sessions that write at the same time, with `BEGIN CONCURRENT`, with single statements, and with `BEGIN IMMEDIATE`, next to SQLite. It also shows how long one commit takes with its wait: the median, the 99th percentile, and the longest. Then it shows how fast 1 to 8 sessions read. It needs `cc` too, and takes about a minute and a half.
+
+`python3 -I tests/measure_joins.py` shows the pages and the time of large and small joins, next to SQLite. With `BQLITE_BEFORE=PATH`, it also runs another build of bqlite. It takes a few seconds.
+
+`python3 -I tests/measure_speed.py` shows how long inserts, changes, and queries take next to SQLite, and checks that they did the work. `python3 -I tests/measure_speed.py old=PATH new=PATH` compares builds of bqlite, and `--only A,update` picks workloads. It takes about a minute.
+
+With the variable `BQLITE_TEST_JOINS=hashes` or `loops`, bqlite joins only in this way wherever it can. With a number, it takes random orders and ways, and the same number gives the same ones. The rows must never change.
+
+New entries of an index first wait in memory, and go into its pages many at once. With `BQLITE_TEST_WAITING=1`, `2`, or any other number, only so many entries may wait. The answers must never change. Alone, the scripts choose 1, 2, or 7 for about half of the runs, and always the same number for the same run.
+
+With a log, bqlite starts it again when it has 1,000 pages. With `BQLITE_TEST_LOG=1`, `4`, or any other number, it does so after that many. The answers must never change. `compare_transactions.py` chooses such a number for three quarters of its histories.
+
+With the variable `BQLITE_TEST_WAL=1`, the scripts give every database a write-ahead log. Alone, `compare_sql.py` and `compare_constraints.py` do that for about half of their files.
+
+With `BQLITE_TEST_CONCURRENT=1`, they also use `BEGIN CONCURRENT` for each `BEGIN`. With one session, nothing may change. Alone, the same two scripts do that for a quarter of their files.
+
+## License
+
+[MIT](LICENSE)

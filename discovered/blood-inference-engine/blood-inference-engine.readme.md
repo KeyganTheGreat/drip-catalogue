@@ -6,23 +6,26 @@
 [Blood](https://blood-lang.org), from the matrix kernels to the server, and uses no C, no PyTorch, no llama.cpp and no
 other ML library.
 
-- **Hears** with Qwen3-ASR: 30 languages, WAV files of any length up to 20 minutes, text as it is recognized.
-- **Speaks** with Qwen3-TTS: nine built-in voices, sound as it is made, first sound after about 0.1 s.
+- **Hears** with Qwen3-ASR, in 30 languages, or many times faster with [Parakeet](#parakeet) or [Phonon-2.5](#phonon) in 25 languages, or [SpeedASR](#speedasr), in
+  English only. WAV, FLAC and MP3 files of any length up to 20 minutes, text as it is recognized. SpeedASR also writes
+  [while you talk](#speedasr).
+- **Speaks** with Qwen3-TTS, in ten languages, or many times faster with [KittenTTS 2](#kitten-voices), in English, Spanish,
+  French, Italian, German and Brazilian Portuguese. The sound comes as it is made.
 - **Chats** with Qwen2.5, Qwen3, Llama 3.2 and SmolLM2 language models.
 - Serves all three from one process with OpenAI's API, so the `openai` Python package works with it.
 - Runs several requests at once. Each gives the same result as it would alone, on any CPU and thread count.
 - Reads GGUF files with Q8_0, Q4_0, Q5_0, Q4_K, Q5_K, Q6_K, F16 and F32 weights.
 
-On the same machine and files it speaks 1.7 to 4.5 times as fast as qwentts.cpp, and transcribes 1.1 to 1.6 times as fast as
-llama.cpp ([benchmarks](#benchmarks)). It is young software. Read [Limits](#limits) before you depend on it.
+On the same machine and with the same Qwen files it speaks 1.7 to 4.5 times as fast as qwentts.cpp, and transcribes 1.1 to 1.6 times as fast as
+llama.cpp. The small models run far faster still: two minutes of English are written down in about a quarter of a second on 8 vCPUs ([benchmarks](#benchmarks)). It is young software. Read [Limits](#limits) before you depend on it.
 
 ```console
 $ bie speak qwen-talker-0.6b-customvoice-Q8_0.gguf --codec qwen-tokenizer-12hz-Q8_0.gguf -o hello.wav \
     "Hello! I am a computer, and I can talk now."
-4.6 s of speech in 3.8 s (1.2 times real time)
+3.5 s of speech in 3.6 s (1.0 times real time)
 $ bie transcribe Qwen3-ASR-0.6B-Q8_0.gguf hello.wav --mmproj mmproj-Qwen3-ASR-0.6B-Q8_0.gguf
 Hello, I am a computer and I can talk now.
-English. 4.6 s of sound in 0.5 s (9.2 times real time), first text after 213.2 ms
+English. 3.5 s of sound in 0.5 s (7.2 times real time), first text after 137.6 ms
 ```
 
 This is real output from a virtual machine with 8 vCPUs (AMD EPYC). Your times will differ, and a server that is already
@@ -36,11 +39,11 @@ One archive holds builds for x86-64 with AVX2, x86-64 with AVX-512 VNNI, and arm
 starts the one that suits your CPU. They are static, so they run on any 64-bit Linux.
 
 ```bash
-curl -fLO https://github.com/Conifer-Development/blood-inference-engine/releases/download/v0.3.0/bie-0.3.0-linux.tar.gz
-curl -fLO https://github.com/Conifer-Development/blood-inference-engine/releases/download/v0.3.0/bie-0.3.0-linux.tar.gz.sha256
-sha256sum -c bie-0.3.0-linux.tar.gz.sha256
-tar xzf bie-0.3.0-linux.tar.gz
-bie-0.3.0-linux/install.sh          # into ~/.local, or name another directory
+curl -fLO https://github.com/Conifer-Development/blood-inference-engine/releases/download/v0.4.0/bie-0.4.0-linux.tar.gz
+curl -fLO https://github.com/Conifer-Development/blood-inference-engine/releases/download/v0.4.0/bie-0.4.0-linux.tar.gz.sha256
+sha256sum -c bie-0.4.0-linux.tar.gz.sha256
+tar xzf bie-0.4.0-linux.tar.gz
+bie-0.4.0-linux/install.sh          # into ~/.local, or name another directory
 ```
 
 Then [get the voice models](#voice).
@@ -70,7 +73,10 @@ blood pkg fetch
 BLOOD_CPU=native blood build --release --lto full -o bie
 ```
 
-The examples below say `bie`. For this build, write `./bie`, or copy it to a directory on your `PATH`.
+The last command takes a few minutes, 2.4 on 4 vCPUs, and prints nothing until it is done.
+
+The examples below say `bie`. For this build, write `./bie`, or copy it to a directory on your `PATH`. Run them all from one
+directory: the models are downloaded into the current one, and the commands look for them there.
 
 ### Build flags
 
@@ -87,7 +93,7 @@ Both flags in step 2 affect speed, not the output.
 
 ## Voice
 
-A voice model comes in two files. These four are 2.3 GB together:
+A Qwen voice model comes in two files. These four are 2.3 GB together:
 
 ```bash
 asr=https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF/resolve/main
@@ -97,7 +103,8 @@ curl -fL --remote-name-all \
   $tts/qwen-talker-0.6b-customvoice-Q8_0.gguf $tts/qwen-tokenizer-12hz-Q8_0.gguf
 ```
 
-**Speak** into a file, or straight into a player:
+**Speak** into a file with `-o hello.wav`, or straight into a player. `aplay` plays and `arecord` records. On Ubuntu both come with
+`sudo apt-get install alsa-utils`. A machine without a sound device, such as most servers, needs `-o`.
 
 ```bash
 bie speak qwen-talker-0.6b-customvoice-Q8_0.gguf --codec qwen-tokenizer-12hz-Q8_0.gguf \
@@ -106,17 +113,215 @@ bie speak qwen-talker-0.6b-customvoice-Q8_0.gguf --codec qwen-tokenizer-12hz-Q8_
 
 The voices are `serena`, `vivian`, `uncle_fu`, `ryan`, `aiden`, `ono_anna`, `sohee`, `eric` and `dylan`. They speak ten
 languages, and find out by themselves which one a text is in, though `--language` is safer for a short text.
+For Qwen voices, `bie` writes out numbers in English, Spanish, Italian and Portuguese before speaking.
+Without `--language`, it leaves digits alone when the words around them give too few clues.
+Without `--voice`, `aiden` speaks. In English, recognizers got about half as many words wrong with that voice as with `serena`, the default up to version 0.3.0.
+In a small test in the nine other languages, four sentences each, it did as well or better in eight, and about the same in Japanese.
+
 `qwen-talker-1.7b-customvoice-Q8_0.gguf` from the same place also takes directions, such as `--instructions "Slowly and
 sadly."`, at about half the speed. `bie` can't copy a voice from a recording.
 
-**Transcribe** a WAV file, or a microphone:
+### Kitten voices
+
+[KittenTTS 2](https://huggingface.co/KittenML/kitten-tts-2-pico) by KittenML is far smaller and many times faster than Qwen3-TTS. A
+model is a folder:
+
+```bash
+kitten=https://huggingface.co/KittenML/kitten-tts-2-pico/resolve/main
+for f in config.json vocab.json voices_en.npz kitten_tts_2_pico_en.safetensors \
+  g2p/cmu_misaki_us.json g2p/g2p_bart_en_us/config.json g2p/g2p_bart_en_us/model.safetensors; do
+  curl -fL --create-dirs -o kitten-tts-2-pico/$f $kitten/$f
+done
+bie speak kitten-tts-2-pico "The meeting starts in five minutes." | aplay
+bie serve --tts kitten-tts-2-pico
+```
+
+For Nano, write `nano` instead of `pico` everywhere. `bie serve` keeps running until you press Ctrl-C. For a second server at the same time, add
+`--port 8081`.
+
+Spanish (`es`), French (`fr`), Italian (`it`), German (`de`) and Brazilian Portuguese (`pt`) need two more files each, in the same folder. That is 31 MB a language for Pico
+and 70 MB for Nano. This gets all five for Pico:
+
+```bash
+for l in es fr it de pt; do
+  for f in voices_$l.npz kitten_tts_2_pico_$l.safetensors; do curl -fL -o kitten-tts-2-pico/$f $kitten/$f; done
+done
+bie speak kitten-tts-2-pico --language es "La reunión empieza en cinco minutos." | aplay
+bie inspect kitten-tts-2-pico
+```
+
+`bie inspect` lists the languages in a folder and their voices.
+
+| | Kitten Pico | Kitten Nano | Qwen3-TTS 0.6B |
+|---|---|---|---|
+| Speech made in one second, 1 client | 81 s | 45 s | 1.7 s |
+| The same with `--fast-voice` | 110 s | 80 s | |
+| 16 clients | 195 s | 72 s | 7.4 s |
+| The same with `--fast-voice` | 359 s | 150 s | |
+| First sound, 1 client | 24 ms | 55 ms | 54 ms |
+| The same with `--fast-voice` | 18 ms | 31 ms | |
+| First sound, 16 clients | 0.16 s | 0.54 s | 0.17 s |
+| The same with `--fast-voice` | 0.08 s | 0.26 s | |
+| Peak memory, 1 and 16 clients | 69 and 123 MiB | 141 and 152 MiB | 949 and 1,569 MiB |
+| Files | 38 MB | 80 MB | 1.3 GB |
+| English voices | `eleanor`, `edith`, `otis`, `frank` | `eleanor`, `martha`, `serena`, `iris`, `grace`, `edith`, `otis`, `vincent`, `max`, `danny` | nine |
+| Languages | English, Spanish, French, Italian, German, Brazilian Portuguese | the same | ten |
+
+These are medians over HTTP on a virtual machine with 8 vCPUs (AMD EPYC), with sentences of about 3 seconds
+([how to repeat it](docs/benchmarks.md#kitten-voices)). Long texts keep Pico's memory under 200 MB too.
+
+- Take **Nano** if you can: it sounds better, and it has more voices. Take **Pico** for many listeners or a small computer.
+- Without `--voice`, Nano speaks as `iris` and Pico as `edith`.
+- The models' voices differ by up to 13 dB in loudness, and some distort. `bie` turns each one up or down by a fixed amount, so that they
+  are about equally loud ([measurements](src/kitten/MEASUREMENTS.md#loudness-of-the-voices)). `--own-loudness` leaves them as they are.
+- Take **Qwen3-TTS** for other languages, or for directions on how to speak.
+- Each voice speaks one language. Name the language, the voice, or both: `--voice sofia` is enough for Spanish. Without either, `bie` speaks
+  English, whatever the text is in.
+- **No native speaker has listened to Spanish, French, Italian, German or Portuguese yet.** We had 300 sentences in each language read by one Pico voice and
+  written down by two recognizers. They got 2.9% and 4.7% of the words wrong in Spanish, 2.9% and 9.0% in Italian, 2.3% and 3.0% in
+  Portuguese, 6.6% and 6.4% in German, and 6.7% and 8.5% in French. That is close to the model's own way of reading, a little worse in German, and says little about how natural it sounds.
+  [How we measured, and what goes wrong](src/phon/LANGUAGES.md).
+- A server loads a language when somebody first asks for it. That request took 0.04 s longer with Pico and 0.09 s with Nano. Each language
+  then takes 30 to 39 MB of memory with Pico, and 66 to 79 MB with Nano.
+- The voices are presets. They can't copy anyone's voice.
+- `--fast-voice` uses 8-bit weights. The sound differs a little, and recognizers got as many words wrong as before
+  ([measurements](src/kitten/MEASUREMENTS.md#8-bit-filters)). Nobody has compared the two blind yet, so it is off by default.
+- `--speed` goes from 0.25 to 4. The same text always gives the same sound, so there is no seed.
+- Long texts are cut between sentences, and a long first sentence at a comma, so that the first sound comes soon.
+
+The models are under the Apache 2.0 licence. They aren't part of `bie`.
+
+### SpeedASR
+
+[SpeedASR-v1-65M](https://huggingface.co/SpeedAudio261119/SpeedASR-v1-65M) writes down English, far faster than Qwen3-ASR. **It is new and little
+known**, so try it on recordings of your own before you rely on it. It is a folder, too. Here and below, `talk.wav` stands for a recording of yours. If you
+have none, `bie speak kitten-tts-2-pico -o talk.wav "Hello there."` makes one.
+
+```bash
+speedasr=https://huggingface.co/SpeedAudio261119/SpeedASR-v1-65M/resolve/main
+for f in model_config.json tokens.txt pretrained.pt; do
+  curl -fL --create-dirs -o SpeedASR-v1-65M/$f $speedasr/$f
+done
+bie transcribe SpeedASR-v1-65M talk.wav
+bie serve --asr SpeedASR-v1-65M
+```
+
+`pretrained.pt` is a PyTorch checkpoint, a kind of file that can run code when Python opens it. `bie` only reads the numbers in it, and refuses a file
+that wants anything else.
+
+| | SpeedASR | Qwen3-ASR 0.6B |
+|---|---|---|
+| Sound written down in one second, one recording of 2 minutes | 525 s | 18 s |
+| The same, 4 recordings of 30 seconds at once | 526 s | 20 s |
+| First words of a recording of 5 seconds | 26 ms | 161 ms |
+| Peak memory | 310 to 375 MiB | 1,597 MiB |
+| Wrong words, of 7,199 | 780 | 805 |
+| Files | 263 MB | 1.0 GB |
+| Languages | English | 30 |
+| Can be told names and terms | no | yes |
+
+These are medians over HTTP on a virtual machine with 8 vCPUs (AMD EPYC). The wrong words are those in 437 clips from audiobooks, speeches and meetings
+([how to repeat it](docs/benchmarks.md#speedasr)).
+
+- Take **SpeedASR** for English when speed or memory matters: a voice assistant, a pile of recordings, a small computer.
+- Take **[Parakeet](#parakeet)** or **[Phonon](#phonon)** for 24 other languages, or **Qwen3-ASR** for still more, for recordings that mix languages, or if it should know names beforehand. SpeedASR refuses `--language` with another language, and
+  `--context`. It can't tell that a recording isn't English, and then misspells what it hears.
+- Both make many mistakes when several people talk far from the microphone.
+
+**While someone talks:** `bie serve --asr SpeedASR-v1-65M` also takes sound over a WebSocket as it is spoken, and sends the words back as they are settled. It is the
+transcribing part of OpenAI's realtime API, so the `openai` package works with it ([how](docs/api.md#live-transcription)). With
+32 people talking at once on 8 vCPUs, a word shows up about 0.4 seconds after it was said and is settled after 1.3 seconds (medians), and the final text comes 28 to 49 ms after the end
+of the sound ([more numbers](docs/benchmarks.md#live-transcription)). It also says when somebody begins and stops talking. Qwen3-ASR, Phonon and Parakeet can't do this.
+
+**In a room with a fan, music or other noise, add `--vad`.** Without it the server goes by loudness, and noise that starts or changes can hide turns, words and all. A small
+network, [Silero VAD](https://github.com/snakers4/silero-vad) (MIT licence, 1.2 MB, not part of `bie`), tells speech from noise instead. In one test a loud hiss began partway
+through 24 sentences: 210 of 364 words went wrong without it, and 5 with it. In a quiet room it finds the end of a turn about 60 ms later ([more](docs/api.md#when-a-turn-ends)).
+
+```bash
+curl -fLO https://raw.githubusercontent.com/snakers4/silero-vad/v6.3/src/silero_vad/data/silero_vad_16k.safetensors
+bie serve --asr SpeedASR-v1-65M --vad silero_vad_16k.safetensors
+```
+
+The model is under the Apache 2.0 licence. It isn't part of `bie`.
+
+### Parakeet
+
+Use [NVIDIA Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3/tree/541d1f99c6b0c3cd0b11a95167540bb8edefd82b)
+for the same 25 languages as [Phonon](#phonon). On our [English, French and German samples](PARAKEET.md#original-parakeet-accuracy-and-speed)
+it made fewer word errors than Phonon. The original weights take a larger download (2.51 GB).
+`bie` checks the three files and packs the matrices into 8 bits in memory each time the model loads. It is about as fast as
+Phonon. It takes 620 MiB once loaded, and took up to 841 MiB with four recordings at once.
+
+```bash
+mkdir -p Parakeet
+url=https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3/resolve/541d1f99c6b0c3cd0b11a95167540bb8edefd82b
+for file in config.json tokenizer.json model.safetensors; do
+  curl -fL "$url/$file" -o "Parakeet/$file" || break
+done
+bie inspect Parakeet
+bie transcribe Parakeet talk.wav --format srt
+bie serve --asr Parakeet
+```
+
+Keep Parakeet and Phonon in separate folders. Both find the language by themselves, refuse `--context`
+and support [word times and subtitles](docs/api.md#word-times-and-subtitles).
+The original weights are by NVIDIA Corporation, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+See [PARAKEET.md](PARAKEET.md) for attribution, accuracy and speed.
+
+### Phonon
+
+[Phonon-2.5](https://huggingface.co/FermionResearch/Phonon-2.5) writes down 25 languages: Bulgarian, Croatian, Czech, Danish, Dutch, English,
+Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak,
+Slovenian, Spanish, Swedish and Ukrainian. It is a folder with two files, which come in an archive (163 MB). Unpacking it needs `zstd`, on Ubuntu `sudo apt-get install zstd`:
+
+```bash
+mkdir -p Phonon-2.5 && cd Phonon-2.5
+curl -fLO https://huggingface.co/FermionResearch/Phonon-2.5/resolve/2af4bb8ccceb66a8ce06c4081bb968f1802c1e58/phonon-2.5.bps.tar.zst
+echo '1faa04053a472cabab3bc31d07f30c23f22906f71044ca10eb1f0de36d1f19a9  phonon-2.5.bps.tar.zst' | sha256sum -c - &&
+  tar xf phonon-2.5.bps.tar.zst config.json model.fermion
+cd ..
+bie transcribe Phonon-2.5 talk.wav
+bie serve --asr Phonon-2.5
+```
+
+`bie` runs exactly this release and refuses any other file by its SHA-256.
+
+| | Phonon | Parakeet | SpeedASR | Qwen3-ASR 0.6B |
+|---|---|---|---|---|
+| Sound written down in one second, one recording of 2 minutes | 139 s | 129 s | 525 s | 18 s |
+| The same, 4 recordings of 30 seconds at once | 127 s | 129 s | 526 s | 20 s |
+| First words of a recording of 5 seconds | 58 ms | 71 ms | 26 ms | 161 ms |
+| Peak memory | 563 MiB | 841 MiB | 310 to 375 MiB | 1,597 MiB |
+| Wrong words in English, of 7,199 | 795 | not tested | 780 | 805 |
+| in German, French and Spanish, of 2,849 | 260 | not tested | | 350 |
+| Files | 178 MB | 2.51 GB | 263 MB | 1.0 GB |
+| Languages | 25 | 25 | English | 30 |
+| Can be told names and terms | no | no | no | yes |
+
+On [another set of recordings](PARAKEET.md#original-parakeet-accuracy-and-speed), Parakeet made fewer mistakes than Phonon
+([how to repeat it](docs/benchmarks.md#phonon)).
+
+- Take **Phonon** for its other 24 languages when speed or memory matters. We tested German, French and Spanish.
+- Take **SpeedASR** for English alone, where it is about four times as fast, and **Qwen3-ASR** for other languages, such as Chinese or Arabic, or for names
+  that it should know beforehand. Phonon refuses `--context`.
+- **It finds the language by itself and can't be told.** `--language` with one of the 25 changes nothing, and any other is refused. It doesn't say which
+  language it heard, so `bie` doesn't either.
+
+The weights are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and aren't part of `bie`. Phonon-2.5 is © 2026 Fermion Research, who
+retrained and compressed [Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) by NVIDIA Corporation
+([notice](https://huggingface.co/FermionResearch/Phonon-2.5/blob/2af4bb8ccceb66a8ce06c4081bb968f1802c1e58/NOTICE)). If you pass the weights on, or a
+changed version of them, keep these credits. Neither company endorses `bie`.
+
+### Transcribing and assistants
+
+**Transcribe** a WAV, FLAC or MP3 file, or a microphone. This records 5 seconds:
 
 ```bash
 arecord -f S16_LE -r 16000 -d 5 | bie transcribe Qwen3-ASR-0.6B-Q8_0.gguf - \
   --mmproj mmproj-Qwen3-ASR-0.6B-Q8_0.gguf
 ```
 
-`ffmpeg -i talk.mp3 -ar 16000 -ac 1 talk.wav` turns other formats into WAV. `--context "Conifer, Qwen"` helps with names.
+`ffmpeg -i talk.m4a -ar 16000 -ac 1 talk.wav` turns other formats, such as M4A, Opus or WebM, into WAV. `--context "Conifer, Qwen"` helps with names.
 
 **A voice assistant** needs a language model in the middle. One server runs all three:
 
@@ -127,19 +332,52 @@ bie serve qwen2.5-0.5b-instruct-q8_0.gguf \
   --tts qwen-talker-0.6b-customvoice-Q8_0.gguf --codec qwen-tokenizer-12hz-Q8_0.gguf
 ```
 
-[`examples/assistant.py`](examples/assistant.py) asks it a recorded question with the
-[`openai`](https://pypi.org/project/openai/) package, and saves the spoken answer:
+Leave it running, and open another terminal. [`examples/assistant.py`](examples/assistant.py) asks the server a recorded question with the
+[`openai`](https://pypi.org/project/openai/) package, and saves the spoken answer. On Ubuntu, `python3 -m venv` needs `sudo apt-get install python3-venv`.
 
 ```console
 $ bie speak qwen-talker-0.6b-customvoice-Q8_0.gguf --codec qwen-tokenizer-12hz-Q8_0.gguf \
     --voice serena -o question.wav "What is the capital of France?"
 $ python3 -m venv venv && venv/bin/pip install -q openai
-$ venv/bin/python examples/assistant.py question.wav answer.wav
+$ venv/bin/python examples/assistant.py question.wav answer.wav ryan
 You: What is the capital of France?
 bie: Paris.
 ```
 
-The server took 2.5 GB of memory for this, most of it the model files. Leave out what you don't need: `bie serve --tts ...
+The answer may be worded differently for you, since the server picks its words at random unless told not to. It took
+2.5 GB of memory for this, most of it the model files.
+
+**If English is enough**, the two small models answer sooner and take about a quarter of the memory. Stop the other server first, with Ctrl-C:
+
+```bash
+bie serve qwen2.5-0.5b-instruct-q8_0.gguf --asr SpeedASR-v1-65M --tts kitten-tts-2-pico
+```
+
+`ryan` is a Qwen voice. With this server leave the name out, or give one of [Kitten's](#kitten-voices).
+
+[`examples/assistant_fast.py`](examples/assistant_fast.py) answers sooner and needs no package. With `-` it writes raw sound to a player as it comes:
+
+```bash
+python3 examples/assistant_fast.py --early question.wav - | aplay -q -t raw -f S16_LE -r 24000
+```
+
+`--early` sends the first clause or sentence of an English answer to the voice while the rest is still being written. That can change the pause and the
+melody there. It cuts only after four words or more, at a full stop or at a comma that surely ends a clause, and otherwise waits for the whole answer.
+
+The [benchmark](docs/benchmarks.md#a-voice-assistant) starts speaking at the first full sentence.
+
+| From the end of a question of 5 seconds to | SpeedASR and Kitten Pico | Qwen3-ASR and Qwen3-TTS |
+|---|---|---|
+| its text | 29 ms | 620 ms |
+| the first sentence of the answer | 200 ms | 838 ms |
+| the first sound of the answer | **260 ms** | **929 ms** |
+| the same with 4 people at once | 536 ms | 1,769 ms |
+| Peak memory | 637 MiB | 2,617 MiB |
+
+Both used Qwen2.5-0.5B Q4_0 for the answer, on the machine from above ([how to repeat it](docs/benchmarks.md#a-voice-assistant)).
+With Phonon in place of SpeedASR the first sound came about 30 ms later in an earlier run ([numbers](docs/benchmarks.md#phonon)).
+
+Leave out what you don't need: `bie serve --tts ...
 --codec ...` alone is a speech server. [docs/api.md](docs/api.md) has every field of `/v1/audio/transcriptions` and
 `/v1/audio/speech`.
 
@@ -225,35 +463,50 @@ no TLS and no limit per client. Put a reverse proxy in front of it before you op
 ## Commands and options
 
 ```text
-usage: bie <command> MODEL.gguf [text] [options]
+usage: bie <command> MODEL [text] [options]
+
+MODEL is a .gguf file. For speak, serve --tts and inspect it can also be the folder of a Kitten model,
+and for transcribe, serve --asr and inspect that of SpeedASR, Phonon-2.5 or Parakeet TDT 0.6B v3.
 
 commands
   speak      say a text with a speech model
-  transcribe write down what is said in a WAV file
+  transcribe write down what is said in a WAV, FLAC or MP3 file
   chat       type with the model
   generate   answer one text and exit
   serve      run an OpenAI-compatible HTTP server for text and speech
   bench      measure prompt processing and generation
   inspect    say what is in the file
   tokenize   print the token ids of a text
-  quantize   convert a model's weight matrices to Q4_0
+  quantize   convert a model's weight matrices to Q4_0, Q5_K or Q4_K
   help       print this
   version    print the version
 
 speak MODEL.gguf --codec FILE [text]
-  --codec FILE      the decoder that makes sound of what the model says
+speak KITTEN-FOLDER [text]
+  --codec FILE      the decoder that makes sound of what the model says; a Kitten folder has its own
   -o FILE           write a WAV file; without it, the sound goes to standard output as it is made
-  --voice NAME      a wrong name lists them all (the first)
-  --language NAME   (the model tells by the text)
+  --voice NAME      a wrong name lists them all (aiden for Qwen, iris or edith for Kitten)
+  --language NAME   (the model tells by the text); Kitten voices speak English unless this
+                    or the voice says otherwise, and need the files of each language
+  --speed X         from 0.25 to 4, for Kitten voices (1)
+  --own-loudness    leave each Kitten voice as loud as its model makes it, and don't make
+                    them about equally loud; also for serve --tts
+  --fast-voice      Kitten voices in 8 bits: faster, and a slightly different sound; also for serve --tts
   --instructions T  how to say it, for the 1.7B model
-  --seed N          the same seed gives the same speech (0)
-  --slots N         parts of a long text that are made at once (4)
+  --seed N          the same seed gives the same speech (0); Kitten voices have none
+  --slots N         parts of a long text that are made at once (4); Kitten voices use all threads
 
-transcribe MODEL.gguf SOUND.wav --mmproj FILE
-  --mmproj FILE     the audio encoder that belongs to the model
-  --language NAME   the language spoken, such as English or en (the model tells)
-  --context TEXT    names and terms that may come up
-  --slots N         parts of a long recording that run at once (4)
+transcribe MODEL.gguf SOUND --mmproj FILE
+transcribe SPEEDASR-FOLDER SOUND
+transcribe PHONON-FOLDER SOUND
+transcribe PARAKEET-FOLDER SOUND
+  SOUND             a WAV, FLAC or MP3 file; - is standard input
+  --mmproj FILE     the audio encoder that belongs to the model; the folders have their own
+  --language NAME   the language spoken, such as English or en (the model tells); SpeedASR only
+                    knows English. Phonon and Parakeet find the language among their 25
+  --format FORMAT   text (default), srt, vtt or json with word and segment times (folders only)
+  --context TEXT    names and terms that may come up; not for the folders
+  --slots N         parts of a long recording that run at once (4); the folders use all threads
 
 the text of speak, generate and tokenize
   Words after the model. Without any, or where a word is -, standard input.
@@ -281,8 +534,11 @@ bench
   --json            print one JSON object
 
 serve [MODEL.gguf]
-  --asr FILE        also transcribe, with this model and its --mmproj FILE
-  --tts FILE        also speak, with this model and its --codec FILE
+  --asr MODEL       also transcribe, with this model and its --mmproj FILE, or with a SpeedASR,
+                    Phonon or Parakeet folder alone
+  --tts MODEL       also speak, with this model and its --codec FILE, or with a Kitten folder alone
+  --vad FILE        find the turns of live speech in noisy rooms too, with silero_vad_16k.safetensors;
+                    needs SpeedASR as --asr
   --max-audio N     largest recording in MiB (25)
   --host ADDRESS    (127.0.0.1)
   --port N          0 picks a free one (8080)
@@ -298,6 +554,7 @@ inspect
   --all             list every key and tensor too
 
 quantize IN.gguf OUT.gguf
+  --to FORMAT       Q4_0, Q5_K or Q4_K (Q4_0; use Q5_K for speech)
   --only TEXT       only quantize tensors whose name contains TEXT
 
 every command that runs the model
@@ -393,7 +650,27 @@ recordings was 1.1 times. The rows with sentences are from an earlier version of
 bie cuts a long recording into parts, which keeps its memory the same for any length. That costs no words: over 16 recordings
 (5,346 words) it got 76 wrong with cuts and 77 without, and llama.cpp got 80.
 
-[docs/benchmarks.md](docs/benchmarks.md#voice) says how to repeat this.
+**The small models**, each against the fastest other engine we found for the same model. The numbers say how many times as fast `bie` is, in
+medians of rounds taken in turns:
+
+| 8 threads | Other engine | 5 seconds | 2 minutes | 8 recordings of 15 seconds at once |
+|---|---|---|---|---|
+| SpeedASR | sherpa-onnx 2.0.4, 8 bits | 2.1 | 7.0 | 6.9 |
+| Parakeet | sherpa-onnx 2.0.4 or onnx-asr 0.13.0, 8 bits | 2.1 | 7.8 | 2.9 |
+| Phonon | Fermion Research 0.3.44 | 1.4 | 1.6 | 1.9 |
+
+On one thread `bie` leads by less, 1.1 to 3.1 times.
+
+| One sentence of about 3 seconds, ms | `bie` | `bie --fast-voice` | KittenML's `multimodal.cpp` 0.1.5 |
+|---|---|---|---|
+| Kitten Pico, 8 threads | 30 | **20** | 44 |
+| Kitten Nano, 8 threads | 70 | **37** | 64 |
+| Kitten Pico, 1 thread | 110 | **50** | 96 |
+| Kitten Nano, 1 thread | 289 | **96** | 194 |
+
+**There `bie` loses without `--fast-voice`,** on one thread with both voices and on eight with Nano.
+
+[docs/benchmarks.md](docs/benchmarks.md#voice) and [PARAKEET.md](PARAKEET.md) say how to repeat this.
 
 ### Language models
 
@@ -430,7 +707,7 @@ copy belongs to one process, so two servers with the same file no longer share i
 | 1 client, first text, ms | 224 / 209 | 201 / **127** |
 | 1 client, peak memory, MB | **664** / 779 | **516** / 734 |
 
-**On arm64**, with 4 cores of a Neoverse N2, `bie` wins except on a single core. Median tokens per second of 5 rounds,
+**On arm64**, with 4 cores of a Neoverse N2, `bie` wins except for one reply on a single thread. Median tokens per second of 5 rounds,
 without a server:
 
 | bie / llama.cpp | Qwen2.5-0.5B Q8_0 | Qwen2.5-0.5B Q4_0 |
@@ -450,10 +727,13 @@ which side. Every run is in [bench/results](bench/results).
 - **Linux only, for now.** CI runs every test on x86-64 and arm64. macOS is untested.
 - **Few models.** See [Voice](#voice) and [Language models](#language-models). There is no mixture of experts, and no RoPE scaling except linear and
   the factors stored in the file.
-- **Takes turns, doesn't listen live.** A recording has to end before it is transcribed. `bie` can't tell by itself when a
-  speaker has finished, and there is no realtime (WebSocket) API.
-- **WAV only,** in and out. No MP3 or Opus, no timestamps, no translation, no copying of voices.
-- **Three to four voices at once in real time** on 8 vCPUs. More clients at once wait longer than the speech lasts.
+- **Goes by silence to tell when you have finished.** Only SpeedASR transcribes while someone talks. A turn ends after half a second of silence, whatever was said, and in a noisy
+  place often [not at all](docs/api.md#when-a-turn-ends) without `--vad`. An assistant answers whole recordings: there are no realtime conversations.
+- **Reads WAV, FLAC and MP3, writes WAV.** No M4A, Opus or WebM, no translation, no copying of voices. SpeedASR, Phonon and Parakeet give [word times and subtitles](docs/api.md#word-times-and-subtitles).
+- **Three to seven Qwen voices at once in real time** on 8 vCPUs, depending on the machine. More clients at once wait longer than the speech lasts. Kitten voices don't have this limit.
+- **SpeedASR is English only,** new and little known, and our own test of it is small. Phonon was tested in English,
+  German, French and Spanish, and Parakeet in English, French and German. Neither can say which language it heard. No native speaker has listened to the Kitten voices in
+  Spanish, French, Italian, German or Portuguese.
 - **One model of each kind per process,** loaded from local files. `bie` doesn't download models.
 - **Chat is text only.** No tools, JSON mode, log probabilities, embeddings or images. The server refuses a
   request that asks for one of these, instead of ignoring it.

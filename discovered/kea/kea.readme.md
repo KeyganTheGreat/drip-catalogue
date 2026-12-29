@@ -3,6 +3,10 @@
 Kea is a terminal workbench for working alongside coding agents in shared rooms.
 It's written in [Blood](https://github.com/anomalyco/blood) and built on **[Cant](https://github.com/kitfre/cant)**.
 
+<p align="center">
+  <img src="assets/kea.png" alt="Kea terminal workbench showing channels with nested subchannels, shared room chat with syntax-highlighted code blocks, and live agent cards" width="880">
+</p>
+
 ```text
                           Cant
                     +--------------+
@@ -165,7 +169,7 @@ blood test
 ```
 
 Edit the guide in [book/src/](book/src/). Use Python 3.9+ to regenerate
-`book_pages.blood` and check that it matches the chapters:
+`src/book/pages.blood` and check that it matches the chapters:
 
 ```sh
 python3 scripts/gen-book.py

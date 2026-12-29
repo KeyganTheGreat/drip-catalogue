@@ -1,0 +1,11 @@
+id = "lune-blood"
+name = "lune-blood"
+summary = "High-performance standalone Luau runtime & CLI rebuilt in Blood v0.0.24 with native Luau CodeGen JIT, BLAKE3 bytecode..."
+repo = "https://github.com/adityuhkapoor/lune-blood"
+commit = "e2d290b19a21336cecb3d68131044536180da3cb"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

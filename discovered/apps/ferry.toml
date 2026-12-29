@@ -1,0 +1,11 @@
+id = "ferry"
+name = "ferry"
+summary = "Continue one coding-agent conversation in another agent: Claude Code, Codex, Grok Build and Antigravity"
+repo = "https://github.com/neethanwu/ferry"
+commit = "d149c99856f4abaf698dde8d1e2eb3b76d0ff60e"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

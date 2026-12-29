@@ -52,6 +52,8 @@ Use `/connect` to switch providers or run a local model with Ollama or LM Studio
 
 - **Explore a codebase.** Search files, trace how a feature works or ask a subagent to investigate a question.
 - **Compare fixes.** Give `race` a failing test. Agents work in separate copies of your project so you can review the first patch that passes.
+- **Hold it to your tests.** Set `/check npm test`. After each turn with changes the command runs, and the agent repairs what fails, up to three times.
+- **Keep working while it runs.** Slow commands go on in the background, and the agent picks up again when they end.
 - **Review changes.** Inspect edits with `/diff`, revert them with `/undo` or restore them with `/redo`.
 - **Control access.** Choose when to approve edits and commands. Use `/sandbox` to check file and network access on your system.
 
@@ -62,6 +64,9 @@ The agent is experimental. Use version control and review changes before committ
 ```sh
 # Review an unstaged diff
 git diff | typ0 ask "What might break here?"
+
+# Fix it until the tests pass
+typ0 ask --check "npm test" "Fix the failing tests"
 
 # Run one agent per file
 git ls-files '*.py' | typ0 each "Add type hints to {}"

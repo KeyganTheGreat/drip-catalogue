@@ -1,0 +1,11 @@
+id = "nethangabrielb-redline"
+name = "redline"
+summary = "A tiny FPS and frame-time monitor for Windows 11 games, written in Blood. In-game overlay, stutter detection, benchma..."
+repo = "https://github.com/nethangabrielb/redline"
+commit = "9d703c2f94631d371c5781603cabe15e06bcf246"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

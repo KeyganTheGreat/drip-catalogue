@@ -1,0 +1,11 @@
+id = "rel"
+name = "rel"
+summary = "Small, safe releases: notes in, releases out"
+repo = "https://github.com/t128n/rel"
+commit = "dac905245a9b41bf504536de9a4ba8c05efb2483"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

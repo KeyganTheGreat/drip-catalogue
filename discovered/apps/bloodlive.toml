@@ -1,0 +1,11 @@
+id = "bloodlive"
+name = "bloodlive"
+summary = "Live TV for Windows, Linux and macOS, written in Blood. Plays M3U playlists and Xtream logins."
+repo = "https://github.com/DIRIKtv/bloodlive"
+commit = "8b814e53fb5f78b08162d3163376c141e3fce852"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

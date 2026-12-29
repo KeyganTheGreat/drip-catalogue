@@ -34,7 +34,11 @@ A spire blocks the steps to the sun. In this scripted walkthrough, a worker prop
 
 After approval, all 19 other objects stay put. Give the stairs one more metre of clearance in Studio and save. The agent can read back **X 4** on the same object.
 
-[See all four steps](https://parallaxinblood.com/#studio) · [Try the edit with the website’s source kit](https://parallaxinblood.com/docs/#meridian)
+With the website kit, [export Meridian as an offline 3D gallery](https://parallaxinblood.com/docs/#gallery). Open the HTML file in Chrome and select **Court / East Spire #1** to check your saved position.
+
+[See all four steps](https://parallaxinblood.com/#studio) · [Open Meridian](https://parallaxinblood.com/docs/#meridian)
+
+[Download the website kit (.tar.gz)](https://parallaxinblood.com/Parallax.tar.gz)
 
 ## Build on Linux
 
@@ -43,8 +47,10 @@ Choose the compiler for the version of Parallax you have. Each source tree speci
 | Parallax build | Blood version | What you can try |
 | --- | --- | --- |
 | This checkout (`main`) | [0.0.24](https://github.com/anomalyco/blood/releases/tag/v0.0.24) | Edit scenes, review local agent proposals, playtest and export native players. |
-| [Website source kit](https://parallaxinblood.com/docs/#linux) | [0.0.24](https://github.com/anomalyco/blood/releases/tag/v0.0.24) | Try the Meridian edit and export supported grid projects for the web. |
+| [Website source kit](https://parallaxinblood.com/docs/#linux) | [0.0.24](https://github.com/anomalyco/blood/releases/tag/v0.0.24) | Edit Meridian or [try Keeper offline](https://parallaxinblood.com/docs/#keeper) with Python and Node.js. |
 | Private Studio preview shown above | [0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26) | Follow the [scripted walkthrough](https://parallaxinblood.com/#studio). |
+
+Use the [website source kit](https://parallaxinblood.com/docs/#linux) for Meridian and Keeper. Both public builds use Blood 0.0.24, but Meridian’s ZIP uses scene format 5 and this checkout reads up to format 4. The website kit also includes the browser export tools. Both builds can run the [scripted Quay review](#try-agent-review).
 
 ### Build this checkout
 
@@ -62,22 +68,31 @@ PARALLAX_PROJECTS="$PWD/projects" \
 ./bin/parallax --hub
 ```
 
-1. In the Hub, press **N**, enter a new project name and press **Enter**. Click **Cube** to place it at the origin. Drag **Wall** onto the grid.
+1. Choose **Enter Parallax** if the welcome screen appears. In the Hub, press **N**, enter a new project name such as `FirstLight` and press **Enter**. Click **Cube** to place it at the origin. Drag **Wall** onto the grid.
 2. Press **F5** to play. **Esc** takes you back to your camera, selection and unsaved edits. Select the wall and press **B** to frame it.
-3. Save with **Ctrl+S**. Choose **Build** to export a native player under your project’s `builds/` directory. Keep the folder together and launch `bin/<project-name>` inside it. The player needs the same platform, SDL3 and OpenGL 4.1+.
+3. Save with **Ctrl+S**. Choose **Build** to export a Linux player. Open a terminal in the newest folder under your project’s `builds/` directory.
+4. Check `PLAY.txt` for the executable name and controls. For `FirstLight`, run `./bin/firstlight`. Drag to look around, move with **WASD** and press **Esc** to quit.
+
+Keep the player folder together, including the notices. It needs Linux x86-64, SDL3 and OpenGL 4.1+. Before sharing your game, check the list of models and other items in `REVIEW.json`.
+
+The public Circuit, Salvage and Tempest players still show a studio credit when paused or complete. The website kit also shows it in browser galleries and game menus.
 
 ## Try agent review
 
-**With your own agent.** Press **F2** then **C** in Studio to copy the proposal-only configuration. Add it to a client that supports the Model Context Protocol (MCP) over standard input and output. Reconnect, then follow the [first proposal](tools/MCP.md#propose-a-cube-from-the-editor). This connection lets an agent inspect a scene and propose edits. Check any separate shell and file permissions in your client.
+**With your own agent.** Press **F2** then **C** in Studio to copy the proposal-only configuration. Press **Esc** to close **Connect your agents** so **F4** can open review. Add the Parallax entry to a client that supports the Model Context Protocol (MCP) over standard input and output. Reconnect, then follow the [first proposal](tools/MCP.md#propose-a-cube-from-the-editor).
 
-**Without a model account.** Run this scripted demo from the repository root after building. Use a fresh output directory each time. Two workers propose changes, one playtests a private copy, and both proposals stay pending.
+This connection lets an agent inspect a scene and propose edits. Check any separate shell and file permissions in your client. This checkout uses Studio for review. The optional MCP review lead and browser preview tools are in the [website kit](https://parallaxinblood.com/docs/#connect).
+
+**Without a model account.** Review two scripted proposals in Quay. Scenery raises the lookout, and Lighting changes how the village looks in a storm. After building Studio, run these commands from the repository root. On a repeat run, change `crew` on both lines to a fresh name.
 
 ```sh
-python3 -I -B tools/team_demo.py bin/crew-example
-./bin/parallax --project bin/crew-example/library/Quay --fps 60
+python3 -IB tools/team_demo.py bin/crew &&
+./bin/parallax --project bin/crew/library/Quay --fps 60
 ```
 
-Press **F4**. Compare **1** Saved, **2** Proposed and **3** Difference, then read the operations and choose **Approve** or **Reject**. The demo saves `qa.json`, `profile.json` and `review.png` in `bin/crew-example/`.
+Press **F4** and use the arrow keys to find **Scenery**. Compare **1** Saved, **2** Proposed and **3** Difference. Approve the taller lookout, then reopen **F4**. Lighting now shows **rebased**. Reject it to keep the original light.
+
+The scripted playtest scored 500 points on a private copy before either decision. Inspect `qa.json`, `profile.json` and `review.png` in `bin/crew/`.
 
 ## Inside the engine
 
@@ -104,6 +119,14 @@ Rendering tests require an offscreen-capable OpenGL driver. See the [contributor
 ## Where we’re going
 
 Our goal is a general-purpose engine where an agent can take a brief, build a game, play it, fix what it finds and export a tested build. You can open the project in Studio at any point and keep working by hand. The [engineering roadmap](ROADMAP.md) tracks the work behind that goal.
+
+**Private automated trial.** In one run, a fresh agent used MCP to build a rooftop game, spot an invisible shortcut marker in playtest frames and fix it. It replayed the same moves to check the change. Separate tests won on both routes in the offline Linux and Chrome exports. The game is private. [Read how the trial worked](https://parallaxinblood.com/docs/#trial).
+
+**Private Studio preview.** In Prism, Studio and a connected agent share the history of saved scene edits. In one test, a worker proposed X 4. The object moved to X 5 in Studio before review. Parallax flagged the conflict and kept X 5. [Read the test notes](https://parallaxinblood.com/docs/#prism).
+
+**Private replay test.** We played the same inputs through one streamed level with and without a rule that cleared a fallen rock. Both runs finished. Clearing the road raised the score from 20 to 40. [Trace the score change](https://parallaxinblood.com/docs/#compare).
+
+**Standalone browser studies.** We also tested [moving cargo, crowds, foot placement and water](https://parallaxinblood.com/docs/#studies) in private browser experiments. These are separate from the Studio tools in this checkout.
 
 ## License
 

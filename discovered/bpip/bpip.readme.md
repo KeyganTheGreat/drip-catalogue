@@ -5,7 +5,7 @@
 `bpip` compiles to a single **~2.8 MB native binary** (linking only `libSystem` on macOS, lazy-loading system `libcurl` via `dlopen` on first network request) with zero Python runtime startup overhead for environment inspection, dependency resolution, and wheel installation, while targeting full CLI and output compatibility with `pip 26.x`.
 
 > [!WARNING]
-> `bpip` is experimental and built on pre-alpha Blood (`v0.0.19`). Network TLS uses the system's audited `libcurl` / OS trust store (loaded lazily via `dlopen`).
+> `bpip` is experimental and built on pre-alpha Blood. Network TLS uses the system's audited `libcurl` / OS trust store (loaded lazily via `dlopen`).
 
 ## Features
 
@@ -23,19 +23,40 @@
 
 ### Prerequisites
 
-- [Blood `v0.0.19`](https://github.com/anomalyco/blood) (`curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh && sh install.sh`)
+- [Blood](https://github.com/anomalyco/blood), pinned in [`package.blood`](package.blood) and installed by the steps below
 - Clang 16+ (macOS 15+ arm64 or Linux x86-64-v3 / arm64)
+
+### Prebuilt binaries
+
+GitHub Releases publish `bpip-<tag>-linux-x86_64.tar.gz`, `bpip-<tag>-linux-aarch64.tar.gz`, and `bpip-<tag>-macos-arm64.tar.gz`, plus `SHA256SUMS.txt`. After downloading a matching tarball:
+
+```sh
+# Linux
+sha256sum -c --ignore-missing SHA256SUMS.txt
+# macOS
+grep ' bpip-<tag>-macos-arm64.tar.gz$' SHA256SUMS.txt | shasum -a 256 -c
+tar xzf bpip-<tag>-linux-x86_64.tar.gz
+./bpip --version
+```
+
+Use the `linux-aarch64` archive on Linux ARM64 hosts and the `macos-arm64` archive on Apple Silicon. Each tarball contains `bpip`, `LICENSE`, and `README.md`.
 
 ### Build & Test
 
 ```sh
 git clone https://github.com/tryalan-ai/bpip.git
 cd bpip
+bash scripts/install-blood.sh
+export PATH="${BLOOD_HOME:-$HOME/.blood}/bin:$PATH"
 
+blood pkg fetch
 blood check
 blood test
 blood build bpip.main -o ./bpip
+./scripts/pip_parity.sh
 ```
+
+`scripts/pip_parity.sh` diffs `./bpip` against pip 26.x for `list`, `freeze`, `check`, `show`, `hash`, and `uninstall`.
 
 ### Usage
 
@@ -118,20 +139,21 @@ Reproduce locally:
 ├── resolver.blood           # Backtracking dependency resolver
 ├── wheel.blood              # Pure-Blood wheel installer, parallel unpack & APFS clonefile cache
 ├── sdist.blood              # PEP 517 / 660 sdist extraction & wheel builder
+├── build_isolation.blood    # Isolated PEP 517 build venv provisioning
 ├── commands_install.blood   # install, download, wheel
 ├── commands_uninstall.blood # uninstall
 ├── commands_inspect.blood   # list, freeze, show, check, inspect, debug, index
 ├── commands_util.blood      # hash, cache, lock, completion, search
 ├── core_tests.blood         # Unit tests for PEP 503 / 440 / 508 / 425
 ├── install_tests.blood      # Install, cache safety & index regression tests
+├── build_isolation_tests.blood # Offline isolated PEP 517 build tests
 └── bench/                   # Reproducible warm (bench_table.py) & cold (cold_install.sh) benchmarks
 ```
 
 ## Known Limitations
 
-- Isolated PEP 517 build environments (auto-provisioning `[build-system].requires` into a temporary venv for sdists without pre-installed build tools) are not yet implemented; wheels install without Python build tools.
 - VCS (`git+https://...`) cloning is not yet implemented.
-- On macOS APFS, warm installs use single-syscall `clonefile(2)` directory cloning from the unpacked wheel cache; Linux falls back to parallel file copies (reflink/`FICLONE` support can be added similarly).
+- Private index authentication (`.netrc` / embedded credentials) and installing from PEP 751 `pylock.toml` lockfiles are not yet implemented (`bpip lock` already writes `pylock.toml`).
 
 ## Contributing
 

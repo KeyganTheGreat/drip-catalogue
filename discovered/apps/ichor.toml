@@ -1,0 +1,11 @@
+id = "ichor"
+name = "ichor"
+summary = "A coding agent for the terminal that asks first. Written in Blood."
+repo = "https://github.com/erdinhrmwn/ichor"
+commit = "6140e430b4812751b58853785e80388805164b9f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

@@ -156,6 +156,8 @@ The configured loader supports multiple test projects, setup files, aliases, env
 | `--project` | Run the project's test command. For a custom script this explicitly invokes the package manager and can run lifecycle hooks. |
 | `--config PATH` | Apply a Vitest configuration in the isolated native runner. With `--blood` or `--hybrid`, BloodJS applies a static one. |
 
+With `--blood`, a static configuration can also use inline `test.projects`, `define` for primitive properties of `global` or `globalThis`, `...configDefaults.exclude` and `test.coverage` settings while coverage is off. Project files and paths, enabled coverage and every unknown option are errors.
+
 In native `--watch` and `--stdin` sessions, Bloodtest prepares up to four clean JavaScriptCore environments while it waits for the next run. Each selected file still gets its own fresh globals and runs its test bodies again. If the next request arrives early, it waits for them to be ready. Only `--hot` keeps a file's globals between runs.
 
 Only run trusted projects. Loading a test file, an installed compiler or a framework configuration can execute arbitrary code. The native runtime can read files accessible to the current user. Use the project's runner for browser automation, snapshot updates and coverage.
@@ -205,7 +207,7 @@ The project adapters use each framework's own discovery and configuration. With 
 
 ## Compile cache
 
-A single native run stores compiled scripts in the user cache directory, such as `~/Library/Caches/bloodtest`. Related tests can share a compiled script. Each file still runs in a fresh JavaScript environment by default. Editing one input can recompile the group. Before every use Bloodtest checks the source files, directories and package manifests the script depends on. Passing results are never stored. Projects with a Vitest configuration compile their modules in memory for each run instead, which is faster there. For `--last-failed` the directory also holds the paths of failed test files, and their test names with `--test-ids`, until they pass. Set `BLOODTEST_NO_CACHE=1` to turn both off. You can delete the directory at any time.
+A single native run stores compiled scripts in the user cache directory, such as `~/Library/Caches/bloodtest`. Related tests can share a compiled script. Each file still runs in a fresh JavaScript environment by default. Editing one input can recompile the group. Before every use Bloodtest checks the source files, directories and package manifests the script depends on. Passing results are never stored. For configured Vitest projects, isolated runs of up to 16 files can reuse cached scripts across CLI starts. Larger runs share compiled modules in memory within the run. Files that need the module loader, including those with dynamic imports or hoisted mocks, still use it. For `--last-failed` the directory also holds the paths of failed test files, and their test names with `--test-ids`, until they pass. Set `BLOODTEST_NO_CACHE=1` to turn both off. You can delete the directory at any time.
 
 ## Development
 
