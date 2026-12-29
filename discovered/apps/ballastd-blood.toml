@@ -1,11 +1,11 @@
 id = "ballastd-blood"
 name = "ballastd-blood"
-summary = "Single-binary resource & lease daemon for AI coding agents, written in Blood (Linux-first v0.1.0)"
+summary = "Native implementation of the core of ballastd in the Blood language: leases and memory reservations for AI coding age..."
 repo = "https://github.com/PatrickBamber/ballastd-blood"
-commit = "ba0d04b29dbb23b0988f283572c59ee4bf1efa39"
+commit = "083ff728fc7673fc2491c3eac223764bb9eecfac"
 entry = ""
 kind = "terminal"
-platforms = ["linux-x64"]
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "Apache-2.0"
 categories = ["ai"]
 listed_by = "community"

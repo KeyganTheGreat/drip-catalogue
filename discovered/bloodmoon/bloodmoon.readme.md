@@ -1,6 +1,6 @@
 # ![Blood Moon](assets/banner.png)
 
-**[Blood Moon Astro](https://bloodmoonastro.com/)** · [v0.4.2 preview](https://github.com/mfellner/bloodmoon/releases/tag/v0.4.2) · [Open the editor](https://bloodmoonastro.com/app/) · [Web guide](https://bloodmoonastro.com/docs/) · [Install on Mac](#install-on-macos)
+**[Blood Moon Astro](https://bloodmoonastro.com/)** · [v0.4.12 preview](https://github.com/mfellner/bloodmoon/releases/tag/v0.4.12) · [Open the editor](https://bloodmoonastro.com/app/) · [Web guide](https://bloodmoonastro.com/docs/) · [Install on Mac](#install-on-macos)
 
 Blood Moon is an astrophotography editor for the web and Apple silicon Macs. Combine exposures, reveal faint detail in a FITS image and export a picture to share. Your images stay on your device.
 
@@ -14,13 +14,17 @@ The [homepage](https://bloodmoonastro.com/#blood) works without JavaScript. The 
 
 ## Try it in your browser
 
-1. Visit [bloodmoonastro.com](https://bloodmoonastro.com/) and select **Open editor** to work on the Orion Nebula. On a phone, pinch to zoom and scroll the controls below the photo. Choose **Open** for a local image, or drop multiple exposures to review a stack.
+Once **Open** and **Stack** become available you can start immediately, even while Orion is loading. Choosing a local file or entering Stack stops the initial sample. A load you started yourself still has a **Cancel** button. If the engine or worker fails to start, retry **Open** or **Stack** without reloading the tab. No photo is sent to the server.
+
+1. Visit [bloodmoonastro.com](https://bloodmoonastro.com/) and select **Open editor** to work on the Orion Nebula. On a phone, pinch around a star to zoom. Scroll the tools below the photo in portrait or beside it in landscape. Choose **Open** for a local image, or drop multiple exposures to review a stack.
 2. Try **Auto** and adjust **Exposure**. Use **Before** to compare. For linear FITS, **Screen stretch** reveals faint signal without changing the underlying samples.
 3. Choose **Export** and decide what to keep. **Share picture** uses Light. **Save processed master** keeps enabled Process steps and skips Light and Screen stretch. **Save input samples** keeps the original values. **Save screen stretch** makes the preview a picture. **Save recipe** preserves settings without pixels. Choose the file type and a name, then download.
 
-The web editor asks before replacing edits or a new stack. **Keep current** preserves your undo history. Save important files before leaving the tab.
+During processing, use **Cancel** in the footer to stop and return to the last result. The web editor asks before replacing edits or a new stack. **Keep current** preserves your undo history. Save important files before leaving the tab.
 
 Use **Process → Crop** to preview a rectangle in pixels. Open **Edit history** to revisit an earlier version. **Save history** stores up to 64 undo and redo states in a portable `.bmedits` file. Reopen the original pixels and choose **Restore history** on Mac or web. Save the original master separately. History files exclude external-file operations and have a 256 KiB limit. For crash recovery, enable **Auto-save edits** in History for the open image. Reopen the same pixels in a fresh editor and choose **Recover last**. There is one local slot per Mac account or browser profile. Editing another image with auto-save enabled can replace it. Keep separate history files for projects you want to revisit.
+
+Tap a detail at **Fit** to zoom toward it. Drag to pan. **1:1** keeps one image pixel per CSS pixel through rotation. The viewer keeps the same point centered until it reaches the edge. In a short landscape window, look under the image for the selected exposure, its inclusion state and the reference number. **Add frames** and **Clear** move to the top on the shortest screens. The frame type and **Undo exclusion** can also appear there.
 
 On a portrait phone, drag the divider below the image or tap **More image** or **More tools** in the footer to change how much space each gets.
 
@@ -34,7 +38,7 @@ The web app needs JavaScript and WebAssembly. Allow up to 12 megapixels per fram
 
 **Requirements** · Apple silicon (M-series) · macOS 15 or later · Xcode Command Line Tools 16.3 or later
 
-Blood Moon 0.4.2 (build 32) installs from source. This preview is locally signed. Developer ID signing and notarization are still pending. You'll use Terminal for setup, then you can launch the app from Finder or the Dock.
+Blood Moon 0.4.12 (build 42) installs from source. This preview is locally signed. Developer ID signing and notarization are still pending. You'll use Terminal for setup, then you can launch the app from Finder or the Dock.
 
 ### 1. Prepare your Mac
 
@@ -52,13 +56,13 @@ curl -fsSL https://raw.githubusercontent.com/anomalyco/blood/v0.0.25/tools/insta
 
 ### 3. Download and open Blood Moon
 
-[Download the v0.4.2 source ZIP](https://github.com/mfellner/bloodmoon/archive/refs/tags/v0.4.2.zip) and double-click it to unpack it in **Downloads**.
+[Download the v0.4.12 source ZIP](https://github.com/mfellner/bloodmoon/archive/refs/tags/v0.4.12.zip) and double-click it to unpack it in **Downloads**.
 
 Run the following in Terminal. If you saved the folder elsewhere, change the first line to its location.
 
 ```sh
 export PATH="$HOME/.blood/bin:$HOME/.local/bin:$PATH"
-cd "$HOME/Downloads/bloodmoon-0.4.2" &&
+cd "$HOME/Downloads/bloodmoon-0.4.12" &&
   blood pkg fetch &&
   make install &&
   open "$HOME/Applications/Blood Moon.app"
@@ -111,9 +115,25 @@ For an isolated star, **Measure** shows the local sky variation, estimated flux 
 
 With a solved FITS image open, **Measure → Catalog photometry** on the web or **Measure catalog CSV** on Mac reads a [local list of reference and target stars](docs/command-line.md#catalog-photometry) and saves a calibrated CSV report. The web viewer also annotates the first 24 sources. Labels stay out of exported pixels.
 
+## Open a compressed observatory image
+
+Choose **Open** or **Add frames** for a supported `.fits.fz`. Blood Moon reads single 16-bit images with lossless Rice compression and one row per tile. **Screen stretch** helps reveal the field. To preserve the sensor values, save the input as float32 FITS. Choose a new name ending in `.fits`. The output is uncompressed.
+
+Use the Mac app or CLI for images above the web limit of 12 megapixels. The [NGC 1365 night](tracking/lco-night.md) includes H-alpha lights and calibrations from opposite sides of UTC midnight. Inspect each detector border before trimming. Never apply the example crop blindly to a different camera.
+
+## Keep Bayer color through calibration
+
+For a single Bayer FITS, choose **Process → Debayer → Use file pattern**. Blood Moon reads the sensor pattern, offsets and row direction. A manual choice describes the first two rows as stored. Crop, Mirror, Flip and quarter turns update the pattern for you. If two cards disagree, check the camera settings before choosing a pattern.
+
+To build a raw master dark or flat, combine matching FITS with **No alignment** and choose Mean or Median. **Save master** keeps the pattern so the file reopens as a mosaic. Alignment and drizzle convert each calibrated light to RGB before shifting or resizing it. Start a **fresh checkpoint** for aligned jobs from earlier builds. The [Whirlpool example](tracking/bayer.md) explains how to check the output.
+
 ## Open a digital negative
 
-Blood Moon reads a limited subset of DNG files. The sensor image must use 10-, 12-, 14- or 16-bit strips or tiles and a standard 2 × 2 Bayer pattern. Uncompressed and [some lossless JPEG camera files](tracking/release-plan.md#dng-input-check) work. A camera linearization table, when present, expands the stored codes to linear counts. Opening one image preserves the mosaic. Choose **Process → Debayer → Use file pattern** to see color. Stacking DNG lights converts each to RGB after calibration and before alignment. Use matching darks and flats. The reader skips the embedded preview and applies no camera color profile, white balance or black-level correction. For other RAW formats use an external converter.
+Open a full-resolution Canon CR2 v2.0 Bayer file to see the raw detector plane. A dark border is normal. Use `trimsec` on the CLI to keep the camera’s active rectangle. To calibrate a set, crop the lights and all matching calibration files the same way. Leave the mosaic intact through calibration. Select **Process → Debayer → Use file pattern** for color. The [M17 example](tracking/m17.md) compares 5D Mark II images with LibRaw, NumPy and Siril.
+
+Support covers the tested 12- and 14-bit lossless layouts. Small or medium RAW, CR3 and other Canon layouts need separate conversion. The camera’s local timestamp is kept as `DATE-LOC`. Supply a verified UTC clock before using Night matching. The 12 MP per-frame web limit includes the detector border. Open larger files on the Mac.
+
+Blood Moon reads a limited subset of DNG files. The sensor image must use 10-, 12-, 14- or 16-bit strips or tiles and a standard 2 × 2 Bayer pattern. Uncompressed and [some lossless JPEG camera files](tracking/release-plan.md#dng-input-check) work. A camera linearization table, when present, expands the stored codes to linear counts. Opening one image preserves the mosaic. Choose **Process → Debayer → Use file pattern** to see color. Aligning DNG lights converts each to RGB after calibration and before registration. Use matching darks and flats. The reader skips the embedded preview and applies no camera color profile, white balance or black-level correction. For other RAW formats use an external converter.
 
 ## Stack exposures
 
@@ -129,7 +149,7 @@ For FITS sequences, Blood Moon checks the acquisition type in the header before 
 
 **Match across nights** requires a target and date and ignores only the calendar date when comparing lights. Inspect the suggested calibration frames before integrating. Select a flat to check the corner-to-center brightness ratio and count of nonpositive samples. Ratios use the mono or green plane. Confirm that the sensor response is linear and unsaturated.
 
-When you include bias, dark or flat frames, choose how to build each master. **Median** is the default. **Mean** keeps every sample. **MAD** averages values within three robust standard deviations of the median and needs at least three frames of that type. Save a session to keep these choices.
+When you include bias, dark or flat frames, choose how to build each master. **Median** is the default. [Faster median processing](tracking/median-masters.md) applies automatically to groups of up to 64 calibration frames. **Mean** keeps every sample. **MAD** averages values within three robust standard deviations of the median and needs at least three frames of that type. Save a session to keep these choices.
 
 For multiple nights, scan in **Quality** on Mac, then open **Frames → Calibration groups**. On the web use **Setup → Calibration groups**. Choose **Shared** to pool all included calibration frames, **Date** to separate sets at midnight UTC or **Night** to separate them at noon UTC. Night keeps 23:00 and 01:00 together and requires a UTC timestamp in `DATE-OBS` or a date plus `TIME-OBS` for every frame. For Date or Night matching, select a light with a target and a valid date. A missing target leaves your selection intact. Pick a boundary outside your observing hours.
 
@@ -137,9 +157,11 @@ For multiple nights, scan in **Quality** on Mac, then open **Frames → Calibrat
 
 For restartable stacks on Mac, use FITS inputs. In **Setup** choose the alignment for your lights. Translation, field correlation, moving targets and rotation with scale all work with calibration frames. Choose a supported method such as Sigma clipping, then **Restartable stack → New…**. Choose a new `.bmresume` file and stack. To recover after quitting, restore the same selection, roles, master settings, order, reference and method, choose **Resume…** and stack again. Keep the `.tile.*` files beside the checkpoint. They contain processed pixels. Save your master before deleting them.
 
+**Upgrading from 0.4.3 or earlier** — start a new checkpoint. The old format cannot verify the exposures. Blood Moon now reads every source before restoring tiles and rechecks the files before showing the result. Both checks can be paused or cancelled. If it reports a mismatch, check the source files, reference and settings. If any file changed during the stack, leave the checkpoint and its companions together and use **New…** with a different name. The last good image stays open.
+
 For long sequences, **Mean** can read one light at a time. FITS lights without calibration use tiles for mean, median, min, max, sum, trim, sigma and rejection with all alignment modes. FITS calibration uses the same tiled methods. Flat normalization reads the flats and bias twice. When aligning calibrated frames, allow memory for one dark or bias and one normalized flat per group. Other methods can require the entire set in memory. Browser limits still apply.
 
-On Mac, use **Pause**, **Resume** or **Cancel** while processing. Pause keeps the partial stack in memory until you quit. The app checks for cancellation between frames, calibration groups, disk tiles and blocks of output rows. Allow the current step to finish, especially while building calibration masters or estimating noise.
+On Mac, use **Pause**, **Resume** or **Cancel** while processing. Press **Escape** to cancel and keep the previous image. Pause keeps the partial stack in memory until you quit. You can now stop within flat measurement, light calibration and weighted sky estimation. Before replacing a large image, the app measures the result, prepares its preview and checks the originals. Wait for the current step to finish. Individual file reads and registrations can still take time.
 
 Use **Alignment report** to check raw light frames before stacking. The CSV lists the reference first, then the remaining included lights. Look for weak matches, high residuals or an unexpected rotation. [How to read the report](docs/command-line.md#alignment-report).
 
@@ -153,7 +175,7 @@ For small shifts with at least two matching stars, try **Subpixel**. **Noise wei
 
 To remove poor exposures from the current selection, choose a metric and enter a minimum star count or maximum sky, FWHM or eccentricity. On the web open **Filter included lights**. Choose **Apply** after scanning. Unknown shape measurements stay included. **Undo filters** restores the filtered lights. Calibration rows and manual exclusions stay unchanged.
 
-Select an exposure to see its star count, median sky, estimated major-axis FWHM and eccentricity. A dash means insufficient signal. On Mac, click **Stars ›** beside the filmstrip to cycle through measurements for five neighboring frames. In the web editor, use **Compare frames** and select a bar to inspect its image.
+Select an exposure to see its star count, median sky, estimated major-axis FWHM and eccentricity. These measurements use the mono plane or the green channel of RGB. The display stretch has no effect on the scores. A dash means insufficient signal. On Mac, click **Stars ›** beside the filmstrip to cycle through measurements for five neighboring frames. In the web editor, use **Compare frames** and select a bar to inspect its image.
 
 Check each role before stacking. Filenames with separate **dark**, **flat** or **bias** tokens get suggested roles. Combine matching raw darks with your lights. A dark already includes bias. When no dark is included, the bias is subtracted from the lights instead. Flats are bias-corrected if possible and normalized per channel. Leave already calibrated exposures as lights and omit calibration files.
 

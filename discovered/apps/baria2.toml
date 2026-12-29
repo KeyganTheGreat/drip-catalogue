@@ -1,0 +1,11 @@
+id = "baria2"
+name = "baria2"
+summary = "BARIA — Block-Aware Resumable Internet Accelerator. Parallel, resumable downloads (HTTP/1.1 ranges, TLS, BitTorrent..."
+repo = "https://github.com/wdiasvargas/baria2"
+commit = "214357ef2d36c70d3dcea63934259a62068e2601"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

@@ -26,15 +26,37 @@ What does `display-name` need to know about a user? Just that `:name` exists. Th
 
 - **How small can the core stay?** The [reader](reader.blood), [type inference](infer.blood) and [evaluator](eval.blood) are written in Blood. The [libraries](preludes/) use those building blocks to define new vocabulary, from vector operations to borrowing rules.
 - **What can change while a program is running?** The [REPL](repl.blood) lets you replace a definition and compare the old and new results. The [browser workspace](experiments/web/README.md) applies the same idea to a running application with state.
-- **What should stay the same across hosts?** A program can run natively or in a browser through WebAssembly. The host controls external operations and resource limits. A [draft specification](SPEC.md), [shared examples](conformance/cases.json) and an [independent Python interpreter](conformance/reference.py) let us check which behavior is portable.
+- **What should stay the same across hosts?** A program can run natively or in a browser through WebAssembly. The host controls external operations and resource limits. The [Forma 2.0 specification](SPEC.md), [shared examples](conformance/cases.json) and an [independent Python interpreter](conformance/reference.py) let us check which behavior is portable.
 
 Cloture is experimental. The executable is called `forma`.
 
 ## Findings
 
-- [Which definitions survive a live edit?](findings/0005-incremental-limits.md) Changing the task heading rechecked two definitions and reused 29.
+Start with the [four research questions](findings/overview.md) or try an experiment:
+
+- [Which definitions survive a live edit?](findings/0005-incremental-limits.md) Changing the task heading rechecked two definitions and reused 56.
 - [What survives closing the workspace?](findings/0006-portable-workspaces.md) A fresh process restored the task list and reproduced the next event.
 - [Which borrowers notice a lower book limit?](findings/0007-lending-limits.md) Three of 42 decisions changed. The example replays the smallest changed account.
+
+### Reproduce the lending result
+
+Install the [Blood 0.0.19 SDK](https://github.com/anomalyco/blood/releases/tag/v0.0.19)
+for your platform. Keep the extracted directory together and add the
+directory containing `blood` to `PATH`. On Apple Silicon use macOS 15+
+and Xcode Command Line Tools. On Linux use Clang 16+ and glibc 2.27+.
+
+```sh
+git clone --depth 1 https://github.com/bjacobso/cloture.git
+cd cloture
+blood build
+./forma emit-json examples/lending-explore.lisp
+```
+
+Look for `"checked":42` and `"changed":3` inside `value`. The first
+changed borrower has four books, no overdue loans and a request on day
+zero. The old policy approves a loan due on day 21; the new policy
+returns `limit`. The [finding](findings/0007-lending-limits.md) explains
+the sample and how to replay it in WebAssembly.
 
 ## Start a REPL
 
@@ -146,6 +168,60 @@ recursive calls, so depth and memory budgets limit large documents.
 
 The complete lending program tests three cases: the last available book slot, an equipment limit and an overdue account. `emit-json` exports the rules and test results as `forma-data/v1` so another program can read them.
 
+## What you can build today
+
+The [expense desk](examples/expenses/README.md) checks a team's spending
+policy, imports claims, explains decisions and routes reviews. The same
+[Forma application](examples/expenses/review.lisp) drives Blood UI in a
+macOS window and a browser. You can also [serve the decision function over
+HTTP](examples/expenses/README.md#submit-and-import-over-http).
+
+**Try the policy first.** With Blood 0.0.19 on `PATH`, run from the repo root:
+
+```sh
+blood build
+./forma emit-json examples/expenses/show-policy.lisp
+./forma emit-json examples/expenses/run.lisp
+```
+
+The second report contains 20 journeys and should say `"failed":0`.
+
+**Open the desktop desk.** On macOS with Xcode command line tools and
+network access for Blood packages:
+
+```sh
+BLOOD=blood sh experiments/blood-ui/build.sh
+build/forma-ui experiments/ui/ui.lisp examples/expenses/review.lisp \
+  --import examples/expenses/sample.txt --save build/desk.json
+```
+
+Select Sam's 52.10 travel claim, enter a note and approve it. Open
+**Approved totals** to see the amount under both travel and reviewer.
+Close the window normally. Replace `--import examples/expenses/sample.txt`
+with `--resume build/desk.json` to reopen the saved review.
+
+**Edit a rule in the browser.** Use Git, Node.js 24, Blood 0.0.19,
+`wasm-ld` 21 and Binaryen (`wasm-opt` and `wasm-metadce`) on `PATH`.
+Skip the clone if you already have the pinned checkout.
+
+```sh
+git clone --depth 1 --branch v0.0.19 https://github.com/anomalyco/blood.git build/.blood-src
+node scripts/build-session.mjs
+node experiments/web/build-scene.mjs
+node experiments/web/serve.mjs
+```
+
+Open [the workspace](http://127.0.0.1:48137/) in Chrome, select **Review
+desk**, download the sample and load it under **Replace batch**. You
+should see 32 expenses and eight errors. In `meal-limit` change
+`[configured] configured` to `[configured] 1500` and click **Run**. Ten approvals
+become rejections. Evaluate `:changes` to see what was rechecked, then
+undo. Click **Save workspace** before leaving the page to retain the model.
+
+This is a single-reviewer demonstration. Larger files need chunking;
+the [implementation report](findings/expense-desk.md) covers measured
+limits, library costs and the work each host still does.
+
 ## Embed Forma or build an application
 
 A host can keep a session open, load checked source and call functions with plain data. For programs that need I/O, Forma can describe the required services and possible failures in the function's type. The host supplies permissions and implementations. Recorded service responses can be replayed in tests.
@@ -205,17 +281,74 @@ dictionary still produces a located error. One helper may have up to
 after the ordinary gate has built the CLI and Wasm session. It lists each
 backend's unsupported cases and checks that two planted faults are caught.
 
+## Run Forma tests
+
+```sh
+./forma test examples/tests/*.lisp
+./forma test --suite expenses --test "team lunch" examples/tests/expenses.lisp
+node scripts/test.mjs examples/tests/*.lisp
+```
+
+Each file runs in a fresh interpreter. The final expression must return
+a vector of [test results](examples/tests/smoke.lisp). Selectors match
+exact names after evaluation. Failed expectations show their source
+location and both values. Empty results and selections with no matches
+exit unsuccessfully.
+
+The Node runner also builds a Blood host and checks generated Effect
+TypeScript using the [backend dependencies](#compile-checked-libraries).
+It compares every result with the interpreter before applying the same
+selectors. A disagreement fails even if the selected tests pass.
+
+### External reference checks
+
+```sh
+node scripts/test.mjs --references examples/references/live.mjs examples/references/squares.lisp
+node scripts/test.mjs --references examples/references/recorded.mjs examples/references/squares.lisp
+```
+
+`(agrees-with "square" {:input (str "" n) :output (str "" (square n))})`
+returns a request with two JSON texts. Use `json-print` for structured
+JSON. The runner checks all three targets produced the same request,
+then resolves it once. Only load trusted reference modules: the default
+export maps names to synchronous JavaScript functions or `{rows, sha256}`
+tables. Rows are `[input, answer]` pairs. The digest covers the UTF-8
+bytes of `JSON.stringify(rows)` in order. Each input must match exactly
+one row. Use strings for integers outside JavaScript's safe range.
+`./forma test` alone fails on unresolved requests.
+
+### Seeded properties
+
+```sh
+node scripts/test.mjs examples/properties/*.lisp
+node bench/properties.mjs
+```
+
+Inside a `suite`, `(property "identity" [x gen-int] (= (+ x 0) x))`
+checks 1,000 draws with seed 42. Use `(property-seeded 73 "identity"
+[x gen-int] (= (+ x 0) x))` to choose a seed. A generator takes an
+index from 0 to 999 and returns a record with `value` and a string
+`display`. See [the point generator](examples/properties/data.lisp)
+for a user record. Put smaller cases first: the shrinker reports the
+lowest failing index. Multiple generators share a draw with a different
+permutation per binding; this samples a finite set of tuples.
+
 ## Verify the implementation
 
-`blood test` runs the implementation tests. To compare the native and Wasm interpreters, install Node.js 24, `wasm-ld` 21 and [Binaryen](https://github.com/WebAssembly/binaryen) on your `PATH`. The independent reference interpreter uses Python 3 and its standard library.
+`blood test` runs the implementation tests. To compare the native and Wasm interpreters, install Node.js 24, `wasm-ld` 21 and [Binaryen 129](https://github.com/WebAssembly/binaryen/releases/tag/version_129) on your `PATH`. The independent reference interpreter uses Python 3 and its standard library.
 
 ```sh
 node scripts/gate.mjs
 ```
 
+[GitHub Actions](https://github.com/bjacobso/cloture/actions/workflows/gate.yml)
+runs this standard gate and `node bench/quick-start.mjs` on pushes
+using an Apple Silicon macOS runner. The [workflow](.github/workflows/gate.yml)
+pins the Blood SDK archive by checksum.
+
 The gate builds the CLI and Wasm artifacts, runs Blood tests and lint,
 then checks native, Wasm and Python conformance. It stops at the first
-failure. Use `node scripts/gate.mjs --full` to include native and Wasm
+failure. Use `BLOOD=blood node scripts/gate.mjs --full` to include native and Wasm
 sessions, web, snapshots, lending and both backend suites. Install the
 Effect dependencies above first. The full run also needs a C compiler,
 `nm` and `llvm-objcopy` (`objcopy` on Linux). See the

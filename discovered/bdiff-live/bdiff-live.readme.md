@@ -3,6 +3,12 @@
   <img src="logo/wordmark-light.svg" alt="bdiff-live" height="56">
 </picture>
 
+## Version 1.5.0
+
+Use `bdiff-live claim-check --files AGENTS.md` before splitting work. `claim-check`, `scan` and `export-active` use the current directory unless you set `--repo`. Scan totals include active, stale, clean, branch-filtered and unavailable worktrees. Unavailable includes bare, prunable and missing checkouts.
+
+Use `bdiff-live COMMAND --help` for usage. Invalid flags, repeated single-value options and missing inputs exit 2 with an example.
+
 bdiff-live compares the git worktrees of one repository and reports the changes that will break each other, before anyone merges. It is a single native [Blood](https://blood-lang.org) binary and only reads your worktrees.
 
 Run `scan` for a single check, or leave `watch` running and let agents ask before they edit a file.
@@ -44,7 +50,7 @@ $ bdiff-live claim-check --repo . --files main.blood
 bdiff-live heads-up: [FILE_OVERLAP] main already modifies claimed main.blood
 ```
 
-This took about 20 ms on a small repository, or about 0.12 ms with `--alerts-dir` and a running `watch`. A warning still exits with 0, because the check never blocks an edit. If `--repo` is missing or git can't scan it, `claim-check` prints the reason and exits with 2, since "could not check" is not the same as "no conflicts".
+This took about 20 ms on a small repository, or about 0.12 ms with `--alerts-dir` and a running `watch`. A warning still exits with 0, because the check never blocks an edit. Without a match, stdout stays empty for hooks and one `clear` line goes to stderr. If the specified repository is missing or git can't scan it, `claim-check` prints the reason and exits with 2, since "could not check" is not the same as "no conflicts".
 
 `BDIFF_OFF=1` or `BDIFF_LIVE_OFF=1` turns `claim-check` and `mcp` off. `claim-check --json` then prints valid JSON with `"disabled": true` and exits with 0. `scan` still runs.
 
@@ -76,14 +82,14 @@ Repeat `--merge-remote` for more hosts. Use distinct host labels and the same ba
 
 Remote lanes use `host:lane` labels. Shared remote paths generate `FILE_OVERLAP`. Only local pairs have enough source for a three-way merge. The scanner compares exported signatures against calls in either direction. A remote claim requires a live repository and bypasses the alerts cache.
 
-`MIGRATION_COLLISION` reports a shared 14-digit prefix on new SQL migrations or changes to the same table in ALTER, DROP or CREATE TABLE statements. `MANIFEST_CONTENTION` compares changed keys with different resulting values in the same file, including the scanned repository’s ci/gate.toml, `ci/gate-inputs.d/*.toml`, `pyproject.toml`, `package.json` scripts and dependencies, and `package.blood` fields and named dependencies.
+`MIGRATION_COLLISION` reports a shared 14-digit prefix on new SQL migrations or changes to the same table in ALTER, DROP or CREATE TABLE statements, including `TEMPORARY`, `UNLOGGED` and `IF [NOT] EXISTS` forms and every table of a `DROP TABLE a, b` list. A backslash before a quote ends a string in some databases and not in others, so such files are read both ways. `MANIFEST_CONTENTION` compares changed keys with different resulting values in the same file, including the scanned repository’s ci/gate.toml, `ci/gate-inputs.d/*.toml`, `pyproject.toml`, `package.json` scripts and dependencies, and `package.blood` fields and named dependencies.
 
-The release gate is `./bdiff-live torture-check --all` (10/10).
+The release gate is `./bdiff-live torture-check --all` (11/11).
 
 ## Build
 
 ```sh
-blood check && blood test              # needs Blood 0.0.25 and git
+blood check && blood test              # needs Blood 0.0.26 and git
 blood build --release -o bdiff-live    # makes ./bdiff-live, about 2.3 MB
 ```
 

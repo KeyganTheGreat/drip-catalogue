@@ -1,0 +1,175 @@
+# Sangulum Engine
+
+Forkable local execution environments for coding agents. The project targets
+Linux and uses [Blood](https://github.com/anomalyco/blood).
+
+The native Linux CLI prepares Git archives, forks writable directories
+and replays commands from saved inputs. Directory copies are the default
+and do not isolate processes or access to the host. On Linux x86-64,
+Firecracker and the experimental direct KVM backend restore full guest
+checkpoints. Use trusted workloads only.
+
+When upgrading from a pre-rename build, use a fresh `SANGULUM_HOME` and
+rebuild the guest bundle with this checkout's `guest/setup.py`. The guest
+environment and tree digest prefix have changed. Keep older state with
+the binary and boot bundle that created it.
+
+## Local forks
+
+After `just build` in the development shell, set `SANGULUM_HOME` to a fresh
+absolute path outside the source checkout. From a Git project:
+
+```sh
+export SANGULUM_HOME="$(mktemp -d)"
+sangulum prepare --source . --rev HEAD --name dev --json
+sangulum fork dev --name trial --json
+sangulum exec trial --json -- pwd
+sangulum inspect trial --json
+sangulum checkpoint trial --name saved --json
+sangulum list --json
+sangulum drop trial --json
+sangulum gc --dry-run --json
+```
+
+Edit the branch's `workspace_path` directly. Append `-- COMMAND ...` to
+`prepare` for a one-time setup. Git archive attributes apply, including
+`export-ignore` and `export-subst`; submodule contents are excluded.
+Use `sangulum replay RUN_ID --name fresh --json` to repeat an `exec` from
+its input. `sangulum diff dev saved --json` compares the two workspaces.
+Only `export` writes a patch, and applying it is up to the caller.
+
+Each execution stores a copy of the workspace and private roots. Use
+`gc --collect` to reclaim unreferenced inputs after dropping trials. Named
+bases require explicit expiry. See [CLI v1](docs/cli-v1.md) for replay
+comparisons, retention, private paths, logs and exit codes.
+
+`sangulum limits --json` reports project storage and optional local capacity
+limits. [Project admission](docs/cli-v1.md#project-admission) is off by default.
+Set budgets while idle to bound simultaneous clients sharing one state root.
+
+[Sangulum Build Tuner](https://github.com/timfewi/sangulum-build-tuner) uses
+the public CLI to compare compiler settings on fresh workspace forks.
+
+## Local VM forks
+
+Follow the [offline Firecracker setup](docs/firecracker.md) to assemble
+the pinned guest outside the checkout. With `SANGULUM_VM_DIR` set, check
+`sangulum capabilities --backend firecracker --json` and run
+`just test-firecracker` after building. These tests require real KVM.
+Use `prepare --backend firecracker` to opt in and `exec BRANCH --backend
+firecracker -- COMMAND ...` to require guest execution. VM workspace paths
+are inside the guest; read command results from the host log paths.
+
+For the [experimental direct monitor](docs/cli-v1.md#experimental-kvm-backend),
+use the same bundle or assemble just `kernel`, `initrd` and `mkfs`.
+Use the [offline setup](docs/firecracker.md#local-setup) inputs for the
+kernel, BusyBox, TinyCC and formatter. Set `SANGULUM_VM_DIR` to a new
+absolute path outside the checkout and engine state for this packer command:
+
+```sh
+python3 guest/setup.py --backend kvm --out "$SANGULUM_VM_DIR" \
+  --kernel "$KERNEL" --busybox "$BUSYBOX" --tcc "$TCC" --mkfs "$MKFS"
+sangulum capabilities --backend kvm --json
+just test-kvm-backend --shared
+just test-kvm-backend --specific
+sangulum prepare --backend kvm --source . --rev HEAD --name boot --json
+sangulum fork boot --name trial --json
+sangulum exec trial --backend kvm --json -- pwd
+```
+
+Run both test commands for full coverage in two shorter sessions. `--shared`
+runs the common VM tests on direct KVM; `--specific` runs the direct-only
+checks. Use each flag alone. `just test-kvm-backend` still runs everything
+in one session. For one test, use `just test-kvm-backend Kvm.test_dependent_build_publication`.
+
+Check `available` before use. This backend requires the same host boot
+and compatible KVM state support across runs. Keep the bundle and state
+private. Restoring duplicates guest identities and random-generator state.
+For either VM backend, see [dependent edits](docs/firecracker.md#dependent-edits)
+for a TinyCC example and how to choose where to checkpoint.
+
+## Experimental direct KVM diagnostics
+
+After `just build`, run `sangulum kvm-selftest --json` on Linux x86-64
+with read/write access to `/dev/kvm`. Run `just test-kvm` for the opt-in
+hardware tests. Neither needs a boot bundle or `SANGULUM_HOME`.
+The [self-test](docs/cli-v1.md#experimental-direct-kvm-self-test) runs
+one built-in serial guest, then restores it twice with different inputs.
+It does not boot Linux.
+
+For the [Linux boot check](docs/cli-v1.md#experimental-direct-linux-boot),
+set `SANGULUM_VM_DIR` to the private [local bundle](docs/firecracker.md#local-setup).
+Only `kernel` and `initrd` are read. Run `sangulum kvm-boot --json` or
+`just test-kvm-boot` to boot the pinned guest directly, wait for its serial
+handshake and shut it down.
+
+The [private disk check](docs/cli-v1.md#experimental-direct-disk-witness)
+also needs the bundle's `mkfs`, Linux `memfd_create` and access to `/proc`
+file descriptors. Run `sangulum kvm-disk --json` or `just test-kvm-disk`.
+The guest builds and runs a fixed TinyCC program on two independent disks
+and runs it again after cold boots. All disks are temporary.
+
+With the same bundle, run `sangulum kvm-restore --json` or
+`just test-kvm-restore` for the [full Linux checkpoint check](docs/cli-v1.md#experimental-direct-linux-restore).
+It needs a readable host boot ID, stable guest TSC frequency and KVM
+state support including SREGS2 and XSAVE2. One boot produces two writable
+forks. Each fork and the original resume in fresh VMs on the same host.
+The images are private, temporary and contain duplicated guest entropy.
+
+These diagnostics accept no user commands, provide no execution backend
+and require no `SANGULUM_HOME`.
+Directory builds and tests require neither KVM headers nor a KVM device.
+
+## Shared builds
+
+Use `--reuse observe` on `prepare` or `exec` to measure duplicate work
+while still running it. For the [standalone Blood recipe](docs/cli-v1.md#optional-shared-builds),
+run in the pinned shell with a private `SANGULUM_HOME`:
+
+```sh
+sangulum prepare --source . --rev HEAD --name hello --recipe blood-v1 --package fixtures/hello --reuse artifact --json
+sangulum fork hello --name example --json
+sangulum exec example --json -- sh -ec '"$SANGULUM_OUTPUT_DIR/program"'
+```
+
+Only the named build can share work. Use distinct names and `--reuse coalesce`
+to share just a concurrent build, or `--reuse artifact` for local reuse
+across invocations. Check `work.status` and `work.reason`. Run tests separately.
+
+## Development
+
+Use [devenv 2.4.0](https://devenv.sh/) on Linux (x86-64-v3 or Arm64 with
+dot product support). The shell provides [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25),
+its precompiled standard library, and Clang from the locked nixpkgs.
+
+```sh
+devenv shell
+just hooks                 # once per clone
+just doctor
+just start --help          # run from source
+just test                  # use --list to inspect discovery
+just build                 # writes build/sangulum
+just test-clients          # exercise the compiled CLI
+just measure               # compare two builds, forks and program checks per mode
+sangulum --version
+sangulum --help
+```
+
+`just fmt` formats supported files. Blood has no native formatter yet, so
+EditorConfig fixes line endings and trailing whitespace and reports incorrect
+indentation. `just fmt-check` checks without writing.
+
+The pre-commit hook runs fast checks, including `blood check`, `blood lint`
+and the tests. Use `just check` when not committing, or `just verify` for the
+same checks plus a native build, parallel client tests and `nix flake check`. See the
+[project guide](.tabula/ENTRY.md) for ownership and pin updates.
+
+## License
+
+Sangulum Engine is licensed under the [Apache License, Version 2.0](LICENSE).
+The project tooling adapted from [repo-scaffold](https://github.com/timfewi/repo-scaffold)
+retains its [MIT license](LICENSE.repo-scaffold).
+
+The [Blood skill](.agents/skills/blood/SKILL.md), examples, and references are
+vendored from [anomalyco/blood at 2b99255](https://github.com/anomalyco/blood/tree/2b99255f1be4559374d97afedc34193628bab921/skills/blood)
+under the [upstream MIT license](.agents/skills/BLOOD-LICENSE.txt).

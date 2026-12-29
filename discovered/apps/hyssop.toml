@@ -1,0 +1,11 @@
+id = "hyssop"
+name = "hyssop"
+summary = "A keyboard-driven PDF reader for macOS with real Vim motions, written in Blood"
+repo = "https://github.com/nathanhoulamy/hyssop"
+commit = "b90fd3880e6863a08f8e401e090e04989660a14b"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

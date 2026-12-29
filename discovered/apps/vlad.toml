@@ -1,0 +1,11 @@
+id = "vlad"
+name = "vlad"
+summary = "Everything you copy, in a glass island. Clipboard history for macOS, written in Blood."
+repo = "https://github.com/chrx3/vlad"
+commit = "42337c83e3b106c666323cbeea00eae5be95471e"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

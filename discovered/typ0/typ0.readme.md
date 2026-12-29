@@ -9,6 +9,7 @@
   <a href="LICENSE"><img alt="Apache 2.0 license" src="https://shieldcn.dev/badge/license-Apache_2.0.svg?size=xs&amp;variant=secondary"></a>
   <a href="#install"><img alt="Linux and macOS" src="https://shieldcn.dev/badge/platform-Linux_%26_macOS.svg?size=xs&amp;variant=secondary"></a>
   <a href="https://blood-lang.org"><img alt="Written in Blood" src="https://shieldcn.dev/badge/written_in-Blood.svg?size=xs&amp;variant=secondary"></a>
+  <a href="https://blood.so/project/galfrevn--typ0/?utm_source=github&amp;utm_medium=badge"><img alt="Listed on blood.so" src="https://blood.so/badges/galfrevn--typ0.svg"></a>
 </p>
 
 <p align="center">

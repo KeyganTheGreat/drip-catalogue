@@ -1,0 +1,11 @@
+id = "karamage-vein"
+name = "vein"
+summary = "Fast, lightweight AI code editor (IDE) for the Blood programming language. Native macOS app of just a few MB, no Elec..."
+repo = "https://github.com/karamage/vein"
+commit = "d24bd9f68f9567582c633a888af5830971db6b5b"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

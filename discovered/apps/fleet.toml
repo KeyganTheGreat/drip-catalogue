@@ -1,0 +1,11 @@
+id = "fleet"
+name = "fleet"
+summary = "A terminal dashboard for managing multiple AI agent sessions in tmux"
+repo = "https://github.com/nicknisi/fleet"
+commit = "1cbe92cc698d4fe334d3a058cd2fc6a1a43e3eef"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

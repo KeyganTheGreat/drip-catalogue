@@ -1,0 +1,11 @@
+id = "omp-orch-blood"
+name = "omp-orch-blood"
+summary = "Native Blood CLI orchestrator for headless omp sub-agents with weighted routing, Draft-07 schema checks, and process-..."
+repo = "https://github.com/WyrmKeep/omp-orch-blood"
+commit = "80e3656e6277d251f159a470a64101b62ceaaae3"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

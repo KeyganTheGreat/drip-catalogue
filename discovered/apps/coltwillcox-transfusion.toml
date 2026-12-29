@@ -1,0 +1,11 @@
+id = "coltwillcox-transfusion"
+name = "transfusion"
+summary = "Fresh data, straight from the donor. A neon-soaked BitTorrent client written in Blood."
+repo = "https://github.com/coltwillcox/transfusion"
+commit = "3020d14adde49178b75097ff9a384011f649af36"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

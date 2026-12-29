@@ -1,0 +1,11 @@
+id = "bloodscreen"
+name = "bloodscreen"
+summary = "Screen recorder and demo editor for Windows 11, written in Blood. OpenScreen, rewritten: no Electron, no ffmpeg."
+repo = "https://github.com/tuancookiez-hub/bloodscreen"
+commit = "8bb79d4d9a100c7ac466024a5647416388e0481c"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

@@ -21,16 +21,17 @@ session token spend get a brake, and MCP servers and skills are
 scanned and hash-pinned before you install them. No account, no
 telemetry, and this build makes no network calls at all.
 
-**Claude Code only today.** The hook contract is proven there;
-OpenCode gets config generation, and other agents are not
-supported yet (see FAQ).
+**Claude Code first, OpenCode via adapter.** The hook contract is
+proven on Claude Code; OpenCode is covered by the plugin in
+`adapters/opencode/` (same engine, verified against a mock
+provider), plus config generation. Other agents are not supported
+yet (see FAQ).
 
-> Status: **v0.3.1.** Verified install scripts, release
-> provenance attestation, a demo GIF, and the Claude Code
-> harness running weekly in CI, on top of the five re-audit
-> repetitions shipped in v0.3.0 (reports `REAUDIT-1.md` to
-> `REAUDIT-5.md`). `bloodwall version` reports `0.3.1`.
-> Building from source needs Blood 0.0.25 and Clang 16+.
+> Status: **v0.3.3.** Injection spotlight wrap (opt-in),
+> OpenCode adapter, report repricing, state retention
+> pruning, and hook latency back down, on top of v0.3.2.
+> `bloodwall version` reports `0.3.3`.
+> Building from source needs Blood 0.0.26 and Clang 16+.
 
 | Platform | Verification |
 |---|---|
@@ -83,7 +84,7 @@ binary for your platform, verifies it against the release
 in `~/.local/bin/bloodwall`. Read it before piping it into a
 shell; that advice applies to every installer, this one
 included. It lives in this repo as `install.sh`, and the
-pinned-version form is `sh install.sh v0.3.1`. To upgrade,
+pinned-version form is `sh install.sh v0.3.3`. To upgrade,
 re-run the installer; it replaces the binary in place and
 leaves your hooks and config alone. Add `--init`
 if you also want it to merge the hooks and run `doctor`.
@@ -91,7 +92,7 @@ if you also want it to merge the hooks and run `doctor`.
 ```sh
 curl -fsSL https://raw.githubusercontent.com/yanstd888/bloodwall/main/install.sh | sh
 bloodwall init    # merges hooks into Claude Code settings, with backup
-bloodwall doctor  # read-only check that everything is wired up
+bloodwall doctor  # check everything is wired up (also prunes expired state)
 ```
 
 Windows (PowerShell): `install.ps1` in this repo does the
@@ -108,7 +109,7 @@ CLI installed, check where the file was built before running
 it:
 
 ```sh
-gh attestation verify bloodwall-v0.3.1-linux-x86_64 --repo yanstd888/bloodwall
+gh attestation verify bloodwall-v0.3.3-linux-x86_64 --repo yanstd888/bloodwall
 ```
 
 Then move it onto your `PATH` under the plain name
@@ -119,32 +120,32 @@ the hook.
 Linux:
 
 ```sh
-grep 'bloodwall-v0.3.1-linux-x86_64$' SHA256SUMS.txt | sha256sum -c -
-chmod +x bloodwall-v0.3.1-linux-x86_64
+grep 'bloodwall-v0.3.3-linux-x86_64$' SHA256SUMS.txt | sha256sum -c -
+chmod +x bloodwall-v0.3.3-linux-x86_64
 mkdir -p ~/.local/bin
-mv bloodwall-v0.3.1-linux-x86_64 ~/.local/bin/bloodwall
+mv bloodwall-v0.3.3-linux-x86_64 ~/.local/bin/bloodwall
 bloodwall init    # merges hooks into Claude Code settings, with backup
-bloodwall doctor  # read-only check that everything is wired up
+bloodwall doctor  # check everything is wired up (also prunes expired state)
 ```
 
 macOS (same flow, `shasum` instead of `sha256sum`):
 
 ```sh
-grep 'bloodwall-v0.3.1-macos-arm64$' SHA256SUMS.txt | shasum -a 256 -c -
-chmod +x bloodwall-v0.3.1-macos-arm64
+grep 'bloodwall-v0.3.3-macos-arm64$' SHA256SUMS.txt | shasum -a 256 -c -
+chmod +x bloodwall-v0.3.3-macos-arm64
 mkdir -p ~/.local/bin
-mv bloodwall-v0.3.1-macos-arm64 ~/.local/bin/bloodwall
+mv bloodwall-v0.3.3-macos-arm64 ~/.local/bin/bloodwall
 bloodwall init && bloodwall doctor
 ```
 
 Windows (PowerShell; compare the printed hash with the
-`bloodwall-v0.3.1-windows-x86_64.exe` line in `SHA256SUMS.txt`,
+`bloodwall-v0.3.3-windows-x86_64.exe` line in `SHA256SUMS.txt`,
 then rename the file to `bloodwall.exe` in a folder on your
 `PATH`):
 
 ```powershell
-(Get-FileHash .\bloodwall-v0.3.1-windows-x86_64.exe -Algorithm SHA256).Hash
-Move-Item .\bloodwall-v0.3.1-windows-x86_64.exe $env:USERPROFILE\bin\bloodwall.exe
+(Get-FileHash .\bloodwall-v0.3.3-windows-x86_64.exe -Algorithm SHA256).Hash
+Move-Item .\bloodwall-v0.3.3-windows-x86_64.exe $env:USERPROFILE\bin\bloodwall.exe
 bloodwall init; bloodwall doctor
 ```
 
@@ -189,8 +190,12 @@ delete outside build directories, `git reset --hard`,
 bloodwall cannot tokenize with confidence asks instead of running
 unseen. The same tool with identical arguments more than 4 times
 without a changed result is stopped as a loop. An optional budget
-cap in measured tokens warns at 80% and denies past your cap; no
-cap is set by default.
+cap in measured tokens, or in USD at rates from your own dated
+`prices.toml`, warns at 80% and denies past your cap; no cap is
+set by default. A USD cap is enforced only when every model's
+usage in the session can be priced by usage date (below) —
+otherwise it is reported as not enforced, never priced by
+guesswork.
 
 **Scan and report.** `bloodwall scan` checks MCP configs,
 `SKILL.md`, `AGENTS.md`, and agent settings before install:
@@ -204,7 +209,16 @@ approve it. Retargeting a pinned symlink counts too.
 `bloodwall report` aggregates measured tokens per
 model and cache class from Claude Code transcripts plus
 guard-event counts. Cost appears only from a dated price table
-you supply; otherwise the report shows tokens and says so.
+you supply (`~/.bloodwall/prices.toml`); otherwise the report
+shows tokens and says so. Pricing is per usage date: each
+day's usage takes the latest row whose `effective_from` is on
+or before that day, so adding a newer row never reprices older
+usage at today's rate. Usage before the first row, or without
+a timestamp, is cost-unknown rather than priced at the newest
+row. Day boundaries are UTC by default; `report --tz +7` (or
+`report.tz_offset_hours = +7` in config) moves them to your
+local day, labeled in the output; the usage date follows the
+same boundary.
 
 ## How the Claude Code hook firewall works
 
@@ -220,22 +234,68 @@ holds your API keys. Gateway routing belongs to a local gateway
 such as [9RouterX](https://github.com/yanstd888/9routerx);
 bloodwall guards what the model reads and what may run next.
 State lives in `~/.bloodwall/` (config, `events.jsonl` without
-secrets, `pins.json`); `BLOODWALL_HOME` overrides it.
+secrets, `pins.json`); `BLOODWALL_HOME` overrides it. Guard
+events and per-session loop logs older than
+`state.retention_days` (default 30) are pruned automatically:
+the hook prunes at most once a day, `init` (install only) and
+`doctor` prune on every run and report the counts. Set
+`retention_days = 0` in your own config to keep everything;
+a project `.bloodwall.toml` cannot change retention in either
+direction, so a cloned repo can neither keep your guard
+history forever nor wipe it. Pruning never touches config,
+pins, prices, or Claude Code transcripts, and anything it
+cannot date or safely replace (corrupt lines, symlinks,
+unreadable config) is kept. `report` guard-event history is
+therefore bounded by retention; transcript token history is
+not.
 
 ## Honest limitations (prompt injection, budget, latency)
 
 - Output from a failed tool call cannot be rewritten through the
   hook. PreToolUse blocking is the main defense there.
-- Injection detection is heuristic, and hook quarantine is not
-  built yet. Nothing here blocks every injection.
+- Injection detection is heuristic. Tool output scoring 5+ on
+  weighted signals (instruction override, credential request,
+  exfiltration, role impersonation, hidden unicode) gets an
+  untrusted-content warning to the model and a `quarantine`
+  event. The default `hook.injection_mode = "flag"` leaves the
+  content unchanged. Opt-in `"wrap"` additionally spotlights
+  the flagged output: every non-empty string value is placed
+  between `[BEGIN UNTRUSTED TOOL OUTPUT bloodwall:<nonce> ...]`
+  and `[END UNTRUSTED TOOL OUTPUT bloodwall:<nonce>]` markers,
+  with the `tool_response` JSON shape (keys, value types)
+  preserved. The nonce is derived deterministically from the
+  content and verified absent from it (raw and JSON-decoded,
+  case-insensitive), so the content cannot contain its own
+  closing marker, in plain or `\u`-escaped spelling; if no such
+  boundary can be established, the flagged output is withheld
+  behind a same-shape placeholder instead of passing unwrapped.
+  Known structural values (`type: "text"`, a common `mimeType`,
+  image/audio base64 `data`) stay verbatim so the harness still
+  recognises its blocks, and object keys are not wrapped.
+  Wrapping only marks what the scorer already caught: a missed
+  injection passes unmarked in every mode, and nothing here
+  blocks every injection. Measured on the synthetic corpus in
+  `benchmark/injection_corpus.py`: 24/24 positives flagged and
+  wrapped with shape preserved, 0/24 negatives flagged, and
+  1/240 false positives in a seeded synthetic clean session
+  (prose/docs/code/logs; unrelated sender/data/send words
+  co-occurring across paragraphs scored as exfiltration), plus
+  0/34 of this README's own paragraphs flagged. Real-session
+  false-positive rate is unmeasured. A project
+  `.bloodwall.toml` can tighten the mode (`flag` to `wrap`) but
+  never weaken it. Disable with `hook.injection_mode = "off"`
+  in your own config; `doctor` names that as a weakening.
 - SUPERTOKEN `st-` keys have no dedicated pattern yet: the
   exact key shape is unverified, so none is guessed. A bare
   `st-...` token in output passes through; one sitting in a
   credential-looking assignment (`SUPERTOKEN_API_KEY=st-...`)
   is still caught by the generic-secret rule.
-- The budget cap counts measured tokens, not dollars. No price
-  table is invented, and no savings percentage is claimed;
-  cost-delta and task-success benchmarks are not measured yet.
+- Budget caps count measured tokens, or USD at rates from your
+  own dated `prices.toml` (`budget.session_cap_usd`). Without a
+  usable price row for a model in the session the USD cap is
+  not enforced and `doctor`/`report` say so. No price table is
+  invented, and no savings percentage is claimed; cost-delta
+  and task-success benchmarks are not measured yet.
 - Symlink targets are resolved for Read/Edit/Write and for
   shell reader commands; a path that
   does not exist yet is judged lexically. Loop fingerprints
@@ -244,7 +304,8 @@ secrets, `pins.json`); `BLOODWALL_HOME` overrides it.
 - Grep/WebFetch and other unknown tool shapes are redacted
   shape-preserving when the response is a plain object, array,
   or string; image payloads are left alone either way.
-  `report --days` boundaries are UTC.
+  `report --days` boundaries are UTC unless `--tz` or
+  `report.tz_offset_hours` sets a local offset (whole hours).
 - Hook payloads over 64 MiB are withheld behind a placeholder
   instead of passing through unscanned; re-run with smaller output. Cookie headers are redacted from
   the first credential-looking pair to the end of the header,
@@ -259,8 +320,10 @@ secrets, `pins.json`); `BLOODWALL_HOME` overrides it.
   word-shaped output probes at about 58 ms median; no 1 MiB
   target is claimed. Numbers and method in
   [BENCHMARK.md](BENCHMARK.md). Those numbers were measured
-  on the v0.3.0 binary; v0.3.1 changed installation and
-  release plumbing, not the hook, so they carry over.
+  on the v0.3.0 binary. v0.3.2 slowed to p50 31.02 ms
+  (variant detection always running); v0.3.3 brings it back
+  to p50 14.02 ms / p95 24.99 ms at 256 KiB. All
+  numbers stay published in BENCHMARK.md.
 
 ## Configuration
 
@@ -273,26 +336,58 @@ get to un-deny your `.env`.
 | Key | Default | Meaning |
 |---|---|---|
 | `budget.session_cap_tokens` | `0` (no cap) | Measured-token cap per session; past it, calls are denied |
+| `budget.session_cap_usd` | `0` (no cap) | USD cap per session at your `prices.toml` rates, priced per usage date; unenforced when any usage in the session cannot be priced by date |
 | `budget.warn_at_percent` | `80` | Warn once at this percent of the cap |
+| `report.tz_offset_hours` | unset (UTC) | Report day-boundary offset, whole hours `-12..+14` (e.g. `+7`); `--tz` flag overrides |
 | `loop.max_identical_calls` | `4` | Identical tool calls without a changed result before the loop stop |
 | `hook.fail_closed` | `false` | Block malformed hook payloads instead of passing them |
+| `hook.injection_mode` | `"flag"` | `"flag"` warns on injection-like tool output, content unchanged; `"wrap"` also spotlights flagged string values between untrusted-content markers, shape preserved; `"off"` disables the check. Project config can only tighten it |
+| `state.retention_days` | `30` | Days of guard events (`events.jsonl` + rotated `.1`) and per-session loop logs kept; older entries are pruned by the hook (at most once a day), `init`, and `doctor`. `0` disables pruning (unbounded accumulation). Your config only: a project `.bloodwall.toml` cannot lengthen, shorten, or disable it |
 | `allow_paths` | `[]` | Paths you explicitly allow (your config only, never project config) |
 
 Provider-key (Tier A) redaction cannot be turned off; a
 config line that tries is flagged by `doctor` and has no
 effect.
 
+Your own `~/.bloodwall/prices.toml` (amounts are integer
+micro-USD per 1M tokens; copy your provider's dated rates, no
+price table ships with bloodwall):
+
+```toml
+[[price]]
+model = "claude-sonnet-4-5"
+effective_from = "2026-01-01"   # or the TOML date 2026-01-01
+source = "https://example.com/pricing"
+input_micro_usd_per_1m = 3_000_000
+cache_write_5m_micro_usd_per_1m = 3_750_000
+cache_write_1h_micro_usd_per_1m = 6_000_000
+cache_read_micro_usd_per_1m = 300_000
+output_micro_usd_per_1m = 15_000_000
+```
+
+Add another `[[price]]` row with a later `effective_from` when
+rates change; usage before that date keeps the older row. A
+single `[price]` table, `price = { ... }`, and
+`price = [ { ... }, { ... } ]` are accepted too, with common
+TOML syntax throughout (comments, literal/multiline strings,
+quoted or dotted keys, underscored integers). Malformed rows,
+duplicate keys/tables, and wrong types (a float or string
+amount, a non-string model) warn with a line number and the
+row is ignored — never silently zeroed. A row missing an
+amount field leaves that token class cost-unknown.
+
 What success looks like:
 
 ```text
 $ bloodwall doctor
-bloodwall 0.3.1 (ruleset 1)
+bloodwall 0.3.3 (ruleset 1)
 [ok] global hooks installed once each in ~/.claude/settings.json
 [ok] hook binary exists and is executable: ~/.local/bin/bloodwall
 [ok] state dir ~/.bloodwall
 [ok] config readable: ~/.bloodwall/config.toml
 [warn] no events yet at ~/.bloodwall/events.jsonl
 [warn] no pins yet (scan creates them)
+[ok] retention 30 day(s): pruned 0 expired event line(s) and 0 session log(s); 0 session log(s) remain
 doctor: healthy (0 problem(s))
 
 $ bloodwall report
@@ -300,11 +395,24 @@ bloodwall report (all recorded time)
 tokens: measured from Claude Code transcripts (1 file(s), 1 with usage in window)
   claude-sonnet-4-5: 1 response(s)
     input 1200 | cache write 5m 0 | cache write 1h 0 | cache write unsplit 300 | cache read 45000 | output 850
-    cost unknown: no dated price row for this model in ~/.bloodwall/prices.toml (tokens only, no price invented)
+    cost unknown: no price row effective on or before usage date 2026-12-28 in ~/.bloodwall/prices.toml (tokens only, no price invented)
   total measured tokens: 47350
 guard events (measured): 0 total
 ```
 
+
+## Shell completions and man page
+
+```sh
+bloodwall completions bash > ~/.local/share/bash-completion/completions/bloodwall
+bloodwall completions zsh > "${fpath[1]}/_bloodwall"
+bloodwall completions fish > ~/.config/fish/completions/bloodwall.fish
+bloodwall completions powershell >> $PROFILE
+```
+
+A man page ships in the repository at `man/bloodwall.1`; install
+it with `install -Dm644 man/bloodwall.1 ~/.local/share/man/man1/bloodwall.1`
+and read it with `man bloodwall`.
 
 ## Setup presets
 
@@ -344,7 +452,7 @@ file. Provider-key (Tier A) redaction cannot be turned off; a
 config line that tries is flagged by `doctor` as a problem
 and has no effect.
 
-**Supported agents.** Claude Code hooks first, because that is where the hook contract is proven; OpenCode gets config generation today, and wiring its hook surface waits until it can be verified the same way rather than promised from a spec sheet.
+**Supported agents.** Claude Code hooks first, because that is where the hook contract is proven in CI. OpenCode runs the same engine through the plugin in `adapters/opencode/`: credential reads are denied and tool output is redacted before the model sees it, verified 2026-12-29 against OpenCode 1.19.6 with a local mock provider (not yet in CI, and the ask tier blocks instead of prompting there -- see the adapter README for the exact limits). Other agents are not supported yet.
 
 ## Contributing
 

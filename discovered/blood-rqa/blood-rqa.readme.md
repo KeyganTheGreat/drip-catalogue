@@ -2,7 +2,7 @@
 
 [reliquary-archiver](https://github.com/IceDynamix/reliquary-archiver), rewritten in [Blood](https://github.com/anomalyco/blood) as a trial. it reads Star Rail's network traffic while you log in and writes your relics, light cones, characters and materials to a json file for [Fribbels' optimizer](https://github.com/fribbels/hsr-optimizer).
 
-it does what the Rust version does: the window with its settings, themes and backgrounds, live capture through [Npcap](https://npcap.com) or pktmon, recordings (`.pcap`, `.pcapng`, `.etl`, a pipe or stdin), live sync with the optimizer, warp history with pity and banner art, and updates. the export is the same, byte for byte.
+it does what the Rust version does: the window with its settings, themes and backgrounds, live capture through [Npcap](https://npcap.com), libpcap or pktmon, recordings (`.pcap`, `.pcapng`, `.etl`, a pipe or stdin), live sync with the optimizer, warp history with pity and banner art, and updates. the export is the same, byte for byte.
 
 ## using it
 
@@ -13,17 +13,25 @@ rqa.exe --headless --pcap login.pcap     # read a recording
 rqa.exe --help
 ```
 
-it's Windows only. live capture needs Npcap, or administrator rights for pktmon.
+it runs on Windows, Linux and macOS (`rqa` instead of `rqa.exe` there). what live capture needs:
+
+- **Windows**: Npcap, or administrator rights for pktmon
+- **Linux**: libpcap, and the right to capture: `sudo setcap cap_net_raw=ep rqa`, again after every update. the window needs Wayland and Vulkan
+- **macOS**: libpcap is built in. the right to capture comes with Wireshark's ChmodBPF, or from `sudo`. nobody has tried it on a Mac yet
+
+without the right to capture, let something else do it: `sudo tcpdump -U -w - 'udp portrange 23301-23302' | rqa --headless --pcap -`
+
+outside Windows, `.etl` files can't be read and the game runs in Wine. to read the warp history link from the game's cache, set `WINEPREFIX` to its Wine folder (`~/.wine` without). updates only install a release's build for the system and processor they're on, whose file has to name both and not be packed, like `reliquary-archiver-linux-x64`.
 
 ## building
 
-needs Blood 0.0.19 with its LLVM. `blood build` optimizes, `--dev` builds quicker. [Spectrin](https://github.com/emmachase/spectrin), which the window is made with, is a submodule.
+needs Blood 0.0.24 with its LLVM. `blood build` optimizes, `--dev` builds quicker. [Spectrin](https://github.com/emmachase/spectrin), which the window is made with, is a submodule.
 
 ```sh
 git submodule update --init
 blood pkg fetch
 blood check && blood test
-blood build -o rqa.exe
+blood build -o rqa.exe      # or rqa
 ```
 
 ## how it fits together
@@ -37,13 +45,16 @@ blood build -o rqa.exe
 | `src/server.blood`, `src/events.blood` | live sync |
 | `src/warps/` | warp history: the database, the game's history api, pity and odds, imports |
 | `src/update.blood`, `src/web.blood` | updates, and https through Blood's own client |
+| `src/shell.blood`, `src/registry.blood`, `src/folders.blood`, `src/windows.blood` | what differs between systems |
 | `src/gui/` | the window |
 | `src/jxl/` | reads the warp art's JPEG XL |
 | `src/gen/` | generated: message layouts, keys, game data, fonts |
 
 the window is made with Spectrin. `state.blood` and `warp_state.blood` are what it knows, `view.blood` and the files it calls (`home`, `settings_sheet`, `warp_screen`, ...) declare what's on it from that, in `parts.blood`'s buttons and plates and Spectrin's widgets. what a press asks of the rest of the app goes into `App.orders`, and `host.blood` runs the loop that carries those out. `window_tests.blood` clicks through all of it without a window.
 
-the only C is `native/crash.c`, which writes a crash log: Blood has no hook for a trap.
+the only C is `native/crash.c` and `native/crash_posix.c`, which write a crash log, as Blood has no hook for a trap, and `native/rights_linux.c`, which keeps the right to capture in one thread: Linux' desktops open no file dialogs for a program whose main thread has it.
+
+the program has the code for every system in it. a foreign function that only one has is marked `@target`, and called behind `std.os.target()` in the same function, or the other systems' linkers will miss it.
 
 ## working on the window
 

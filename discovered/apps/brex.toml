@@ -1,0 +1,11 @@
+id = "brex"
+name = "brex"
+summary = "A native Linux client for Rex, the terminal multiplexer: tabs, splits, floating blocks and sessions in its own GPU-dr..."
+repo = "https://github.com/vieitesss/brex"
+commit = "83e24dc84ccab706e807aafc424f5177fa75129e"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

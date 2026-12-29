@@ -1,6 +1,6 @@
 # nes.blood
 
-An experiment in building a Nintendo Entertainment System (NES) emulator in [Blood](https://github.com/anomalyco/blood) 0.0.23 — capable of playing real games. The CPU, PPU, APU, cartridge mappers, and controllers are all implemented in Blood in this repository; SDL3 is used only for the window, keyboard, gamepad, and audio, through `native/sdl_glue.c`.
+An experiment in building a Nintendo Entertainment System (NES) emulator in [Blood](https://github.com/anomalyco/blood) 0.0.25 — capable of playing real games. The CPU, PPU, APU, cartridge mappers, and controllers are all implemented in Blood in this repository; SDL3 is used only for the window, keyboard, gamepad, and audio, through `native/sdl_glue.c`.
 
 ![nes.blood running The Legend of Zelda at its title screen](docs/nes.blood.png)
 
@@ -20,19 +20,19 @@ Verify downloads against the published `SHA256SUMS.txt` (`shasum -a 256 -c SHA25
 
 ## Requirements
 
-- Blood 0.0.23 on `PATH`
+- Blood 0.0.25 on `PATH`
 - Clang
 - SDL3 as a shared library, found through `pkg-config` or Homebrew, or built by `setup-sdl3.sh`
 
-Blood 0.0.23 is published at [anomalyco/blood v0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23). The official installer is `https://raw.githubusercontent.com/anomalyco/blood/HEAD/tools/install/install.sh` and installs under `$HOME/.blood`. This repo's `tools/install-blood.sh` does the verified manual install for you (checksum check, unpack under `~/.local/blood`). A manual install can download the matching archive and `SHA256SUMS.txt` from that release, verify the checksum, and unpack `blood` into `$HOME/.local/blood`. Linux builds of the Blood toolchain need glibc 2.27 or newer. The macOS archive is Apple Silicon only.
+Blood 0.0.25 is published at [anomalyco/blood v0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25). The official installer is `https://raw.githubusercontent.com/anomalyco/blood/HEAD/tools/install/install.sh` and installs under `$HOME/.blood`. This repo's `tools/install-blood.sh` does the verified manual install for you (checksum check, unpack under `~/.local/blood`). A manual install can download the matching archive and `SHA256SUMS.txt` from that release, verify the checksum, and unpack `blood` into `$HOME/.local/blood`. Linux builds of the Blood toolchain need glibc 2.27 or newer. The macOS archive is Apple Silicon only.
 
 ```sh
 # Linux x86_64 example. Use linux-arm64 or macos-arm64 on those hosts.
-curl -fsSLO https://github.com/anomalyco/blood/releases/download/v0.0.23/SHA256SUMS.txt
-curl -fsSLO https://github.com/anomalyco/blood/releases/download/v0.0.23/blood-0.0.23-linux-x86_64.tar.gz
-grep 'blood-0.0.23-linux-x86_64.tar.gz' SHA256SUMS.txt | sha256sum -c
+curl -fsSLO https://github.com/anomalyco/blood/releases/download/v0.0.25/SHA256SUMS.txt
+curl -fsSLO https://github.com/anomalyco/blood/releases/download/v0.0.25/blood-0.0.25-linux-x86_64.tar.gz
+grep 'blood-0.0.25-linux-x86_64.tar.gz' SHA256SUMS.txt | sha256sum -c
 mkdir -p "$HOME/.local/blood"
-tar xzf blood-0.0.23-linux-x86_64.tar.gz -C "$HOME/.local/blood"
+tar xzf blood-0.0.25-linux-x86_64.tar.gz -C "$HOME/.local/blood"
 export PATH="$HOME/.local/blood:$PATH"
 ```
 
@@ -177,13 +177,17 @@ The unit suite also carries seeded property tests (save-state round-trip and con
 
 ## CI
 
-GitHub Actions installs Blood 0.0.23 from the verified release archives above, installs or builds SDL3, then runs `./dev lint`, `./dev check`, `./dev build`, `./dev test`, `./dev test-roms`, and `./dev bench 120`. Tag builds named `v*` assert the tag matches `package.blood`, then upload Linux and macOS archives (with `CHANGELOG.md` as the release notes). `tools/package-release.sh` bundles the SDL3 library and its license next to the binary (macOS: `libSDL3.0.dylib` with an `@loader_path` reference, ad-hoc re-signed; Linux: `libSDL3.so.0` with a `$ORIGIN` rpath via `patchelf`), smoke-tests the packaged binary on a generated ROM, and writes a deterministic, checksummed archive — so release downloads run without a system SDL3 install.
+GitHub Actions installs Blood 0.0.25 from the verified release archives above, installs or builds SDL3, then runs `./dev lint`, `./dev check`, `./dev build`, `./dev test`, `./dev test-roms`, and `./dev bench 120`. Tag builds named `v*` assert the tag matches `package.blood`, then upload Linux and macOS archives (with `CHANGELOG.md` as the release notes). `tools/package-release.sh` bundles the SDL3 library and its license next to the binary (macOS: `libSDL3.0.dylib` with an `@loader_path` reference, ad-hoc re-signed; Linux: `libSDL3.so.0` with a `$ORIGIN` rpath via `patchelf`), smoke-tests the packaged binary on a generated ROM, and writes a deterministic, checksummed archive — so release downloads run without a system SDL3 install.
 
 ## Dependencies
 
 - Blood standard library: JSON, CRC-32, base64, deflate, files, and the clock.
 - SDL3, dynamically linked, for the window front end only. Release archives bundle it next to `nes.blood` (`libSDL3.0.dylib` on macOS, `libSDL3.so.0` on Linux) together with `LICENSE-SDL3.txt`; building from source still needs a system SDL3. Linux desktops still need the usual X11/Wayland client libraries SDL3 links against.
 - No emulator library.
+
+## Architecture
+
+Two Blood packages: `nes_core` in `core/` is the pure, zero-FFI emulator (CPU/PPU/APU/mappers/state, no file or window access), and the root `nes.blood` package adds the SDL window (`play`), headless CLI (`run`/`info`/`trace`/`test`/`text`), MCP server, and all file IO (battery saves, settings, controls) on top of it. See [ARCHITECTURE.md](ARCHITECTURE.md) for the layer map, dependency rules, extension recipes, and the Blood-upgrade checklist.
 
 ## Decisions
 
@@ -206,7 +210,7 @@ GitHub Actions installs Blood 0.0.23 from the verified release archives above, i
 
 ## Known gaps
 
-- `mmc3_test_2` tests 1, 2, 3, 4, and 5 pass. Test 6 (`6-MMC3_alt`, MMC3A Rev A behavior) fails under the default Rev B chip as expected; NES 2.0 submapper 4.1 enables Rev A behavior.
+- `mmc3_test_2` tests 1–5 pass. Test 6 (`6-MMC3_alt`) passes too when its header is patched to NES 2.0 submapper 4.1 (MMC3A Rev A behavior, as the suite does); under its shipped default Rev B header it fails as expected.
 - Sprite evaluation is done at dot 257 rather than across dots 65 through 256. The sprite-hit ROMs still pass.
 - MMC1 maps the 8 KiB CPU window at `$6000-$7FFF` onto the start of PRG-RAM. Larger NES 2.0 NVRAM is stored and saved, and the upper banks are not selected by a separate RAM bank register.
 - Mappers 9, 10, 11, 66, 71, SUROM, and MMC3A are covered by synthetic unit tests but not yet by external hardware test ROM suites; treat those as less validated than mappers 0–4.

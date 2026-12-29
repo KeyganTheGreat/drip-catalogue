@@ -37,10 +37,10 @@ spoor search 'fn handle_request' ~/code/my-repo
 spoor doctor      # checks the binary, the daemon and your agents
 ```
 
-The installer downloads the latest release for **macOS arm64**, **Linux x86-64** or **Linux arm64**, verifies its SHA-256 checksum against `SHA256SUMS.txt`, installs to `~/.local/bin/spoor`, and runs `spoor setup` for any agent it detects. **Windows x86-64** ships as `spoor-X.Y.Z-windows-x86_64.zip`. Blood `0.0.25` publishes only those four targets, so `macos-x86_64` and `windows-arm64` have no artifact yet.
+The installer downloads the latest release for **macOS arm64**, **Linux x86-64** or **Linux arm64**, verifies its SHA-256 checksum against `SHA256SUMS.txt`, installs to `~/.local/bin/spoor`, and runs `spoor setup` for any agent it detects. **Windows x86-64** ships as `spoor-X.Y.Z-windows-x86_64.zip`. Blood `0.0.26` publishes only those four targets, so `macos-x86_64` and `windows-arm64` have no artifact yet.
 
 > [!WARNING]
-> **Pre-alpha foundations, stated upfront.** spoor is pinned to Blood `0.0.25`, a young language that changes fast. The engine is lexical (no AST or LSP), Windows x64 is built on Blood's experimental Windows target, and there is no PCRE lookaround. Read [status and current limits](#status--current-limits) before adopting it.
+> **Pre-alpha foundations, stated upfront.** spoor is pinned to Blood `0.0.26`, a young language that changes fast. The engine is lexical (no AST or LSP), Windows x64 is built on Blood's experimental Windows target, and there is no PCRE lookaround. Read [status and current limits](#status--current-limits) before adopting it.
 
 <details>
 <summary><strong>Windows x64 — PowerShell install</strong></summary>
@@ -86,7 +86,7 @@ curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Zozi96/s
 </details>
 
 <details>
-<summary><strong>Build from source (pinned Blood 0.0.25 and Clang 16+)</strong></summary>
+<summary><strong>Build from source (pinned Blood 0.0.26 and Clang 16+)</strong></summary>
 
 <br>
 
@@ -117,7 +117,7 @@ Agents search, navigate and edit code constantly, and pay twice: in wall-clock t
 
 <br>
 
-- **User-Cache `BGIDX002` + Zero-Token `BGGPH001`.** Stores `base.bgi` + `delta.bgi` (with indexed `--hidden` coverage and daemon-served `mtime_ns`) alongside a single-pass **Code Graph** (`graph.bgi` + `graph_delta.bgi`) in `~/.cache/spoor/indexes/<hash>/` (zero git pollution; `--local` opts into `<repo>/.spoor/`). **0 LLM tokens**, 0 external deps.
+- **Repository-Local `BGIDX002` + Zero-Token `BGGPH001`.** Stores `base.bgi` + `delta.bgi` (with indexed `--hidden` coverage and daemon-served `mtime_ns`) alongside a single-pass **Code Graph** (`graph.bgi` + `graph_delta.bgi`) in `<repo>/.spoor/` by default, with its own self-ignoring `.gitignore` (`*`) so the repository stays clean; existing cache indexes in `~/.cache/spoor/indexes/<hash>/` are kept, and `SPOOR_CACHE_DIR` overrides to the cache. **0 LLM tokens**, 0 external deps.
 - **Fast Parallel Scan & Global Daemon.** True parallel walk+search pipeline with hoisted AVX2/Teddy multi-literal SIMD prefiltering (`std.simd.u8x32`), zero-extra-`stat` ranking, and a resident per-user daemon draining `pkg/watch` synchronously over a shared `256 MiB` LRU RAM cache.
 - **Compact JSON `v2`, Surgical Read & Live Journal.** MCP defaults to compact `spoor.search/v2` (`--schema v1` preserved), pairs with **Surgical Read** (`read_code`), zero-walk `find_files`, unified **Session** memory across read tools, and `workspace_changes` tracking added, modified, deleted files, symbol diffs, and **Dangling References**.
 - **Tiered Structured Edits & 7-Tool MCP.** All capabilities fit in **7 polymorphic MCP tools** (zero schema bloat) with granular CLI subcommands. `edit_code` enforces dry-run **Edit Plans** + optimistic `Ident` + atomic rollback on multi-file edits and `expected_hash` on single-file edits, with post-edit **Dangling Reference** checks.
@@ -148,9 +148,9 @@ codex plugin marketplace add Zozi96/spoor && codex plugin add spoor@spoor
 npx skills add Zozi96/spoor      # the skill alone
 ```
 
-Hooks send `grep`, `rg` and `find` calls to the index when spoor finds what they would find, and session start warms the daemon. They never block or approve an edit and **never index silently**. Setup is reversible with `spoor setup --remove`.
+Hooks send `grep`, `rg` and `find` calls to the index when spoor finds what they would find, and session start warms the daemon. They never block or approve an edit and **never index silently**. Setup is reversible with `spoor setup remove`.
 
-**Claude Code** asks before each spoor call until you allow it, so until then the hook leaves searches with `Grep`. To allow the five tools that only read, run `spoor setup --agent claude --allow-tools`. Note that `Read(...)` deny rules do not apply to MCP tools. **Codex** runs new hooks only after you approve them in `/hooks`. For subagents without MCP, opt in to an ultra-short CLI snippet with `spoor setup --agent claude --subagent-snippet` (off by default; reversible with `spoor setup --remove`).
+**Claude Code** asks before each spoor call until you allow it, so until then the hook leaves searches with `Grep`. To allow the five tools that only read, run `spoor setup --agent claude --allow-tools`. Note that `Read(...)` deny rules do not apply to MCP tools. **Codex** runs new hooks only after you approve them in `/hooks`. For subagents without MCP, opt in to an ultra-short CLI snippet with `spoor setup --agent claude --subagent-snippet` (off by default; reversible with `spoor setup remove`).
 
 <details>
 <summary><strong>What each integration installs, and when hooks activate</strong></summary>
@@ -179,7 +179,7 @@ Guides: [capability matrix](docs/integrations/README.md) · [let your agent do t
 
 ## Benchmarks
 
-spoor against seven search tools and two code graphs, on **14 open-source projects in 13 languages**, from 503 files to 196,154, and on generated repositories of up to 51,008. All current figures come from one Linux x86-64 machine with 4 shared vCPUs. Explore the numbers on the [benchmarks page](https://zozi96.github.io/spoor/docs/benchmarks/), or read the method and raw results in [BENCHMARKS.md](BENCHMARKS.md).
+spoor against seven search tools and two code graphs, on **14 open-source projects in 13 languages**, from 503 files to 196,154, and on generated repositories of up to 51,008. Absolute times vary between machines and shared-VM load; compare tools inside one run. Explore the numbers on the [benchmarks page](https://zozi96.github.io/spoor/docs/benchmarks/), or read the method and raw results in [BENCHMARKS.md](BENCHMARKS.md).
 
 ### Search
 
@@ -286,6 +286,16 @@ Times come with the number of files that match. The patterns are in [BENCHMARKS.
 
 spoor answers with the definition, `rg` with every line that has the word. In a suite of 15 tasks over MCP (search, read, graph, changes and edits), spoor passes **15 of 15** with 1,938 tokens of answers, plus 2,605 for the tool list.
 
+### Rivals and the agent loop
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/bench-rivals-dark.svg">
+  <img src="docs/assets/bench-rivals-light.svg" alt="Cold build, disk footprint and warm query latency of spoor against CodeGraph, codebase-memory-mcp, Semble, Serena and LSP on Django, Hugo, TypeORM and Ruff. spoor builds in 531 ms to 2.29 s against 758 ms to 112.2 s for rivals, takes 3.9 MB to 16.9 MB on disk against 46 MB to 330 MB for the index-based rivals, and answers warm queries in 0.47 ms to 2.87 ms against 0.13 ms to 2.63 s for rivals." width="100%">
+</picture>
+
+- **Six-rival head-to-head** ([write-up](BENCHMARKS.md#head-to-head-rival-benchmarks-lsp-serena-codebase-memory-mcp-semble-41)): on the same run over 4 pinned repos, spoor built every index in `0.53–2.29 s` and `3.9–16.9 MB` with zero repo writes — `46×–87×` faster and `14×–32×` smaller than CodeGraph, `32×–56×` faster and `16×–20×` smaller than codebase-memory-mcp, `9×–20×` faster and `8×–15×` smaller than Semble — and answered **16/16** queries (`1.01–1.65 ms` text search, `0.47–2.87 ms` graph). CodeGraph has the smallest MCP schema (1 tool, ~787 tok), codebase-memory-mcp the most compact `callers`/`explore` replies, LSP no extra schema and the fastest single-file `explore` on Django/TypeORM, Serena compiler diagnostics and semantic edits, and Semble semantic search without a call graph. On the seven-arm `smoke4` agent-loop subset (4 tasks, 1 run each; indicative only) spoor passed 3/4: only stock and Semble passed `ruff-debugging-target-version-fallback`.
+- **Prompt-context hook A/B** ([write-up](BENCHMARKS.md#prompt-context-hook-ab-spoor-vs-spoor-with-prompt-context-47)): on 12 retired round-2 tasks × 2 repetitions, `--prompt-context` did not improve USD (ratio `1.059`, 95% CI `0.992–1.130`) and raised final context by a significant `+4.1%` (`1.041`, CI `1.006–1.076`); only total wall time improved (`−6.5%`). The flag stays **opt-in and experimental**, not recommended by default.
+
 ### When another tool is the better choice
 
 - **One search in a repository you will not visit again.** Without an index spoor reads every file, and then it is about as fast as ripgrep: 89 to 132 ms against 86 to 198 ms on 7,000 files.
@@ -301,6 +311,8 @@ spoor answers with the definition, `rg` with every line that has the word. In a 
 | Suite | What it measures |
 |---|---|
 | [All rivals and projects](BENCHMARKS.md#v030-post-fix-completion-2026-12-24) | The figures above: search, index and code graph |
+| [Six-rival head-to-head](BENCHMARKS.md#head-to-head-rival-benchmarks-lsp-serena-codebase-memory-mcp-semble-41) | CodeGraph, codebase-memory-mcp, Semble, Serena and LSP on 4 repos + seven-arm smoke4 |
+| [Prompt-context hook A/B](BENCHMARKS.md#prompt-context-hook-ab-spoor-vs-spoor-with-prompt-context-47) | Paired A/B of the opt-in `UserPromptSubmit` hook |
 | [Four-axis suite](BENCHMARKS.md#spoor-v030-4-axis-benchmark-results) | Search, code graph, edits and deletion safety, and the 15 tasks over MCP |
 | [Agent recall and tokens](BENCHMARKS.md#v020-agent-benchmarks-6) | Definitions in the first page and tokens per task |
 | [Languages](BENCHMARKS.md#language-compatibility-tier-1-expansion-2026-12-24) | Projects, patterns and definitions checked against `grep` |
@@ -320,7 +332,7 @@ python3 bench/bench_v03.py ./spoor --post-consolidate --markdown results.md  # t
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
-  <img src="docs/assets/architecture-light.svg" alt="A query travels from your agent through the CLI or MCP server, the global daemon and the mmap index to verification and the token budget. The index lives in the user cache as base.bgi, delta.bgi, graph.bgi and graph_delta.bgi." width="100%">
+  <img src="docs/assets/architecture-light.svg" alt="A query travels from your agent through the CLI or MCP server, the global daemon and the mmap index to verification and the token budget. The index lives in the repository under .spoor/ as base.bgi, delta.bgi, graph.bgi and graph_delta.bgi." width="100%">
 </picture>
 
 **The index stores facts, never verdicts.** It only nominates files; what you read is always checked against the file on disk. When spoor cannot use the index it falls back to a scan and says why on `stderr`. Degradation is declared, never silent.
@@ -330,7 +342,7 @@ python3 bench/bench_v03.py ./spoor --post-consolidate --markdown results.md  # t
 
 <br>
 
-- **Index = facts, never verdicts.** `BGIDX002` stores `base.bgi` and `delta.bgi` (with `--hidden` coverage and daemon-served `mtime_ns`) in the user cache (`~/.cache/spoor/indexes/<hash>/` on Linux, or `<repo>/.spoor/` with `--local` / auto-detection) and only provides **Nomination**. Every reported match is verified in parallel against live file content with hoisted AVX2/Teddy SIMD fast paths and a linear-time regex engine.
+- **Index = facts, never verdicts.** `BGIDX002` stores `base.bgi` and `delta.bgi` (with `--hidden` coverage and daemon-served `mtime_ns`) in `<repo>/.spoor/` by default (with a self-ignoring `.gitignore`; existing cache indexes under `~/.cache/spoor/indexes/<hash>/` are reused, and read-only repositories fall back to the cache) and only provides **Nomination**. Every reported match is verified in parallel against live file content with hoisted AVX2/Teddy SIMD fast paths and a linear-time regex engine.
 - **Single-pass zero-token Code Graph (`BGGPH001`).** Built alongside `base.bgi` in a single file-read pass, `graph.bgi` + `graph_delta.bgi` store compact **Definition** records, resolved imports, inheritance edges, and call edges with explicit **Edge Confidence** (`import_resolved`, `scope_resolved`, `name_match`). Zero LLM tokens, zero embeddings, zero external parsers.
 - **Live daemon freshness & Journal.** In daemon mode, every **Query** drains queued `pkg/watch` events synchronously without waiting (immediate on Linux `inotify`; on macOS `FSEvents`, events can arrive shortly after a write), maintains `GraphOverlay` and the bounded in-memory **Journal** (added, modified, and deleted paths plus symbol signature snapshots), auto-persists dirty overlays to `delta.bgi` / `graph_delta.bgi`, and compacts when stale IDs exceed **15%** or overlay files exceed **2,000**. Pass `--no-daemon` to read `mmap` segments directly, or `--fresh` for a parallel walk+stat sweep.
 - **Declared degradation, never silent.** Whenever a valid **Index** exists, `search` uses it regardless of repo size (`--hidden` is indexed directly in `BGIDX002`). When broadened filters (`--no-ignore`, `--include-noise`) exceed index scope or a **Query** has no **Required Text** (3+ literal bytes in every alternative), `spoor` degrades transparently and explains why on `stderr`.
@@ -343,23 +355,25 @@ python3 bench/bench_v03.py ./spoor --post-consolidate --markdown results.md  # t
 **Index and lifecycle**
 
 ```sh
-spoor index <repo> [--rebuild] [--no-daemon] [--local]  # build or update the index and code graph
-spoor status <repo>                                     # index health, pending changes, daemon state
-spoor drop <repo>                                       # detach from daemon and delete index
+spoor index [build] <repo> [--rebuild] [--no-daemon] [--local]  # build or update the index and code graph
+spoor index status <repo> [--json]                              # detailed index and code graph inspection
+spoor index drop <repo> [--dry-run] [--json]                    # detach from daemon and delete index
+spoor status <repo> [--json]                                    # unified index, graph, daemon, and changes state
 ```
 
 **Search, find files and read**
 
 ```sh
-spoor search <pattern> <repo>                           # ranked/walk search
+spoor search <pattern> <repo>                           # ranked search (plain text and JSON)
+spoor search -e '-foo' <repo>                           # dash-prefixed pattern (-c/--count for counts)
 spoor search <pattern> <repo> -g '*.py' -T test -C 2    # glob, type, budgeted context
 spoor search -U 'SPAN_START\nSPAN_END' <repo>           # multiline search
-spoor search --expr 'ALPHA AND BETA NOT SKIP' <repo>    # boolean/proximity (--and/--not/--near)
-spoor search <pattern> <repo> --json [--schema v1|v2]   # v1 default on the CLI, compact v2 in MCP
-spoor search <pattern> <repo> -l | --scan | --no-daemon | --fresh
+spoor search --expr 'ALPHA AND BETA NOT SKIP' -d <repo> # boolean/proximity (--and/--not/--near)
+spoor search <pattern> <repo> --json [--schema v2|v1]   # compact v2 default on both CLI and MCP
+spoor search <pattern> <repo> -l | --order walk | --scan | --no-daemon | --fresh
 spoor search <pattern> <repo> --also <pattern>          # several searches in one call and budget
-spoor files [query] [repo] [-g GLOB] [-t TYPE] [--json] # find files by name, from daemon memory
-spoor read <file[#Lline|:start-end]> [--symbol NAME | --enclosing | --outline] [-C N] [--json]
+spoor files [query] [-d REPO] [-g GLOB] [-t TYPE] [--json]  # find files by name, from daemon memory
+spoor read <file[#Lline|:start-end]> [symbol] [--symbol NAME | --enclosing | --outline] [-C N] [--json]
 ```
 
 <details>
@@ -368,15 +382,16 @@ spoor read <file[#Lline|:start-end]> [--symbol NAME | --enclosing | --outline] [
 <br>
 
 ```sh
-spoor changes [--mode files|symbols|dangling] [repo] [--since MS] [--deleted FILE] [--removed-def NAME] [--json]
-spoor def <name> [path] | --outline <file>              # definitions (15 Tier-1 + Tier 2)
-spoor refs|callers|callees <name> [path]                # classified refs & approx callers/callees
-spoor explore <name> [path] [--graph] [--budget 1000]   # defs + callers + callees + refs
-spoor impact <target|--changed> [path] [--hops N]       # bounded N-hop blast radius
-spoor path <from> <to> [path] [--max-depth N]           # shortest call path (BFS)
-spoor deps [file] [path] [--mode importers|dependencies|cycles|all]  # Tarjan SCC cycles
-spoor dead [path] [--scope PREFIX]                      # unreferenced defs (w/ caveats)
-spoor arch [path] [--top N]                             # Architecture Map (PageRank + communities)
+spoor changes [files|symbols|dangling] [repo] [--since DURATION|ISO|MS] [--deleted FILE] [--removed-def NAME] [--json]
+spoor def <name> [path]                                 # definitions (auto Code Graph; 16 Tier-1 + Tier 2)
+spoor refs <name> [path]                                # classified refs grouped by scope
+spoor explore <name> [path] [--compact] [--no-graph] [--session NAME]  # verbatim code + graph (3,000 tok default)
+spoor graph callers|callees <name> [path]               # callers/callees (auto Code Graph, lexical fallback)
+spoor graph impact <target|--changed> [path] [--hops N] # bounded N-hop blast radius
+spoor graph path <from> <to> [path] [--max-depth N]     # shortest call path (BFS)
+spoor graph deps [all|importers|dependencies|cycles] [file] [-d PATH]  # Tarjan SCC cycles
+spoor graph dead [path] [--scope PREFIX]                # unreferenced defs (w/ caveats)
+spoor graph arch [path] [--top N]                       # Architecture Map (PageRank + communities)
 ```
 
 </details>
@@ -387,12 +402,13 @@ spoor arch [path] [--top N]                             # Architecture Map (Page
 <br>
 
 ```sh
-spoor rename <old> <new> [path] [-g GLOB] [-t TYPE] [--include-strings] [--include-comments] [--apply]
-spoor replace <pattern> <replacement> [path] [-F] [-g GLOB] [-t TYPE] [--apply]
-spoor edit <file> <symbol> --expected-hash H --body CODE | --body-file FILE [--insert-after] [--dry-run]
+spoor edit rename <old> <new> [path] [-g GLOB] [-t TYPE] [--include-strings] [--include-comments] [--apply]
+spoor edit replace <pattern> <replacement> [path] [-F] [-g GLOB] [-t TYPE] [--apply]
+spoor edit symbol <file> <symbol> --expected-hash H --body CODE | --body-file FILE [--dry-run] [--json]
+spoor edit insert <file> <symbol> --expected-hash H --body CODE | --body-file FILE [--dry-run] [--json]
 ```
 
-`rename` and `replace` only show a diff until you pass `--apply`. `edit` writes at once, but only if the hash from `spoor read` still matches; without `--body` it reads the code from standard input.
+`edit rename` and `edit replace` only show a diff until you pass `--apply`. `edit symbol` and `edit insert` write at once, but only if the hash from `spoor read` still matches; without `--body` they read the code from standard input.
 
 </details>
 
@@ -402,11 +418,12 @@ spoor edit <file> <symbol> --expected-hash H --body CODE | --body-file FILE [--i
 <br>
 
 ```sh
-spoor daemon start [--cache-mb N] | stop | status
-spoor setup [--agent LIST|all] [--scope user|project] [--dir PATH] [--allow-tools] [--prompt-context] [--subagent-snippet] [--dry-run] [--remove]
-spoor doctor [--agent LIST|all] [--scope user|project] [--dir PATH]
+spoor daemon start [--cache-mb N] | stop | status [--json]
+spoor setup [install|remove] [path] [--agent LIST|all] [--scope user|project] [-d PATH] [--allow-tools] [--prompt-context] [--subagent-snippet] [--dry-run]
+spoor doctor [path] [--agent LIST|all] [--scope user|project] [-d PATH] [--json]
+spoor completions <bash|zsh|fish|powershell>            # shell completions from CommandSpec
 spoor hook <pre-tool|session-start|prompt-context> [--agent NAME]
-spoor uninstall [--keep-integrations] [--dry-run] [--yes]
+spoor uninstall [--keep-integrations] [--dry-run] [-y|--yes]
 spoor upgrade --check | spoor upgrade                  # explicit, verified self-upgrade (no background checks)
 spoor mcp [--timeout 30]                                # MCP server on stdio (7 tools)
 ```
@@ -483,7 +500,7 @@ A search that takes longer than **10 seconds** is stopped and returned as a tool
 - `--stats` — what the response cost, on stderr.
 - `--cursor TOKEN` — continue a ranked result, or open one group of its rollup. Repeat the pattern, path and options it came from.
 - `--overview`, `--no-overview` — always or never count matches by folder, extension and top files. Default: when a ranked page leaves out most of 20 files or more.
-- `--files-only` — print only paths and match counts of matching files.
+- `-c`, `--count` — print only paths and match counts of matching files.
 - `-l`, `--files-with-matches` — print plain matching file paths only (early exit on first match; no counts, `scope:`, or omitted notice).
 - `--scan` — never use the **Index**; read every file in parallel.
 - `--index` — expect an **Index**: without one, the notice asks for `spoor index` even in a repo of under 2,000 files, where a scan is normally enough.
@@ -499,9 +516,9 @@ A search that takes longer than **10 seconds** is stopped and returned as a tool
 
 <br>
 
-`--json`, MCP `search_code`, and text with `--order ranked` spend the **Budget** on the most useful matches: definitions, then other code, then docs, tests, and vendored or generated files; within each, rare terms, short paths and recently changed files first. Repeated identical lines come after everything new. The order is the same with the daemon, `--no-daemon` and `--scan`. What does not fit is counted, and `next` (in text, `next cursor: …`) continues right after it.
+`search`, `--json`, and MCP `search_code` spend the **Budget** on the most useful matches by default (`--order ranked`; `-l` streams fast and `--order walk` restores path order): definitions, then other code, then docs, tests, and vendored or generated files; within each, rare terms, short paths and recently changed files first. Repeated identical lines come after everything new. The order is the same with the daemon, `--no-daemon` and `--scan`. What does not fit is counted, and `next` (in text, `next cursor: …`) continues right after it.
 
-`spoor.search/v2` groups matches under each file using compact keys (`l`, `t`, omitting default `ctx`/`clipped`/`repeats` and dropping redundant `<path>#L<line>` `id` handles) and trims default small-needle metadata while keeping all honesty counters (`total_matches`, `files`, `omitted`, `next`, `partial`, `changed_since_sent`, `deleted_since_sent`). Pass `--schema v1` (MCP `schema: "v1"`) for the legacy `spoor.search/v1` contract. Details: [ADR-0005](docs/adr/0005-agent-output-contract-and-ranking.md) and [ADR-0006](docs/adr/0006-v03-architecture-and-roadmap.md).
+`spoor.search/v2` groups matches under each file using compact keys (`l`, `t`, omitting default `ctx`/`clipped`/`repeats` and dropping redundant `<path>#L<line>` `id` handles) and trims default small-needle metadata while keeping all honesty counters (`total_matches`, `files`, `omitted`, `next`, `partial`, `changed_since_sent`, `deleted_since_sent`). Pass `--schema v1` (MCP `schema: "v1"`) for the legacy `spoor.search/v1` contract. Details: [ADR-0005](docs/adr/0005-agent-output-contract-and-ranking.md), [ADR-0006](docs/adr/0006-v03-architecture-and-roadmap.md), and [ADR-0011](docs/adr/0011-cli-redesign.md).
 
 </details>
 
@@ -524,7 +541,7 @@ src/login.rs (1 matches)
 - **Changed & deleted files are flagged:** `changed_since_sent` and `deleted_since_sent` in JSON, explicit notices in text.
 - **Unchanged is proven or not said.** The daemon must have watched the file without a gap, and its status on disk must be the same. After a restart, an overflow or a rebuild, or without the daemon, everything is sent again.
 - **A session** is one MCP server process, or the name in `SPOOR_SESSION` or in the argument `session`. Subagents that share a server need a `session` name of their own.
-- **On the CLI** nothing is held back unless you pass `--json --session NAME`. Text output always shows everything.
+- **On the CLI** nothing is held back unless you pass `--json --session NAME` (or `--session NAME` on `spoor read` / `spoor explore`, which also honors `SPOOR_SESSION`).
 
 Details and limits: [ADR-0005 §11](docs/adr/0005-agent-output-contract-and-ranking.md#11-session-memory-v02-c2) and [ADR-0006 §3, §5](docs/adr/0006-v03-architecture-and-roadmap.md).
 
@@ -554,7 +571,7 @@ spoor: did you mean: getUserName (3 matches in 2 files)
 
 <br>
 
-Text output that leaves something out says how much in its last line (also with `--files-only`); `-l` / `--files-with-matches` omits counts, `scope:`, and the omitted notice. In text mode, control characters other than tabs are escaped as `\u{a}`, and a file name that starts like another output line gets a `./` prefix so neither names nor matched lines can spoof output; `--json` carries both verbatim. Regex and `-F` searches share one engine, so `-i` and `-w` follow Unicode in both (`-F -i año` finds `AÑO`).
+Text output that leaves something out says how much in its last line (also with `-c`/`--count`); `-l` / `--files-with-matches` omits counts, `scope:`, and the omitted notice. In text mode, control characters other than tabs are escaped as `\u{a}`, and a file name that starts like another output line gets a `./` prefix so neither names nor matched lines can spoof output; `--json` carries both verbatim. Regex and `-F` searches share one engine, so `-i` and `-w` follow Unicode in both (`-F -i año` finds `AÑO`).
 
 </details>
 
@@ -563,13 +580,14 @@ Text output that leaves something out says how much in its last line (also with 
 
 <br>
 
-- `search`, `def`, `refs`, `callers`, `callees`, `explore`, `files`, `read`, `changes --mode dangling`: `0` when matched/found, `1` when nothing matched, `2` on usage errors or refused patterns. A missing search path prints `no folder at …` on `stderr` and exits `2` — with `--json` too (no JSON emitted).
-- `impact`, `path`, `deps`, `dead`, `arch`, `changes --mode symbols`: `0` with an answer, also an empty one; `1` when the **Code Graph** could not be queried.
-- `changes --mode files`: `1` only when nothing changed and the **Journal** is incomplete.
-- `rename`, `replace`, `edit`: `1` when the edit was refused or failed. A failed edit of several files is rolled back.
+- `search`, `def`, `refs`, `graph callers`, `graph callees`, `explore`, `files`, `read`: `0` when matched/found, `1` when nothing matched, `2` on usage errors or refused patterns. A missing search path prints `no folder at …` on `stderr` and exits `2` — with `--json` too (no JSON emitted).
+- `graph impact`, `graph path`, `graph deps`, `graph dead`, `graph arch`, `changes symbols`: `0` with an answer, also an empty one; `1` when the **Code Graph** could not be queried.
+- `changes dangling`: `0` when clean and complete, `1` when a dangling reference is found or the **Journal** is incomplete.
+- `changes files`: `1` only when nothing changed and the **Journal** is incomplete.
+- `edit rename`, `edit replace`, `edit symbol`, `edit insert`: `1` when the edit was refused or failed. A failed edit of several files is rolled back.
 - `status`: `1` when no usable **Index** exists.
 - `daemon status`: `1` when the daemon is not running.
-- `index` / `drop`: `1` on failure. `drop` is idempotent: dropping a repo without an **Index** prints `no index present for …` and exits `0`.
+- `index` / `index drop`: `1` on failure. `index drop` is idempotent: dropping a repo without an **Index** prints `no index present for …` and exits `0`.
 - `uninstall`: `1` on failure or cancellation.
 
 </details>
@@ -579,7 +597,7 @@ Text output that leaves something out says how much in its last line (also with 
 
 <br>
 
-- `SPOOR_CACHE_DIR` — overrides the default user-cache **Index** / **Code Graph** root (defaults to `$XDG_CACHE_HOME/spoor/indexes` or `~/.cache/spoor/indexes` on Linux, `~/Library/Caches/spoor/indexes` on macOS, `%LOCALAPPDATA%\spoor\indexes` on Windows). Pass `spoor index --local` to store under `<repo>/.spoor/` instead.
+- `SPOOR_CACHE_DIR` — overrides the **Index** / **Code Graph** location to the user-cache root (defaults to `$XDG_CACHE_HOME/spoor/indexes` or `~/.cache/spoor/indexes` on Linux, `~/Library/Caches/spoor/indexes` on macOS, `%LOCALAPPDATA%\spoor\indexes` on Windows). New indexes otherwise live in `<repo>/.spoor/` with a self-ignoring `.gitignore`; existing cache indexes are kept, and a repository where the local directory cannot be created or written falls back to the cache. `spoor index --local` explicitly selects `<repo>/.spoor/`.
 - `SPOOR_RUNTIME_DIR` — overrides the per-user daemon runtime directory (`0700` / `0600` permissions; loopback `127.0.0.1` TCP with a 256-bit auth token).
 - `SPOOR_CACHE_MB` (default `256`) — shared LRU RAM cache cap (files > `4 MiB` are not cached).
 - `SPOOR_REPO_IDLE_S` (default `1800`) — idle repo detach timeout.
@@ -603,10 +621,10 @@ Text output that leaves something out says how much in its last line (also with 
 
 ## Status and current limits
 
-- **Blood is pre-alpha:** its compiler and standard library change fast, so spoor pins Blood **0.0.25** and a newer one may not build it. This only matters if you build from source; the [installer](#install) brings a ready binary.
-- **Platform & CI coverage:** Prebuilt binaries and CI cover **Linux x86-64 / arm64**, **macOS arm64**, and **Windows x64**. Blood `0.0.25` publishes only those four targets, so `macos-x86_64` and `windows-arm64` have no artifact yet. Windows x64 ships as `spoor-X.Y.Z-windows-x86_64.zip` built on Blood `0.0.25`'s experimental Windows target (`mmap_ro_fd`, loopback TCP, `pkg/watch`, detached spawn): `install.sh` and `tests/test_install.sh` are POSIX-only, symlink creation requires Developer Mode / elevated privilege (symlink-dependent unit checks are probed and skipped when denied), and POSIX `chmod` / newline-in-filename checks do not apply to NTFS.
-- **Pure-Blood lexical engine (no AST or LSP dependency):** Definitions, the **Code Graph** (`BGGPH001`), and **Structured Edits** run deterministically in pure Blood with **0 LLM tokens** and no external `tree-sitter`/LSP processes. **15 Tier-1 languages** (Python, Go, Rust, Ruby, PHP, JS/TS, Kotlin, Swift, Blood, PowerShell, Shell, C#, Java, C, C++) plus Tier 2 generic coverage. Every **Code Graph** edge declares its **Edge Confidence** (`import_resolved`, `scope_resolved`, `name_match`). No PCRE lookaround/backreferences or `-z` compressed-archive search, inverted matches (`-v`) or replacement output (regex cap `4,096 B`, `-F` literal cap `1 MiB`).
-- **Index, freshness & cache boundaries:** **Index** and **Code Graph** segments live in the platform user cache by default (`~/.cache/spoor/indexes/<hash>/` on Linux, opt-in `--local` for `<repo>/.spoor/`, auto-detecting any existing `<repo>/.spoor/`). Unindexed repos below **500 examinable files** keep hooks inactive (indexed repos stay active at any size). Freshness relies on `mtime + size` — an edit that preserves both needs `spoor index --rebuild`. Broadened filters (`--no-ignore`, `--include-noise`) and queries without **Required Text** degrade explicitly on `stderr`; `--hidden` is covered directly in `BGIDX002`. The daemon's LRU RAM cache skips individual files larger than **4 MiB**.
+- **Blood is pre-alpha:** its compiler and standard library change fast, so spoor pins Blood **0.0.26** and a newer one may not build it. This only matters if you build from source; the [installer](#install) brings a ready binary.
+- **Platform & CI coverage:** Prebuilt binaries and CI cover **Linux x86-64 / arm64**, **macOS arm64**, and **Windows x64**. Blood `0.0.26` publishes only those four targets, so `macos-x86_64` and `windows-arm64` have no artifact yet. Windows x64 ships as `spoor-X.Y.Z-windows-x86_64.zip` built on Blood `0.0.26`'s experimental Windows target (`mmap_ro_fd`, loopback TCP, `pkg/watch`, detached spawn): `install.sh` and `tests/test_install.sh` are POSIX-only, symlink creation requires Developer Mode / elevated privilege (symlink-dependent unit checks are probed and skipped when denied), and POSIX `chmod` / newline-in-filename checks do not apply to NTFS.
+- **Pure-Blood lexical engine (no AST or LSP dependency):** Definitions, the **Code Graph** (`BGGPH001`), and **Structured Edits** run deterministically in pure Blood with **0 LLM tokens** and no external `tree-sitter`/LSP processes. **16 Tier-1 languages** (Python, Go, Rust, Ruby, PHP, JS/TS, Kotlin, Swift, Blood, PowerShell, Shell, C#, Blazor Razor, Java, C, C++) plus Tier 2 generic coverage. Every **Code Graph** edge declares its **Edge Confidence** (`import_resolved`, `scope_resolved`, `name_match`). No PCRE lookaround/backreferences or `-z` compressed-archive search, inverted matches (`-v`) or replacement output (regex cap `4,096 B`, `-F` literal cap `1 MiB`).
+- **Index, freshness & cache boundaries:** **Index** and **Code Graph** segments live in `<repo>/.spoor/` by default (self-ignoring `.gitignore`; existing cache indexes under `~/.cache/spoor/indexes/<hash>/` are reused, `SPOOR_CACHE_DIR` overrides to the cache, and read-only repositories fall back to the cache). Unindexed repos below **500 examinable files** keep hooks inactive (indexed repos stay active at any size). Freshness relies on `mtime + size` — an edit that preserves both needs `spoor index --rebuild`. Broadened filters (`--no-ignore`, `--include-noise`) and queries without **Required Text** degrade explicitly on `stderr`; `--hidden` is covered directly in `BGIDX002`. The daemon's LRU RAM cache skips individual files larger than **4 MiB**.
 - **Fast-moving agent schemas:** External coding-agent hook and plugin formats change quickly; run `spoor doctor` anytime to verify installed integrations.
 
 ## Built with Blood
@@ -625,13 +643,6 @@ spoor is a personal project by [Zozi](https://github.com/Zozi96), designed and w
 | **[CONTRIBUTING.md](CONTRIBUTING.md)** | Building with the pinned Blood and running the tests |
 | **[GLOSSARY.md](GLOSSARY.md)** | Domain vocabulary (**Query**, **Required Text**, **Index**, **Nomination**, **Scan**, **Budget**, **Code Graph**, **Edge Confidence**, **Journal**, **Dangling Reference**, **Surgical Read**, **Structured Edit**, **Edit Plan**, **Architecture Map**) |
 | **[docs/integrations/README.md](docs/integrations/README.md)** | Capability matrix, hook policy, agent-delegated & manual setup guides |
-| **[ADR-0001](docs/adr/0001-modular-layout.md)** | Modular layout and acyclic package boundaries |
-| **[ADR-0002](docs/adr/0002-binary-index-and-global-daemon.md)** | Binary `mmap` index (`base.bgi` + `delta.bgi`) and global per-user daemon |
-| **[ADR-0003](docs/adr/0003-agent-integrations.md)** | Multi-agent integration architecture, offline templates, and reversible state |
-| **[ADR-0004](docs/adr/0004-rename-to-spoor.md)** | Why bloodgrep became spoor |
-| **[ADR-0005](docs/adr/0005-agent-output-contract-and-ranking.md)** | Agent output contract, ranking, **Session** memory, and query-time symbols |
-| **[ADR-0006](docs/adr/0006-v03-architecture-and-roadmap.md)** | `BGIDX002`, **Code Graph** (`BGGPH001`), **Surgical Read**, **Structured Edits**, and 7-tool MCP consolidation |
-| **[ADR-0007](docs/adr/0007-hooks-that-do-not-decide.md)** | Hooks redirect only to an equivalent search the agent may run, and notes never decide |
 | **[evals/README.md](evals/README.md)** | Claude Code skill evaluation suite |
 
 MIT licensed. See [LICENSE](LICENSE).

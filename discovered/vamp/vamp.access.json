@@ -1,1 +1,1 @@
-{"known":true,"caps":["env","stdio"],"unlimited":false,"c_code":true,"libs":["sqlite3"],"runs":[],"packages":[],"window":false}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["ui.terminal","ui","ui.desktop","ui.tokens","vt","pty","ui.app"],"window":true}

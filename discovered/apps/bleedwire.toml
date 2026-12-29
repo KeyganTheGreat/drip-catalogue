@@ -1,0 +1,11 @@
+id = "bleedwire"
+name = "bleedwire"
+summary = "A ripwire-style code map for Blood source trees, written in Blood."
+repo = "https://github.com/raythurman2386/bleedwire"
+commit = "55d29ac625ad534bf5f3f4259e876daad4b8be78"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

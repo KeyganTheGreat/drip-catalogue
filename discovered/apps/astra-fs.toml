@@ -1,0 +1,11 @@
+id = "astra-fs"
+name = "astra-fs"
+summary = "No description on GitHub yet"
+repo = "https://github.com/mwufi/astra-fs"
+commit = "69e3b639a37327a6e746c49fbbd5d4c997af3d9c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

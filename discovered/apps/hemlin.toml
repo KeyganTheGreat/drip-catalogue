@@ -1,0 +1,11 @@
+id = "hemlin"
+name = "hemlin"
+summary = "Hemlin — a small Linux OS for real hardware and virtual machines (ARM64 + x86_64), managed from a local portal. Run..."
+repo = "https://github.com/PylotLight/hemlin"
+commit = "48261a8a51bae8f0a8eb654885c5559abb896002"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

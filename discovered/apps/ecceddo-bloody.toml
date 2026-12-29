@@ -1,0 +1,11 @@
+id = "ecceddo-bloody"
+name = "bloody"
+summary = "A vim-style editor but in blood"
+repo = "https://github.com/ecceddo/bloody"
+commit = "443ce6395292c69c5edf4da5db5d02171252ee16"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

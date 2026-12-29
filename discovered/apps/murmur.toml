@@ -1,8 +1,8 @@
 id = "murmur"
 name = "Murmur"
-summary = "Background dictation for Hyprland, built in Blood."
+summary = "Background dictation for Hyprland, KDE, GNOME, and X11 desktops, built in Blood."
 repo = "https://github.com/mattmartinez/Murmur"
-commit = "8b375aead7a18f25e476017ec13e4d048a40e3d5"
+commit = "442994978dc8279fd6b336df26c9140524472056"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64"]

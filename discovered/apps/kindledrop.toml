@@ -1,0 +1,11 @@
+id = "kindledrop"
+name = "kindledrop"
+summary = "A native Mac app for the books on your Kindle Scribe, written in the Blood programming language: browse, send, sort, ..."
+repo = "https://github.com/shekarsiri/kindledrop"
+commit = "321dfc728a55dbc05e8b12db5c71c69e9d98359e"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

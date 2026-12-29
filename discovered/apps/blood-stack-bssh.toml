@@ -1,0 +1,11 @@
+id = "blood-stack-bssh"
+name = "bssh"
+summary = "An Android terminal for a Linux PC: Fish and Bash sessions survive a dropped connection, and the phone reattaches to ..."
+repo = "https://github.com/blood-stack/bssh"
+commit = "dfb327edaeca77ae8ce541d4ece59b642932b04b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

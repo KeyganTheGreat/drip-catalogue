@@ -1,0 +1,11 @@
+id = "hemogrid"
+name = "Hemogrid"
+summary = "No description on GitHub yet"
+repo = "https://github.com/rsimcoe/Hemogrid"
+commit = "0cb2ef365cda7bdd62467c1879dd8a585c0cef0b"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

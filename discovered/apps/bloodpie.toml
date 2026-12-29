@@ -1,0 +1,11 @@
+id = "bloodpie"
+name = "bloodpie"
+summary = "Pi rewritten in the Blood programming language"
+repo = "https://github.com/goshitsarch-eng/bloodpie"
+commit = "1d49d569a9a2f1810675d5fdb64edcbe6e937e90"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

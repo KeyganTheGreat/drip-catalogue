@@ -1,0 +1,11 @@
+id = "uncover-anything"
+name = "uncover-anything"
+summary = "Uncover Anything: evidence-first investigation, decipherment, forensics, scientific archive mining, and formal math v..."
+repo = "https://github.com/ItIsCuthNotCup/uncover-anything"
+commit = "d502f47c0a46618889f35fb2b4f7aa91b583912c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

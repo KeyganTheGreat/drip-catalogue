@@ -1,0 +1,11 @@
+id = "shinku-plus"
+name = "shinku-plus"
+summary = "Disk map and cleaner for Linux: Shinku with system cleanup, duplicates and leftovers. Written in Blood."
+repo = "https://github.com/Rocky9955/shinku-plus"
+commit = "8e494f2578f5d68f5ee916c2eeab37a1b49975d6"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

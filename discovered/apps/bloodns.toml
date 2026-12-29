@@ -1,11 +1,11 @@
 id = "bloodns"
 name = "bloodns"
-summary = "Basic authoritative DNS server written in the Blood language"
+summary = "Authoritative DNS server for one machine or a fleet, with a web interface, DNSSEC and dynamic updates. Written in Blood."
 repo = "https://github.com/jsjohnst/bloodns"
-commit = "b6ad4e6859ccd31b44c6ba7b7021d728bbc8efbc"
+commit = "717c82288a6ac92afad05582b49a4c2746963bd8"
 entry = ""
 kind = "terminal"
-platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+platforms = ["macos-arm64"]
 licence = "MIT"
 categories = ["network"]
 listed_by = "community"

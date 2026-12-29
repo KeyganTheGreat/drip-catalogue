@@ -1,135 +1,232 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/aorta-logo-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="assets/aorta-logo-light.svg" />
-    <img src="assets/aorta-logo-light.svg" alt="Aorta" width="220" />
-  </picture>
-</p>
-
-<h1 align="center">JavaScript pumped through Blood.</h1>
+[![BloodPkg](https://bloodpkg.org/badge/aarushvan/aorta.svg)](https://bloodpkg.org/pkg/aarushvan/aorta/)
 
 <p align="center">
-  <strong>One 16 MB binary for JS, TypeScript, Wasm, and packages. 5.67 ms cold start and 5.1x less RAM than Node.</strong>
+  <img src="brand/aorta-banner.png" alt="Aorta — Native VS Code-class editor written in Blood" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://aorta.spiritledsoftware.com"><strong>Website</strong></a> ·
-  <a href="https://aorta.spiritledsoftware.com/docs/"><strong>Docs</strong></a> ·
-  <a href="https://aorta.spiritledsoftware.com/docs/benchmarks/"><strong>Benchmarks</strong></a> ·
-  <a href="https://aorta.spiritledsoftware.com/docs/architecture/"><strong>Architecture</strong></a>
+  <a href="#install"><b>Download &amp; set up</b></a> &middot;
+  <a href="docs/USER-GUIDE.md">User guide</a> &middot;
+  <a href="#benchmarks">Benchmarks</a> &middot;
+  <a href="ARCHITECTURE.md">Architecture</a> &middot;
+  <a href="SECURITY.md">Security</a> &middot;
+  <a href="#contributing">Contribute</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/spiritledsoftware/aorta/actions/workflows/ci.yml"><img src="https://github.com/spiritledsoftware/aorta/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
-</p>
+<p align="center"><sub>For download verification and signing details, see the <a href="SECURITY.md">security policy</a>.</sub></p>
 
-Aorta (`aorta`) runs JavaScript, TypeScript, WebAssembly, Node.js apps, and package installs from a single 16 MB native binary written in pure [Blood](https://blood-lang.org). Direct-native `v0.4.0` boots in `5.67 ms` (`5.53 MB` RSS), compiles hot JS to native ARM64 and x86_64 machine code (plus an ARM64 WebAssembly JIT), and ships a built-in package manager that reads `pnpm`, `bun`, and `npm` lockfiles, writes plain-text `aorta.lock`, migrates repos via `aorta migrate`, and forces child `node` scripts onto Aorta with `--aorta`.
+![Aorta editing Blood source on Windows with Explorer, breadcrumbs and minimap](docs/screenshots/aorta-editor-hero.png)
 
-## Verified numbers
+| Metric (Windows x64, median) | Aorta | VS Code | RS Code |
+| --- | ---: | ---: | ---: |
+| **Binary / install size** | **13.4 MiB** exe (5.5 MiB ZIP) | 970.9 MiB | 530.1 MiB |
+| **Cold launch (CPU-quiet)** | **328 ms** | 4,704 ms | 1,880 ms |
+| **Idle RAM (working set / private)** | **113 / 153 MiB** | 1,578 / 1,300 MiB | 280 / 443 MiB |
 
-### Direct-native v0.4.0 public OSS benchmarks (Apple M1, 16 GB, macOS 27.2.1)
+<sub>Measured on Windows x64 (`0.1.2-byte` preview build vs VS Code 1.151.1 vs RS Code 1.151.0.5, 3-run median; fresh profiles with the OS file cache retained). Methodology, caveats and Apple-silicon macOS numbers in [Benchmarks](#benchmarks) ([Windows](bench/RESULTS.md) · [macOS](bench/RESULTS-MAC.md)).</sub>
 
-Measured with the direct native Mach-O binary (`@spiritledsoftware/aorta-darwin-arm64@0.4.0`, zero npm JS-wrapper overhead) against `bun 1.5.0` and `node v26.15.1` via `/usr/bin/time -l` (median of 5 for cold startup, `effect@4.2.2`, and `express@5.3.0`, median of 3 for streaming `node:zlib`, `node:crypto`, and `aorta install`).
+---
 
-| Workload | Aorta 0.4.0 (native) | Bun 1.5.0 | Node v26.15.1 | vs Bun | vs Node |
-| :--- | ---: | ---: | ---: | :--- | :--- |
-| Cold startup (`-e '1+1'`, median of 5) | **5.67 ms / 5.53 MB** | 13.03 ms / 9.14 MB | 36.27 ms / 48.91 MB | **2.3x faster**, 1.7x less RSS | **6.4x faster**, 8.8x less RSS |
-| `effect@4.2.2` ESM barrel (`import { Effect, pipe }`) | **31.3 ms / 23.6 MB** | 75.1 ms / 45.2 MB | 183.3 ms / 107.0 MB | **2.4x faster**, 1.9x less RSS | **5.9x faster**, 4.5x less RSS |
-| `express@5.3.0` cold start | **60.2 ms / 16.8 MB** | 65.4 ms / 17.3 MB | 106.7 ms / 29.2 MB | **1.1x faster** | **1.8x faster**, 1.7x less RSS |
-| `node:zlib` 1 MB multi-chunk gunzip | **12.0 ms / 13.2 MB** | 26.8 ms / 27.1 MB | 47.4 ms / 61.7 MB | **2.2x faster**, 9.7x JIT win | **4.0x faster**, 4.7x less RSS |
-| `node:crypto` AES-256-CBC + HMAC (2 MB) | **23.7 ms / 20.3 MB** | 21.0 ms / 24.0 MB | 41.1 ms / 65.2 MB | 0.89x (1.2x less RSS) | **1.7x faster**, 3.2x less RSS |
-| Astro 7 + Starlight `aorta install --frozen-lockfile` (550 pkgs) | **11.3 ms / 7.0 MB** | n/a | n/a | Built-in | Built-in |
+## Install
 
-- **v0.2.1 to v0.4.0 gains.** `effect@4.2.2` ESM barrel imports run **2.4x faster than Bun** and **5.9x faster than Node** (`31.3 ms / 23.6 MB`), `marked` (287 KB Markdown) dropped **13.7x in RSS** (`696.2 MB` to `50.9 MB`) and ran **2.7x faster** (`884.4 ms` to `328.2 ms`), and `ts.transpileModule` moved from a `>60s` timeout to `3.93 s` (`3934.9 ms`).
-- **Known gaps tracked for Round 2 JIT.** Polymorphic compiler, formatter, parser, and validator workloads (`tsc`, `prettier`, `ts.transpileModule`, `zod`, `acorn`, `marked`, `hono`) remain faster on V8 and JSC today, and `ajv` hits a tracked JIT stack-overflow bug (passing with `--no-jit` in `327.9 ms / 31.5 MB`). Full public OSS and 16 micro-probe tables live in [Benchmarks](https://aorta.spiritledsoftware.com/docs/benchmarks/).
+[See the native Mac diff view](docs/screenshots/aorta-diff-mac.png) · [Try the browser sample](https://aarush.tech/Aorta/#playground)
 
-### Core runtime, memory, and server ledger (Waves 20-22, commit `a6540ec`)
+**Windows 10+ · x64** — **[Installer (6.16 MiB, recommended)](https://github.com/aarushvan/Aorta/releases/download/v0.1.3.5/Aorta-Setup-0.1.3.5-x64.exe)** · [Portable ZIP (5.64 MiB)](https://github.com/aarushvan/Aorta/releases/download/v0.1.3.5/Aorta-0.1.3.5-windows-x64.zip) · [Release notes & checksums](https://github.com/aarushvan/Aorta/releases/tag/v0.1.3.5)
 
-- **Core 10-suite Node geomean.** `5.12x` faster than Node.js `v26.15.1` (`10/10`) and `2.14x` faster than Bun `1.5.0` (`10/10`), plus `2.79x` faster than JSCore on compute, `32/33` script wins vs Bun and `33/33` vs Node in the 36-benchmark release suite, and `124,669 req/s` sustained `node:http` at `11.5 MB` RSS.
-- **Memory.** `5.12x` geomean less peak RAM than Node (`1.73 MB` minimal startup RSS vs Node at `12.96 MB`, `4.78x` less RAM than JSCore), winning `36/36` memory benchmarks against both Bun (`3.66x` less) and Node (`5.56x` less), including Express 5.3.0 (`16.8 MB` cold vs Bun at `17.3 MB`, `39.4 MB` sustained RSS vs Bun at `90.6 MB`).
-- **Compliance.** `6,360 / 6,360` (`100%`) passing across all 3 upstream V8 `mjsunit` suites and all 25 official Node.js test suites (`0` failures, `0` crashes, `0` timeouts), plus `283` pure-Blood unit tests.
-- **Binary size.** One `16 MB` native binary (`15.25 MiB`) written in pure [Blood](https://blood-lang.org) (`v0.0.25`, plus a 108-line `MAP_JIT` C trampoline).
+If you trust the verified download and SmartScreen warns, click **More info → Run anyway**. The Windows preview is **unsigned**, so SmartScreen may warn; compare its SHA-256 with [`SHA256SUMS.txt`](https://github.com/aarushvan/Aorta/releases/download/v0.1.3.5/SHA256SUMS.txt) ([verification details](SECURITY.md)). The installer is per-user and needs no administrator prompt. For the portable ZIP, unzip and run `Aorta\Aorta.cmd` (it keeps data in `data\` beside the app). Windows 10+ x64 only; Windows on ARM64 is not supported.
 
-Full benchmark methodology, per-suite memory and retired-instruction tables, and all 28 compliance suites live in [Benchmarks](https://aorta.spiritledsoftware.com/docs/benchmarks/) and [Architecture](https://aorta.spiritledsoftware.com/docs/architecture/).
-
-## What's inside
-
-- **Native TypeScript with no build step.** Run `.ts`, `.mts`, `.cts`, and `.tsx` directly through a line-preserving type stripper covering interfaces, generics, enums, parameter properties, `as`, and `satisfies`.
-- **Drop-in Node.js and Web APIs.** Includes `http`, `https`, `net`, `fs` (sync, async, and promises), `stream`, `crypto`, `zlib`, `child_process`, OS-threaded `worker_threads`, ESM and CJS loaders with `require(esm)`, `fetch`, global `WebSocket`, and `Intl`.
-- **Built-in TLS 1.3 and X.509.** Pure-Blood TLS 1.3 client and server (`AES-128-GCM`, `AES-256-GCM`, `ChaCha20-Poly1305`, X25519) with OS root CA verification, so `node:tls`, `node:https`, and `fetch('https://...')` work without OpenSSL.
-- **WebAssembly 1.0 MVP, SIMD, and ARM64 JIT.** Full `WebAssembly` support with bidirectional JS host imports, JS-String Builtins, `SharedArrayBuffer` shared memory, and a pure-Blood ARM64 Wasm JIT (`2.46x` faster than Bun on Wasm exec).
-- **Built-in pure-Blood package manager.** Runs `aorta install`, `add`, `remove`, `run`, `exec`, `dlx`, `verify`, and `migrate` directly from the same binary, reading `pnpm`, `bun`, and `npm` lockfiles, writing plain-text `aorta.lock`, linking from a global virtual store, and supporting `--aorta` (like `bun --bun`). See [docs/pm-architecture.md](docs/pm-architecture.md).
-- **Native ARM64 and x86_64 JavaScript JIT.** Compiles hot functions and loops to native ARM64 (macOS, Linux) and x86_64 (Linux, macOS SysV, Windows x64) machine code and falls back cleanly to the register VM when types change.
-
-See [Architecture](https://aorta.spiritledsoftware.com/docs/architecture/) for engine internals, memory management, and module structure.
-
-## Quick start
-
-Prebuilt binaries ship for Apple Silicon macOS (`arm64`), Linux (`x86_64`, `arm64`), and Windows (`x86_64`).
-
-### Install
-
-**curl (macOS and Linux)**
-
-```sh
-curl -fsSL https://aorta.spiritledsoftware.com/install.sh | sh
-```
-
-**PowerShell (Windows)**
+PowerShell one-liner (downloads the installer, verifies its SHA-256, then runs it):
 
 ```powershell
-irm https://aorta.spiritledsoftware.com/install.ps1 | iex
+irm https://aarush.tech/Aorta/install.ps1 | iex
 ```
 
-**Homebrew**
+To install with Scoop and keep settings across updates, run the following commands. Use `scoop update aorta` for new versions.
 
-```sh
-brew install spiritledsoftware/tap/aorta
+```powershell
+scoop bucket add aorta https://github.com/aarushvan/scoop-bucket
+scoop install aorta/aorta
 ```
 
-**npm and npx**
+The [PowerShell installer](install.ps1) supports `-Uninstall` and `-Force`. For portable installs, include `-Portable` when updating or removing Aorta.
 
-```sh
-npm install -g @spiritledsoftware/aorta
-# or run directly
-npx @spiritledsoftware/aorta -e "console.log('hello from aorta')"
+**macOS 15+ · Apple silicon** — **[DMG download (6.87 MiB, unsigned preview)](https://github.com/aarushvan/Aorta/releases/download/v0.1.3.5/Aorta-0.1.3.5-macos-arm64-unsigned.dmg)**
+
+1. Open the DMG, drag **Aorta.app** to **Applications**, then eject the disk image.
+2. Try opening Aorta. On macOS 15 Sequoia and later, Control-click → **Open** no longer reliably bypasses Gatekeeper: go to **System Settings → Privacy & Security** and click **Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/Aorta.app`.
+3. Open Aorta from Applications, then choose **File → Open Folder**. To open the current folder from Terminal, run `/Applications/Aorta.app/Contents/MacOS/aorta .`.
+
+> **Unsigned preview:** the 0.1.3.5 Mac DMG is **ad-hoc signed, not notarized**, and labeled `-unsigned`. Gatekeeper will warn on first launch; Developer ID signing and notarization are still pending. Verify it with `shasum -a 256 Aorta-0.1.3.5-macos-arm64-unsigned.dmg` against [`SHA256SUMS.txt`](https://github.com/aarushvan/Aorta/releases/download/v0.1.3.5/SHA256SUMS.txt) ([verification details](SECURITY.md)).
+
+To install with Homebrew, review the [cask](https://github.com/aarushvan/homebrew-tap/blob/main/Casks/aorta.rb) first. If Homebrew asks for explicit trust, run `brew trust --cask aarushvan/tap/aorta` after tapping.
+
+```bash
+brew tap aarushvan/tap
+brew install --cask aarushvan/tap/aorta
 ```
 
-### Run it
+Alternatively, the [Mac installation script](install.sh) verifies the checksum and preserves Gatekeeper protections. Run it again to update. Use `bash install.sh --uninstall` from the source tree to remove the app while keeping settings.
 
-```sh
-aorta --version
-aorta -e "console.log('hello from aorta')"
-aorta app.ts
-aorta install --frozen-lockfile
-aorta migrate
-aorta add react
-aorta add -D typescript
-aorta --aorta run build
-aorta verify --json
+Apple silicon only (no Intel or Universal build), macOS 15+ only. To update, quit Aorta, move the previous app to Trash and repeat with a fresh DMG; settings and projects stay in place.
+
+<details>
+<summary><b>Fallback: build from source</b></summary>
+
+[Download the source ZIP](https://github.com/aarushvan/Aorta/releases/download/v0.1.3.5/Aorta-0.1.3.5-source.zip), extract it, install Xcode Command Line Tools 16.3 or newer (`xcode-select --install`), then run `bash mac/setup.sh` in the extracted folder. [Setup](mac/setup.sh) finds Blood 0.0.23 or downloads and verifies a temporary compiler (130 MB), builds Aorta locally, checks the ad-hoc signature and installs **Aorta.app** in Applications or your user Applications folder.
+
+</details>
+
+**Linux · x86_64 (preview)** — **[AppImage (6.85 MiB)](https://github.com/aarushvan/Aorta/releases/download/v0.1.3.5/Aorta-0.1.3.5-x86_64.AppImage)** · [Debian/Ubuntu `.deb` (4.87 MiB)](https://github.com/aarushvan/Aorta/releases/download/v0.1.3.5/aorta_0.1.3.5_amd64.deb) · [Portable `.tar.gz` (6.12 MiB)](https://github.com/aarushvan/Aorta/releases/download/v0.1.3.5/Aorta-0.1.3.5-linux-x86_64.tar.gz)
+
+Built and smoke-tested on Ubuntu 24.04 (Wayland/X11 + Vulkan). Verify against [`SHA256SUMS.txt`](https://github.com/aarushvan/Aorta/releases/download/v0.1.3.5/SHA256SUMS.txt). Preview caveats: window minimize/toggle-maximize currently use stubs and Trash uses `$HOME/.Trash` — see [`docs/LINUX-READINESS.md`](docs/LINUX-READINESS.md). [Browse all releases](https://github.com/aarushvan/Aorta/releases) · [Release verification](SECURITY.md) · [Windows packaging](windows/README.md) · [Mac packaging](mac/PACKAGING.md)
+
+
+---
+
+## Progress
+
+<p align="center">
+  <img src="brand/progress-card.svg" alt="Aorta progress: 406/406 VS Code 1.151.0 port ledger rows, 107/107 desktop modules wired" width="100%">
+</p>
+
+Tracked against **Visual Studio Code 1.151.0** (`527` total rows: `306 ported`, `100 alike`, `0 partial`, `0 missing`, `121 left_out`). Recount anytime with:
+
+```powershell
+node docs/port-ledger.mjs --check --check-md   # validates docs/port-ledger.json and docs/PORT-LEDGER.md
 ```
 
-Aorta reads `pnpm-lock.yaml`, `bun.lock`, and `package-lock.json` directly, writes plain-text `aorta.lock`, and migrates existing repos with `aorta migrate`. Pass `--aorta` (like `bun --bun`) to force child scripts onto Aorta, or symlink `aorta` as `pnpm` or `pnpx`. Key package manager flags include `--node-linker`, `--frozen-lockfile`, `--no-cache`, `--min-release-age`, `--allow-build`, and `--allow-scripts`. See [CLI reference](https://aorta.spiritledsoftware.com/docs/cli-reference/) and [docs/pm-architecture.md](docs/pm-architecture.md) for all supported flags.
+The ledger measures **mapped code coverage**, not feature-for-feature identity with Electron VS Code. All **107 / 107** modules under [`mods/`](mods/) are wired into `app/package.blood` (**106 direct** + **1 transitive** `shellintegration`).
 
-### Build from source
+---
 
-Requires [Blood](https://github.com/anomalyco/blood/releases/tag/v0.0.25) `v0.0.25`, `clang`, and `lld` on Apple Silicon macOS (`arm64`) or Linux (`x86_64`, `arm64`).
+## Why Aorta
 
-```sh
-git clone https://github.com/spiritledsoftware/aorta.git
-cd aorta
-BLOOD_CPU=native blood build --opt 3 --lto thin -o target/aorta
-./target/aorta tools/prod_smoke.ts
-blood test
-python3 tools/bench_release.py --runs 5
+- **Tiny native binary.** No JavaScript engine, Electron, or webview — pure Blood compiled ahead of time to a single stripped executable.
+- **VS Code workflows.** Default keybinding table, chords and `when` clauses, Command Palette, Quick Open, splits, tabs, breadcrumbs, minimap, Explorer, Find in Files with replace preview, integrated terminal, Git source control & diff views, Run and Debug UI, Settings UI, and themes.
+- **Deep editing model.** Multi-cursor & box selection, smart select, linked tag rename, surround, sort/join/case/subword ops, comment toggling, indent detection, `.editorconfig`, Unicode highlighting, autosave, and encoding detection.
+- **Language smarts without a server.** ~40 bundled TextMate grammars (Oniguruma), built-in lexers (Blood included), outline, completion, snippets, Emmet, signature help, hover, inlay hints, formatters, and an optional LSP client (`aorta.lsp`).
+- **Bring your VS Code setup.** One-click **Import from VS Code** on the Welcome screen imports supported `settings.json`, `keybindings.json`, and themes, and classifies local data-only extensions.
+- **Careful with your files.** Workspace Trust, safe saves (`ReplaceFileW` / `fcopyfile`), post-save integrity checks, crash recovery, local history, and zero telemetry.
+
+<p align="center">
+  <img src="docs/screenshots/aorta-welcome.png" alt="Aorta welcome screen with Start actions and Import from VS Code button" width="90%" />
+</p>
+
+<details>
+<summary><b>All 107 wired modules (106 direct + 1 transitive)</b></summary>
+
+`app/package.blood` depends directly on the `aorta` core package ([`core/`](core/), 43 files), **106 direct** `aorta.*` feature modules, 9 vendored platform packages, and **1 transitive** module (`shellintegration`):
+
+| Area | Modules wired into `aorta.app` |
+| --- | --- |
+| **Editing & text model** | `editorcore`, `rope`, `graphemes`, `cursors`, `selection`, `boxselect`, `wordpart`, `casechange`, `linejoin`, `sortlines`, `commenttoggle`, `indentdetect`, `linkededit`, `surround`, `paste`, `wrap`, `autosave`, `encoding`, `formatters`, `interruptsave`, `fileintegrity` |
+| **Window chrome & UI** | `chrome`, `icons`, `menus`, `notices`, `banner`, `welcome`, `trust`, `scale`, `splits`, `tabgroups`, `tablabels`, `minimap`, `sticky`, `colorpicker`, `mediapreview`, `preview` |
+| **Syntax, themes & languages** | `textmate`, `grammars`, `highlight`, `semantic`, `hover`, `inlay`, `langconfig`, `themes`, `unicodehl`, `outline`, `complete`, `suggest`, `signature`, `snippet`, `emmet`, `lsp` *(client only)*, `quickfix`, `peek`, `workspaceedit`, `locations`, `problems` |
+| **Workspace, search & settings** | `explorer`, `files`, `fileindex`, `ignore`, `nesting`, `pathlinks`, `search`, `regexfind`, `findbox`, `findhistory`, `palette`, `bookmarks`, `todos`, `roots`, `workspaces`, `sync`, `history`, `live`, `editorconfig`, `preferences`, `settingsui`, `vscode`, `store`, `cli` |
+| **Source control & diff** | `git`, `blame`, `compare`, `merge`, `diffview` |
+| **Terminal, tasks, tests, SSH & debugging** | `term`, `termfind`, `terminal`, `shellintegration` *(transitive)*, `buildlog`, `jobs`, `tasks`, `testtree`, `ssh`, `dap`, `debugwire`, `debugview`, `breakpoints`, `launchconfig` |
+| **Commands, keys & local extensions** | `registry`, `bindings`, `whenexpr`, `keyui`, `extensions`, `extview` *(data-only; no JS extension host)* |
+
+</details>
+
+---
+
+## Known limitations
+
+- **No JS extension host & no bundled LSP/DAP servers.** Local extension support is data-only (themes, grammars, snippets, languages, icon themes). See [`docs/LSP-DAP-GUIDE.md`](docs/LSP-DAP-GUIDE.md) to connect external stdio servers or `lldb-dap`.
+- **macOS support is newer than Windows.** Bundle metadata, `mac/build-dmg.sh`, and `mac/PACKAGING.md` exist for Apple silicon (`arm64`, macOS 15+); manual verification is tracked in [`AORTA-CHECKS.md`](AORTA-CHECKS.md). No Intel or Universal build.
+- **Windows release verification.** Manual checklist items live in [`AORTA-CHECKS.md`](AORTA-CHECKS.md).
+- **Linux preview.** Windows (`pkg/ui/win/`) and macOS (`pkg/ui/mac/`) backends ship today; the Linux `x86_64` Wayland/X11 + wgpu workflow (`.github/workflows/linux.yml`), AppImage, DEB, and Nix packaging recipes are ready for the first Ubuntu 24.04 CI run. See [`docs/LINUX-READINESS.md`](docs/LINUX-READINESS.md) and [`docs/LINUX-PACKAGING.md`](docs/LINUX-PACKAGING.md).
+- **Experimental toolchain.** Aorta is pinned to the pre-release Blood `0.0.23` toolchain.
+- **Atomic save race window.** See [`SECURITY.md`](SECURITY.md) and [`core/disk.blood`](core/disk.blood).
+- **Intentionally left out.** Notebooks, agents/chat window, telemetry, surveys, auto-update, and Electron/DOM-only pieces are `left_out` in [`docs/port-ledger.json`](docs/port-ledger.json).
+
+---
+
+## Benchmarks
+
+On Windows, Aorta `0.1.2-byte` (an internal preview build) reached CPU quiet in **328 ms** on empty cold launch and **113 / 153 MiB** idle RAM (median of 3 runs, OS file cache retained). Note: `file-open-20mb` title+responsive stayed fast (**412 ms**), while background CPU settle rose to **9.3 s** — tracked for follow-up. On Apple silicon, the preview `--release` build measured **15.39 MiB** (16,139,181 bytes). The separate macOS GUI benchmark measured a median of **180 ms** to a visible Aorta window and **1.87 s** to CPU quiet. See the raw data and methodology.
+
+- **[`bench/RESULTS.md`](bench/RESULTS.md)** — Windows x64 (`bench/bench.ps1`): Aorta vs **VS Code** vs **RS Code**
+- **[`bench/RESULTS-MAC.md`](bench/RESULTS-MAC.md)** — Apple-silicon macOS using RS Code's `port/tools/perf/bench` ([raw TSV](bench/mac-rscode-bench.tsv))
+
+---
+
+## Build & test from source
+
+<details>
+<summary><b>Windows x64 build (dev &amp; release)</b></summary>
+
+Prerequisites ([`windows/toolchain/README.md`](windows/toolchain/README.md)): **Blood `0.0.23`**, **llvm-mingw `20261215-ucrt-x86_64`**, and **Go `1.27.5`**.
+
+```powershell
+git clone https://github.com/aarushvan/Aorta.git
+cd Aorta
+
+$env:AORTA_BLOOD_HOME = 'C:\tools\blood-0.0.23'
+$env:AORTA_LLVM_HOME  = 'C:\tools\llvm-mingw-20261215-ucrt-x86_64'
+
+powershell -NoProfile -ExecutionPolicy Bypass -File windows\toolchain\Bootstrap.ps1 -AdapterOnly
+powershell -NoProfile -ExecutionPolicy Bypass -File windows\Build-App.ps1
+.\.blood\aorta-app.exe .
+
+# Optimised, stripped release (exe, portable ZIP, optional Inno Setup installer, SHA256SUMS.txt)
+powershell -NoProfile -ExecutionPolicy Bypass -File windows\Build-Release.ps1
 ```
 
-See [Getting started](https://aorta.spiritledsoftware.com/docs/getting-started/) for contributor setup, build flags, and benchmark notes.
+</details>
 
-## Project
+<details>
+<summary><b>macOS Apple silicon build (DMG)</b></summary>
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) covers local setup, test commands, and pull request conventions.
-- [SECURITY.md](SECURITY.md) explains how to report vulnerabilities privately.
-- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) sets community participation standards.
-- Aorta is released under the [MIT License](LICENSE).
+Requires macOS 15+, Apple silicon (`arm64`), Xcode Command Line Tools 16.3+, and Blood `0.0.23` on `PATH`:
+
+```bash
+git clone https://github.com/aarushvan/Aorta.git
+cd Aorta
+bash mac/build-dmg.sh
+```
+
+Public Developer ID signing + notarization options live in [`mac/PACKAGING.md`](mac/PACKAGING.md).
+
+</details>
+
+<details>
+<summary><b>Running tests &amp; checks</b></summary>
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\hb.ps1 -Lane app check app
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\hb.ps1 -Lane app test app --engine native
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\hb.ps1 -Lane <mod> test mods\<mod> --engine native
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\Test-Modules.ps1 -Modules rope,files -Lane ci
+node docs/port-ledger.mjs --check --check-md
+node docs/check-links.mjs
+```
+
+Desktop UI smoke tests open real windows and require `$env:AORTA_UI_SMOKE_OPT_IN = '1'` ([`windows/uitest/README.md`](windows/uitest/README.md)). Release helpers: [`tools/Set-Version.ps1`](tools/Set-Version.ps1) (version/hash bump across manifests) and [`tools/Publish-Release.ps1`](tools/Publish-Release.ps1).
+
+</details>
+
+---
+
+## How it was built
+
+Aorta started as a bet: can you build a genuinely fast, VS Code-class desktop editor **purely in Blood** — no Electron, no webview, no JS runtime — and track every single module honestly against VS Code 1.151.0?
+
+The codebase was built with parallel AI coding agents coordinating across isolated Git worktrees and Blood build lanes (`tools/hb.ps1`), with every port verified by native tests and tracked in [`docs/port-ledger.json`](docs/port-ledger.json). Automated checks validate the ledger, README links, release checksums, and PR reviews via CodeRabbit.
+
+See [`ARCHITECTURE.md`](ARCHITECTURE.md) for how the layers, concurrency model, and repository layout fit together.
+
+---
+
+## Contributing
+
+Contributions are welcome — read [`CONTRIBUTING.md`](CONTRIBUTING.md) first (dual **MIT OR Apache-2.0** inbound/outbound, workspace isolation, and ledger/notice rules).
+
+- [Report a bug](https://github.com/aarushvan/Aorta/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/aarushvan/Aorta/issues/new?template=feature_request.yml) · [Security policy](SECURITY.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Agent guide](AGENTS.md)
+
+## License & Acknowledgements
+
+Original Aorta code is dual-licensed under **[MIT](LICENSE-MIT)** OR **[Apache-2.0](LICENSE-APACHE)** at your option. Ported and third-party components (VS Code / Code - OSS, RSCode, Codicons, Seti UI, Oniguruma, `vscode-textmate`, grammars, themes, and vendored Blood `pkg/`/`std/`) remain under their upstream licenses documented in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) and [`CODE-OSS-NOTICES.md`](CODE-OSS-NOTICES.md).
+
+Aorta is not affiliated with or endorsed by Microsoft.

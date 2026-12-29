@@ -1,0 +1,110 @@
+<h1>
+  <a href="https://parallaxinblood.com/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/L0nE-F0x/parallax-in-blood/main/.github/images/parallax-ink.jpg">
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/L0nE-F0x/parallax-in-blood/main/.github/images/parallax-proof.jpg">
+      <img src="https://raw.githubusercontent.com/L0nE-F0x/parallax-in-blood/main/.github/images/parallax-ink.jpg" width="100%" alt="Parallax. Make games with agents. Built in Blood.">
+    </picture>
+  </a>
+</h1>
+
+**Parallax is an open-source, AI-first 3D game engine written in [Blood](https://github.com/anomalyco/blood).** You and your coding agent work on the same editable project. Ask your agent to clear a path, review the change in Studio, then play the scene and adjust the spacing by hand.
+
+[Website](https://parallaxinblood.com/) · [Build on Linux](#build-on-linux) · [Try agent review](#try-agent-review) · [Studio controls](STUDIO.md) · [MCP guide](tools/MCP.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/L0nE-F0x/parallax-in-blood/main/website/campaign/assets/studio-ink.webp?v=0c4b4115725a">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/L0nE-F0x/parallax-in-blood/main/website/campaign/assets/studio-proof.webp?v=8f4580f7c7b1">
+  <img src="https://raw.githubusercontent.com/L0nE-F0x/parallax-in-blood/main/website/campaign/assets/studio-ink.webp?v=0c4b4115725a" width="100%" alt="East Spire is selected at X 4 in Meridian. The red steps to the split sun are clear.">
+</picture>
+
+*Both screenshots show Meridian in a private Studio preview with the Aperture layout and K Horizon controls. The public kit and `main` use the earlier interface. The banner is concept art.*
+
+## Clear the steps in Meridian
+
+A spire blocks the steps to the sun. In this scripted walkthrough, a worker proposes moving East Spire three metres to the right. Open **Agent review** to compare the saved scene with the proposal before accepting it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/L0nE-F0x/parallax-in-blood/main/website/campaign/assets/review-ink.webp?v=6eb1de52681e">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/L0nE-F0x/parallax-in-blood/main/website/campaign/assets/review-proof.webp?v=a6082afc4bcd">
+  <img src="https://raw.githubusercontent.com/L0nE-F0x/parallax-in-blood/main/website/campaign/assets/review-ink.webp?v=6eb1de52681e" width="100%" alt="Agent review in Studio shows the proposed move of East Spire from X 0 to X 3.">
+</picture>
+
+*While you review the proposal, the saved spire stays at X 0.*
+
+After approval, all 19 other objects stay put. Give the stairs one more metre of clearance in Studio and save. The agent can read back **X 4** on the same object.
+
+[See all four steps](https://parallaxinblood.com/#studio) · [Try the edit with the website’s source kit](https://parallaxinblood.com/docs/#meridian)
+
+## Build on Linux
+
+Choose the compiler for the version of Parallax you have. Each source tree specifies its version in [`workspace.blood`](workspace.blood).
+
+| Parallax build | Blood version | What you can try |
+| --- | --- | --- |
+| This checkout (`main`) | [0.0.24](https://github.com/anomalyco/blood/releases/tag/v0.0.24) | Edit scenes, review local agent proposals, playtest and export native players. |
+| [Website source kit](https://parallaxinblood.com/docs/#linux) | [0.0.24](https://github.com/anomalyco/blood/releases/tag/v0.0.24) | Try the Meridian edit and export supported grid projects for the web. |
+| Private Studio preview shown above | [0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26) | Follow the [scripted walkthrough](https://parallaxinblood.com/#studio). |
+
+### Build this checkout
+
+Use **Linux x86-64** with Git, GNU Make, Clang, Python 3.11+ and the development packages for SDL3 and OpenGL. The renderer targets OpenGL 4.3 with a 4.1 fallback.
+
+Keep the **Blood 0.0.24** distribution together. Add its executable directory to `PATH` or set `BLOOD` to the compiler’s absolute path. The compiler needs a writable cache outside Git.
+
+```sh
+git clone https://github.com/L0nE-F0x/parallax-in-blood.git
+cd parallax-in-blood
+make all
+mkdir -p .studio projects
+PARALLAX_HOME="$PWD/.studio" \
+PARALLAX_PROJECTS="$PWD/projects" \
+./bin/parallax --hub
+```
+
+1. In the Hub, press **N**, enter a new project name and press **Enter**. Click **Cube** to place it at the origin. Drag **Wall** onto the grid.
+2. Press **F5** to play. **Esc** takes you back to your camera, selection and unsaved edits. Select the wall and press **B** to frame it.
+3. Save with **Ctrl+S**. Choose **Build** to export a native player under your project’s `builds/` directory. Keep the folder together and launch `bin/<project-name>` inside it. The player needs the same platform, SDL3 and OpenGL 4.1+.
+
+## Try agent review
+
+**With your own agent.** Press **F2** then **C** in Studio to copy the proposal-only configuration. Add it to a client that supports the Model Context Protocol (MCP) over standard input and output. Reconnect, then follow the [first proposal](tools/MCP.md#propose-a-cube-from-the-editor). This connection lets an agent inspect a scene and propose edits. Check any separate shell and file permissions in your client.
+
+**Without a model account.** Run this scripted demo from the repository root after building. Use a fresh output directory each time. Two workers propose changes, one playtests a private copy, and both proposals stay pending.
+
+```sh
+python3 -I -B tools/team_demo.py bin/crew-example
+./bin/parallax --project bin/crew-example/library/Quay --fps 60
+```
+
+Press **F4**. Compare **1** Saved, **2** Proposed and **3** Difference, then read the operations and choose **Approve** or **Reject**. The demo saves `qa.json`, `profile.json` and `review.png` in `bin/crew-example/`.
+
+## Inside the engine
+
+| Area | Code and guides |
+| --- | --- |
+| Studio and project files | [Editor](studio.blood) · [Project model](project.blood) · [Native controls](graphics/studio.c) · [Recovery](STUDIO.md#recover-after-an-interruption) |
+| Agent tools | [MCP server](tools/project_mcp.py) · [Team demo](tools/team_demo.py) · [Proposal review](STUDIO.md#review-agent-proposals) |
+| Simulation and game rules | [Engine](engine/) · [Write rules in Blood](GAMEPLAY.md#change-the-rules-in-blood) · [Animation](ANIMATION.md) · [Physics](SALVAGE.md) |
+| Terrain and navigation | [Surface](surface/) · [Site checks](SITE.md) · [Survey](survey/) · [Routes](routes/) · [Swarm](swarm/) |
+| Models, graphics and audio | [Forge](forge/) · [GLB loader](assets/) · [Desktop host](desktop.c) · [Rendering](CINEMATIC.md) · [Weather](STORM.md) · [Sound](sound.blood) |
+| Testing and distribution | [Profiling](LAPTOP.md) · [Replay](CINEMATIC.md#compare-a-recorded-flight) · [Native export](STUDIO.md#command-line) · [Portability](PORTABILITY.md) · [Source kit](tools/PACK.md) |
+
+### Run the checks
+
+```sh
+make check all
+BLOOD_NO_VERDICT_CACHE=1 make test asan
+SDL_VIDEODRIVER=offscreen make smoke integration
+make kit
+```
+
+Rendering tests require an offscreen-capable OpenGL driver. See the [contributor notes](AGENTS.md) for more checks and the [website guide](https://github.com/L0nE-F0x/parallax-in-blood/tree/main/website) for local preview and Netlify deployment.
+
+## Where we’re going
+
+Our goal is a general-purpose engine where an agent can take a brief, build a game, play it, fix what it finds and export a tested build. You can open the project in Studio at any point and keep working by hand. The [engineering roadmap](ROADMAP.md) tracks the work behind that goal.
+
+## License
+
+Parallax is available under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_LICENSES.md) for the libraries, fonts and artwork. Check the rights to your own assets before distributing a game.

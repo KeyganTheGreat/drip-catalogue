@@ -1,0 +1,1 @@
+{"known":true,"caps":["fs","env","stdio","clock"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["md","mermaid","math.tex","svg","syntax","fuzzy","image","walk","ui","ui.app"],"window":true}

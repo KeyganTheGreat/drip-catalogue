@@ -1,0 +1,90 @@
+# brex
+
+brex is a native Linux client for [Rex](https://www.superlogical.com/rex/docs), a terminal
+multiplexer. It shows a Rex session in its own window with tabs, splits, floating blocks, and a
+session picker.
+
+## Requirements
+
+- Linux on x86_64, with Wayland or X11
+- A Vulkan driver
+- Rex, with its server running on this machine
+- glibc 2.38 or newer, and the Wayland, XCB, xkbcommon, FreeType, HarfBuzz and Fontconfig libraries,
+  which desktop distributions usually have
+- `fc-match` for bold and italic text (the `fontconfig` package on Debian and Ubuntu, separate from
+  `libfontconfig1`)
+- `curl` for the installer
+
+## Install
+
+Install the latest release:
+
+```sh
+curl -fsSL https://github.com/vieitesss/brex/releases/latest/download/install.sh | sh
+```
+
+The installer verifies the checksum and installs brex to `~/.local`, with an entry for your app
+launcher. To read the script before running it, run the `curl` command without `| sh`.
+
+To install to another directory or choose a specific release, set `BREX_PREFIX` or `BREX_VERSION`
+on `sh`:
+
+```sh
+curl -fsSL https://github.com/vieitesss/brex/releases/latest/download/install.sh | BREX_PREFIX=/opt/brex BREX_VERSION=v0.1.0 sh
+```
+
+## Use
+
+Open **brex** from your app launcher, or run it:
+
+| Command | Opens |
+|---|---|
+| `brex` | the last session you had open, or a list to pick one from |
+| `brex -s work` | the session `work` |
+| `brex -s work -w notes` | its window `notes`, which brex shows as a tab |
+
+Your Rex shortcuts work in brex too. It adds these, which your Rex config can change:
+
+| Keys | Do |
+|---|---|
+| `ctrl+shift+s` | open, create or switch session |
+| `ctrl+shift+t` | new tab |
+| `ctrl+shift+w` | close the terminal |
+| `ctrl+=` or `ctrl++` | increase the terminal text size |
+| `ctrl+-` | decrease the terminal text size |
+| `ctrl+0` | reset the terminal text size to its default |
+
+brex connects to `$REX_SERVER` when it is set to a Unix socket, and to your own Rex server otherwise.
+
+## Develop
+
+You need [mise](https://mise.jdx.dev), Clang 19 or newer, and the development packages of the
+libraries above. `sudo tools/get-wgpu` installs the version of wgpu-native that brex draws with.
+
+```sh
+mise exec -- blood pkg fetch          # once, after cloning
+git config core.hooksPath .githooks   # once, after cloning
+mise run check                        # typecheck, lint and test
+mise run install                      # build this checkout and install it in ~/.local
+```
+
+The commit hook checks the working tree, not only what is staged.
+
+brex uses a [fork of Blood](https://github.com/vieitesss/blood) (branch `linux-text-fixes-v0.0.25`) for
+Linux text fixes: missing characters come from other installed fonts, fixed-width ones first for
+terminal text, right-to-left words keep their order, and text draws at every size with bitmap fonts. To
+move to a new Blood release, copy its commits onto the new tag in a new branch, push it, set the release
+in `mise.toml` and the pinned commit in `package.blood`, then run `blood pkg lock`. Keep the old branch:
+earlier brex commits pin it. brex returns to the official packages once Blood has these fixes.
+
+`tools/blood-release` says whether the newest Blood release has them: it draws text with that release's own
+code. It needs Terminess Nerd Font Mono, a Chinese font, an Arabic font and a fixed-width font with `✻`
+and `⎿`, such as Adwaita Mono. When it reports every fix, set the release in `mise.toml`, make the
+dependencies in `package.blood` `.Blood` again, run `blood pkg lock` and `mise run check`, then delete
+the tool and these two paragraphs.
+
+To release, set the new version in `package.blood` and `rex.blood`, then push a tag such as `v0.1.0`.
+
+## License
+
+[MIT](LICENSE). Releases include wgpu-native, under MIT or Apache 2.0.

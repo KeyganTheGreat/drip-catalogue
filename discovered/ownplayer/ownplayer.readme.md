@@ -16,8 +16,8 @@
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/midnight-albums.png">
-  <img src="docs/screenshots/mistral-albums.png" alt="The albums page, with the playback bar below">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/vinyl-albums.png">
+  <img src="docs/screenshots/glacier-albums.png" alt="The albums page, with the playback bar below">
 </picture>
 
 Point OwnPlayer at your music folders. It scans them, fills in covers, lyrics and artist
@@ -27,17 +27,20 @@ of memory while playing (measured on an M1 Pro), however long the song.
 - **Your formats.** FLAC, WAV and AIFF are decoded in Blood; MP3, M4A/AAC, Ogg and WMA through
   ffmpeg.
 - **Sound map.** See which songs sound alike, worked out on your computer by a small neural network.
+- **Artist news** and **suggestions**: new releases by the artists in your library, and songs and
+  artists you may like, worked out on your computer from what you play.
 - **Playlists**, including smart ones that fill themselves by rules.
-- **Equalizer** with ten bands, presets and your own settings.
-- **Full-screen player** with lyrics that follow the singing, and visualizers.
+- **Equalizer** with ten bands, presets and your own profiles.
+- **Full-screen player** with lyrics that follow the singing word by word, and visualizers. If you
+  turn it on, a speech model on your computer times every word.
 - **Ten themes** that can follow your computer's light and dark mode.
 - **English and Danish.**
 
 <table>
   <tr>
-    <td width="33%" align="center" valign="top"><img src="docs/screenshots/midnight-visualizer.png" alt="Full-screen player"><br><sub>Lyrics and visualizer</sub></td>
-    <td width="33%" align="center" valign="top"><img src="docs/screenshots/mistral-map.png" alt="Sound map"><br><sub>Sound map</sub></td>
-    <td width="33%" align="center" valign="top"><img src="docs/screenshots/mistral-themes.png" alt="Theme settings"><br><sub>Themes</sub></td>
+    <td width="33%" align="center" valign="top"><img src="docs/screenshots/vinyl-visualizer.png" alt="Full-screen player"><br><sub>Lyrics and visualizer</sub></td>
+    <td width="33%" align="center" valign="top"><img src="docs/screenshots/glacier-map.png" alt="Sound map"><br><sub>Sound map</sub></td>
+    <td width="33%" align="center" valign="top"><img src="docs/screenshots/glacier-themes.png" alt="Theme settings"><br><sub>Themes</sub></td>
   </tr>
 </table>
 
@@ -76,10 +79,12 @@ Keyboard shortcuts and the command line are in [docs/USAGE.md](docs/USAGE.md). W
 
 ## Privacy
 
-OwnPlayer asks before it looks up covers, lyrics or biographies, and each kind has a switch in
-Settings → Online. It then sends the names of artists, albums and songs, and a song's length, to
-public services such as MusicBrainz, Wikipedia and LRCLIB. Wikipedia and MusicBrainz also get this
-repository's address, which they ask apps to give. [All the sources](docs/COMPONENTS.md#online-sources).
+OwnPlayer asks before it looks up covers, lyrics or biographies. If you say yes, it looks for artist
+news and suggestions too. Each kind has a switch in Settings → Online. It sends the names of
+artists, albums and songs, and a song's length, to public services such as MusicBrainz, Wikipedia
+and LRCLIB. Wikipedia and MusicBrainz also get this repository's address, which they ask apps to
+give. What you play, and how much, stays on your computer.
+[All the sources](docs/COMPONENTS.md#online-sources).
 
 ## Contributing
 

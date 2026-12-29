@@ -1,0 +1,11 @@
+id = "navaja-blood"
+name = "Navaja-Blood"
+summary = "Implementación nativa en Blood (Direct3D 12 + Media Foundation + WASAPI, cero WebView2) de Navaja: explorador, visor..."
+repo = "https://github.com/mangel21/Navaja-Blood"
+commit = "99745e32ba47a448aa00fca9f3902af7492ce497"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

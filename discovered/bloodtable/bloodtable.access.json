@@ -1,1 +1,0 @@
-{"known":true,"caps":["fs","stdio","env","clock","random"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["csv","bsqlite","arrow","parquet","mcp","mcp.stdio","ui","ui.app"],"window":true}

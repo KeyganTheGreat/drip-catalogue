@@ -1,0 +1,11 @@
+id = "bloody"
+name = "Bloody"
+summary = "Bots that work on your computer, each with its own instructions, memory and model. Written in Blood."
+repo = "https://github.com/Giton22/Bloody"
+commit = "5a2d8bc7a9117fe90033a804d3536a79147924e5"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

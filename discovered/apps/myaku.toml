@@ -1,0 +1,11 @@
+id = "myaku"
+name = "myaku"
+summary = "Research preview: a fork of Blood with an async runtime. Experimental and not maintained."
+repo = "https://github.com/NathanFlurry/myaku"
+commit = "2e8fa07052d272ab35c534f3f31ec302281c2ceb"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

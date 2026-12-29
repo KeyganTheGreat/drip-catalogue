@@ -1,1 +1,0 @@
-{"known":true,"caps":["fs","env","stdio","process","clock","random"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["tui","bsqlite"],"window":false}

@@ -1,6 +1,6 @@
 # <img src="docs/bloodline.svg" width="32" height="32" alt=""> Bloodline
 
-**Connect two apps by pointing Bloodline at their source code.** `bloodline connect shop warehouse` works out how a record in one app becomes a request to the other, asks what the code doesn't say, puts the pieces in place and runs. Nothing uncertain takes effect before you approve it.
+**Connect two apps by pointing Bloodline at their source code.** `bloodline connect shop warehouse` works out how a record in one app becomes a request to the other, asks what the code doesn't say, puts the pieces in place and runs. When the record changes later, the change can follow it. Nothing uncertain takes effect before you approve it.
 
 ![The Order building opens into individual floors. Floor 07 holds customer.email. Two other buildings open together to trace a rule from report_no to supportingDoc.](docs/exploded.gif)
 
@@ -101,8 +101,9 @@ It reads the code of both and asks only what the code doesn't say:
 1. **What to send.** Pick a record from a short list, or type a word such as `order`.
 2. **The values it can't be sure of.** Answer with a number, a name or a small sum. It knows units, dates and lists of choices, so it asks what `standard` becomes and offers `ECO` and `PRI`.
 3. **One page with everything that will be sent**, to correct or accept. What stays out is listed too.
-4. **Where the warehouse answers.** It works out the endpoint, prefixes and versions included, and proposes the address. If the warehouse wants a key, say in which header.
-5. **The lines that go into your apps.** You see each of them first. If you say no, nothing is touched.
+4. **Where the warehouse answers.** It works out the endpoint, prefixes and versions included, and proposes the address. If the warehouse wants a key, say in which header. If it wants a name and a password, answer `login`: it finds where to sign in.
+5. **Whether changes go too.** If the warehouse has an endpoint that changes what it was sent, it offers to use it: see [records that change](#records-that-change).
+6. **The lines that go into your apps.** You see each of them first. If you say no, nothing is touched.
 
 ```
 declared_value.amount  text, required
@@ -121,7 +122,7 @@ To connect them, these lines go into your apps, and nothing else:
 Write them? [Y/n]
 ```
 
-Then it starts. Restart the two apps, and the next order arrives. Stop halfway and the same command goes on from where you were.
+Then it starts. Restart the two apps, and the next order arrives. Stop halfway and the same command goes on from where you were. Run it again later, and it offers what the integration doesn't do yet.
 
 **Let Claude Code do more of it.** If you have [Claude Code](https://claude.com/claude-code), `connect` offers to use it, or add `--agent`. It reads both apps and works out most of what you'd be asked, conversions included, and you check its page. What it reads goes to Anthropic under your account. It gets tools for reading only, and at most 1 USD per request. In our runs an integration cost about 0.20 USD and took about a minute.
 
@@ -134,7 +135,7 @@ Then it starts. Restart the two apps, and the next order arrives. Stop halfway a
 | `once_per_key.py` or `once-per-key.ts` | A guard against duplicates for the destination |
 | `shapes.txt` | What both apps looked like when the rules were made, for [`check`](#when-the-apps-change) |
 | `README.md` | Where each piece goes, for when you'd rather do it by hand |
-| `key` | The destination's key, if it wants one. You write it, and git leaves it out |
+| `key` | The destination's key, or the name and the password to sign in with, if it wants them. Git leaves it out |
 
 **Where it sends from.** It looks for the places where your code saves a new record and puts the line there, after what belongs to the record and before the function returns. If there are several, such as a web page and an API, you choose which ones.
 
@@ -145,7 +146,13 @@ Then it starts. Restart the two apps, and the next order arrives. Stop halfway a
 | TypeScript | `create`, `save` and `insert` of Prisma, TypeORM, Mongoose, Sequelize, Objection, Drizzle and repositories of your own, with or without `;`. What is saved without a name, as in `await orders.create(..)`, gets one |
 | All | A function such as `createOrder` that says in its signature that it gives back an `Order` |
 
-With Django the record goes out as your serializer shows it, once its transaction is over, and never if that is undone. With Prisma, Objection and Knex the line gets the transaction, and does the same; a relation that a rule needs, such as an item's category, is read along, with Prisma only the values that the rules use. Prisma doesn't say when a transaction ends, so the file listens inside it: that works with versions 4 to 7, and a version where it no longer does is in the app's log. With the other TypeScript libraries it can't know: when the save is inside a transaction, `connect` says so. Sending never breaks the app: what can't be sent is in its log. When it finds no place, point at one, as in `src/orders.ts:62 order`, or add the line yourself, as the folder's `README.md` shows.
+With Django the record goes out as your serializer shows it, once its transaction is over, and never if that is undone. With Prisma, TypeORM, Objection and Knex the line gets the transaction, and does the same; a relation that a rule needs, such as an item's category, is read along, with Prisma only the values that the rules use. Prisma doesn't say when a transaction ends, so the file listens inside it: that works with versions 4 to 7, and a version where it no longer does is in the app's log. With the other TypeScript libraries it can't know: when the save is inside a transaction, `connect` says so. Sending never breaks the app: what can't be sent is in its log. When it finds no place, point at one, as in `src/orders.ts:62 order`, or add the line yourself, as the folder's `README.md` shows.
+
+**GraphQL.** When the destination has a schema, in `.graphql` files or in its TypeScript, its mutations are offered like any other type: a `Buyer` becomes `createCustomer`, and the values fill `input.firstName` and the rest. `connect` asks at which path GraphQL is answered, since no schema says it, and proposes what it finds in the code. A GraphQL server also says no with status 200. So the request asks for the type of the answer and for `errors`, `userErrors` or `success` where the schema has them, and only the answer that is the record counts as delivered. `EmailInUse` stops the event, and the window says why. An app that keeps its schema only in code, as NestJS, type-graphql, Strawberry and Graphene can, has to write it to a file first: `connect` says how.
+
+**Signing in.** Many apps have no key to give out, only a login. `connect` looks for it in the code: a type with a name and a password at an endpoint such as `/auth/signin`, a GraphQL mutation, the token views of Django REST, FastAPI's form. You confirm the place and give the name and the password once. Bloodline then signs in by itself, keeps the token in memory only, and gets a new one before it runs out, or when the destination stops taking it. The record that was refused for it goes again at once. When signing in itself is refused, `status` says why; that isn't tried again for 5 minutes, or until you change the file `key`, so that the account doesn't get locked. Then `./bloodline retry my-integration` sends what stopped. Give Bloodline an account of its own, with no more rights than it needs.
+
+**More than one destination.** Run `connect` again, from the same app to another one: each integration gets a free port, a waiting folder and a sender of its own, and its line goes beside the first, as `sendToBloodlineShopToCrm(..)` where the name is taken. Records of one never reach the other, and one destination that is down doesn't hold up the rest. `./bloodline run shop-to-warehouse shop-to-crm` runs both in one process.
 
 **What leaves the app.** Only the values that the rules use, those that wait for your yes included. The sender drops the rest before it writes anything, so a password's hash that was loaded with a customer stays where it is. The list is the line `const used = ..` of the file. When you let a rule in `contract.json` use another value, run `./bloodline sender my-integration`: it shows what changes in the app's copy and writes it after your yes. Until then an event that lacks the value stops and says which one, instead of arriving without it.
 
@@ -173,6 +180,22 @@ The operations are `const`, `default`, `map`, `text`, `number`, `trim`, `lower`,
 
 If the destination wants a key, `to` in `contract.json` says in which header, as in `"auth": "Authorization: Bearer {key}"`. The key stays in the file `key`, never in the contract. It goes only to the address in `to.url`: redirects aren't followed.
 
+With `login`, the header takes the token that signing in gives. `send` is what goes to `url`, as JSON or as a form, with the two lines of the file `key` in the places of `{user}` and `{password}`. Without `{user}` the file has one line, as for a client secret:
+
+```json
+"auth": "Authorization: Bearer {key}",
+"login": {"url": "https://id.example.com/oauth/token", "send": "grant_type=client_credentials&client_id=bloodline&client_secret={password}", "token": ""}
+```
+
+The token is found under the names that apps use, such as `access_token`. When it's somewhere else, say so in `token`, as in `data.session.id` or `header x-auth-token`.
+
+For a GraphQL destination `to` also has `mutation`, the whole request, whose variables the rules fill. The result has to be called `bloodline` in it, and `made` has to be there only when the record was made:
+
+```json
+"to": {"app": "path/to/clinic", "type": "schema.graphql:registerPatient", "method": "POST", "url": "http://127.0.0.1:4001/graphql",
+  "mutation": "mutation ($input: RegisterPatientInput!) { bloodline: registerPatient(input: $input) { __typename ... on Patient { made: __typename } ... on EmailInUse { message } } }"}
+```
+
 ### When the apps change
 
 An integration breaks when someone who doesn't know about it changes one of the apps. `check` reads both apps again and says which rules no longer fit their code:
@@ -187,26 +210,71 @@ $ ./bloodline check my-integration
 
 It ends with 1 when something breaks, so it can stop a pull request. In the repository of one app, name that app and only its end is checked: `./bloodline check my-integration --from .`
 
-It also reads the sender in the source app, and says so when it leaves out a value that a rule uses. `?` is what Bloodline can't tell by reading. It never stops anything. `shapes.txt`, written by `make`, holds what the apps looked like when you agreed. After a change that's fine, `--accept` writes it again. Integrations made before this version have none: run `check my-integration --accept` once.
+It also reads the sender in the source app, and says so when it leaves out a value that a rule uses. `?` is what Bloodline can't tell by reading. It never stops anything. `shapes.txt`, written by `make`, holds what the apps looked like when you agreed. After a change that's fine, `--accept` writes it again. Lines that begin with `change` are about what a [later change](#records-that-change) sends.
 
 ### Records that change
 
-To send changes too, give the destination's own address for the record in `contract.json`, with `PUT` or `PATCH`:
+An order is paid, moved, shipped. When the destination has an endpoint such as `PATCH /shipments/{id}`, `connect` finds it and asks whether changes should go there too. If you say yes:
+
+- If that endpoint takes values that a new record doesn't have, such as a `status`, it asks for their rules like any other.
+- It finds the places where your code changes a record that is there already, lists them, and puts a line in those you choose: `sendToBloodline.change(order, ..)` or `send_to_bloodline(order, .., change=True)`.
+- Bloodline keeps the id that the destination gave each new record, and sends the change to that one. Changes go in order, after the record itself, also when either app was down in between. A record saved again with the same values sends nothing.
+- A record from before the integration was never sent, so its change makes nothing and is left alone. `status` counts those.
+
+| In the source app | The changes that it recognises |
+|---|---|
+| Django | `save()` of a model that was looked up or handed to the function, or in a method of the model; a serializer made with an existing record; viewsets and update views that leave it to the framework |
+| SQLAlchemy | `commit` and `refresh` of a record that was looked up |
+| TypeScript | `save` of a record that was looked up, `update` of Prisma, `patchAndFetchById` and `updateAndFetchById` of Objection, `findByIdAndUpdate` of Mongoose with `new: true`, `update` of a Sequelize record, `update(..).returning()` of Drizzle, and functions of a repository such as `updateOrder` that give the record back |
+
+A place that changes rows without giving them back, as `updateMany` or `queryset.update` do, is named with the reason, and nothing is sent from it. In the destination it finds the endpoint in FastAPI, Express, NestJS and Django REST.
+
+For an integration that you already have, run the same `connect` again. What it writes in `contract.json` is `change`:
+
+```json
+"to": {"app": "path/to/warehouse", "type": "models.py:ShipmentIn", "method": "POST", "url": "http://127.0.0.1:8001/shipments",
+       "change": {"type": "models.py:ShipmentPatch", "method": "PATCH", "url": "http://127.0.0.1:8001/shipments/{@id}", "id": "", "fields": []}}
+```
+
+`{@id}` stands for the destination's id. `id` says where its answer to a new record has it, such as `data.code`; when it's empty, the usual names are tried, and then the `Location` header. `fields` are the rules for a change; without any, they are those for a new record. When the answer has no id, a change stops and says so.
+
+Some destinations know a record by a value of yours, and make or change it at the same address. Then no `change` is needed, but that address with `PUT` or `PATCH`:
 
 ```json
 "to": {"app": "path/to/warehouse", "type": "models.py:ShipmentIn", "method": "PUT", "url": "http://127.0.0.1:8001/shipments/{client_reference}"}
 ```
 
-`{client_reference}` is a value that the rules fill. Values may stand only after the host, so a record never decides where it's sent. Senders made by the first versions don't number their changes: `./bloodline sender my-integration` replaces them.
+`{client_reference}` is a value that the rules fill. Values may stand only after the host, so a record never decides where it's sent.
 
-Two more settings go beside `port`, the one that Bloodline listens on (8787; after changing it, run `./bloodline sender my-integration`): `at_once` is how many events may be on their way together (8, at most 16), and `keep_days` how long delivered bodies are kept (30, or 0 for ever). With `at_once` at 1 they go one by one. One that has to be tried again still lets the others pass.
+### Settings
+
+These go at the top of `contract.json`. The running process picks them up by itself, except `port`.
+
+| Setting | What it does |
+|---|---|
+| `port` | Where Bloodline listens. `connect` takes the first free one from 8787 on. After changing it, run `./bloodline sender my-integration` and start both again |
+| `at_once` | How many events may be on their way together: 8, at most 16. With 1 they go one by one. One that has to be tried again still lets the others pass |
+| `keep_days` | How long the bodies of delivered events are kept: 30, or 0 for ever |
+| `scope` | Goes before each record's key in `Idempotency-Key`, so that a destination fed by two integrations doesn't take one's record 1 for the other's. Contracts made before it have none and go on as they were; add one, such as the folder's name, only when nothing waits to be delivered |
+
+Leave `name` as it is: the sender in the source app belongs to the integration with that name.
+
+### After updating Bloodline
+
+An integration made by an earlier version goes on working. To give it what is new, stop it, then:
+
+1. `./bloodline sender my-integration` brings the sender in the source app up to date, after your yes. From then on it sends only the values that the rules use, numbers the changes of a record, keeps what waits in a folder of its own, and names the integration that it means, so that another one on the same port refuses the record instead of taking it.
+2. `./bloodline connect` on the same two apps offers to send changes too, if the destination can take them. It brings the sender up to date as well.
+3. `./bloodline check my-integration --accept` writes `shapes.txt`, if the folder has none.
+
+Then restart the source app and Bloodline.
 
 ## What it promises
 
 - **Nothing uncertain without you.** Only a match that the fixed rules are sure of goes ahead by itself. What the agent proposes always waits for a person. A required value without an approved rule keeps the integration from starting; an optional one is left out.
 - **Nothing invented.** The agent has to quote the code it relies on, and Bloodline looks the quote up in the file. A value it can't work out stays empty and is reported.
-- **No lost events.** The sender writes to disk before it returns, so the source app doesn't wait for Bloodline or fail when it's down. Accepted events are in SQLite before they are acknowledged.
-- **The latest version wins.** Call the sender again when a record changes. The versions of one record go in order, one at a time, and one that was refused is dropped when a later one arrives. `POST` can only create, so a change of a delivered record stops there and waits for you: see [records that change](#records-that-change).
+- **No lost events.** The sender writes to disk before it returns, so the source app doesn't wait for Bloodline or fail when it's down. Accepted events are in SQLite before they are acknowledged. A Bloodline that gets a record meant for another integration refuses it, and the record waits in the source app for the right one.
+- **The latest version wins.** The versions of one record go in order, one at a time, and one that was refused is dropped when a later one arrives. A change goes to the record that was made for it and never makes a second one: without an endpoint for it, or without the id, it stops and waits for you. See [records that change](#records-that-change).
 - **At least one delivery.** After a crash an event may go out twice, always with the same `Idempotency-Key`. The destination has to recognise it, and the guard that `connect` adds does that for FastAPI, Starlette, Django, NestJS, Express and Fastify: a repeat gets the first answer again, one that is still running gets 425, and one that stopped halfway gets 409 for a person to look at. With Django it keeps a table `bloodline_done` in the app's database, with Node.js a folder `bloodline-keys`, which has to outlive a restart.
 - **Errors you can act on.** When the destination is down, Bloodline tries again for about a day. When it refuses an event, the event stops, and the window says which value was wrong and lets you send it again.
 - **Personal data doesn't pile up.** Only what the rules use leaves the source app. The body of a delivered event is erased from `events.db` after 30 days, at the daily clean-up of a running process. Its key and a digest stay, to recognise a repeat. Events that need a decision keep theirs.
@@ -237,10 +305,10 @@ The second is the way back: new items of BigCapital become products of Django-CR
 |---|---|---|
 | The app's own record is offered first, given its name | 2 of 4 | 4 of 4 |
 | Values wrongly called required | 16 | 0 |
-| Endpoint proposed | 0 of 4 | 3 of 4 |
+| Endpoint proposed | 0 of 4 | 4 of 4 |
 | Customers that arrived, run for real | 0 of 5 | 5 of 5, with 15 answers |
 
-The right column isn't blind any more. What is still wrong: Vendure takes customers in by GraphQL, which Bloodline doesn't speak. An order is proposed when the cart is opened, not when it's placed, and its code isn't recognised as the customer's reference. For a variant the first place to send from is one of its tools, not the service that saves it. A customer whose TypeORM transaction was undone was sent all the same.
+The right column isn't blind any more. Vendure takes customers in by GraphQL, which Bloodline has learned since: a customer sent to a running Vendure was created, one with an address already in use was stopped with Vendure's own reason, and one sent while Vendure was off arrived when it was back. The requests made for all 211 mutations of Vendure and all 285 of GitHub's public schema are valid against those schemas. What is still wrong: an order is proposed when the cart is opened, not when it's placed, and its code isn't recognised as the customer's reference. For a variant the first place to send from is one of its tools, not the service that saves it.
 
 `check` was replayed over the last year of the same four apps, with contracts that use every value of 15 types. In 56 comparisons, three or six months apart, it reported 9 breaks among 3,072 values. We looked each of them up in the code: all were real changes, 3 of them renames whose new name it suggested. One change it couldn't follow came out as `?`. This tells how rarely it's wrong when it speaks, not how much it misses.
 
@@ -251,17 +319,21 @@ Complete contracts, constants and conversions included, were tested blind on two
 | Shop to warehouse, the demo, with the first version | 20 of 23 | 3 | 0 |
 | Boiler service to invoicing, after fixing what the first pair showed | 19 of 22 | 0 | 3 |
 
+Sending changes was run for real between small apps written for the tests, with the processes killed in turn: 10 orders and 20 changes arrived, each in its order and on its own record. On real code we only checked what `connect` finds: from Django-CRM to BigCapital and from BigCapital to InvenTree it proposed the right endpoint and places that change the record. No changes were delivered between those apps.
+
 AI agents wrote both the answer keys and the small apps, separately from the tool, so take these numbers as a first indication. The data and the scripts are in `measurements/`, except those of the blind test on Vendure and InvenTree and of the runs with real apps.
 
 ## Limits
 
-- It reads TypeScript (interfaces, classes, zod, Prisma) and Python (Pydantic, dataclasses, Django REST serializers, SQLAlchemy). It finds endpoints in Express, NestJS, tRPC, FastAPI and Django REST, not in GraphQL.
-- One app can feed one destination for now. The senders of two integrations in the same app share the folder `bloodline-unsent`, so records meant for one also reach the other. Every new integration also listens on port 8787, so two of them can't run side by side until you change `port` in one `contract.json` and run `./bloodline sender` on it.
-- It sends a record when it's created. A later state, such as an order that is placed or paid, needs the line put there by hand.
-- It sends JSON over HTTP in one direction, one event at a time. It can send a fixed key in a header, but not sign in or renew a token. An address can only use values that the record has, not an id that the destination gave out.
+- It reads TypeScript (interfaces, classes, zod, Prisma) and Python (Pydantic, dataclasses, Django REST serializers, SQLAlchemy). It finds endpoints in Express, NestJS, tRPC, FastAPI and Django REST, and mutations in GraphQL schemas.
+- With GraphQL one record becomes one mutation. It can't look a record up first, and a change of a delivered record stops, since the mutation would make a second one. Mutations grouped under another field aren't found. Errors that say `INTERNAL_SERVER_ERROR` or that there were too many requests are tried again; all others, also those without a code, stop the event.
+- Senders made by earlier versions keep their limits until you [bring them up to date](#after-updating-bloodline). Those made before each integration had a folder of its own share `bloodline-unsent`, so with two of them in one app records meant for one may reach the other: `check` says so. What waited in the shared folder until then goes to whichever looks first.
+- Integrations are told apart by the name in `contract.json`, which `connect` takes from the folder. Two with the same name in one app count as one. When two end up on the same port, records of the one that isn't running wait in the source app, whose log says so, until you give one of them another `port`.
+- Changes go only to destinations with a REST endpoint for them, and one that answers a new record with its id. With GraphQL they stop. Records delivered before you turned changes on have no id kept, so their changes stop too. A value that is left out because it's empty now isn't emptied at a destination that takes `PATCH`, and one that takes `PUT` may empty what the rules don't fill, also when somebody wrote it there by hand: `connect` says so. A deleted record stays there. What changes a record without saving it through your code's models, such as plain SQL, isn't found.
+- It sends JSON over HTTP in one direction, one event at a time. It can send a key, or the token of a login, in one header. It can't sign in with a second step, a cookie or a single sign-on page, and an app that wants another header besides the token, such as BigCapital with `organization-id`, needs a key of its own. The address of a new record can only use values that the record has.
 - It finds single records that are saved, not lists (`bulk_create`, `insertMany`, `insert(rows)`), those made inside `Promise.all([..])`, or triggers. What it adds has to be read before you say yes: a place that it finds may be one of several, or save the record before it's finished.
-- With TypeORM, Mongoose, Sequelize and Drizzle it doesn't wait for a transaction to end: `connect` says when a save is inside one, and the record has gone even if that is undone.
-- The values that the rules use wait in the folder `bloodline-unsent` of the source app until Bloodline has them, readable by whoever can read that folder. Senders made before this version write and send the whole record: `./bloodline sender my-integration` replaces them. What such a sender has already put in the queue stays whole, until 30 days after its delivery or, for an event that stopped, until you decide about it.
+- With Mongoose, Sequelize and Drizzle it doesn't wait for a transaction to end: `connect` says when a save is inside one, and the record has gone even if that is undone. With TypeORM it waits when the save goes through the transaction's manager or repository, or in a file that uses `@Transactional()`. Where a method of your own hides that, hand it to the line as the third argument.
+- The values that the rules use wait in a folder of the integration's own, inside `bloodline-unsent` of the source app, until Bloodline has them, readable by whoever can read that folder. What an early sender, which sent the whole record, has already put in the queue stays whole, until 30 days after its delivery or, for an event that stopped, until you decide about it.
 - A rule that uses a whole object, such as `customer`, sends all that is in it.
 - `check` compares names, kinds and what may be missing. It doesn't see a new choice, such as a status that no `map` names, nor a value that keeps its name and changes meaning.
 - It listens on `127.0.0.1` only, and has no users or permissions.
@@ -282,8 +354,8 @@ AI agents wrote both the answer keys and the small apps, separately from the too
 | `try DIR RECORD.json` | Shows what a record becomes, waiting rules included |
 | `check DIR [--from APP] [--to APP] [--accept]` | Says which rules no longer fit the apps' code |
 | `sender DIR [--from APP]` | Brings the sender in the source app up to date with the rules |
-| `run DIR` | Receives and delivers events until you stop it |
-| `status DIR`, `retry DIR` | Counts events, and sends the stopped ones again |
+| `run DIR...` | Receives and delivers events until you stop it, for one integration or several |
+| `status DIR`, `retry DIR` | Counts events, with the changed records that were left alone, and sends the stopped ones again |
 
 `bloodline-city [--reduced-motion] (DIR... | --showcase)` opens the [city](#explore-the-city) on integration folders or runs the isolated simulation.
 
@@ -295,9 +367,9 @@ blood test
 blood lint
 ```
 
-CI runs these and all the demos below. `python demo/test-django.py` connects a small Django app and checks what it sends (needs Django and Django REST framework). `python demo/test-django-guard.py` and `node demo/test-node-guard.mjs` repeat requests to the guards and kill servers halfway; the first needs Django and gunicorn. `node demo/test-prisma.mjs` gets Prisma 6 and 7 from npm and checks that only what a transaction keeps is sent; it needs Node 22.18 or later, and takes other versions as arguments.
+CI runs these and all the demos below. `python demo/test-django.py` connects a small Django app and checks what it sends, changes included (needs Django and Django REST framework). `python demo/test-django-guard.py` and `node demo/test-node-guard.mjs` repeat requests to the guards and kill servers halfway; the first needs Django and gunicorn. `node demo/test-prisma.mjs`, `node demo/test-typeorm.mjs` and `node demo/test-knex.mjs` get Prisma 6 and 7, TypeORM 0.3 and 1.1 and Knex 3 from npm and check that only what a transaction keeps is sent; they need Node 22.18 or later, and take other versions as arguments. They use SQLite, and PostgreSQL too when `POSTGRES_URL` names a database, in a schema of their own that they delete at the end.
 
-`node demo/test.mjs` connects copies of the demo apps with `connect` and delivers real orders while it kills processes and stops the warehouse. It needs Node 24 and a built `bloodline`. `node demo/test-city.mjs` does the same while watching what the window would show; build it first with `blood build city.check.main -o city-check` (`city-check.exe` on Windows). Both run on Windows and Linux and use ports 3001, 8001 and 8787.
+`node demo/test.mjs` connects copies of the demo apps with `connect` and delivers real orders while it kills processes and stops the warehouse. It needs Node 24 and a built `bloodline`. `node demo/test-city.mjs` does the same while watching what the window would show; build it first with `blood build city.check.main -o city-check` (`city-check.exe` on Windows). Both run on Windows and Linux and use ports 3001, 8001 and 8787. `node demo/test-graphql.mjs` gets Apollo Server from npm, connects an app to two mutations of one schema, and checks that a refusal with status 200 stops a record and that a killed process makes none twice; it needs Node 22.18 or later and port 4001. `node demo/test-login.mjs` does the same with an app that wants a login, while its tokens run out, it forgets them and its password changes; it uses port 8003. `node demo/test-changes.mjs` moves and pays orders after they were delivered, also with one side off, and checks that each change reaches the parcel that the order became, and that another integration on the same port takes nothing; it uses port 8004. `node demo/test-two.mjs` connects one shop to a warehouse and twice to a CRM, and checks that each gets its own while it kills them; it also uses port 8002.
 
 ### How the city is drawn
 

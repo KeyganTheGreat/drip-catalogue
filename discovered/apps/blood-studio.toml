@@ -1,0 +1,11 @@
+id = "blood-studio"
+name = "blood-studio"
+summary = "BLOOD // STUDIO [1966] — Native Blood v0.0.25 + D3D12 DXR 1.1 3D modeler, OpenPBR path tracer (5.09x Blender Cycles..."
+repo = "https://github.com/devcrvftwerk/blood-studio"
+commit = "6480600bfd753c316974ae7db77ce8f592f72c55"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

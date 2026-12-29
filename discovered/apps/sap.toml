@@ -1,8 +1,8 @@
 id = "sap"
 name = "sap"
-summary = "Lightweight Git worktrees for Apple Silicon Macs. Written in Blood, with copy-on-write file sharing on APFS."
+summary = "lightweight git worktrees macOS. written in Blood, with copy-on-write file sharing on APFS."
 repo = "https://github.com/rtzll/sap"
-commit = "55164cb7e93ddaa9383d93e789e93355915c1f43"
+commit = "4f730b448c385edb256961015654fa223e7c8c99"
 entry = ""
 kind = "terminal"
 platforms = ["macos-arm64"]

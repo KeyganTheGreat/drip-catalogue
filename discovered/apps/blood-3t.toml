@@ -1,11 +1,11 @@
 id = "blood-3t"
 name = "3t"
-summary = "3T (sounds like 3D): an unofficial, eye-tracked T3 Code client for the Steam Frame, written in Blood."
+summary = "3T: an unofficial, eye-tracked T3 Code client for the Steam Frame, written in Blood."
 repo = "https://github.com/Ultraman287/3t"
 commit = "37824dabd9eb17ac7af6bc92af98093cb5d42415"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["graphics"]
+categories = ["developer-tools"]
 listed_by = "community"

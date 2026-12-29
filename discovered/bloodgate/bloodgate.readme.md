@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/adonm/bloodgate/releases/latest"><img src="https://img.shields.io/github/v/release/adonm/bloodgate?style=flat-square&color=e11d48&label=release" alt="Latest Release" /></a>
   <a href="https://github.com/adonm/bloodgate/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/adonm/bloodgate/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" /></a>
-  <a href="https://github.com/anomalyco/blood"><img src="https://img.shields.io/badge/Blood-0.0.25-be123c?style=flat-square" alt="Blood 0.0.25" /></a>
+  <a href="https://github.com/anomalyco/blood"><img src="https://img.shields.io/badge/Blood-0.0.26-be123c?style=flat-square" alt="Blood 0.0.26" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-38bdf8?style=flat-square" alt="Apache-2.0 License" /></a>
   <img src="https://img.shields.io/badge/platforms-Linux%20x86__64%20%7C%20arm64%20%C2%B7%20macOS%20arm64-334155?style=flat-square" alt="Supported Platforms" />
 </p>
@@ -22,7 +22,7 @@
 
 ---
 
-**bloodgate** is a standalone local multi-backend **OpenAI Responses API** gateway written in pure [Blood](https://github.com/anomalyco/blood) (`0.0.25`). It bridges [OpenCode V2](https://opencode.ai) — and any standard OpenAI Responses client — to proprietary agent backends using **standard protocols only**, with zero custom plugins and zero C FFI shims.
+**bloodgate** is a standalone local multi-backend **OpenAI Responses API** gateway written in pure [Blood](https://github.com/anomalyco/blood) (`0.0.26`). It bridges [OpenCode V2](https://opencode.ai) — and any standard OpenAI Responses client — to proprietary agent backends using **standard protocols only**, with zero custom plugins and zero C FFI shims.
 
 - **Active backends (each exposed on its own lazy-loaded base URL):**
   - `cursor` (`http://127.0.0.1:8787/cursor/v1`) — Native pure-Blood bidirectional HTTP/2 Connect-RPC (`api2.cursor.sh` / `agentn.*.cursor.sh`)
@@ -32,7 +32,7 @@
 - **Lazy loading & idle reaping:** Startup spawns **zero** child processes and makes **zero** upstream requests; hitting `/<backend>/v1/*` initializes only that backend, and idle ACP children are automatically terminated after `--acp-idle-secs` (default `300s`).
 
 > [!WARNING]
-> Blood `0.0.25`'s `pkg/tls` and `std.crypto` are pre-alpha and unaudited. Bind `bloodgate` on `127.0.0.1` for local development only — never expose it as a multi-tenant or public service.
+> Blood `0.0.26`'s `pkg/tls` and `std.crypto` are pre-alpha and unaudited. Bind `bloodgate` on `127.0.0.1` for local development only — never expose it as a multi-tenant or public service.
 
 ## Highlights
 
@@ -63,6 +63,7 @@ Multi-step agent loops require keeping upstream state alive across local tool ex
 - **Isolated loopback MCP, `agy --gemini-dir`, & per-subagent session isolation:** Runs internal `/_internal/mcp/<id>` callbacks on a dedicated loopback listener and worker pool (`max(16, acp_workers * 4)`) so blocking `tools/call` callbacks can never starve public `conn_workers`; launches `agy` with an isolated `--gemini-dir` (`toolPermission: "ask"` + symlinked OAuth token) so native CLI tools never bypass OpenCode; prioritizes `x-opencode-session-id` over shared `prompt_cache_key` across HTTP and WebSocket so parallel subagents never collide with their parent or siblings; keeps per-session warm ACP children isolated with an exclusive active-session lease and `store: false` read-only isolation; preserves held ACP runs when OpenCode appends synthetic user messages alongside `function_call_output`; resumes Antigravity sessions via `session/resume` after idle reaping; and diffs cumulative ACP `turnUsage` per step (`AcpUsageTracker`) for exact per-step token accounting.
 - **Minimal wire overhead:** Advertises Cursor tools names-only in `RequestContext` field `#34` (`McpMetaToolOptions`), reuses one pre-encoded context buffer per Run, and uses an O(N) incremental HTTP/1.1 `ChunkedDecoder` with keep-alive connections.
 - **Multimodal & freeform tools:** Handles `function_call` / `custom_tool_call` matched by `call_id` (including empty-pattern Cursor `Grep` → `glob`, `ls` → `read`, `delete` → `shell`), `input_image` data URIs, and `input_file` PDFs via `pkg/pdf`.
+- **Code Mode continuations:** A paused response can resume as soon as the client receives `response.completed`, including with `store: false`. Cursor forwards declared tools and returns an upstream tool error when a native operation has no declared match. ACP checks the transcript prefix before reusing a warm session and replays rewritten history into a new session.
 
 ## Install
 
@@ -77,7 +78,7 @@ curl -fsSL https://raw.githubusercontent.com/adonm/bloodgate/main/install.sh | s
 Pin a release tag or custom install directory:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/adonm/bloodgate/main/install.sh | sh -s -- --version v0.3.2 --dir ~/.local/bin
+curl -fsSL https://raw.githubusercontent.com/adonm/bloodgate/main/install.sh | sh -s -- --version v0.3.4 --dir ~/.local/bin
 ```
 
 ### Via `mise`
@@ -92,9 +93,9 @@ Or run once without installing globally:
 mise x github:adonm/bloodgate -- bloodgate --port 8787
 ```
 
-### From source (Blood `0.0.25`)
+### From source (Blood `0.0.26`)
 
-`package.blood` pins `toolchain: "0.0.25"`, so `blood` selects or downloads the matching compiler automatically:
+`package.blood` pins `toolchain: "0.0.26"`, so `blood` selects or downloads the matching compiler automatically:
 
 ```sh
 git clone https://github.com/adonm/bloodgate.git
@@ -292,6 +293,10 @@ Every backend (`cursor`, `antigravity`, `cursor-acp`, `grok`) is mounted on its 
 | `DELETE` | `/<backend>/v1/responses/<id>` | Delete a backend-scoped stored response and abort any active held run |
 | `GET` | `/<backend>/v1/usage` | Live backend quota / allowance snapshot (15 s TTL cache) |
 
+Recent duplicate tool-result submissions return `409 continuation_already_submitted`. If a held run is gone and the submission lacks the history needed to replay it, the gateway returns `previous_response_not_found` so clients can retry with the full conversation and tool results.
+
+`bloodgate_turn_events_total` counts continuation resumes, misses, duplicate submissions, held-run evictions, and stream outcomes by backend. `bloodgate_continuation_wait_milliseconds` measures time from parking the run to accepting tool results, including the time spent executing the tool in the client.
+
 ## Configuration
 
 | CLI Flag | Environment Variable | Default | Description |
@@ -323,7 +328,7 @@ Every backend (`cursor`, `antigravity`, `cursor-acp`, `grok`) is mounted on its 
 
 ## Benchmarks
 
-Reproducible in-process zero-latency mock benchmark (`bloodgate bench --requests 100`, Linux x86\_64, Blood `0.0.25`):
+Reproducible in-process zero-latency mock benchmark (`bloodgate bench --requests 100`, Linux x86\_64, Blood `0.0.26`):
 
 - **Cold start:** `~0.9 ms` to first `/health` 200 OK
 - **RSS:** `~10 MB` in-process (gateway + mock HTTP/2 upstream)
@@ -333,6 +338,13 @@ Reproducible in-process zero-latency mock benchmark (`bloodgate bench --requests
 | `GET /health` (keep-alive) | `0.01` | `0.02` | `~55,000` |
 | `POST /cursor/v1/responses` (JSON, pooled H2) | `0.08` | `0.18` | `~10,700` |
 | `POST /cursor/v1/responses` (chunked SSE, pooled H2) | `0.13` | `0.20` | `~7,400` |
+
+To verify Code Mode against a local build, run the loopback fixture with OpenCode `2.6.7` and Linux `bubblewrap`:
+
+```sh
+blood build bloodgate.main -o ./bloodgate
+python3 scripts/test_opencode_code_mode.py --bloodgate ./bloodgate
+```
 
 ## License
 

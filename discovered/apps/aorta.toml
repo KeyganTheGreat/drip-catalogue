@@ -1,11 +1,11 @@
 id = "aorta"
-name = "aorta"
-summary = "High-performance ECMAScript engine and Node.js-compatible runtime written in Blood with NaN-boxed VM, hidden classes,..."
-repo = "https://github.com/spiritledsoftware/aorta"
-commit = "b2280747fb7e403c2085d069e1dfd556ec9c9dcc"
+name = "Aorta"
+summary = "Native code editor written in Blood for Windows and Apple silicon. Familiar VS Code shortcuts, themes and settings, w..."
+repo = "https://github.com/aarushvan/Aorta"
+commit = "9f59bfdfbe15d949c35fdb67d143568ec1445c96"
 entry = ""
 kind = "terminal"
 platforms = ["macos-arm64"]
-licence = "MIT"
+licence = "Apache-2.0"
 categories = ["developer-tools"]
 listed_by = "community"

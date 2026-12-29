@@ -10,9 +10,9 @@ A small launcher for macOS and Linux, written in [Blood](https://github.com/anom
 
 ### macOS
 
-Download the zip from [Releases](https://github.com/ChloeVPin/Bloodcast/releases/latest), open it and move Bloodcast to Applications. It needs macOS 15 or later, on Apple silicon or Intel, and macOS 26 for Liquid Glass.
+Download the zip for your Mac from [Releases](https://github.com/ChloeVPin/Bloodcast/releases/latest), open it and move Bloodcast to Applications. `apple-silicon` is for a Mac with an M1 or later, `intel` for one with an Intel processor: About This Mac, in the Apple menu, says which you have. It needs macOS 15 or later, and macOS 26 for Liquid Glass.
 
-Or use [Homebrew](https://brew.sh), which gets the same zip:
+Or use [Homebrew](https://brew.sh), which picks the right one:
 
 ```sh
 brew install --cask chloevpin/tap/bloodcast
@@ -43,6 +43,8 @@ The Linux version is new. [Releases](https://github.com/ChloeVPin/Bloodcast/rele
 
 Press **Option+Space**, or Alt+Space on Linux, type a few letters, press **Return**. **Cmd+K**, or Ctrl+K, or a right click shows what else you can do with a result. Type `?` to see what it understands.
 
+It speaks 50 languages besides English, such as Chinese, Spanish and Arabic, and follows the one of your computer. Settings, General has another one.
+
 <img src="docs/screenshot.png" alt="Bloodcast with the menu of an app open" width="480">
 
 ## Documentation
@@ -51,4 +53,6 @@ Press **Option+Space**, or Alt+Space on Linux, type a few letters, press **Retur
 
 ## License
 
-[MIT](LICENSE). Icons, and the bolt in the logo, by [IconMCP](https://iconmcp.com), also [MIT](THIRD_PARTY.md). Inspired by [Tinycast](https://github.com/abue-ammar/tinycast), with [no shared code or assets](docs/tinycast-study.md) and no affiliation.
+[MIT](LICENSE). Icons, and the bolt in the logo, by [IconMCP](https://iconmcp.com), also [MIT](THIRD_PARTY.md).
+
+<a href="https://www.buymeacoffee.com/chloevalesquez" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" style="height: 60px !important;width: 217px !important;" ></a>

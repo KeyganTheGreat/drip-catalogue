@@ -1,0 +1,11 @@
+id = "hemodock"
+name = "hemodock"
+summary = "Docker container and Compose stack manager for Linux, written in Blood."
+repo = "https://github.com/bontempa/hemodock"
+commit = "af413aa7ba2cb7f5347e4acd43ee267ff7ffd198"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

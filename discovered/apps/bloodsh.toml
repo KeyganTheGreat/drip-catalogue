@@ -1,0 +1,11 @@
+id = "bloodsh"
+name = "bloodsh"
+summary = "A shell for AI agents on Windows"
+repo = "https://github.com/karpyycs/bloodsh"
+commit = "8693b1f459166c4d62983fcfed5989a050d05b65"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

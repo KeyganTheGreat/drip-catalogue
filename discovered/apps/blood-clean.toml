@@ -1,0 +1,11 @@
+id = "blood-clean"
+name = "blood-clean"
+summary = "Native macOS cleaner, APFS disk analyzer, app uninstaller, and duplicate finder built in Blood (v0.0.26) with Metal G..."
+repo = "https://github.com/jacobcalvyn/blood-clean"
+commit = "4e4ba4cf496a55a1b0c5106a567d24c51c75ec44"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

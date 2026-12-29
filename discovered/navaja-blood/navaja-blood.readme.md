@@ -1,0 +1,262 @@
+# Navaja-Blood
+
+Exploración y reescritura nativa de **Navaja** (explora, busca, convierte imágenes y manipula PDFs en Windows) en el lenguaje de programación **Blood** ([`anomalyco/blood`](https://github.com/anomalyco/blood), objetivo `v0.0.25`).
+
+Este repositorio combina un núcleo puro sin FFI (`navaja`, con capacidades explícitas mínimas y pruebas deterministas sobre `std.sys.MemFs`, `std.tasks.Tasks.Deterministic` y `std.Tape`) con una aplicación de escritorio nativa GPU (`ui_spike/navaja-blood-ui.exe`) sobre **Direct3D 12 + DirectWrite** y **cero WebView2**.
+
+Consulta [ARCHITECTURE.md](ARCHITECTURE.md) para el diseño completo, [CHANGELOG.md](CHANGELOG.md) para el historial por versión y [`skills/navaja/SKILL.md`](skills/navaja/SKILL.md) para la skill lista para agentes.
+
+## Empezar a usar en 1 minuto (sin instalar Python, Node, WebView2 ni programas externos)
+
+1. **Opción más rápida (portable):** descarga `Navaja-Blood-win64-portable.zip` desde [Releases](https://github.com/mangel21/Navaja-Blood/releases), descomprímelo donde quieras y abre `navaja-blood-ui.exe`.
+2. **Instalar en tu cuenta de Windows (sin permisos de administrador):**
+   ```powershell
+   pwsh -File scripts\instalar.ps1 -Escritorio -MenuContextual -InicioRapido
+   ```
+   - Instala `navaja-blood.exe` y `navaja-blood-ui.exe` en `%LOCALAPPDATA%\Programs\Navaja-Blood`, añade la CLI al `PATH` del usuario, crea accesos directos, registra «Abrir con Navaja (Blood)» en el menú contextual y (opcionalmente) activa `--precargar` en bandeja.
+   - Usa `-SoloCarpeta -Destino <ruta>` para una copia portátil sin tocar el `PATH` ni el Menú Inicio, o `-Desinstalar` para retirarlo limpiamente.
+
+### Qué funciona 100 % sin dependencias externas (solo Windows 10/11)
+
+| Función | Navaja-Blood v1.0 |
+|---|---|
+| Explorador Win32 `FindFirstFileExW`, pestañas, búsqueda paralela, `Ctrl+P`, `F1`, `F2` lote atómico, `Ctrl+Z`, `Ctrl+D`, `DoDragDrop`, iconos del Shell | 100 % nativo GPU D3D12 |
+| Visor de fotos nivel Zeiger (EXIF puro en Blood, zoom, rotación `R`, vecinos sin descargar OneDrive `CLOUD_ONLY`, Papelera) | 100 % nativo GPU D3D12 |
+| Reproductor de audio (MP3/WAV/M4A/AAC/FLAC/WMA, forma de onda, cola de carpeta, pausa/seek) | 100 % nativo (MF + WASAPI, cero `ffplay`) |
+| Reproductor de vídeo H.264 en NV12 + audio sincronizado + *seek* | 100 % nativo (MF + WASAPI + D3D12) |
+| Lector y editor de PDF (renderizado nítido hasta 16 Mpx, claro/oscuro `T`, zoom, unir/extraer) | 100 % nativo (`Windows.Data.Pdf` + `pkg/pdf`) |
+| Conversión de imágenes en lote paralelo | 100 % nativo (`pkg/image`, 6 formatos) |
+| Conversión de datos y documentos (`CSV ⇄ JSON ⇄ TSV ⇄ Markdown ⇄ HTML`) y `ZIP` (anti *zip-slip*) | 100 % nativo (`convert_engine.blood`, cero FFI) |
+| CLI para agentes de IA (`mapa`, `duplicados` BLAKE3, `mover --simular`, `datos`, `doc`, `zip`, `--json`) | 100 % nativo |
+| *Opcional (solo si está en `PATH`):* vídeos HEVC/MKV/WebM sin códec nativo de Windows | Fallback automático a `ffmpeg` en Job Object |
+
+## Novedades en v1.0.0 (entrega portable cero fricción, CI/Release y cierre)
+
+- **Instalador portable sin administrador (`scripts/instalar.ps1`), CI/Release en GitHub Actions (`.github/workflows/ci-release.yml`), licencia MIT (`LICENSE`), `CHANGELOG.md` y `ARCHITECTURE.md` v1.0.**
+- **Validación integral v1.0:** 60/60 pruebas (40 del núcleo + 20 de interfaz), 0 avisos de lint, 0 CRLF, PE `SUBSYSTEM:WINDOWS` (= 2), pruebas pesadas (PDF 100 páginas, CSV 50.000 filas, ZIP 100 archivos + protección *anti zip-slip*), regresiones gráficas y benchmarks A/B y B/A.
+
+## Novedades en v0.9 (explorador completo: lote, duplicar, deshacer, arrastre fuera y ventana fijada)
+
+- **Operaciones de archivo (`src/file_ops.blood`):**
+  - **Renombrado por lotes** (`F2` con varios seleccionados) con vista previa y fichas `{nombre}`, `{ext}`, `{n}`, `{n:02}`…`{n:04}`, `{n+K}` y `{carpeta}`. Rechaza nombres no válidos, reservados o repetidos antes de tocar nada, y si algo falla a mitad vuelve atrás. Nunca reemplaza un archivo.
+  - **Duplicar** (`Ctrl+D`) numera las copias y se salta los archivos de OneDrive que solo están en la nube.
+  - **Deshacer** (`Ctrl+Z`), hasta 50 pasos: renombrar, renombrar por lotes, mover y crear carpeta.
+- **Archivos:** selección múltiple con `Ctrl` y `Mayús`, orden por nombre natural (2 antes que 10), fecha, tamaño o tipo, carpetas primero opcional y separadores por fecha.
+  - **`Ctrl+P`** abre «Ir a…» con los lugares habituales, las carpetas recientes (`src/places.blood`) o una ruta escrita. **`F1`** muestra los atajos y **`Ctrl+Mayús+T`** reabre la última pestaña cerrada.
+  - **Arrastrar fuera:** la selección se suelta en otra aplicación con `DoDragDrop`.
+  - El inspector muestra el icono de Windows del archivo, con una caché de 64. No lo pide para los archivos que solo están en la nube.
+- **Visor:** barra de 34 px con «Fijar» (`P`, siempre visible sin recrear la ventana), «Mostrar en la carpeta» y «Volver a Navaja».
+- **Barra de título** del color del tema: Negro `#0B0B0B`, Grafito `#18181A`, Claro `#F7F7F5` y Crema `#F3EEE4`.
+- **OneDrive:** convertir, unir PDF y crear ZIP rechazan con un aviso los archivos que solo están en la nube, en vez de descargarlos.
+- **Corregido:** `Ctrl+1/2/3`, `Ctrl+Mayús+F` y `Ctrl`+rueda no respondían en Windows, porque Blood entrega `Ctrl` como `Mods.cmd`.
+- **Límites:** duplicar no se deshace; mover a otra unidad se rechaza con un aviso; copiar y convertir ocupan la interfaz mientras duran.
+
+## Novedades en v0.8 (lector de PDF nativo en GPU, datos, documentos, ZIP y borrado reversible)
+
+- **Lector de PDF (`ui_spike/win32_bridge.c` + `ui_spike/main.blood`):** dibuja las páginas con `Windows.Data.Pdf`, el motor que ya trae Windows, y las pinta como textura en Direct3D 12. Sin dependencias externas. Se abre desde Archivos o con `--abrir documento.pdf`, en la misma ventana.
+  - `←`/`→`, `RePág`/`AvPág` o la rueda cambian de página; `+`/`-`/`0` y `Ctrl`+rueda, el zoom; `T` alterna el papel claro (por defecto) y el modo oscuro. «Editar páginas…» lleva el archivo a la vista PDF para unir o extraer.
+  - Tras el zoom o al cambiar el tamaño de la ventana, la página se vuelve a dibujar nítida, un píxel por píxel de pantalla, hasta 16 Mpx; más allá amplía la GPU.
+  - Admite rutas largas (`\\?\`), no bloquea el archivo mientras está abierto y no descarga los que solo están en la nube. Los PDF con contraseña se avisan, pero no se abren.
+- **Motor de conversión puro (`src/convert_engine.blood`, cero FFI):**
+  - **Datos:** CSV ⇄ JSON ⇄ TSV ⇄ Markdown ⇄ HTML. Lee CSV según RFC 4180, detecta `,`, `;` o tabulador y acepta UTF-8 con BOM y Windows-1252. A JSON solo pasan como número los valores que al volver dan el mismo texto: `007` o un DNI largo siguen siendo texto.
+  - **Documentos:** Markdown → página HTML monocroma y HTML → texto. El HTML incrustado en el Markdown se muestra como texto y los enlaces `javascript:` se descartan.
+  - **ZIP:** crear y extraer. Si una sola entrada sale de la carpeta (`..`, rutas absolutas, unidades, `:`), se rechaza el ZIP entero antes de escribir nada. Nunca reemplaza al extraer: los nombres repetidos se numeran.
+- **CLI:** `navaja datos`, `navaja doc`, `navaja zip crear` y `navaja zip extraer`.
+- **App:** Convertir admite los formatos nuevos y propone un destino posible según el primer archivo; «Crear ZIP» y «Extraer ZIP» están en Convertir y en Archivos.
+- **«Eliminar» va a la Papelera de Windows** también en Archivos, con confirmación. El borrado definitivo (`delete_file_safe`) desaparece del código.
+- **Límites:** el ZIP se prepara en memoria (1 GB como máximo) y no guarda las fechas; un CSV en UTF-16 se rechaza con un aviso; del Markdown se cubre lo habitual, no toda la especificación CommonMark.
+
+## Novedades en v0.7 (audio WASAPI nativo sin `ffplay`, salto real, visor de audio y Papelera)
+
+- **Audio nativo (`ui_spike/win32_bridge.c`):** `IMFSourceReader` (PCM) + WASAPI compartido. `ffplay.exe` desaparece por completo; `ffmpeg` queda solo como fallback de imagen para HEVC/MKV/WebM.
+- **Vídeo sincronizado con el audio:** `IAudioClock` es el reloj maestro (QPC si no hay audio). Pausa y reanudación conjuntas, salto exacto con `navaja_win32_video_seek` y posición en `meta_out[8]` / `navaja_win32_video_pos_ms`. Media Foundation entrega ahora NV12 (1,2 ms por fotograma 720p frente a 13,3 ms pidiendo RGB32).
+- **Visor de audio:** onda de 240 barras, pistas vecinas (`←`/`→`), ±5 s (`Mayús`+`←`/`→`), `Espacio`, `+`/`-`/`M`. Formatos: los que tenga Windows (verificados MP3, WAV, M4A, AAC, FLAC y WMA). En esta máquina OGG y Opus no tienen códec y el visor lo avisa.
+- **Visor de vídeo:** barra de progreso para pulsar o arrastrar, tiempos, `Espacio`, `←`/`→` ±5 s y `M`. `RePág`/`AvPág` cambian de archivo en los tres visores.
+- **Visor de fotos:** vecinas con `←`/`→` (salta las `CLOUD_ONLY` sin descargarlas), zoom hacia el cursor (`+`/`-`/`0` y rueda, arrastrar para moverse), giro en pantalla (`R`) y `Supr` a la Papelera.
+- **Papelera (`navaja_win32_trash_file`):** `SHFileOperationW` con `FOF_ALLOWUNDO`. Rechaza carpetas y unidades que no sean discos fijos, y si el archivo no cabe en la Papelera, Windows pregunta en vez de borrarlo. Mantener `Supr` pulsada solo borra una foto.
+- Al salir del visor u ocultar en la bandeja, la reproducción se pausa. El *rail* muestra «Visor» para volver.
+- **Arranque frente a v0.6 (7 pasadas alternas, máquina con otra carga):** H.264 726 ms frente a 778 ms; JPEG 759 ms frente a 777 ms (medianas).
+
+## Novedades en v0.6 (reproductor Windows Media Foundation nativo sin `ffmpeg`, Job Objects y endurecimiento Win32/COM)
+
+- **Reproductor continuo de vídeo sobre Windows Media Foundation (`ui_spike/win32_bridge.c`):** decodifica H.264 en proceso con `IMFSourceReader` (cero subprocesos `ffmpeg.exe`, cero DLL externas de terceros), maneja `CURRENTMEDIATYPECHANGED` (sin deformación en anchos no múltiplos de 16 como 854×480), aplica `MF_MT_VIDEO_ROTATION` (90°/180°/270° en vídeos de móvil), desbloquea siempre `IMFMediaBuffer` y cae automáticamente al pipe RGBA de `ffmpeg` para HEVC/MKV/WebM.
+  - **H.264 720p en frío (reproducción viva D3D12):** **654,9 ms** (mín. **631,0** / pico **678,7 ms** — **-300 ms** respecto a v0.5 y **4,2×** más rápido que Python `2.750 ms`, solo +2 ms tras `entrada disponible`).
+  - **HEVC `.mov` en frío (fallback automático):** **895,5 ms** (mín. **879,6** / pico **926,6 ms**).
+- **Sesiones de vídeo con contador de referencias y Job Objects (`KILL_ON_JOB_CLOSE`):** cada apertura crea un `VideoSession` propio con cierre no bloqueante en el hilo de interfaz (sin congelaciones de cierre ni hilos zombis ni `ffmpeg`/`ffplay` huérfanos), corta el audio al pausar o minimizar a bandeja, y resuelve `ffmpeg.exe`/`ffprobe.exe`/`ffplay.exe` estrictamente desde `PATH` (`SearchPathW` sin buscar en el directorio actual).
+- **IPC autenticado + protección OneDrive/enlaces endurecida:**
+  - `try_handover` comprueba un mutex con nombre (`Local\NavajaBloodResident-<puerto>`) en <0,05 ms, exige saludo + token por usuario + `OK\n` con `SO_RCVTIMEO=300 ms`, y restaura la ventana desde el hilo de UI vía `PostMessageW` sin quitar el maximizado (`IsIconic ? SW_RESTORE : SW_SHOW`).
+  - `navaja_win32_is_cloud_only` usa prefijo `\\?\` / `\\?\UNC\` y falla cerrado ante errores de atributos.
+  - `src/win32_fs.c` + `src/agent.blood`: exige `ERROR_NO_MORE_FILES` al cerrar `FindNextFileW` y distingue enlaces/uniones reales (`IO_REPARSE_TAG_SYMLINK` / `IO_REPARSE_TAG_MOUNT_POINT`) para no seguir bucles ni duplicar recuentos en `mapa`/`duplicados` (**37,2 ms** en 10.000 archivos).
+
+## Novedades en v0.5 (`FindFirstFileExW` en 40 ms, vídeo GPU D3D12 H.264/HEVC e Inicio rápido)
+
+- **`mapa` 10.000 archivos en 40,3 ms (`src/win32_fs.c` + `Win32FastFs` en `src/agent.blood`):** puente Win32 mínimo (`kernel32` `FindFirstFileExW` con `FindExInfoBasic` + `FIND_FIRST_EX_LARGE_FETCH` en un único pase, cero `stat()`, manteniendo `--portable` y todas las pruebas deterministas en `MemFs`). Baja de **204,6 ms** (v0.4) a **40,3 ms** (mín. 35,7 / pico 45,3 ms — **5,1× más rápido**, **7,1× frente a Python** e incluso más rápido que Rust `46,8 ms`) e incorpora detección real de OneDrive `CLOUD_ONLY` en `mapa` (`cloud_only_files`) y `duplicados` (`skipped_cloud_only`).
+- **Visor de vídeo nativo GPU Direct3D 12 (H.264 y HEVC) en `ui_spike/navaja-blood-ui.exe`:** decodificador asíncrono con pre-arranque solapado en paralelo con `ui.Window.open`, `ffprobe` en hilo separado para etiquetar `h264`/`hevc` sin bloquear el fotograma 0, verificación de píxeles no negros, pausa/reanudar (`Espacio`), audio opcional (`NAVAJA_MUTED=1`) y guardia OneDrive `CLOUD_ONLY`.
+  - **H.264 720p en frío:** **954,5 ms** (mín. 934,0 / pico 962,2 ms) — **2,9× más rápido que Python (2.750 ms)** y **2,2× más rápido que WebView2 (2.139 ms)**.
+  - **HEVC `.mov` en frío:** **901,4 ms** (mín. 837,7 / pico 915,4 ms).
+- **Inicio rápido (`--precargar` + entrega loopback `NAVAJA_IPC_PORT`):** la instancia residente en bandeja recibe archivos en **42,3 ms** y pinta una foto JPEG 1200×800 nueva en GPU sobre el **mismo `HWND`** en **91,8 ms** (mín. 80,5 / pico 116,3 ms).
+
+## Novedades en v0.4 (arranque D3D12 sin consola, `WM_DROPFILES`, EXIF y estabilidad visual)
+
+- **`SUBSYSTEM:WINDOWS` nativo en Blood `v0.0.25` (`ui_spike/package.blood` + `ui_spike/win32_bridge.c`):** verificado `ld_flags: ["-Wl,/SUBSYSTEM:WINDOWS"]` → PE `Subsystem == 2` (`IMAGE_SUBSYSTEM_WINDOWS_GUI`), **cero ventana de consola adjunta** al abrir desde el lanzador o el Explorador.
+- **Primer `Present` útil con teclado y arrastre desde el fotograma 1:** el bucle propio `ui.Window.open` + `ui.Scene.open` pinta el primer fotograma antes de escanear la carpeta inicial y activa `DragAcceptFiles(hwnd, TRUE)` (`WM_DROPFILES` UTF-16 → UTF-8 con deduplicación y preservación de `ñ` y tildes).
+- **Estabilidad visual, visor GPU, EXIF y OneDrive:**
+  - Barra superior fija de **34 pt lógicos** reservada desde el primer fotograma (sin saltos al cambiar entre visor y herramientas).
+  - Mismo `HWND` en pantalla completa (`F11`), bandeja (`Shell_NotifyIconW`, `NAVAJA_TRAY=1`) y cambio de vistas, más segundo visor independiente (`CreateProcessW --abrir`) y cierre limpio en el primer pintado (`WM_CLOSE` → salida `0`).
+  - **Orientación EXIF pura en Blood (cero FFI)** en `src/image_engine.blood` (`exif_orientation` JPEG APP1 / PNG `eXIf` + `apply_exif_orientation` 1..8), aplicada tanto en `convertir` como en el visor GPU D3D12 (`sh.upload_image`).
+  - Guardia Win32 `GetFileAttributesW` (`CLOUD_ONLY`) en el puente de escritorio para no descargar archivos de OneDrive solo en la nube al previsualizar.
+- **Investigación de `mapa` 10.000 archivos en Blood puro:** paralelización por lotes de `stat()` en carpetas planas y eliminación de ~10.000 asignaciones de `human_size` en `src/agent.blood`. Resultado verificado: en 10.000 archivos (20×500) Blood marca **204,6 ms** (min 190,7 / pico 210,0 ms) frente a **44,1 ms** de Rust (`FindFirstFileExW`); el suelo de ~190–205 ms sin FFI se debe a que `std.sys.DirEntry` en Blood `v0.0.25` solo expone `{ name, kind, hidden }` y no el tamaño ni atributos Win32 del propio directorio.
+
+## Novedades en v0.3
+
+- **Toolkit CLI para agentes de IA (`src/agent.blood` + [`skills/navaja/SKILL.md`](skills/navaja/SKILL.md), cero FFI):**
+  - `navaja mapa <carpeta> [--top 15] [--json]`: radiografía paralela (`par_map_dynamic`) con conteo/peso por familia y archivos más pesados.
+  - `navaja duplicados <carpeta> [--min-kb 1] [--limite 200] [--json]`: detector exacto en 3 fases (tamaño → prefijo 4 KB → **BLAKE3** paralelo en `std.hash.blake3`).
+  - `navaja mover <rutas...> -d <destino> [--simular] [--reemplazar] [--json]`: organización protegida contra colisiones (`unique_path`) con previsualización `--simular`.
+- **Motor PDF puro en Blood (`src/pdf_engine.blood`, `pkg/pdf`, `caps: []`, sin FFI):**
+  - `pdf_info`: validación estructural completa (`pdf.check_doc`), recuento de páginas, versión PDF, objetos, streams y tamaño.
+  - `pdf_merge`: unión de múltiples PDFs con reserva atómica `unique_path` (`unido (1).pdf`).
+  - `pdf_extract`: extracción de rangos de páginas reutilizando `parse_pages` (`"1-3, 5, 8-"`, `"impares"`, `"pares"`, `"todas"`).
+  - Nuevas subórdenes CLI: `navaja pdf info`, `navaja pdf unir` y `navaja pdf extraer`.
+- **Explorador optimizado y operaciones seguras (`src/explorer.blood`):**
+  - Búsqueda recursiva paralela con *work-stealing* dinámico (`std.tasks.par_map_dynamic`), cero clonados de `ListedEntry` (`for x in move`), bucles sobre vistas `[u8]` sin comprobación por byte, y `PoolTasks` reservado únicamente a las órdenes paralelas (`buscar`, `convertir`).
+  - `format_list_dir_into` con reserva previa (`raw.len() * 28`) para escritura única.
+  - `filter_entries`: filtrado instantáneo en memoria (<1 ms).
+  - Operaciones seguras sobre `std.sys.Fs`: `create_dir`, `rename_entry` (valida separadores y nombres reservados de Windows) y `delete_file_safe` (solo archivos regulares, nunca borrados recursivos de carpetas).
+- **Aplicación nativa Direct3D 12 + DirectWrite (`ui_spike/main.blood`, sin WebView2):**
+  - **Lista virtualizada O(1)** con `ui.View.list` + `ui.ListAt` + rueda de ratón (`on_input`): carpetas con miles de archivos materializan únicamente la ventana visible (~36 filas por fotograma).
+  - **3 vistas en el *rail* plegable:** **Archivos** (`1`), **Convertir** (`2`) y **PDF** (`3`).
+  - **4 temas oficiales de `DESIGN.md`:** **Negro** (`#0b0b0c`), **Grafito**, **Claro** y **Crema**, con cambio en vivo e inversión real de `--paper`/`--ink` en los temas claros.
+  - **Archivos avanzado:** pestañas de carpeta (`+ Nueva`, `×`), filtro instantáneo en memoria al escribir + búsqueda recursiva paralela en subcarpetas, multiselección con envío a Convertir/PDF y copia `CF_HDROP` (`Ctrl+V`), además de nueva carpeta, renombrado y borrado en dos pasos dentro del inspector.
+  - **Vista PDF nativa:** selección múltiple, inspección real de páginas/tamaño, reordenación (`↑`/`↓`), unión y extracción de rangos con cronómetro real (`std.perf.now_ns()`), copia al portapapeles y mostrar en Explorador.
+
+## Estado experimental y verificación real (Windows 11 x86-64)
+
+> **Aviso honesto (Blood `0.x` pre-alpha):** Blood no garantiza retrocompatibilidad antes de `1.0` y el objetivo `x86_64-pc-windows-msvc` es **experimental**. `std.crypto` y `pkg/tls` siguen sin auditoría; las descargas externas siguen delegando en `yt-dlp`.
+
+- **Entorno verificado:** Windows 11 x86-64 (16 hilos), LLVM 23.1.7 + Blood `v0.0.25`, `--release --opt 3 --lto thin`.
+- `blood check`: **OK** en todo el workspace.
+- `blood lint`: **0 avisos** (`ok: 0 lint findings`) en todo el workspace (`navaja` + `navaja.ui_spike`).
+- `blood test`: **60/60 pruebas en verde** (40 pruebas del núcleo con `MemFs`, `Tasks.Deterministic`, `pkg/image` + EXIF-6, `pkg/pdf`, `pkg/zip`, conversión de datos y documentos, renombrado por lotes, duplicado y deshacer, decodificador binario `Win32FastFs` + `agent.blood` y propiedad `std.Tape` + 20 pruebas deterministas de la interfaz con `Host.Memory`, `ui.Scene` y `ui.FakeShell`, incluyendo arrastre temprano con `Dársena — ñ.txt`, búsqueda durante carga `Lápiz azul`, lista virtualizada de 2.000 filas sobre los 4 temas, vecinos, giro, zoom y modos audio/vídeo/PDF del visor).
+- **Binarios compilados (`--release --opt 3 --lto thin`):**
+  - `navaja-blood.exe`: **2,58 MiB** (2.710.016 bytes, CLI nativa con `FindFirstFileExW` en un pase, protección contra bucles de enlaces y OneDrive `CLOUD_ONLY`).
+  - `ui_spike/navaja-blood-ui.exe`: **4,09 MiB** (4.285.440 bytes, PE `SUBSYSTEM:WINDOWS` sin consola, Direct3D 12 + DirectWrite + Windows Media Foundation + WASAPI nativos, Job Objects, Inicio rápido autenticado `--precargar`, cero WebView2).
+- **Benchmarks gráficos v1.0 en esta máquina (CPU en reposo, perfiles independientes, alternancia A/B y B/A, mediana y pico máximo):**
+  - Proceso creado: **23,6 ms** (pico 25,9 ms).
+  - Ventana principal · entrada disponible / todo montado: **576,9 ms** (pico 598,7) / **605,3 ms** (pico 628,2) · desde lanzador `ShellExecuteExW`: **607,3 ms** / **646,5 ms** (vs 2.640 ms Python).
+  - JPEG 1200×800 en frío (EXIF + GPU D3D12): **617,4 ms** (todo montado **626,6 ms** vs 2.440 ms visor Python).
+  - JPEG 1200×800 con Inicio rápido (`--precargar`, mismo `HWND`): **96,8 ms** (mín. 84,0 / pico 111,4 ms; entrega 42,5 ms).
+  - Vídeo H.264 720p en frío (reproducción viva D3D12 + Media Foundation NV12 + WASAPI, cero `ffmpeg`): **638,8 ms** (mín. 591,0 / pico **691,9 ms** vs 2.750 ms Python).
+  - Vídeo HEVC `.mov` en frío (GPU D3D12 + fallback `ffmpeg`): **644,2 ms** (mín. 638,1 / pico **667,1 ms** vs 2.500–2.900 ms Python).
+  - Agente `mapa` 10.000 archivos (20×500): **39,1 ms** (mín. 37,6 / pico **45,7 ms**) vs 43,0 ms Rust y 284,7 ms Python.
+  - Pruebas pesadas v1.0: PDF 100 páginas extraer en **27,4 ms**, CSV 50.000 filas → JSON en **63,5 ms**, ZIP 100 archivos roundtrip en **221,0 ms** (y rechazo *zip-slip*).
+- **Benchmarks CLI y motores v0.3 (mediana, 16 hilos):**
+  - Arranque frío CLI (`formatos`): **17,0 ms** (vs 21,8 ms Rust / 174,7 ms Python).
+  - Listar 10.000 archivos (`ls`): **42,5 ms** (vs 40,3 ms Rust / 184,1 ms Python).
+  - Búsqueda recursiva paralela en 10.000 archivos (`buscar`, 250×40): **35,9 ms** (vs 29,3 ms Rust / 214,7 ms Python).
+  - Convertir 24 PNG (1600×1200) → JPG q=85 en paralelo: **139,1 ms** (vs 113,6 ms Rust SIMD / 577,0 ms Python).
+  - PDF unir (20 × 2 pág = 40 pág): **24,2 ms** (**73,5×** vs Python 1.776,6 ms; más rápido que Rust 29,8 ms).
+  - PDF extraer (`1-10, 20-30`): **25,6 ms** (**54,4×** vs Python 1.392,4 ms; más rápido que Rust 29,5 ms).
+  - Agente `duplicados` (600 archivos, 30 grupos, BLAKE3): **55,5 ms** (vs 42,4 ms Rust / 159,8 ms Python).
+  - Agente `mapa` (10.000 archivos): **192,6 ms** (cuello de botella identificado: `std.sys.DirEntry` de Blood `v0.0.25` no incluye tamaño de archivo, obligando a 10.000 `stat()` frente a `FindFirstFileExW` en 1 pase de Rust en 29,4 ms).
+
+## Requisitos previos en Windows
+
+1. **Windows 10 u 11 de 64 bits** (`x86_64`; si la CPU no tiene AVX2, definir `$env:BLOOD_CPU = "x86-64"`).
+2. **LLVM (Clang 16+ y `lld-link.exe`)** en `PATH` (o apuntando `$env:BLOOD_CC` a `clang.exe`).
+3. **Visual Studio Build Tools** con la carga de trabajo **Desarrollo de escritorio con C++** y un **Windows 10/11 SDK**.
+4. **Blood `v0.0.25`** instalado con el instalador oficial (`tools/install/install.ps1`).
+5. **Finales de línea LF** (`core.autocrlf=false`, `core.eol=lf`), exigidos por Blood en Windows y reforzados por [`.gitattributes`](.gitattributes).
+
+### Comprobación e instalación asistida
+
+```powershell
+# Solo comprobar qué falta en el equipo (no modifica nada)
+pwsh -File scripts/setup-blood-windows.ps1 -CheckOnly
+
+# Instalar Blood v0.0.25 (requiere LLVM y VS Build Tools ya presentes)
+pwsh -File scripts/setup-blood-windows.ps1 -Version 0.0.25
+
+# Instalar también LLVM con winget si falta clang / lld-link
+pwsh -File scripts/setup-blood-windows.ps1 -Version 0.0.25 -InstallLlvm
+```
+
+## Inicio rápido
+
+Desde la raíz del repositorio (`Navaja-Blood`):
+
+```powershell
+# Descargar los paquetes oficiales del lockfile (solo la primera vez tras clonar)
+blood pkg fetch
+
+# Comprobar tipos, ownership, capacidades y estilo en todo el workspace
+blood check
+blood lint
+
+# Ejecutar las 60 pruebas deterministas (núcleo + interfaz headless)
+blood test
+
+# Compilar CLI y aplicación de escritorio nativa GPU
+blood build navaja.main --release --opt 3 --lto thin -o navaja-blood.exe
+blood build navaja.ui_spike.main --release --opt 3 --lto thin -o ui_spike/navaja-blood-ui.exe
+```
+
+### Ejemplos de CLI
+
+```powershell
+# Listar familias de archivo y extensiones soportadas
+.\navaja-blood.exe formatos
+.\navaja-blood.exe formatos image
+
+# Resolver rangos de páginas PDF
+.\navaja-blood.exe paginas "1-3, 5, 8-" 10
+
+# Listar carpeta y buscar en subcarpetas en paralelo
+.\navaja-blood.exe ls .
+.\navaja-blood.exe buscar . "*.blood"
+
+# Convertir imágenes en lote en paralelo
+.\navaja-blood.exe convertir foto1.png foto2.png -a jpg -o salida --calidad 85
+
+# Convertir tablas y documentos (Blood puro, sin FFI)
+.\navaja-blood.exe datos notas.csv -a json
+.\navaja-blood.exe datos notas.csv -a md -o tabla.md
+.\navaja-blood.exe doc apuntes.md -a html
+.\navaja-blood.exe doc pagina.html -a txt
+
+# Crear y extraer ZIP (sin -o, extrae en una carpeta nueva con su nombre)
+.\navaja-blood.exe zip crear carpeta notas.csv -o copia.zip
+.\navaja-blood.exe zip extraer copia.zip -o destino
+
+# Inspeccionar, unir y extraer páginas de PDFs (Blood puro, sin FFI)
+.\navaja-blood.exe pdf info documento.pdf
+.\navaja-blood.exe pdf unir parte1.pdf parte2.pdf -o completo.pdf
+.\navaja-blood.exe pdf extraer completo.pdf "1-3, 5" -o seleccion.pdf
+
+# Toolkit para agentes de IA (JSON + BLAKE3 + --simular)
+.\navaja-blood.exe mapa . --top 15 --json
+.\navaja-blood.exe duplicados . --min-kb 10 --json
+.\navaja-blood.exe mover a.pdf b.pdf -d C:\Archivo --simular --json
+```
+
+## Estructura del repositorio
+
+| Ruta | Descripción |
+|---|---|
+| [`workspace.blood`](workspace.blood) | Workspace de Blood (`navaja` + `navaja.ui_spike`, toolchain `0.0.25`) |
+| [`package.blood`](package.blood) | Manifiesto del núcleo puro (`navaja`, `image` + `pdf` + `zip`) |
+| [`src/registry.blood`](src/registry.blood) | Familias de archivo (`Kind`), `ext_of`, `kind_of`, `viewer_kind`, `parse_pages` y pruebas (`std.Tape`) |
+| [`src/jobs.blood`](src/jobs.blood) | `human_size`, `size_change` y reserva atómica `unique_path` sobre `std.sys.Fs` |
+| [`src/explorer.blood`](src/explorer.blood) | Comodines `*`/`?`, `list_dir`, `filter_entries`, `search_dir_par` (`par_map_dynamic`), `create_dir` y `rename_entry` |
+| [`src/file_ops.blood`](src/file_ops.blood) | Renombrado por lotes en dos fases, duplicado, `UndoStack` y primitivas que nunca reemplazan (`FileOps`) |
+| [`src/places.blood`](src/places.blood) | Lugares de «Ir a…», rutas escritas y carpetas recientes en disco |
+| [`src/image_engine.blood`](src/image_engine.blood) | Conversión de imágenes en lote paralelo con `pkg/image` puro |
+| [`src/pdf_engine.blood`](src/pdf_engine.blood) | Motor PDF puro (`pdf_info`, `pdf_merge`, `pdf_extract`) con `pkg/pdf` sin FFI |
+| [`src/convert_engine.blood`](src/convert_engine.blood) | Conversión de datos (CSV, JSON, TSV, Markdown, HTML), documentos y ZIP con `pkg/zip`, sin FFI |
+| [`src/agent.blood`](src/agent.blood) | Toolkit CLI para agentes (`map_folder_par`, `find_duplicates_par` BLAKE3, `move_entries_safe` con `--simular`) |
+| [`skills/navaja/SKILL.md`](skills/navaja/SKILL.md) | Skill lista para instalar en agentes de IA |
+| [`src/main.blood`](src/main.blood) | Entrada CLI (`formatos`, `paginas`, `ls`, `buscar`, `convertir`, `datos`, `doc`, `zip`, `pdf`, `visor`, `reservar`, `cambio`) |
+| [`ui_spike/main.blood`](ui_spike/main.blood) | App de escritorio nativa Direct3D 12 + DirectWrite (3 vistas, 4 temas, lista virtualizada, pestañas, multiselección, visores de foto, vídeo, audio y PDF, y pruebas `FakeShell`) |
+| [`scripts/instalar.ps1`](scripts/instalar.ps1) | Instalador portable sin permisos de administrador (`-Escritorio`, `-MenuContextual`, `-InicioRapido`, `-SoloCarpeta`, `-Desinstalar`) |
+| [`scripts/setup-blood-windows.ps1`](scripts/setup-blood-windows.ps1) | Verificación de requisitos e instalación de LLVM + Blood `v0.0.25` en Windows |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Arquitectura completa v1.0 (núcleo puro, D3D12, MF/WASAPI, `Windows.Data.Pdf` y Shell Win32) |

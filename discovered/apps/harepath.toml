@@ -1,0 +1,11 @@
+id = "harepath"
+name = "harepath"
+summary = "A compact, keyboard-driven file explorer for Windows, Linux and macOS, written in Blood. Split panes, media previews ..."
+repo = "https://github.com/Mohatje/harepath"
+commit = "82e54fb3decb787cc0f6c813cdca2370a4e19d52"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

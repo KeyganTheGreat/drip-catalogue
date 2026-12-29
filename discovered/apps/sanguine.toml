@@ -1,0 +1,11 @@
+id = "sanguine"
+name = "sanguine"
+summary = "A calm, quick launcher for the Mac, written in Blood"
+repo = "https://github.com/one-aalam/sanguine"
+commit = "6ad177eadcb1679b9838b0ffc8ee891a711b9755"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

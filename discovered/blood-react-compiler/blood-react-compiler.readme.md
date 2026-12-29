@@ -1,10 +1,18 @@
-# blood-react-compiler (`brc`)
+<p align="center">
+  <img src="assets/logo.svg" alt="blood-react-compiler logo" width="136" height="136" />
+</p>
 
-An auto-memoizing TSX/JSX compiler written in [Blood](https://blood-lang.org).
+<h1 align="center">blood-react-compiler (<code>brc</code>)</h1>
 
-**1.05 MB** native binary · **75 KB** gzipped WASM (`imports: []`) · **100/100** official Meta fixtures · **27/27** runtime execution parity
+<p align="center">An auto-memoizing TSX/JSX compiler written in <a href="https://blood-lang.org">Blood</a>.</p>
 
-[**Live Playground**](https://saadel.dev/brc/) · [**Vite Plugin**](#vite-plugin) · [**Benchmarks**](#benchmarks) · [**Parity**](#parity)
+<p align="center">
+  <strong>1.05 MB</strong> native binary · <strong>79.1 KB</strong> gzipped WASM (<code>imports: []</code>) · <strong>200/200</strong> official Meta fixtures · <strong>27/27</strong> runtime execution parity
+</p>
+
+<p align="center">
+  <a href="https://saadel.dev/brc/"><strong>Live Playground</strong></a> · <a href="#vite-plugin"><strong>Vite Plugin</strong></a> · <a href="#benchmarks"><strong>Benchmarks</strong></a> · <a href="#parity"><strong>Parity</strong></a>
+</p>
 
 ---
 
@@ -45,7 +53,7 @@ Static allocations emit React's sentinel guard (`Symbol.for("react.memo_cache_se
 
 ## Vite Plugin
 
-`vite-plugin-brc` wraps the freestanding 75 KB WASM module with zero dependencies and VLQ Source Map v3 support:
+`vite-plugin-brc` wraps the freestanding 79.1 KB WASM module with zero dependencies and VLQ Source Map v3 support:
 
 ```js
 // vite.config.js
@@ -66,23 +74,22 @@ See [examples/vite-react-app/](examples/vite-react-app/) for a working React 19 
 |---|---|---:|---:|---:|---|
 | `babel-plugin-react-compiler` (Node 22) | Full production React Compiler | **5,523.6 ms** | 9.206 | 322.5 MiB | 15 MB `node_modules` |
 | `oxc-transform-react` (Rust, `--release`) | TS + JSX transform (no memoization) | **20.3 ms** | 0.034 | 5.6 MiB | 2.9 MB binary |
-| **`brc`** (Blood 0.0.25, `--release`) | Parse + HIR/SSA + reactive scopes + codegen | **23.3 ms** | 0.039 | 5.0 MiB | **1.05 MB** bin / **75 KB** gz WASM |
+| **`brc`** (Blood 0.0.25, `--release`) | Parse + HIR/SSA + reactive scopes + codegen | **19.7 ms** | 0.033 | 5.0 MiB | **1.05 MB** bin / **79.1 KB** gz WASM |
 
 *`oxc-transform-react` does not perform auto-memoization and is included as a native Rust TSX/JSX baseline.*
 
 ## Parity
 
-### Official Meta React Compiler Suite (100 fixtures)
+### Official Meta React Compiler Suite
 
-Fetched from `facebook/react` via [scripts/fetch_official_fixtures.py](scripts/fetch_official_fixtures.py) and graded by [scripts/run_parity.py](scripts/run_parity.py) ([full scorecard](parity_results.md)):
-
-| Check | Passing |
+| Slice / Check | Passing |
 |---|---:|
-| **All 4 checks** | **100 / 100** |
-| Decision parity (`## Error` vs `## Code`) | **100 / 100** |
-| Valid JS/JSX (TypeScript parser) | **100 / 100** |
-| IR invariants (`verify_ssa` + `verify_cache_slots`) | **100 / 100** |
-| Memoization parity (matches Meta's `_c(N)` decision) | **85 / 85** |
+| **200-fixture slice: All 4 checks** | **200 / 200** |
+| **200-fixture slice: Decision parity** (`## Error` vs `## Code`) | **200 / 200** |
+| **200-fixture slice: Valid JS/JSX** (TypeScript parser) | **200 / 200** |
+| **200-fixture slice: IR invariants** (`verify_ssa` + `verify_cache_slots`) | **200 / 200** |
+| **200-fixture slice: Memoization parity** (matches Meta's `_c(N)` decision) | **170 / 170** |
+| **100-fixture slice: All 4 checks** (`85/85` memoization) | **100 / 100** |
 
 ### Runtime Execution Parity
 
@@ -124,13 +131,11 @@ python3 scripts/fetch_official_fixtures.py && python3 scripts/run_parity.py
 node scripts/run_runtime_parity.mjs
 ```
 
-## Current Boundaries
+## Notes
 
-`brc` v0.5 targets modern TSX/JSX components and hooks. Where it currently stops short of `babel-plugin-react-compiler`:
-
-- **Alias & effect analysis:** Intraprocedural and conservative — validates Rules of React (`ref.current` reads, `const`/global reassignments, uncalled hook properties, hook/prop/state mutations), but does not track cross-branch alias cycles or custom library purity annotations.
-- **Control flow:** `if`/`else`, ternaries, `for`/`for..of`/`while` loops, and `try`/`catch`/`finally` are lowered and memoized; `switch` and `do`/`while` are not yet lowered.
-- **JS/TS syntax:** Covers the standard functional component/hook subset, not full ECMAScript/TypeScript (classes, generators, decorators, regex literals, tagged templates).
+- **Purity annotations:** Mark external functions with `// @brc-pure fnA, fnB` (memoizable) or `// @brc-impure fnC` (forces bailout).
+- **Alias analysis:** Full worklist DFS follows alias chains and cross-branch `PhiNode` cycles without fixed hop limits.
+- **Non-React declarations:** Top-level `class`, `function*`, and `@decorator` declarations are preserved as valid JS. `switch` lowers its discriminant into SSA and emits the switch body verbatim.
 
 ## License
 

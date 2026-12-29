@@ -1,0 +1,11 @@
+id = "waterlife-lang"
+name = "waterlife-lang"
+summary = "A stupidly fast programming-language for AI agents."
+repo = "https://github.com/rxtkweb/waterlife-lang"
+commit = "e42fc93ca4a0bf0bac6aea0ef0d12be91379a4bc"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

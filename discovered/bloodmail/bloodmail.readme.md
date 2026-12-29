@@ -1,0 +1,104 @@
+<div align="center">
+
+<img src="assets/readme-icon.png" width="128" height="128" alt="Bloodmail's icon: a letter with a bleeding wax seal">
+
+# Bloodmail
+
+A fast, quiet mail app for the Mac, written in [Blood](https://github.com/anomalyco/blood).
+
+[![Release](https://img.shields.io/github/v/release/sharibkabani/bloodmail?color=c43c40&label=release)](https://github.com/sharibkabani/bloodmail/releases/latest)
+[![macOS 15 or later](https://img.shields.io/badge/macOS-15%2B-black?logo=apple)](#install)
+[![License: MIT](https://img.shields.io/github/license/sharibkabani/bloodmail?color=black)](LICENSE)
+
+**[Download for Mac](https://github.com/sharibkabani/bloodmail/releases/latest/download/Bloodmail.dmg)** · [Guide](GUIDE.md) · [What is new](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Privacy](PRIVACY.md)
+
+</div>
+
+![The inbox](assets/screenshot.png)
+
+## Features
+
+- **Any mail with IMAP.** Gmail, iCloud, Yahoo, Fastmail and the rest, several accounts at once, in one inbox or one each.
+- **Fast.** With 20,000 messages on an M4 Mac the mailbox loads in about 26 ms, a search key takes 2.6 ms, and archiving takes 6 ms (`bench.blood`).
+- **Small.** A 7.2 MB download. Mail is drawn by WebKit, the engine in Safari, which macOS already has.
+- **Search that finds it.** All your mail, on this Mac and on the server, with filters like `from:ada` and `has:attachment`.
+- **Everything has a key**, and everything can be clicked. `⌘K` lists every command, and the keys are yours to change.
+- **Undo** for nearly everything, sending included.
+- **Drafts on every device.** Start one here and finish it on your phone, or the other way round.
+- **Yours to arrange.** Drag the panes, the tabs and the sidebar. Light, dark, and any accent color.
+- **Private.** No servers of ours, no accounts, no analytics in the app. Tracking pixels are always removed.
+
+## Install
+
+1. [Download Bloodmail](https://github.com/sharibkabani/bloodmail/releases/latest/download/Bloodmail.dmg). It runs on macOS 15 or later, on Apple silicon and Intel.
+2. Open the file and drag Bloodmail to Applications.
+
+It looks for updates once a day and asks before it installs one.
+
+## Sign in
+
+Type your address and Bloodmail finds the servers. What it asks for next depends on the provider.
+
+| Provider | What you need |
+|---|---|
+| Gmail | An [app password](https://myaccount.google.com/apppasswords) (needs 2-Step Verification), or a client ID, below |
+| Outlook, Hotmail, Microsoft 365 | A client ID, below. Microsoft no longer accepts passwords |
+| iCloud, Yahoo, AOL, Fastmail | An app password from your account's security page |
+| GMX, WEB.DE | Your password, after turning on IMAP in their settings |
+| Anything else with IMAP and SMTP | Your password. If the servers can't be found, you type them in |
+
+Every connection is encrypted by macOS itself, the same way Safari's are, and a server without a certificate macOS trusts is refused. Passwords and tokens are kept in the Mac keychain.
+
+<details>
+<summary><b>Client ID for Microsoft</b></summary>
+
+1. In the [Entra admin center](https://entra.microsoft.com), open App registrations and choose New registration.
+2. Allow accounts in any organizational directory and personal Microsoft accounts.
+3. Under Redirect URI choose "Public client/native" and enter `http://localhost`.
+4. Under Authentication, allow public client flows.
+5. Copy the Application (client) ID into Bloodmail. There is no secret.
+
+</details>
+
+<details>
+<summary><b>Client ID for Google</b></summary>
+
+1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), create a project and set up the consent screen. Add your address as a test user.
+2. Create an OAuth client ID of type "Desktop app".
+3. Paste the client ID and secret into Bloodmail.
+
+While the project is in testing, Google signs you out every 7 days. An app password avoids that.
+
+</details>
+
+## Using it
+
+Press `?` in the app for the keys and `⌘K` for every command. These cover most days:
+
+| | |
+|---|---|
+| `J` `K` | Next, previous |
+| `E` `#` | Archive, bin |
+| `C` `R` `A` `F` | Write, reply, reply all, forward |
+| `/` | Search all mail |
+| `Z` | Undo |
+
+The [guide](GUIDE.md) has the rest: every key, search filters, arranging the window, settings, and [what Bloodmail can't do](GUIDE.md#limits).
+
+## Build from source
+
+You need Blood 0.0.25 and Xcode's command line tools.
+
+```bash
+sh scripts/package-mac.sh
+```
+
+This makes `.build/Bloodmail.app`. `open .build` shows it; drag it to Applications. Unless you set `SIGN_ID` to one of your signing identities, every build looks like a new app to macOS, which will ask again before letting it read your saved passwords.
+
+## Contributing
+
+Bug reports and ideas are welcome in [issues](https://github.com/sharibkabani/bloodmail/issues), and Settings, Help opens one with the versions filled in. [CONTRIBUTING.md](CONTRIBUTING.md) says how to run the tests, and the [roadmap](ROADMAP.md) what is planned.
+
+## License
+
+[MIT](LICENSE). The app also carries [Sparkle](https://sparkle-project.org), which installs its updates, and parts of Blood; their licenses are inside it, in `Licenses.txt`.

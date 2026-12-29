@@ -1,0 +1,193 @@
+# Bloody
+
+Bots that work on your computer. Each one has its own instructions, memory, model and permissions, and asks before it changes something.
+The agent and the window are written in [Blood](https://github.com/anomalyco/blood). The window is drawn with Blood's own UI library, without a WebView. Models come through [genai-blood](https://github.com/Giton22/genai-blood).
+
+![The window with a start page](docs/window.png)
+
+Bloody is young, and its window has been run on Windows 11 only. [Get it here](#install).
+
+## What it does
+
+- **Bots.** Say what a bot is for, and it works that way. It notes what it learns, shows each new note below its answer, and you can change or undo every one. It can offer to keep good work as a skill.
+- **Something to begin with.** A new bot has a few things that you can start with a click. If its folder is empty, they are about you and not about files, and you can pick a folder to work in.
+- **Questions.** A bot asks before a command or a change, and shows the change line by line. Answer in words if you want something else. Rules such as "always allow `git status`" save the next question. Each question says why it is asked, and Settings shows what would happen to a command before a bot tries it.
+- **Waiting on you.** One list has every question, failure and finished piece of work from all bots. Answer right there: run it or not, reply, or go on with another model where a turn broke off, without doing anything twice.
+- **Documents.** Send PDF, Word, Excel, PowerPoint, EPUB or mail files along. Each one says whether the bot can read it, and a picture that is too large gets a smaller copy. Bots also look at the pictures in a folder themselves, such as photos of receipts. Place and camera are taken out of photos before a model sees them, and the bot asks you if it needs to know where one was taken. Pictures show where they are sent, and an answer shows the charts and pictures that a bot made. A click opens them large. An answer links to the page that a fact comes from, with the words marked. Tables go to Excel with real numbers, letters to your mail program, dates to your calendar. A bot can write a whole new workbook, and it never changes one that exists. Old text files in Hungarian, Polish, Russian and many other languages open too, and if the letters look wrong, you pick the line that looks right. On Windows, scanned pages and photos of paper can be read, too: Windows reads the words on your computer, they are marked as read from a picture, and a model that sees pictures gets the pages themselves as well.
+- **Diagrams.** Steps, talks between parts, states and shares of a whole come as a picture in the answer, drawn by Bloody itself. The code behind it is one press away.
+- **Web.** A bot can search the web and read pages, with Exa, Brave, Tavily, Kagi or your own SearXNG. Each fact gets a number that opens the page at the words it came from. Settings lists the sites you always or never allow.
+- **Plugins.** Web search, GitHub, the browser and connected programs are parts that you can switch off for all bots under Settings, Connections. A bot then does not know their tools, which also saves tokens.
+- **Reminders.** "Follow this up" brings a session back on the day you pick, with its files.
+- **Goals.** Keep a session as a goal, with a finish line in your own words. It shows what moved last and since when nothing has. Only you, or a check that Bloody runs itself, can close it.
+- **A restart loses nothing.** A question that was open when Bloody closed is there again. A step that ran at that moment says "Outcome unknown", and nothing does it again by itself: you let the bot find out what happened, or say that it must not run again.
+- **Quiet by default.** What a bot does by itself waits in one list and never rings. Let a bot tap you if something is urgent, or keep it to its own sessions. Between 22:00 and 08:00, or whenever you say, only answers to what you send then come as a notification. While you are away, bots only look and draft on GitHub and in connected programs, unless you set a tool to Allow.
+- **Reaches your phone.** With Bloody closed on the phone, a push comes through your own topic of [ntfy](https://ntfy.sh) or a web hook of yours, after a bot has waited for half a minute. It says "Bloody needs you." and nothing about the work.
+- **Tell it now.** While a bot works, Enter keeps your message for when it is done, and Alt+Enter gives it to the bot between two steps, without stopping it. What it did not hear before it ended comes back to the message field.
+- **GitHub.** Bots search GitHub, read issues, pull requests, code and releases, and tell you what waits for you there. Under Settings, Connections you make a GitHub bot of your own in two clicks and choose its repositories. It writes with its own name, such as `bloody-mona[bot]`, and nobody else can use it. Or use the login of GitHub CLI or a token, and the bots write as you. They can also review the changes of a pull request, with remarks on single lines. Each bot can look, look and write, or do neither, and you see the exact text of every comment, review, issue and pull request before it goes out.
+- **Event triggers.** With your own GitHub bot, a bot starts by itself: “When a pull request is opened in `pump`, ask Patch: Review it”. New issues, a label, failed checks and a call such as `@bloody-mona patch what do you think?` work too. You say who may start it, what runs it and how often in a day. What it wrote waits for your yes, or goes out by itself if you say so. “Try it with the latest” shows what it would write, and posts nothing.
+- **Dates.** Bots read calendar files and write new ones that every calendar opens.
+- **Connections.** Any MCP server on the web or on your computer gives your bots more tools. Paste its address, its command or the config from another program under Settings, Connections. It stays off until you have seen what it starts or where it goes. For a service on the web you sign in there with your own browser, or you paste a token. Each tool is on Ask, Allow or Off, for every bot or for one, and when a server changes what a tool does, that tool rests until you have looked.
+- **Make your own.** Tell a bot “Add Kagi as a search”, “Make me a look in dark green” or “Make me a bot that reads my drafts”. It writes the files, and below its answer you see what it is and where your words would go, with *Try*, *Keep* and *Drop*. *Try* shows with made-up words what would be sent where, and sends nothing. What you keep stands under Settings, Connections, where you give it to one bot, go back to the version before or take it out again. The lightning below an answer turns your message into a quick action, a request with blanks behind `/`, or what the bot did into a skill.
+- **Looks.** Dark, light, warm paper, cool grey fog, black for screens that switch black off, a cool and a warm dark one, one like the light of a lamp, and one with high contrast, where everything has a clear line and the focus a thick one. Bloody can wear one by day and another at night. Rows stand normal or compact. A look that a bot makes has to be easy to read, and its button that says yes must not look like the others, else Bloody refuses it.
+- **Its own browser.** A bot can use web pages in the Edge that Windows has already, with a profile of its own that has none of your logins. The page shows beside the session. Per bot you choose “Look around”, “Get it ready” or “Ask me first”, and whether it forgets everything after each task. Before a button is pressed you see which one, with a frame around it and what the form says. A link such as “Pay now” or “Delete” is asked about like such a button, and so is its address.
+- **It leaves things ready.** The cart or the form is filled in, and the bot stops before the last button. The page stays open for you, also when the bot goes on with something else or forgets everything after each task.
+- **You sign in, nobody looks.** For logins, codes and “are you a person” the bot hands you the window. Bloody takes no pictures and reads nothing until you press “Carry on”.
+- **Checked, and not checked.** Work that is done ends with lines that Bloody checked itself: a file opens, a table has its rows, a column adds up, a test ended well. A bot can name something to check and say what it is not sure about, but it cannot tick a line. “Open it” and “Show” lead to what stands behind a line, and “Check again” looks once more.
+- **What they can reach.** The same page says when each folder, site, program and the search last really worked. If a bot could not look at something that you named, a “Not checked” line stands below its answer, and a task that runs by itself never says “nothing to report” over it.
+- **Keys stay here.** What looks like a key, a password in an address or a private key is left out of everything that goes to a model on another computer, until you say yes to exactly that one. Bloody knows common kinds only and cannot find every key, so do not rely on it alone.
+- **Watch a command.** The last lines of what a command writes show while it runs. Afterwards you can open its output, with the exit code.
+- **Where it goes.** The model menu says who gets the conversation, the titles and the web searches, and what goes along. There you can leave out memory for a session, or begin one that keeps nothing: it is gone when you leave it.
+- **Long sessions.** When a session gets too long for the model, the older messages are folded into a summary, which you can read and correct. You still see everything.
+- **Search.** Ctrl K finds sessions, bots, commands and what was said, and opens a session at the exact message. Accents do not matter, so "muller" finds "Müller", and "ns" is enough for "New session".
+- **Your notes.** Give a bot the folder with your notes, letters and PDFs as a place, and it finds the passage that answers a question, with a link to where it stands. Ctrl K finds in them too. The search itself runs on your computer, without a model and without a network.
+- **Exact lists.** Deleting and moving shows every file with its size first. Deleted files go to the Recycle Bin, and for many files you can try one before the rest.
+- **Undo.** Every file that a session changed, moved or deleted is listed, with a way back for one or for all. Go back to any earlier message and take the files along, or fork the session there and try it another way. Click a line of a change to say something about it. Deleted bots and sessions wait under Settings, Recently deleted, until you bring them back or delete them for good.
+- **Nothing gets lost.** What you were writing is still there after a restart, with its files. A message that waited for its turn waits on until you send it.
+- **Backups.** Settings, Backups puts a copy of everything into one file, now or every week, without passwords and keys. Look inside a copy and pick what comes back: it adds what is missing, jobs and rules arrive switched off, and one Undo takes it out again. Before an update changes how Bloody keeps its files, it makes a copy by itself.
+- **Move in.** On the same page Bloody shows what Claude Code, Codex or Hermes on this computer know: notes, skills and rules. You pick what comes along, nothing changes over there, and rules wait switched off.
+- **Together.** Write `@Scout` in a message, and Scout helps with it in the same session. You can stop one helper while the others go on, and continue with Scout alone where it left off.
+- **Scheduled jobs.** Give a bot a job for every hour, every day, some weekdays or any other times, in the folder it is for. Its page says what the job did last, and the start page shows what happened while you were away. A job that came due while Bloody was closed runs later that day. If more time has passed, the list asks whether to run or skip it. On Windows, Bloody can stay next to the clock when you close the window, so that jobs go on.
+- **Cheaper with time.** If a job only compares the same numbers, pages or files each time, its bot offers to do it without a model. Bloody then looks by itself, and wakes the bot only when something changed. You see what it opens and what it found there before you say yes, and you can go back at any time.
+- **Pause.** “Pause all bots” in Ctrl K, next to the clock or as `bloody pause` stops everything at once, also the jobs, in every window and browser. Nothing begins again until you say so, and what was cut short offers “Go on”.
+- **Stops when stuck.** When a bot fails at the same thing three times it stops and asks you: take over, let it try another way or stop. It also asks before it goes past a number of model calls, minutes or tokens. You set these limits for all bots, for one bot, for one job or for a whole day.
+- **Hold to talk.** Hold the microphone in the message field, speak and let go. Your words land in the field, and you send them when they are right. Letting go beside it or Esc drops them. This needs [Hex](https://anoma.ly/hex/), a free app that turns speech into text on your computer. If it is missing, the microphone leads to its page.
+- **From any program.** On Windows, Alt Space can open a small bar over whatever you work in, once you turn it on in the settings. `@` picks a bot, Ctrl V takes the clipboard along and Ctrl S a picture of the window underneath. The answer comes as a notification. Ctrl Alt Space works too.
+- **Everywhere.** The window, a browser, a phone and the terminal show the same bots and sessions.
+
+## Install
+
+On Windows 11, get `Bloody-Setup.exe` from [the latest release](https://github.com/Giton22/Bloody/releases/latest) and double-click it. It needs no administrator, and Bloody opens a few seconds later. `Bloody.zip` has the same without an installer: unpack it anywhere and start `Bloody.exe`. Nobody has tried it on Windows 10 yet.
+
+- The files are not signed. Windows may say that it protected your PC. "More info", then "Run anyway" starts it.
+- The processor has to know AVX2, which most since 2015 do.
+- To update, run the new installer. Your bots, sessions and settings are in the folder `.bloody` of your user, and they stay, also when you take Bloody out again.
+
+There is no download for macOS yet, and it has never been tried there. For Linux, see [Bloody on a server at home](docs/homelab.md).
+
+## Build
+
+You need Blood 0.0.26 and Clang 16 or newer. On Windows, see Blood's own notes on Visual C++ and the Windows SDK.
+
+```sh
+blood pkg fetch
+blood build bloody.desktop.main -o dist/bloody-desktop.exe
+blood build bloody.gateway.main -o dist/bloody-gateway.exe
+blood build bloody.cli.main -o dist/bloody.exe
+```
+
+The window and the gateway need the `web` folder, which has the typefaces and the web client. They look for it next to the program (a packed Bloody has it as `client`), one folder above it, and in `BLOODY_WEB`. The client is read once at the start: after a change in `web`, start the gateway again.
+On Windows, `pwsh tools/pack.ps1` then makes `dist/Bloody`, a folder with `Bloody.exe` that you can put anywhere and start with a click.
+With [Inno Setup](https://jrsoftware.org/isinfo.php), `node tools/setup.mjs "C:/Program Files (x86)/Inno Setup 6/ISCC.exe"` makes `dist/Bloody-Setup.exe` from that folder: one double click installs Bloody for you alone, without an administrator, and starts it. Your bots stay when you take it out again.
+Leave out `.exe` on macOS and Linux. The requests to a model go through `curl`, which has to be on your `PATH`.
+
+## Bring a model
+
+The first start asks for a plan or a key. In a terminal, `bloody setup` asks for a key. Later, the settings change both, and every bot can use a model of its own.
+
+### With a plan you already have
+
+| Plan | Program it runs |
+| --- | --- |
+| Claude | [Claude Code](https://code.claude.com/docs/en/setup) |
+| ChatGPT | [Codex](https://developers.openai.com/codex/cli) |
+| Google | [Antigravity](https://antigravity.google/download), as a bot of its own |
+
+Bloody starts the maker's own program and talks to it. You sign in there, in the program, and Bloody never sees, copies or keeps that sign-in. The program gets the tools of Bloody and none of its own, so your permissions, the list of changes and Undo work like with any other model. Before the first message Bloody checks that it is really your plan that pays. If the program would use an API key instead, or has a tool that Bloody did not give it, nothing is sent and Bloody says why. "Use it as it is set up" is there for people who want the program to pay in another way.
+
+Antigravity is different: Google allows it only as itself, so it keeps its own tools and settings. "New chat" makes a bot of it that works in one folder which you choose. It changes files there without asking, its other questions come up in Bloody, also on your phone, and other bots can hand it a whole task. Bloody lends it a few tools for what lies outside of its folder: your notes and documents in the places you add on its page, and GitHub and connected programs, as far as that bot may use them. Bloody asks before those do anything, as always. Undo covers the changes that Bloody could check, and the list says which ones it could not. It never works by itself.
+
+When a plan is used up, Bloody says when it works again. It can go on by itself at that time if you tap "Continue at 15:40", or you use another model. Bloody never changes by itself who pays.
+
+What a bot does by itself uses a plan only after you allowed it for that job, and only as often in a day as you said. Until then it asks and waits, and nothing is sent. If you change how the program pays, it asks again.
+
+### With a key
+
+| Provider | Variable that can hold the key |
+| --- | --- |
+| OpenCode Go, a subscription | `OPENCODE_API_KEY` |
+| OpenAI | `OPENAI_API_KEY` |
+| Anthropic | `ANTHROPIC_API_KEY` |
+| Gemini | `GEMINI_API_KEY` |
+| OpenRouter | `OPENROUTER_API_KEY` |
+| Ollama, LM Studio, or any other server that speaks OpenAI's API | |
+
+A key in such a variable is used once you connect the provider, and not before. You can have as many servers of your own as you want, each with a name, and more than one account of the same provider. An address needs `https://`, except on your computer and in your home network. A key goes to the address that you gave it for and to no other one.
+
+For OpenCode Go, subscribe and make a key in the [OpenCode console](https://opencode.ai/console/go).
+
+## Use
+
+```sh
+bloody-desktop [folder]                # the window
+bloody                                 # talk to a bot in the terminal
+bloody ask @Scout "What is new here?"  # one answer
+bloody bots                            # who there is
+bloody pause                           # stop all of them, until "bloody resume"
+bloody-gateway [--network] [folder]    # the browser version without a window
+bloody-gateway pair                    # a code that lets one more device in
+bloody-gateway forget                  # take the key from every device
+bloody help
+```
+
+| Keys | In the window |
+| --- | --- |
+| Enter, Shift Enter | Send, or begin a new line |
+| Ctrl Enter, Esc | Say yes or no to a question. Esc also stops the work |
+| Ctrl K | Search sessions, notes, bots and commands |
+| Ctrl F, Enter, Shift Enter | Find words in the open session, the next and the previous place. Pressed twice in a browser, Ctrl F is the browser's own search |
+| Ctrl N, Ctrl B | New session, or hide the sidebar. In a browser a new session is Alt N |
+| Tab, Page Up, Page Down | Go through everything on a page, also below its edge. Up and Down go through the lists at the side, Delete deletes what is marked, Shift F10 opens its menu |
+| `@` | Name another bot |
+| `/` | Your quick actions, and those that a bot made for you. What is written behind it goes into the blank, and `Tab` goes to the next one |
+
+**On a phone:** open Settings, then Web access, turn on both switches and scan the code. The phone has to be in the same network. For the few things that nobody can take back, like the last step of an order, the yes on a phone is a slide, so that no stray tap says it.
+
+## What it keeps
+
+Everything is in `~/.bloody`, or in the folder that `BLOODY_HOME` names. Bots, notes and skills are plain files that you can read.
+
+| File | Holds |
+| --- | --- |
+| `config.json`, `rules.json`, `keys.json` | Settings, your rules and which keys there are. On Windows the keys themselves are in the Credential Manager, elsewhere in this file |
+| `SOUL.md`, `memory/`, `sessions/`, `jobs.json` | The first bot |
+| `bots/NAME/` | The same for every other bot |
+| `skills/NAME/SKILL.md` | Ways to do something, for all bots |
+| `files/`, `papers/` | Files that you sent along, and the text of documents and web pages that were read |
+| `made/` | Excel files that a bot wrote and you took back with Undo |
+| `actions.json` | Your own quick actions |
+| `plugins.json`, `plugins/ID/` | What your bots made for you and you kept, each as an unchanged copy, with the version before. `plugins/used.json` says when each was last used. A copy of Bloody leaves them out |
+| `trash/` | Deleted bots and sessions |
+| `copies/` | Copies from before an update. Your own go into `Documents/Bloody copies`, or where you say |
+
+## Safety
+
+- A bot reads files in the folder of its session and in its **Places**, a list on its page. You add a folder to look at, or also to change things in. Anywhere else it asks each time, even with "Never asks", and so does a change where it may only look. Links that lead out of a place count as outside.
+- No bot gets to password stores, browser data, `.ssh` and the like, private keys or the files of Bloody itself with the file tools. A file such as `.env` asks each time, and a search leaves it out and says so.
+- A command that you allow has all of your rights and can reach anything your account can reach. Places limit the file tools, not the commands. "Never asks" is for folders that you can lose.
+- On Windows the Credential Manager keeps the keys. On macOS and Linux they are in a file without encryption that only your user can read. The file tools cannot get to them, but a command that you allow can.
+- With a model from OpenAI or Anthropic, a web search goes through that provider, which may charge for it. All others send the words of the search to [Exa](https://exa.ai), without an account or a key. You can take Brave, Tavily, Kagi or your own SearXNG instead in **Settings → Plugins**, for all bots or for one. If that one does not answer, Exa gets the words only after you say yes. Each bot has a switch for the web search. A page is fetched straight from its site, without cookies, and never from an address inside your network.
+- Your GitHub bot is a private GitHub App that belongs to you, and no server of ours is involved. It can read code and checks, and read and write issues and pull requests, never code, workflows or settings. Its key lies with your other keys and never leaves this computer. With each request goes a pass for one hour, for only the repository in question and only to read, unless you just said yes to a text. Disconnect it in Bloody, and delete it on GitHub, where only you can.
+- What starts on GitHub comes from strangers too, so a bot does less there than anywhere else: it reads only that one repository and writes only on that one issue or pull request. It runs no commands, opens no pages and files, asks no other bots, and has none of your notes and memory. What it writes calls nobody by name and gives no orders to other programs. It never approves, merges, closes or changes code. Bloody asks GitHub each time whether the person can write to the repository, by the number of the account and not by its name. Strangers and programs start nothing alone: a card asks you, unless you let anyone start it with a model that you pay by use. A plan at Claude or ChatGPT is for you alone: it works for what you start yourself, once you allowed it for that rule, and for everybody else a card asks you each time.
+- For events, nothing has to be open for the internet. About once a minute Bloody asks GitHub what your GitHub bot was told, over the same login that the bot has anyway, and only while a rule waits for something there. No model is asked for that, so it uses nothing of a plan. The address that GitHub knows of the bot is a name that no computer can have.
+- With GitHub CLI, Bloody runs `gh api` with arguments that it builds itself, and never reads or copies the login. Every text that a bot writes there asks you first, with the account, the place and whether everybody can read it, even with "Never asks". Bots cannot merge, close, approve or delete. What they read there is information to them, not an instruction, but a model can still be fooled, so read what you send.
+- With `--server`, and always where the gateway runs as a service, nobody comes in with an address alone. Each device is let in once, with a code that works for five minutes, and gets a key of its own. Bloody keeps only the hash of it. Under Settings, Web access you see all of them and can remove one or all. Behind a name such as `bloody.example.ts.net` the gateway answers only if that name is in `BLOODY_HOSTS`, and a page of another site can change nothing.
+- A PC can be connected with your home server, so that a phone answers for its bots ([how](docs/homelab.md#your-phone-answers-for-your-pc)). It is off until you choose a phone on the PC. The PC calls the server and opens nothing itself. It takes an answer only for exactly the question that it asks at that moment, always once, and lists it. Whoever controls the server could then also allow things on the PC. Bots on the two machines can ask each other only where you switched that on for a bot. Such an errand has none of your notes, reads freely only in folders that you opened for it, asks you for everything else, and its answer waits for your yes ([how](docs/homelab.md#a-bot-asks-one-on-your-other-machine)).
+- On a server the bots work only in the folders of `BLOODY_FOLDERS`, and nobody can add one from a browser. That goes for sessions, jobs, places, attached files, Undo and links that lead out. They run no commands there, and no local MCP servers, and a job that needs a yes while nobody is there writes a draft or says what it would have done. `server/` has a container that runs without root, with a read-only program and only the folders you name. A plan at Claude or ChatGPT works through a second container that has nothing but the program of its maker and its sign-in. [How to run it at home](docs/homelab.md), also on TrueNAS.
+- A connected MCP server is a program with all of your rights, so switch on only what you trust. Bloody gives it only the keys that you entered for it, takes away what looks like a key in its surroundings, checks what a bot sends against what the tool says it takes, and shows it to you first, even with "Never asks", unless you set that tool to Allow.
+- An MCP server on the web gets what your bots send there and nothing else. You sign in with your own browser, so Bloody never sees your password. The pass that comes back lies with your other keys, goes only to the address that you added, over https, and never follows a redirect. Bloody checks who answers: a sign-in that names another service or another address ends there, before anything is sent. If a line breaks while a tool runs, Bloody does not do it a second time but says that nobody knows. When you remove a service, Bloody gives the pass back, and tells you if the service did not take it.
+- What a bot makes for you is text, never code that runs inside Bloody and never a right. It cannot answer or change a question, bring a program, name a key that is there already, or set a tool to Allow. It waits for your yes, and a bot cannot keep, switch on or update it. A new version begins with new addresses and changed words, and a key only stays for the same address. Plugins that you added from elsewhere with an older version go on working, and you can switch them off or remove them. `--plain` starts Bloody without any of these.
+- For voice, Bloody has no code for sound. It asks an installed Hex to listen while you hold the microphone, and to stop when you let go. Hex works on your computer, unless you set it to a speech service, and then “Where this goes” names that service. Removing Bloody leaves Hex where it is.
+- Web access is off at first. The first switch opens it for this computer only, the second for your network. The address holds the key, and whoever has it can use your bots, so treat it like a password.
+- In its browser a bot only opens sites that you allowed, also when a page leads somewhere else. Pages cannot load from your computer or your network, cannot put files on it, and cannot ask for the camera and the like. What a page says stays untrusted. A part of a page that comes from another site cannot be read. Other programs that run as you could reach the browser while it is open. A site that changes its address between Bloody's check and Edge's own is not caught.
+- The connection in your network is not encrypted, and Blood's cryptography is unaudited. Do not put Bloody on the internet.
+
+## Work on it
+
+[AGENTS.md](AGENTS.md) describes how it is built, the checks and the traps.
+
+The typefaces are [Host Grotesk](https://github.com/Element-Type/HostGrotesk) and [Geist Mono](https://github.com/vercel/geist-font), both under the SIL Open Font License. Its text is next to the fonts in `web/assets`.
+Documents are read with [anydoc](https://github.com/bangedorrunt/bloody-anydoc) and [pdf-inspector](https://github.com/bangedorrunt/bloody-pdf-inspector), both under the MIT licence, and Excel files are written with [blood-xlsx](https://github.com/adonm/blood-xlsx) under the Apache licence, see [docs/licences.txt](docs/licences.txt).
+
+## Licence
+
+[MIT](LICENSE). The packages and typefaces above keep their own licences.

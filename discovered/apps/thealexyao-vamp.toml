@@ -1,0 +1,11 @@
+id = "thealexyao-vamp"
+name = "vamp"
+summary = "Mac screenshots, markup, visual diffs, and MCP tools for coding agents."
+repo = "https://github.com/TheAlexYao/vamp"
+commit = "38af4b9dd17652566df2daaab3f1dbb852e0fd8c"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

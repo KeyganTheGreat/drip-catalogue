@@ -1,0 +1,11 @@
+id = "purebloodedrtos"
+name = "PureBloodedRTOS"
+summary = "Pure-Blood re-implementation of the FreeRTOS kernel"
+repo = "https://github.com/jasontally/PureBloodedRTOS"
+commit = "ba70037d1289232bc15eb174bf104d8802366b70"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

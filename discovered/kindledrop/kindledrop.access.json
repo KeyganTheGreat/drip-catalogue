@@ -1,0 +1,1 @@
+{"known":true,"caps":["stdio","clock","env","fs","process"],"unlimited":false,"c_code":true,"libs":["mtp","usb-1.0","xml2","z","iconv"],"runs":[],"packages":["ui","ui.desktop","html","image"],"window":true}

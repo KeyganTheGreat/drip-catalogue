@@ -1,0 +1,1 @@
+{"known":true,"caps":["stdio","env","fs"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["heme","heme.cuda"],"window":false}

@@ -1,0 +1,97 @@
+# mop
+
+<p><picture>
+  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="docs/images/header-dark.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/header-dark.gif">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/header.svg">
+  <img alt="mop: Checks what coding agents write against your rules." src="docs/images/header.gif">
+</picture></p>
+
+`mop` checks Kotlin and Swift code against your team's guidelines, mostly so that coding agents follow them.
+When someone finds code they don't like in a review, an agent turns it into a rule and a person approves it.
+From then on, every project is checked for it.
+
+```
+$ mop check .
+app/Stops.kt:13:5: warning: `refresh` is a suspend function, so it doesn't need
+`runBlocking` [kotlin.no-run-blocking-in-suspend]
+    why: `runBlocking` holds the thread until it is done, which other coroutines may be
+    waiting for. A suspend function can call the code directly.
+```
+
+It comes with [general rules](rules) for Kotlin, Compose, Swift and SwiftUI. Teams and projects can add their own.
+
+## Install
+
+Paste this to your coding agent, in the root of your project:
+
+```
+Set up mop in this project. Read this page and follow it:
+https://raw.githubusercontent.com/filwiesner/mop/main/docs/install.md
+```
+
+It asks what you want first. Then it installs `mop` and a [skill](skills/mop-code-guidelines/SKILL.md) for writing rules,
+and sets up `AGENTS.md` and a Git hook. It doesn't touch your code.
+
+You can [read what it's told](docs/install.md) first, or [install it by hand](docs/install-by-hand.md).
+
+`mop` is still a prototype. It's written in [Blood](https://github.com/anomalyco/blood).
+
+## How it works
+
+<p><picture>
+  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="docs/images/how-it-works-phone-dark.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/how-it-works-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/images/how-it-works-phone.svg">
+  <img alt="How mop works: someone finds a mistake in review. An agent writes a rule, and a person approves it. mop checks every project and says why. The agent fixes it." src="docs/images/how-it-works.svg">
+</picture></p>
+
+A rule describes code in small conditions, and says what to do about it. Its examples are its tests:
+
+```
+rule kotlin.no-run-blocking-in-suspend {
+  filed 2026-12-24
+  reason "`runBlocking` holds the thread until it is done, which other coroutines may be waiting for."
+
+  when kotlin {
+    Fun is function
+    Fun is "suspend"
+    Fun contains call Blocking
+    Blocking calls "runBlocking"
+  }
+  warning at Blocking "`{Fun}` is a suspend function, so it doesn't need `runBlocking`"
+
+  kotlin {
+    bad """
+      suspend fun load() {
+          runBlocking { api.stops() }
+      }
+    """
+  }
+}
+```
+
+You don't have to write these yourself: show your agent some code you don't like, and say "write a rule for this".
+[Writing rules](docs/rules.md) explains the language.
+
+## Speed
+
+`mop` checks 1.1 million lines of Kotlin in 0.45 seconds on an Apple M5 Pro, so it can run on every commit.
+[More measurements](docs/speed.md)
+
+## Documentation
+
+- [Installing by hand](docs/install-by-hand.md): commands for macOS, Linux and Windows
+- [Using mop in a project](docs/projects.md): choosing rules, checking only new code, ignoring findings, and what
+  `mop` can't see
+- [Setting up agents](docs/agents.md): `AGENTS.md` and the Git hook
+- [Writing rules](docs/rules.md): the language, examples and trying a change
+- [Finding code](docs/finding.md): trying conditions on real code, without writing a rule
+- [Working on mop](docs/development.md): layout, building and releasing
+
+## License
+
+mop is [MIT licensed](LICENSE). [THIRD-PARTY.txt](THIRD-PARTY.txt) has the licences of the code it's built with.
+Some examples in the rules follow ones from Slack's
+[compose-lints](https://github.com/slackhq/compose-lints), Google's Compose guidelines and IntelliJ's inspections, which
+are licensed under Apache 2.0. Those rules link to them.

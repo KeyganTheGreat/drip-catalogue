@@ -1,0 +1,11 @@
+id = "microcosm"
+name = "microcosm"
+summary = "Earth-scale WorldBox-like god simulator written in Blood: 500M entities on a 518M km2 planet, native Vulkan window, 3..."
+repo = "https://github.com/FishNube/microcosm"
+commit = "b2734bf4403ab79bfa3fa47ac4adf8cedc0377a9"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

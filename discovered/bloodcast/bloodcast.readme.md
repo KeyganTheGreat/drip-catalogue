@@ -25,15 +25,25 @@ curl -fsSL https://raw.githubusercontent.com/alexeira/bloodcast/main/install.sh 
 [Read it first](install.sh) if you like: it checks the signature of the release and moves the app to Applications. macOS
 asks for the screen recording permission the first time. Allow it, then open the app again.
 
-On 64-bit Windows 11, download [Bloodcast-windows.zip](https://github.com/alexeira/bloodcast/releases/latest/download/Bloodcast-windows.zip),
-extract all of it to a folder of yours, as Documents, and open `Bloodcast.exe`. It is not signed: More info → Run anyway.
+On 64-bit Windows 11, paste this in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/alexeira/bloodcast/main/install.ps1 | iex
+```
+
+[Read it first](install.ps1) if you like: it checks the signature of the release, puts the app in `%LOCALAPPDATA%\Programs\Bloodcast`
+for you alone and adds it to the start menu.
 
 <details>
-<summary>A disk image for the Mac, and updates</summary>
+<summary>A disk image for the Mac, a zip for Windows, and updates</summary>
 
 [Bloodcast.dmg](https://github.com/alexeira/bloodcast/releases/latest/download/Bloodcast.dmg) works too. The alpha is not
 notarized by Apple, so macOS blocks it the first time you open it this way: allow it in System Settings → Privacy &
 Security → Open Anyway.
+
+On Windows, [Bloodcast-windows.zip](https://github.com/alexeira/bloodcast/releases/latest/download/Bloodcast-windows.zip) works too: extract all
+of it to a folder of yours, as Documents, and open `Bloodcast.exe`. It is not signed: More info → Run anyway. To take away the one that
+the line installs, run `$env:BLOODCAST_REMOVE = 1` and then the same line.
 
 When there is a newer version the bar shows UPDATE. One click downloads it, and RESTART or quitting installs it. Every
 update is checked against a key inside the app before anything is replaced. The settings can install them on their own,
@@ -54,7 +64,9 @@ New-Item -Force "$env:APPDATA\Bloodcast\skip-update-check"
 - **Records** a screen, a window or an area at up to 60 frames a second, with your camera, a microphone and the sound of the
   computer. Each goes to a file of its own, so all of it can still be changed afterwards. Every recording waits in the tray,
   where you can scroll through them, find one by its name or date, rename it in place, or send it to the Trash. If the app
-  closes in the middle of a recording, it offers to recover it, on a Mac for now.
+  closes in the middle of a recording, it offers to recover it, on a Mac and on Windows.
+- **Takes screenshots** of a screen, a window or an area, with a backdrop, margin, corners and shadow of your choice, copied at
+  once and saved when you want.
 - **Follows you.** Clicks become zooms, and any zoom can be aimed by hand. The pointer is drawn again, smooth and sharp, and
   each click splashes. Arrows, boxes and spotlights point at what matters, for a moment or for the whole recording.
 - **Cuts, speeds and titles.** Take out any part and bring it back with a click, play the slow parts at up to 16×, or select

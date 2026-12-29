@@ -1,0 +1,11 @@
+id = "cicatrix"
+name = "cicatrix"
+summary = "Incremental computation engine for Blood: memoized queries, dependency scars, red-green validation and early cutoff"
+repo = "https://github.com/elcoosp/cicatrix"
+commit = "2968e3213a08f7c3fb683b9e8a156160e167b071"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

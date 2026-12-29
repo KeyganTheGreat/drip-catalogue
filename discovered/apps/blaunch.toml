@@ -1,0 +1,11 @@
+id = "blaunch"
+name = "blaunch"
+summary = "Fast windows launcher. Written in Blood."
+repo = "https://github.com/techformist/blaunch"
+commit = "0fbce14146bf03220393f1b019034a942952cae9"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

@@ -1,11 +1,11 @@
 id = "vamp"
 name = "vamp"
-summary = "Mac screenshots, markup, visual diffs, and MCP tools for coding agents."
-repo = "https://github.com/TheAlexYao/vamp"
-commit = "38af4b9dd17652566df2daaab3f1dbb852e0fd8c"
+summary = "The terminal emulator with a bite, written in Blood."
+repo = "https://github.com/DonQuinleone/vamp"
+commit = "fbd8161e2d7e11a3613020a86dc46df7c0178461"
 entry = ""
-kind = "terminal"
-platforms = ["macos-arm64"]
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["ai"]
+categories = ["games"]
 listed_by = "community"

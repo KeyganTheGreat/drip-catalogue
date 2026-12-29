@@ -9,7 +9,7 @@
 
 [![Written in Blood](https://img.shields.io/badge/Written_in-Blood-a31d32?style=flat-square)](src/main.blood)
 
-A native Windows app for folders of Markdown notes, written in [Blood](https://github.com/anomalyco/blood). It opens an Obsidian vault as it is: plain `.md` files, `[[wikilinks]]`, `#tags` and YAML frontmatter. One executable, no browser engine, no account.
+A native app for folders of Markdown notes, written in [Blood](https://github.com/anomalyco/blood). It opens an Obsidian vault as it is: plain `.md` files, `[[wikilinks]]`, `#tags` and YAML frontmatter. One executable, no browser engine, no account.
 
 ![A note with its backlinks and tags](docs/vault.png)
 
@@ -23,42 +23,117 @@ BloodVault reads every note in a folder into memory when it opens. Search, backl
 
 - Search by name, folder, text and `#tag` in one box. Each result shows the line that matched. The time under the list is measured on every keystroke.
 - Backlinks for the open note, with the line that links to it. Click one to jump to that line.
-- Reading view, plain text editor and a split view of both. `Ctrl+E` switches.
-- Headings, lists, task boxes you can tick, quotes, code blocks, tables, links and frontmatter in the reading view.
-- Tabs, back and forward history, find in note, and a tag list that filters the sidebar.
-- Renaming a note rewrites the links that point to it. A link to a note that does not exist creates it.
+- Reading view, editor and a split view of both. `Ctrl+E` switches.
+- Headings, lists, task boxes you can tick, quotes, callouts, code blocks, tables, links and frontmatter in the reading view. Drag to select text and copy it.
+- Code blocks are colored for Rust, JavaScript, TypeScript, Python, shell, JSON, C, SQL, YAML, TOML, Swift, Kotlin, diff and Blood.
+- Find and replace in the open note, one match or all of them.
+- Runs the [Obsidian plugins](#obsidian-plugins) whose commands edit the open note.
+- `Ctrl+P` lists every command of the app with its key.
+- Dark and light theme.
+- Tabs, back and forward history, a closed tab can be reopened, and a tag list that filters the sidebar.
+- The tabs you left open in a vault are open when you come back to it, each at the line where you were reading.
+- Renaming a note rewrites the links that point to it. Give the new name with folders to move it. A link to a note that does not exist creates it.
+- Deleting a note asks first and moves it to `.trash` inside the vault.
+- What other programs change in the folder shows up when you come back to the window.
+
+## Writing
+
+The editor shows the note formatted while you type. Only the paragraph under the cursor shows its Markdown symbols, so you fix a link or a heading where you are.
+
+![The formatted editor](docs/live.png)
+
+Type `[[` and it offers the notes of the vault. `![[` offers pictures. Notes are saved on their own a moment after you stop typing, when you switch tabs and when you close the window. The split view shows the source on one side and the result on the other.
 
 ![Split view](docs/editor.png)
 
-Saving writes to a temporary file and swaps it in. If another program changed the note since you opened it, BloodVault asks before it writes. Line endings and the byte order mark stay as they were.
+## Tasks, daily notes and templates
+
+`Ctrl+Shift+L` lists every open task box of the vault, grouped by note. Tick one there or jump to its line. In the editor, `Ctrl+L` ticks or unticks the task under the cursor.
+
+![Task list](docs/tasks.png)
+
+`Ctrl+D` opens the note of today and makes it if it is not there. `Ctrl+Shift+I` inserts a template where the cursor is. Both use what the vault already has in `.obsidian` for daily notes and templates (folder, date format, template). Without that, the daily note goes in the root as `YYYY-MM-DD.md`, templates come from a folder called `Templates`, and `Templates/Daily.md` starts each day. `{{title}}`, `{{date}}`, `{{time}}` and `{{date:FORMAT}}` are filled in.
+
+## Formulas, charts and diagrams
+
+All of it is drawn by the app itself, with no web view.
+
+![Formulas, highlighted code, a pie chart and a bar chart](docs/charts.png)
+
+Formulas are written in TeX, between `$` in a line or between `$$` on their own: fractions, roots, powers, subscripts, sums, Greek letters and the usual signs. Matrices and other environments stay as code, and a price such as `$5` stays a price.
+
+Mermaid `pie` and `xychart-beta` blocks become charts.
+
+The same note in the light theme:
+
+![The light theme](docs/light.png)
+
+Mermaid flowcharts:
+
+![A Mermaid flowchart](docs/mermaid.png)
+
+`graph` and `flowchart` in the four directions, the common node shapes, solid, dotted and thick lines, and text on them. A flowchart with `subgraph`, and any other kind of diagram, stays on screen as code.
+
+## Graph and pictures
+
+`Ctrl+G` draws the whole vault as a graph: one point for each note, one line for each link. Drag to move, use the wheel to zoom and click a point to open its note.
+
+![Graph of 330 notes](docs/graph.png)
+
+Pictures of the vault show in the reading view, written as `![[photo.png]]`, `![[photo.png|300]]` to set a width, or `![text](photo.png)`. PNG, JPEG, GIF (first frame), WebP and BMP. Click a picture to see it large. Pictures on the web are not downloaded.
+
+![A note with a picture](docs/pictures.png)
+
+Saving writes to a temporary file and swaps it in. If another program changed the note since you opened it, BloodVault does not overwrite it on its own: it asks which version to keep. Line endings and the byte order mark stay as they were.
 
 ![Notes under a tag](docs/tags.png)
+
+## Obsidian plugins
+
+The plugins found in `.obsidian/plugins` show in the `Ctrl+P` list. They are all off until you turn one on (type `turn` to find the switches), and then its commands show in the same list. A command rewrites the open note as one step, so `Ctrl+Z` takes it back.
+
+This covers one kind of plugin: the ones whose commands edit the text of the note that is open. They run in [QuickJS](https://github.com/quickjs-ng/quickjs), a small JavaScript engine, with no access to files, the network or other programs. A plugin gets the note and its own `data.json`, and hands the note back. Panels, settings tabs, ribbon buttons, editor extensions and anything that reads other notes do not work.
+
+So far the one tried with its real released code is [Sort and Permute lines](https://github.com/Vinzent03/obsidian-sort-and-permute-lines) 0.9.0.
 
 ## Keys
 
 | Key | Action |
 | :--- | :--- |
-| `Ctrl+K`, `Ctrl+P` | Search or jump to a note |
+| `Ctrl+O`, `Ctrl+K` | Open or search a note |
+| `Ctrl+P` | Commands of the app and of your plugins |
+| `Ctrl+T`, `Ctrl+Shift+T` | Open in a new tab, reopen the closed one |
+| `Ctrl+Tab`, `Ctrl+1` to `Ctrl+9`, `Ctrl+W` | Next tab, pick a tab (9 is the last), close it |
 | `Ctrl+E` | Switch between reading and editing |
-| `Ctrl+N`, `F2` | New note, rename note |
-| `Ctrl+S` | Save |
+| `Ctrl+L` | Tick or untick a task |
 | `Ctrl+F`, `F3`, `Shift+F3` | Find in note, next, previous |
+| `Ctrl+H` | Find and replace |
+| `Ctrl+D` | Note of today |
+| `Ctrl+Shift+I` | Insert a template |
+| `Ctrl+Shift+L` | Tasks of the vault |
+| `Ctrl+G` | Graph of the vault |
+| `Ctrl+N`, `F2` | New note, rename or move note |
+| `Ctrl+S` | Save |
 | `Alt+Left`, `Alt+Right` | Back, forward |
-| `Ctrl+Tab`, `Ctrl+W` | Next tab, close tab |
 | `Ctrl+B`, `Ctrl+I` | Bold, italic |
+| `Ctrl+Z`, `Ctrl+Y` | Undo, redo |
+| `Ctrl+A` | Select all |
+| `Ctrl+X`, `Ctrl+C`, `Ctrl+V` | Cut, copy, paste |
 | `Ctrl+\` | Show or hide the sidebar |
 | `Ctrl+R`, `F5` | Read the folder again |
-| `Ctrl+O` | Open another folder |
+| `Ctrl+Shift+O` | Open another folder |
 
-`Ctrl` with a click, or the middle button, opens a link or a result in a new tab.
+`Ctrl` with a click, or the middle button, opens a link or a result in a new tab. On a Mac, read `Cmd` for `Ctrl`.
 
 ## Download
 
-Get `bloodvault.exe` from the [latest release](https://github.com/DevModee/BloodVault/releases/latest) and run it. There is no installer. It needs 64-bit Windows and the [Microsoft Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe), which many PCs already have. The file is not signed, so SmartScreen may warn the first time. Its SHA-256 is in the release.
+Get `bloodvault.exe` from the [latest release](https://github.com/DevModee/BloodVault/releases/latest) and run it. There is no installer. It needs 64-bit Windows and nothing else installed. The file is not signed, so SmartScreen may warn the first time. Its SHA-256 is in the release.
+
+The same release has builds for Linux (x86_64, glibc 2.38 or newer, Vulkan) and macOS (Apple Silicon, 15 or newer, not signed). They are experimental: CI builds them and they pass the tests, but nobody has used them by hand yet. Each one has a `README.txt` with how to run it. On Linux the folder picker and web links do not work yet, so give the folder on the command line.
 
 ## Build
 
-You need Blood 0.0.25, and Clang and LLD 22 for the native part of its UI package.
+You need Blood 0.0.25, and Clang and LLD 22 for the C parts: its UI package and the plugin engine.
 
 ```sh
 blood build -o dist/bloodvault.exe
@@ -66,6 +141,8 @@ dist/bloodvault.exe path/to/vault
 ```
 
 Without a folder it opens the last one, or asks. Run the tests with `blood test src`.
+
+A program built that way needs the Visual C++ runtime on the PC that runs it. The released one is built with `python tools/build_release.py`, which links that part in.
 
 ## Measurements
 
@@ -81,6 +158,8 @@ BloodVault 0.1.0 and Obsidian 1.16.2 on the same 5,000 generated notes (10 MB). 
 | Memory at rest, sum of working sets | 156 MB | 567 MB |
 | Private memory at rest | 193 MB | 460 MB |
 | Processes | 1 | 4 |
+
+Those are the figures of 0.1.0. The program has grown since: with the plugin engine the file is now 5.5 MB.
 
 [Every sample](bench/results-0.1.0-2026-12-28.jsonl). To repeat it, close Obsidian, `pip install psutil pillow`, build, and run:
 
@@ -103,16 +182,20 @@ What the numbers mean:
 
 Every path goes through one function that refuses `..`, absolute paths, drive letters, alternate streams and device names. A `[[../../secret]]` link does nothing. Junctions and symbolic links are not followed. `node_modules` and every folder whose name starts with a dot, such as `.git` and `.obsidian`, are skipped.
 
-Only `http` and `https` links open, in your browser. `javascript:`, `file:` and program paths are refused. BloodVault makes no network requests of its own. The only thing it writes outside the vault is the path of the last folder, in `%APPDATA%\BloodVault\last-vault.txt`.
+Only `http` and `https` links open, in your browser. `javascript:`, `file:` and program paths are refused. BloodVault makes no network requests of its own. Outside the vault it writes the path of the last folder, the theme, and the tabs open in each one with your place in each note, in `%APPDATA%\BloodVault`. The settings in `.obsidian` are read and never written, and which plugins you turned on is kept in `%APPDATA%\BloodVault` too.
 
-## Limits of 0.1
+## Limits
 
-- Not here yet: the graph view, plugins, sync, images and embeds, canvas files, block references, and deleting or moving notes from the sidebar.
-- The editor shows Markdown as text with colors. There is no live preview while typing in it, the split view does that.
-- Notes changed by other programs show up after `F5`. Saving checks the file on disk every time.
-- Windows x64 only. The source has no Windows code of its own, but `ui` in Blood 0.0.25 needs Wayland, FreeType and `wgpu-native` headers from a Linux machine, so the cross build from Windows stops at `include directory /usr/include/freetype2 resolves outside package root`. A Linux build has not been tried.
+- Not here yet: sync, embedded notes, canvas files, block references and Mermaid diagrams other than flowcharts, pies and `xychart-beta`.
+- Most Obsidian plugins do not run. Only commands that edit the open note do, and there is no browser inside.
+- Formulas cover the everyday part of TeX, not all of it.
+- Folders cannot be created, renamed or deleted from the app, except that a new note can name a folder that does not exist yet.
+- Changes made by other programs are read when the window gets the focus back, or with `F5`. Saving checks the file on disk every time.
+- Reading a large folder again and opening very large pictures happen on the window's thread, so it can pause for a moment.
+- The graph draws up to a few thousand links one by one. In a larger vault it draws a sample of them, and all the links of the point under the pointer.
+- Windows x64 is the build in daily use. The Linux and macOS builds are experimental.
 - Blood itself is before 1.0 and calls its Windows UI experimental.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The plugin engine is QuickJS-ng, also MIT, kept in [vendor/quickjs](vendor/quickjs) with its license.

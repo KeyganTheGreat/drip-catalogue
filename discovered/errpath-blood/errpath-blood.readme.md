@@ -2,9 +2,11 @@
 
 See where a Blood function can fail, as a statechart you can step through in Autovisualizer.
 
+[Step through the example charts](https://jagreehal.github.io/errpath-blood/), drawn from [`examples`](examples).
+
 ## Install
 
-You need [Blood](https://github.com/anomalyco/blood) 0.0.25.
+You need [Blood](https://github.com/anomalyco/blood) 0.0.26.
 
 ```sh
 git clone https://github.com/jagreehal/errpath-blood.git
@@ -18,6 +20,7 @@ blood build errpath.main -o ./errpath
 ./errpath examples                       # list the functions that fail or handle an error
 ./errpath examples shop.place_order      # print one statechart as XState MachineJSON
 ./errpath examples --html > errors.html  # build a page of charts
+./errpath examples shop.place_order --trace PaymentError  # follow an error to each `fail`
 ```
 
 Point it at a `.blood` file or a folder. Open `errors.html` in a browser to step through the charts; the
@@ -98,6 +101,23 @@ pub fn save(path: str, text: str) fails { OpenError, WriteError } {
 
 ![save: open, a loop for the each_line closure, and blue defer steps before both WriteError and Success](docs/save.png)
 
+### Follow an error into other functions
+
+A chart covers one function. On a page of charts, each chart links to the charts of the functions it
+calls. To follow one error down through those calls, use `--trace`:
+
+```
+$ ./errpath examples shop.place_order_softly --trace PaymentError
+shop.place_order_softly  examples/checkout.blood:41
+  charge(total)  examples/checkout.blood:44
+    fail PaymentError.Declined  examples/checkout.blood:22
+  fail PaymentError.Declined  examples/checkout.blood:45
+```
+
+The first `charge`, on line 43, is missing because the `catch` handles its errors. A trace ends at a
+`fail`, including one that passes on a caught error. It lists each function once, and tells you when it
+has no source for a call or can't tell which function you call.
+
 ## Reading a chart
 
 | You see | It means |
@@ -133,11 +153,21 @@ returned `.Err(..)` as Success.
 
 ```sh
 blood check
-blood test             # add --seeds 100 for more random functions
+blood test
+blood test --seeds 100   # the random-function tests, with 100 seeds
+blood lint *.blood
 ```
 
-[`AGENTS.md`](AGENTS.md) maps the source files. `vendor/bsyntax` holds the Blood compiler's parser. To move to a new Blood release, run `./vendor.sh vX.Y.Z` and update `toolchain` in
-`package.blood`.
+[`AGENTS.md`](AGENTS.md) maps the source files. `vendor/bsyntax` holds the Blood compiler's parser.
+
+To move to a new Blood release:
+
+1. Run `./vendor.sh vX.Y.Z`.
+2. Update `toolchain` in `package.blood` and the version under [Install](#install).
+3. Run `blood check`, and copy any compiler definition it can't find into `vendor/bsyntax/shim.blood`.
+
+GitHub publishes the `docs` folder when you push to `main`. To update the example charts, run
+`./errpath examples --html > docs/index.html`.
 
 ## Licence
 

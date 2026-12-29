@@ -1,8 +1,11 @@
-**Cognation** is kinship by blood.
+# Cognation
 
-It’s also a toolkit for validating and visualizing family tree data in GEDCOM format. Written in [Blood](https://blood-lang.org/).
+A noun meaning kinship by blood or common descent.
 
-## Getting started
+It is also a toolkit for maintaining genealogical trees, written in
+[Blood](https://blood-lang.org/).
+
+## Running from source
 
 Install the [Blood](https://blood-lang.org/) toolchain specified in
 [package.blood](package.blood). From the repository root, run
@@ -10,8 +13,15 @@ Install the [Blood](https://blood-lang.org/) toolchain specified in
 
 ## Validate a GEDCOM file or GEDZIP archive
 
-Use Cognation to find problems in a family tree before sharing it or
-importing it into another application. Validation leaves your file unchanged.
+Cognation checks a file’s structure against the specification for its
+[declared GEDCOM version](#supported-gedcom-versions).
+For [GEDZIP archives](#gedzip-validation), it also checks the archive
+layout and media references.
+
+Validation runs offline and leaves your file unchanged.
+Cognation doesn’t verify the historical accuracy of the genealogical data.
+
+### Usage
 
 Run this command from the repository root, replacing `family.ged` with
 the path to your `.ged` or `.gdz` file.
@@ -20,33 +30,72 @@ the path to your `.ged` or `.gdz` file.
 blood run -- validate family.ged
 ```
 
-Validation works offline and doesn’t fetch remote media. Add `--details`
-before the filename to see warnings and checks that need more evidence.
-Neither makes the file invalid.
+### Results
 
-Use the reported locations to correct errors, then validate again. Some
-checks need a readable record or an unambiguous reference before they
-can run.
+A file passes when validation completes without structural errors.
+Error reports include locations when available.
 
-Passing Cognation’s
-[GEDCOM 7](https://gedcom.io/specifications/FamilySearchGEDCOMv7.html)
-checks doesn’t guarantee full conformance or historical accuracy. For
-newer minor releases, Cognation applies the rules it knows and flags the
+Add `--details` before the filename to see warnings and unverified checks.
+These notices don’t affect the validation result.
+
+### Supported GEDCOM versions
+
+#### GEDCOM 5.5.1
+
+Cognation uses the
+[specification with inline errata](https://gedcom.io/specifications/ged551-with-inline-errata.html).
+
+#### GEDCOM 7
+
+Cognation validates files against the
+[reviewed release](gedcom/v7/release.blood) of the
+[GEDCOM 7 specification](https://gedcom.io/specifications/FamilySearchGEDCOMv7.html).
+For newer 7.x minor releases, it applies the same rules and flags the
 version as unverified.
 
-### Troubleshoot a GEDZIP archive
+An [automated check](.github/workflows/gedcom.yml) flags changes to the
+GEDCOM 7 specification for Cognation’s maintainers to review.
 
-For [GEDZIP](https://gedcom.io/specifications/FamilySearchGEDCOMv7.html#gedzip),
-line numbers refer to `gedcom.ged` at the archive root. If media is missing,
-check the path and capitalization inside the archive. For example,
-`FILE media/Jo%20Lee.jpg` requires an entry named `media/Jo Lee.jpg`.
+##### GEDZIP validation
 
-If the whole archive is unverified, validation didn’t finish. Export a
-copy without the unsupported feature, or try a smaller export if the
-archive exceeded a size or entry limit.
+[GEDZIP](https://gedcom.io/specifications/FamilySearchGEDCOMv7.html#gedzip)
+is the archive format defined by GEDCOM 7. Line numbers refer to
+`gedcom.ged` at the archive root.
+
+If an unsupported ZIP feature or an archive limit prevents validation,
+Cognation reports the entire archive as unverified.
+
+## Convert GEDCOM 5.5.1 to GEDCOM 7
+
+Cognation validates the [GEDCOM 5.5.1](#gedcom-551) input, then converts it
+following FamilySearch’s guide, [Migrating v5.5.1 to v7.0](https://gedcom.io/migrate/).
+It validates the resulting [GEDCOM 7](#gedcom-7) file before saving it.
+
+### Usage
+
+Run this command from the repository root, replacing `family.ged` with
+the path to your GEDCOM 5.5.1 file.
+
+```sh
+blood run -- convert family.ged
+```
+
+By default, Cognation writes `family-v7.ged` beside `family.ged`.
+To choose another name or directory, add an output path after the input
+path. Relative media paths resolve from the new file’s directory.
+
+### Results
+
+Cognation won’t overwrite existing files. If validation or conversion
+fails, it creates no output file.
+
+Items marked `review` don’t prevent conversion. They identify lines in
+the original file that need attention, including some legacy spellings
+that `validate` rejects.
+
+GEDCOM 7 source records can’t carry access restrictions. Cognation flags
+new source records that may contain restricted information.
 
 ## Contributing
 
-If you’re changing Cognation, the [contributor guide](CONTRIBUTING.md)
-explains how to run the project’s test suite and write tests against the
-GEDCOM specification.
+See the [contributor guide](CONTRIBUTING.md).

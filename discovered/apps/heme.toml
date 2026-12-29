@@ -1,0 +1,11 @@
+id = "heme"
+name = "heme"
+summary = "Tensors, automatic differentiation and neural networks in Blood with optional CUDA execution."
+repo = "https://github.com/Cameron-Lyons/heme"
+commit = "2ecf297368585ca7cb5cf2091e232d2f1db5f382"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "blood-bar"
+name = "blood-bar"
+summary = "A Windows taskbar written in Blood, where each app is a small creature"
+repo = "https://github.com/skyiky/blood-bar"
+commit = "9d42ec5535278c9549b93a6c1d001698908d0109"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["productivity"]
+listed_by = "community"

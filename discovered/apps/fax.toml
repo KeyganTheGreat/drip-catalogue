@@ -1,0 +1,11 @@
+id = "fax"
+name = "fax"
+summary = "A fast, keyboard-first Gmail client for macOS. Native, built with Rust and GPUI."
+repo = "https://github.com/dlhck/fax"
+commit = "3ed6ac1572e6f0e191da2f68f79fc5dac711e35b"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "Apache-2.0"
+categories = ["graphics"]
+listed_by = "community"

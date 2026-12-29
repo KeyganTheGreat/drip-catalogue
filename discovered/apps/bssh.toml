@@ -1,11 +1,11 @@
 id = "bssh"
 name = "bssh"
-summary = "An Android terminal for a Linux PC: Fish and Bash sessions survive a dropped connection, and the phone reattaches to ..."
-repo = "https://github.com/blood-stack/bssh"
-commit = "dfb327edaeca77ae8ce541d4ece59b642932b04b"
+summary = "Speed-of-light remote exec, content-addressed delta sync & persistent sessions in Blood"
+repo = "https://github.com/vilmerfrost/bssh"
+commit = "2f04c8873acf23e4a8fda576050313b0f5202c3c"
 entry = ""
 kind = "terminal"
-platforms = ["linux-x64"]
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["system"]
+categories = ["files"]
 listed_by = "community"

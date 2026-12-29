@@ -1,0 +1,11 @@
+id = "bloodytabs"
+name = "BloodyTabs"
+summary = "No description on GitHub yet"
+repo = "https://github.com/hamzahshahbazkhan/BloodyTabs"
+commit = "277ae974986b1d111a1d202f3a9553466644d94f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

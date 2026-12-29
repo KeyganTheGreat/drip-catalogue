@@ -1,0 +1,11 @@
+id = "bloodletter"
+name = "bloodletter"
+summary = "A Markdown reader for the terminal, written in Blood"
+repo = "https://github.com/Vorwes/bloodletter"
+commit = "de1306b908681fc9ff9731d55c830f7013a33fe3"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

@@ -1,11 +1,11 @@
 id = "venom"
 name = "venom"
-summary = "Venom — specialized Blood compiler fork for PsychoEngine (@shader WGSL, --fp-strict, --fuel, SimPool, SoA4, @hot_sw..."
+summary = "A fork of the Blood compiler for PsychoEngine."
 repo = "https://github.com/JackShort/venom"
-commit = "fb59358ba702fbd8eaabf4a17c72b79d8711d02b"
+commit = "28708d2511489d314b33e757f15c28e16da0ff07"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["graphics"]
+categories = ["developer-tools"]
 listed_by = "community"

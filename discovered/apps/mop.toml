@@ -1,0 +1,11 @@
+id = "mop"
+name = "mop"
+summary = "Checks Kotlin/Compose and Swift/SwiftUI code against your team's guidelines, so that coding agents follow them"
+repo = "https://github.com/filwiesner/mop"
+commit = "03311adedae42521d12eda6cab95aa308bfe7790"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

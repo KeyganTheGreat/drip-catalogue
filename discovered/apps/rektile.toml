@@ -1,0 +1,11 @@
+id = "rektile"
+name = "rektile"
+summary = "Fast tiling window manager for macOS, powered by Blood. Automatic layouts, named workspaces and Rectangle-style snapp..."
+repo = "https://github.com/ProdigyRahul/rektile"
+commit = "75b45e83dee56f176d35858e2d4735a6c871072c"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

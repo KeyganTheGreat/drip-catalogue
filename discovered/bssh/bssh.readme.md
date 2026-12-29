@@ -1,363 +1,247 @@
-# BSSH
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logo/wordmark-dark.svg">
+  <img src="logo/wordmark-light.svg" alt="bssh" height="56">
+</picture>
 
-![BSSH banner: a red prompt caret and cursor bar with one blood drop on a black rounded tile, the wordmark BSSH, and the line "Reconnect to the same shell."](assets/bssh-banner.png)
+## Version 1.5.0
 
-**An Android terminal for a Linux PC: Fish and Bash sessions survive a dropped
-connection, and the phone reattaches to the same running process.**
+Run `bssh build -- uname -sm` with a configured host alias in place of `build`. Use `bssh exec --help` for connection options. `bssh status` reuses one authenticated connection for ping and session count. The mobile URL requires a token or passkey. JSON `web_auth` reports `disabled` when there is no listener.
 
-![Two terminal windows side by side: bssh list reports session s1 with its pid, and an attached Fish session runs in the same pseudoterminal](assets/bssh-list-attach.png)
+Use `bssh COMMAND --help` for usage. Invalid flags, repeated single-value options and missing inputs exit 2 with an example.
 
-An Android phone becomes a real terminal for a Linux desktop. Anyone who
-works in a terminal on a desktop but types from a phone should care: BSSH
-keeps Fish or Bash sessions alive on the PC when the phone loses its
-connection, reattaches the phone to the same running process, and will list
-existing Kitty windows beside new shells in one minimal black interface. The
-target device is a Pixel 9 over Tailscale; the emulator and loopback route are
-proven so far. What makes it worth reviewing is the boundary: a small Blood
-daemon owns the pseudoterminals, so a future shell written in Blood can
-replace Fish without rebuilding the Android client.
+`bssh` is a speed-of-light remote execution, cross-machine offload, content-addressed delta sync, verified file copy, persistent PTY terminal, federated multi-host mobile PWA hub, agent job broker, encrypted port forwarder, and MCP server written in [Blood](https://blood-lang.org). It reuses standard OpenSSH Ed25519 keys, encrypts every frame with ephemeral X25519 + ChaCha20-Poly1305, runs in **~4.7 MB** idle RAM, and falls back cleanly to stock `ssh` behind `BSSH_OFF=1`.
 
-Contents: [How it works](#how-it-works) · [Status](#status) · [Install and build](#install-and-build) · [The PC client](#the-pc-client) · [The Android client](#the-android-client) · [Pair a phone](#pair-a-phone) · [Day-to-day use](#day-to-day-use) · [Configuration](#configuration) · [Protocol](#protocol) · [Security](#security) · [Roadmap and plan](#roadmap-and-plan) · [License](#license)
+> **Security note:** `bssh` binds to `127.0.0.1` (or your explicit Tailscale/WireGuard IP) by default and refuses `0.0.0.0`/`[::]` without `--allow-public`. Each daemon proves its own Ed25519 host key, and clients pin that key on first use and refuse a changed one. Daemons older than 1.1 have no host key and stay unverified until you [upgrade](#upgrade-the-fleet) them. Run `bssh` on localhost or a private VPN, and keep `ssh` installed.
 
-## How It Works
+## Round trips
 
-```text
-Pixel 9 (Kotlin) ── Tailscale ──▶ bsshd (Blood) ──▶ PTY ──▶ fish or bash
-                                    ├─ registry: sessions outlive every client
-                                    └─ wire.blood: JSON lines, per-client input seq
+How many times a message has to reach the other machine and come back before a small command is done. Fewer is better.
+
+<!-- picture -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/round-trips-dark.svg">
+  <img src="docs/round-trips-light.svg" alt="Round trips to run one command. Open connection: bssh 1, ssh 2. New connection: bssh 4, ssh 9." width="760">
+</picture>
+<!-- end picture -->
+
+When a round trip takes 100 ms, a command over a new connection takes about 0.4 seconds with `bssh` and 0.9 with `ssh`. Over an open one it takes about 0.1 and 0.2.
+
+These come from medians of 11 runs of `true` with `bssh` 0.1.0 and OpenSSH 10.5 on one Mac, through a local proxy that added 50, 100 and 200 ms per round trip. New connections include one round trip for TCP, which the proxy hides. `ssh` also does more while it connects, such as checking the server. [Full benchmarks & status](STATUS.md)
+
+## Build
+
+```sh
+blood build --release -o bssh    # built with Blood 0.0.26; one 3.8 MB binary
 ```
 
-The daemon owns every session. A client connection only borrows one, so a
-dropped connection never ends a shell. Input frames carry a client id and a
-sequence number, which lets a reconnect skip input the daemon already ran.
-The PC client and the Android app both reach the daemon on loopback; the app
-can instead target the PC's Tailscale address, and every remote request then
-has to carry a paired device token.
+## Quick Start (Zero-Flag Daily Driver)
 
-## Tech Stack And Why Chosen
-
-| Layer | What it is here | Why chosen |
-| --- | --- | --- |
-| [Blood](https://github.com/anomalyco/blood) 0.0.22 | The PC daemon and its tests (`.blood` files) | Native code with structured concurrency and a first-party PTY package; pinned by toolchain because Blood is pre-alpha |
-| Blood `pty` package | PTY spawn, resize, signals and exit status | One interface for every shell, so Fish, Bash and a future Blood shell share the same transport |
-| JSON lines | The wire format in `wire.blood` | Readable over `nc`, trivial to test line by line, and the same frames serve the PC client and the Android app |
-| Clang 19 through `scripts/cc` | The C compiler Blood drives for its C sources | Finds a working Clang without changing the machine's environment |
-| `scripts/check` | Type-check, lint, then run one file's tests | One deterministic RED-then-GREEN gate per build card |
-| Tailscale | The only network the phone may use: the daemon binds only to loopback or a Tailscale address | WireGuard supplies the encryption, so BSSH never trusts pre-alpha cryptography |
-| Kotlin and the Termux terminal view | The Android client in `android/` | Apache-2.0 emulator view, built from source, so the session layer can talk to the daemon |
-| i3 and Kitty (planned, phase 4) | Existing desktop windows in the sidebar | Kitty remote control exposes window titles and input; its output is polled, not streamed |
-
-## Status
-
-Phase 1, the Blood PTY backend, is complete: a daemon owns pseudoterminals,
-a PC client drives it, and Fish and Bash both pass the compatibility check.
-Phase 2 adds the Android client, which builds on this machine and renders a
-live daemon session on the cached emulator.
-Phase 3 adds the paired Pixel 9 route over Tailscale: the daemon binds only to
-loopback or a Tailscale address, and every remote request has to carry a
-paired device token. The PIN is stored on the PC but not enforced yet. The
-Pixel 9 setup and the app's live session passed on the real phone on
-2026-12-26 (`scripts/pixel9-setup`); the Gboard checks are still pending.
-The app now shows every daemon session as a horizontal tmux-style tab, so
-several PC shells stay usable from the phone at once.
-Phase 1 and 2 cards record their commit, done-check and evidence in
-`plans/bssh.md`; phase 3 cards do the same in `plans/bssh-phase3.md`.
-
-<details>
-<summary>Card-by-card state (24 cards)</summary>
-
-| Card | State |
-| --- | --- |
-| `project-scaffold` | done |
-| `shell-config` | done |
-| `pty-session` | done |
-| `session-registry` | done |
-| `wire-protocol` | done |
-| `daemon` | done |
-| `cli-client` | done |
-| `shell-compat-verify` | done |
-| `readme` | done |
-| `android-scaffold` | done |
-| `daemon-client` | done |
-| `termux-emulator-vendor` | done |
-| `termux-view-vendor` | done |
-| `terminal-activity` | done |
-| `gboard-check` | checklist written; Pixel 9 run pending |
-| `readme-android` | done |
-| `pin-setup` | done; stores the PIN, nothing checks it yet |
-| `wire-auth` | done |
-| `device-store` | done |
-| `pair-cli` | done |
-| `daemon-auth` | done |
-| `android-token` | done |
-| `android-connect` | done |
-| `readme-auth` | done |
-| `pixel9-setup` | done |
-
-</details>
-
-The Fish and Bash evidence is in [docs/shell-compat.md](docs/shell-compat.md).
-
-Later work: the Gboard checks on the real Pixel 9, a PIN prompt on the PC and
-in the app, the Kitty sidebar with live titles, Mosh-style roaming, then
-interface polish and an APK.
-
-## Install And Build
-
-Requirements: Linux x86-64, [Blood 0.0.22](https://github.com/anomalyco/blood)
-at `~/.blood/bin`, Clang 19, Git, and Fish or Bash for a session. The
-Android client also needs JDK 17 and the Android SDK with platform 36 and
-build-tools 35 or later. Cross-compiled targets and other platforms are
-unverified.
-
-```bash
-git clone https://github.com/Kevin-Mok/bssh.git && cd bssh
-export PATH="$HOME/.blood/bin:$PATH" BLOOD_CC="$PWD/scripts/cc" BLOOD_TOOLCHAIN=0.0.22
-blood build bssh.main -o build/bssh
-cp build/bssh build/bsshd
-./build/bssh --version
-./build/bsshd --version
+```sh
+./bssh up                        # auto-creates ~/.config/bssh keys & 0600 web token, starts daemon + mobile PWA hub
+./bssh status                    # live PID, RSS, ping RTT, active PTY sessions & mobile URL
+./bssh shell                     # opens or re-attaches persistent `main` PTY session; survives dropped connections
+./bssh ls                        # list live persistent PTY sessions
+./bssh qr                        # crisp UTF-8 QR code — scan with iPhone camera for instant one-tap terminal login!
+./bssh doctor                    # <50 ms health check (keys, 0600 perms, daemon, mux, Tailscale, ssh fallback)
+./bssh fleet                     # ping all hosts from fleet.toml + hosts.toml + ~/.ssh/config in parallel
+./bssh down                      # cleanly stops the local daemon
 ```
 
-Both versions print `0.1.0`, and the same binary serves both roles: invoked
-as `bsshd` (or with a leading `daemon` argument) it runs the server, otherwise
-it is the PC client.
+Every everyday command defaults to `$BSSH_CONFIG_DIR` (`~/.config/bssh`), its `id_ed25519` key (or `~/.ssh/id_ed25519`), and the running local daemon (`127.0.0.1:7722`). Typos get smart Damerau-Levenshtein suggestions across subcommands, host aliases, and live PTY session names (`bssh shlel` -> `Did you mean: bssh shell?`).
 
-`BLOOD_TOOLCHAIN=0.0.22` matters when the installed Blood is newer than the
-pin in `package.blood`: Blood 0.0.23 refuses to build an older checkout pin
-unless that variable names it. `scripts/check` and the verify scripts inherit
-the variable from the shell that runs them.
+## Offload Work to Another Machine
 
-## The PC Client
-
-`build/bssh` controls the daemon. Global flags come before the subcommand:
-
-| Global flag | Meaning |
-| --- | --- |
-| `--server ADDR:PORT` | Daemon address. Defaults to `$BSSH_SERVER`, else `127.0.0.1:2718`. |
-| `--version` | Prints `bssh 0.1.0` and exits 0. |
-
-Then exactly one command:
-
-| Command | What it does | Prints on success |
-| --- | --- | --- |
-| `daemon [--config PATH] [--listen ADDR:PORT]` | Runs the server in the foreground. `--config` defaults to `$BSSH_CONFIG`, else `~/.config/bssh/config.toml`; `--listen` overrides the config value. | log lines on stderr |
-| `pair --name NAME [--config PATH]` | Pairs a device without a running daemon: writes `NAME.token` under `devices/` beside the config and appends its line to `devices.toml`. `--config` defaults the same way as `daemon`. | the token file path |
-| `new [--shell PROGRAM] [--arg ARG]... [--cwd DIR] [--rows R] [--cols C] [--env K=V]...` | Starts a session. A repeated `--arg` builds the argv; omitted flags fall back to the config shell and defaults. | the session id |
-| `list` | Lists every session, live or exited. | one tab-separated row: id, `pid=`, `alive` or `exited`, program, cwd, `ROWSxCOLS` |
-| `pid ID` | Prints the pid of session `ID`. | the pid |
-| `attach ID [--since N]` | Puts the terminal in raw mode and attaches. Ctrl-\ detaches and leaves the session running; `--since` skips output chunks up to `N`. A lost connection retries every second from the last received chunk. | the session's output |
-| `expect ID TEXT [--since N] [--timeout SECS]` | Attaches without raw mode and succeeds when `TEXT` appears after `--since` (default 0). The timeout defaults to 10 seconds. | `seq=<last output seq>` |
-| `send ID TEXT [--newline]` | Writes `TEXT` to the session; `--newline` appends `\r`. | `applied=<seq>` |
-| `resize ID ROWS COLS` | Resizes the pseudoterminal. | nothing |
-| `signal ID INT\|TERM\|HUP\|QUIT\|KILL` | Sends that signal to the session. | nothing |
-| `close ID [--kill]` | Closes the session: hang up by default, kill with `--kill`. | nothing |
-| `shutdown` | Hangs up every session and stops the daemon. | nothing |
-
-Exit codes are 0 for success, 1 for a failure (with the daemon's error on
-stderr) and 2 for a usage error. `bssh --help`, like any unrecognised command
-line, prints the one-line usage and exits 2; there is no per-subcommand help.
-On an `expect` timeout the client exits 1 and prints the last 500 decoded
-characters to stderr.
-
-Sessions belong to the daemon, not to the connection that created them. The
-image below is one session listed and driven from a fresh connection on the
-left while it stays attached on the right; after a Ctrl-\ detach and a new
-attach, the same process and directory remain.
-
-![The same session after a detach and a fresh attach: bssh list and bssh pid report pid 459559, and the reattached Fish prompt reports the same pid and /tmp/bssh-demo](assets/bssh-reattach-same-pid.png)
-
-## The Android Client
-
-`android/` holds the Kotlin app. It draws the daemon's output in a vendored
-Termux terminal view and sends keystrokes back over the same JSON line
-protocol, so the phone drives the same sessions as the PC client.
-
-Every daemon session is a horizontal tab in a tmux-style strip along the top.
-Tapping a tab brings its terminal to the front, `+` opens another session on
-the PC, and the active tab's `×` (or a long press on any tab) closes it after a
-confirmation that ends the PC shell. Tabs keep running while another one is in
-front, so a long build in one tab does not stop you typing in another. The
-bottom status line shows the active session id, its shell, `live` or `ended`,
-and the route.
-
-![The BSSH app on an Android emulator: a horizontal tab strip reads 1:bash in a blue-outlined selected chip with a green dot and a ×, then 2:bash with a green dot, then a + button; the terminal below shows the bssh-demo$ prompt, the command ls, and its output notes.md and welcome.txt; the bottom status line reads session s4 · bash · live · local](assets/bssh-android-terminal.png)
-
-Phase 2 reaches the daemon over loopback: `adb reverse tcp:2718 tcp:2718`
-maps the phone's `127.0.0.1:2718` to the PC. For the Tailscale route, build
-with `-Pbssh.host` set to the PC's address and copy the paired token to
-`files/device.token`; [Pair A Phone](#pair-a-phone) lists the commands. Build
-it with JDK 17 and the Android SDK (`compileSdk 36`); the app targets
-`minSdk 26`. The launcher icon is the red Drop prompt mark on a black tile:
-`assets/logo.svg` is the full-colour mark, `assets/logo-mono.svg` the
-one-colour cut, `assets/ic_launcher_foreground.svg` the adaptive foreground,
-and `assets/bssh-logo-grid.png` records the four candidate directions it was
-chosen from. The screenshot
-was captured headless on the cached `Medium_Phone_API_36.1` emulator with a
-Bash session whose prompt is `bssh-demo$ `, so no user or host name appears.
-
-```bash
-scripts/check-android --build      # android/gradlew -p android :app:assembleDebug
-build/bssh daemon &                # the daemon the phone will reach
-scripts/check-android --install    # install the debug APK
-scripts/check-android --reverse    # adb reverse tcp:2718 tcp:2718
-scripts/check-android --launch     # start com.kevinmok.bssh/.MainActivity
-scripts/check-android --capture    # screencap to assets/bssh-android-terminal.png
+```sh
+./bssh offload vps-1 -- make test                                  # sync this directory, run there, stream the filtered output
+./bssh offload --group linux --auto-pick --arch x86_64 \
+  --cmd 'make release' --pull dist/app.tar.gz --timeout 20m        # least busy matching host; artifact pulled and SHA-256 checked
 ```
 
-`scripts/check-android` takes one action per run and needs exactly one
-attached device; `--plain` switches to ASCII output.
+- **Workspace:** each project directory gets its own persistent workspace on the target (`~/.bssh/offload/`), one per `--lane NAME`. Files the remote build creates stay there, so the next run starts warm. Files you delete locally are deleted there too. Run one offload per lane at a time.
+- **What is sent:** everything except `.git`, `.venv`, `venv`, `node_modules`, `target`, Python caches, `*.o`, `*.so`, `*.dylib`, `*.dll`, `*.exe` and what your `.gitignore` files list. These names match at any depth; re-include a path with a `.gitignore` line such as `!src/target/`. Secrets (`.env*`, `*.pem`, `*.key`, SSH keys) are never sent, and symlinks are skipped.
+- **Command:** `-- CMD ARGS` keeps the arguments exact; `--cmd 'SCRIPT'` runs a shell script. The exit code is the command's own. `--timeout` covers the whole call, kills the remote process group and exits `124`.
+- **Artifacts:** `--pull REMOTE_REL[:LOCAL]` can be repeated. Artifacts are also pulled when the command fails, but not after a timeout.
+- **Bring changes back:** `--back dist,report.xml` copies files or whole directories to the same relative path in `--dir`. Repeat it or use commas. Absolute paths, `..`, `.git`, secret names and symlinks on either side are refused before anything is written, so nothing lands outside `--dir`.
+- **Warm dependencies:** with a `package-lock.json`, `pnpm-lock.yaml` or `uv.lock`, the command gets `BSSH_LOCKFILE_SHA256` and `BSSH_DEP_CACHE_DIR`, a directory on the target that stays the same until a lockfile or the platform changes. `--json` reports the hash and whether the cache was warm. Your command decides what to put there.
+- **Output:** the daemon-side log filter is on; `--raw` turns it off. `--json` prints one report with host, timings, exit code, artifacts and output.
 
-One APK now carries both routes: it probes `127.0.0.1` (the `adb reverse`
-route) first and falls back to the PC's tailnet address, so the same install
-works on Wi-Fi and on mobile data. The status line shows `· local` or
-`· tailnet`.
-[`scripts/phone-update`](docs/phone-update.md) rebuilds that APK, installs it
-over adb, pushes the paired token and leaves both daemons running:
+## Pipe Input and Mirror a Directory
 
-```bash
-scripts/phone-update                      # at home, auto-discovers wireless adb
-scripts/phone-update --no-device          # on mobile data, refresh daemons only
-scripts/phone-update --serve              # also publish the APK on the tailnet
+```sh
+cat script.py | ./bssh exec vps-1 -- python3 -                     # piped or redirected stdin reaches the remote command
+./bssh mirror ./app vps-1:/srv/app                                 # send every change within a moment of saving; Ctrl-C stops
+./bssh mirror ./app vps-1:/srv/app --once --json                   # one pass, then exit
 ```
 
-Once the Pixel 9 is plugged in, `scripts/pixel9-setup` waits for exactly one
-authorised Pixel 9 over adb, then starts the daemon if nothing listens on
-`127.0.0.1:2718`, builds the APK, installs it, maps the port back to the PC
-and launches the app, so the phone connects in one command:
+- **Stdin:** `exec` and `run` on one host forward stdin when it is a pipe or a file, and close it at the end. In a `while read` loop, pass `-n` so the command does not eat the loop's input. `@group`, `--sudo`, `--async`, `offload` and daemons before this version get no stdin.
+- **Mirror:** sends only changed files, with the same ignore and secret rules as `offload`. While it runs, a file you delete here is deleted there if this run mirrored it. Everything else on the target stays. `--once` never deletes. It reconnects by itself.
 
-```bash
-scripts/pixel9-setup                    # loopback route over adb, waits up to 300s
-scripts/pixel9-setup --tailscale        # install and pair for the cable-free route
-scripts/pixel9-setup --tailscale --no-device  # later: tailnet daemon, no adb
-scripts/pixel9-setup --wireless PHONE_IP:PORT   # wireless adb, address from Wireless debugging
-```
-
-The default loopback route re-runs `adb reverse` every time, so it needs the
-cable or wireless adb. `--tailscale` builds the app for the PC's tailnet
-address, pairs a device token, copies it into the app and binds the daemon to
-that address, so the phone keeps working on mobile data after it is unplugged;
-`--no-device` then skips adb entirely. Exit codes are 0 success, 2 usage or
-bad input, 3 a failed step or timeout. `--serial`, `--any`, `--no-build`,
-`--no-daemon`, `--config` and `--name` narrow the run;
-[docs/pixel9-setup.md](docs/pixel9-setup.md) has the flows and evidence.
-Gboard behaviour is
-checked by hand on the Pixel 9 with
-[docs/gboard-check.md](docs/gboard-check.md): swipe a word, accept a
-suggestion, correct a committed word and use Ctrl-C. Those device steps are
-still pending.
-
-## Pair A Phone
-
-Pairing writes a token file on the PC and one line in `devices.toml`, both
-beside the config. The phone sends that token with every request, and the
-daemon binds only to a loopback or Tailscale address.
-
-> These steps have not been run on a real Pixel 9 yet. `tailscale ip -4`
-> keeps the address out of this repository, so nothing here needs editing.
-
-```bash
-build/bssh pair --name pixel9
-build/bssh daemon --listen "$(tailscale ip -4):2718"
-(cd android && ./gradlew -Pbssh.host="$(tailscale ip -4)" :app:assembleDebug)
-scripts/check-android --install
-adb shell "run-as com.kevinmok.bssh sh -c 'mkdir -p files && cat > files/device.token'" < ~/.config/bssh/devices/pixel9.token
-build/bssh --server "$(tailscale ip -4):2718" list
-```
-
-To revoke the phone, delete its line from `~/.config/bssh/devices.toml`; its
-next request is refused. A session it already has attached stays attached
-until that connection closes.
-
-## Day-To-Day Use
-
-A daemon, a new Fish session and an attach:
-
-```bash
-build/bssh daemon &
-build/bssh new            # prints the session id, for example s1
-build/bssh attach s1      # Ctrl-\ detaches; the shell keeps running
-build/bssh list           # the same id, pid and directory appear again
-build/bssh shutdown
-```
-
-Build work happens one card at a time, each gated by its own tests:
-
-```bash
-scripts/check wire.blood 8
-scripts/check registry.blood 6
-```
-
-`scripts/check FILE MIN_TESTS` type-checks the package, lints that file and
-runs its sibling `_tests.blood`, and exits 0 only when at least `MIN_TESTS`
-pass. It documents its own usage with `scripts/check --help`.
-
-The whole protocol is exercised end to end by `scripts/verify-shells`, which
-starts its own daemon and temporary config, drives real Fish and Bash sessions
-and prints six PASS lines. How it works, the expected output and the manual
-check are in [docs/shell-compat.md](docs/shell-compat.md).
-`scripts/verify-auth` builds the binary, pairs a device into a temporary
-config, and prints five PASS lines covering local access, a refused remote
-caller, a paired remote caller and a revoked device.
-
-## Configuration
-
-New sessions read `~/.config/bssh/config.toml` on every launch, so a changed
-default shell affects only new sessions:
+## Limit What an Agent May Do
 
 ```toml
-default_shell = ["/usr/bin/fish"]   # argv: program, then its arguments
-listen = "127.0.0.1:2718"           # read once at daemon startup
-startup_cwd = ""                    # empty means $HOME
-term = "xterm-256color"             # TERM for new sessions
-
-[env]                               # overlay applied to every new session
+# agent.toml
+allowed_hosts = ["build-*"]
+allowed_cwd_prefixes = ["/srv/work"]
+allowed_cmd_prefixes = ["make", "cargo test"]
+denied_cmd_prefixes = ["git push"]
+max_timeout_ms = 600000
+allow_back_pull = false
 ```
 
-Arrays must stay on one line. Any other TOML feature is rejected with the
-line number that failed.
-
-## Protocol
-
-One JSON object per line. Bytes travel as base64. A request always carries
-`id`; the response repeats it. A request from another machine also carries
-`token`, the 64 lowercase hex characters in that device's `.token` file. The
-PC client always omits it, because a caller whose peer address equals the
-daemon's own address needs no token.
-
-```json
-{"id":1,"type":"session.new","program":"/usr/bin/fish","args":[],"cwd":"","env":{},"rows":24,"cols":80}
-{"id":1,"ok":true,"session":"s1","pid":4242}
-{"id":2,"type":"session.input","session":"s1","client":"c1","seq":1,"data":"bHMK"}
-{"id":2,"ok":true,"applied":1}
-{"type":"output","session":"s1","seq":4,"data":"Li4u"}
-{"type":"exited","session":"s1","code":0,"signal":null}
+```sh
+BSSH_POLICY=agent.toml ./bssh exec build-1 --cwd /srv/work --timeout 5m -- make test
 ```
 
-## Security
+`--policy FILE` or `BSSH_POLICY` applies to every command that reaches a machine, and to `bssh mcp`. With both set, both must agree. A refusal happens before anything is dialed, names the rule and exits `77`; `--json` prints `{"ok":false,"denied":true,...}`. An unreadable file, an unknown key or a missing `--timeout` or `--cwd` that a rule needs is refused too.
 
-The daemon binds only to an IPv4 loopback address or a Tailscale address
-(first octet 100, second 64 to 127) and refuses anything else, so it cannot be
-opened to the wider network by accident. Every request from another machine
-must carry a paired device token, compared in constant time; a caller on this
-same PC needs none, because local control and shutdown would otherwise lock
-out. Pairing writes `devices.toml` and one 0600 token file per device beside
-the config, and Tailscale's WireGuard is the only encryption: BSSH uses no
-cryptography of its own.
+- `allowed_cmd_prefixes` is the strong rule. Every command inside `sh -c '...'` must be listed, and `$(...)` is refused. Listing an interpreter such as `python3` allows everything it can run.
+- `denied_cmd_prefixes` looks through paths, `env`, `sudo` and shells, but it is a guard rail and can be tricked.
+- With `allowed_cwd_prefixes` or `allowed_cmd_prefixes`, a script in `sh -c '...'` may not redirect to or from a file (`>`, `>>`, `<`, `2>`, `&>`, `>|`), also not inside quotes. `2>&1` is fine under `allowed_cwd_prefixes` alone.
+- `--mux-sock` and the MCP argument `mux_sock` are refused under every policy, because a socket does not prove which host answers.
+- A host from `--ssh-config` needs its name and its real address on `allowed_hosts`, and a proxy in that file is refused. In your own `~/.ssh/config` the name is enough. `denied_hosts` applies to the real address in both cases.
+- Shells, tunnels and mux agents are checked as the commands `bssh shell`, `bssh port` and `bssh mux`.
+- The check runs in the client. It stops mistakes and stray agents, not someone who holds your key and can change the environment.
 
-The limits are worth stating. Nothing checks the stored PIN yet; it is setup
-only. Any process on this PC can drive BSSH without a token. Deleting a device
-from `devices.toml` refuses that device's next request but does not cut a
-stream it already has attached. The existing public SSH and Mosh access is
-untouched.
+## Copy Files
 
-## Roadmap And Plan
+```sh
+./bssh cp ./app.tar.gz vps-1:/srv/                                 # upload; also HOST:PATH -> local
+./bssh pull vps-1:/var/log/app.log                                 # download into the current directory
+```
 
-`plans/bssh.md` and `plans/bssh-phase3.md` are the decision records:
-architecture, settled choices, worker cards, verification table and evidence
-per card. They are updated in the same commit as each card they describe.
+Copies stream in 1 MiB chunks and send only the chunks that changed. The whole file must match its SHA-256 before it replaces the old one in one atomic step. The executable bit is kept. Secret file names and private key contents are refused in both directions. Copying whole directories is the job of `bssh sync`.
+
+## Upgrade the Fleet
+
+```sh
+./bssh upgrade vps-1 --bin ./bssh-linux --dry-run                  # show OS, version, path and SHA-256; change nothing
+./bssh upgrade @linux --bin ./bssh-linux                           # all hosts of the group in parallel
+```
+
+The new binary is checked for the right OS and CPU, uploaded beside the old one, verified by SHA-256 and started once with `--version` before it takes the old one's place. The old binary stays as `<bin>.prev`. The daemon then restarts itself with the same process ID, so `launchd` and `systemd` do not notice.
+
+- If shells or jobs are running, the new binary is installed but the restart waits. `--restart-busy` restarts anyway and ends them.
+- `--force` accepts a binary whose header names another platform. It must still run on the host.
+- Hosts on bssh 0.1 can be upgraded the same way. Their restart takes a few seconds and leaves a small `<bin>.stage` directory behind.
+
+## Host Keys, Dropped Connections & SSH Tunnels
+
+```sh
+./bssh known-hosts list                                            # pinned keys and this machine's own fingerprint
+./bssh known-hosts remove vps-1                                    # forget a key after you reinstalled a host
+./bssh exec vps-1 --strict-host-key -- uptime                      # refuse hosts that are not pinned yet
+./bssh exec vps-1 --accept-new-host-key -- uptime                  # replace the pin once
+./bssh shell 127.0.0.1:7722 --via-ssh me@vps.example               # reach a daemon behind ssh
+```
+
+- **Host keys:** pins live in `$BSSH_CONFIG_DIR/known_hosts` (`0600`). The check happens inside the existing handshake and costs no extra round trip. A changed or missing key stops the command before the client authenticates. `BSSH_STRICT_HOST_KEY=1` makes strict mode the default. The pin belongs to the address you dial.
+- **Dropped connections:** `bssh shell` and `bssh attach` check the connection every second, reconnect by themselves and continue at the exact next output byte. What you type while offline is sent afterwards. If more than 256 KB went by in the meantime, `bssh` says how much was skipped. Scripts without a terminal do not reconnect unless you pass `--auto-reconnect`; `--no-auto-reconnect` turns it off.
+- **SSH tunnels:** `tunnel_ssh = "me@vps.example"` in `fleet.toml` or `hosts.toml` sends every connection to that host through `ssh`. It uses your normal ssh setup without prompts, so key login must already work. `addr` is then the daemon address as seen from the ssh host and defaults to `127.0.0.1:7722`. A tunnel closes by itself about five minutes after it was opened, once no connection uses it.
+
+## Fleet Mesh Hub, 1-Click iPhone 15 Switcher & QR Pairing
+
+Declare your machines and `@groups` in `<config_dir>/fleet.toml`:
+
+```toml
+[[hosts]]
+name = "home-pc"
+addr = "100.64.0.10:7722"
+tags = ["linux", "gpu"]
+max_jobs = 8
+
+[[hosts]]
+name = "vps-1"
+addr = "100.64.0.11:7722"
+tags = ["linux", "vps"]
+max_jobs = 4
+
+[groups]
+vps = ["vps-1"]
+linux = ["home-pc", "vps-1"]
+```
+
+- **Federated Web Hub (`bssh hub` / `bssh up`):** Proxies WebSocket PTY streams (`/ws/pty/:host/:session`) and REST APIs (`/api/fleet`, `/api/hosts/:host/sessions`, `POST /api/hosts/:host/exec`, `GET/POST /api/clip`, `GET /api/hosts/:host/jobs`, `POST /api/hosts/:host/jobs/:id/cancel`) to any configured fleet machine over pooled encrypted ChaCha20-Poly1305 tunnels.
+- **1-Click iPhone 15 Switcher + Live Fleet Pulse Strip:** Tap any machine pill (`[ local ] [ home-pc ] [ vps-1 ]`) with live `CPU% · free RAM · ping ms · active jobs` badges to switch straight into that machine's persistent PTY sessions in ~1 ms on loopback.
+- **Silent Auto-Reconnect & 0 External CDNs:** Persists `(host, session)` in `localStorage` and silently reconnects with exponential backoff + scrollback replay on wake or 5G <-> Wi-Fi switches. Still **0 external CDN URLs**!
+- **One-Tap QR Pairing (`bssh qr`):** Encodes a one-time pairing token (`/?pair=...`) exchanged via `POST /api/auth` for an `HttpOnly; SameSite=Strict` cookie with immediate `history.replaceState` URL scrubbing, strict same-origin CSWSH protection (`403`), and a full safe-area mobile QOL toolbar (`Ctrl`, `Esc`, `Tab`, arrows, `^C`, `^D`, `^R`, `^L`, `Copy`, `Paste`, `Clip`, `Snippets`, `Sessions`, `↓ Live`, `A-`/`A+`).
+
+### The web app
+
+One page, black and red, no external requests. It works as a normal web page and as a home-screen app.
+
+- **No typing delay:** characters appear at once and are corrected when the machine answers. Password prompts and full-screen programs show only what the machine sends.
+- **Drawer (`≡` or `⌘K`):** machines with CPU, memory and ping, open sessions, running jobs with live output and a KILL button, clipboard, snippets, pairing QR and passkeys.
+- **Keys on the phone:** one row under the terminal; swipe it for the second page.
+
+### Connect a machine behind NAT
+
+```sh
+./bssh hub --host 100.64.0.10                                      # on the hub, on its private address
+./bssh agent-connect --relay 100.64.0.10:7722 --name laptop        # on the machine that cannot accept connections
+./bssh exec laptop -- uptime                                       # on the hub; also in the web app
+```
+
+The machine dials out, opens no port, and reconnects by itself. Its key must be in the hub's `authorized_keys`. **The hub can then run commands on that machine as your user**, so relay only to a hub you trust. The hub keeps a name for the machine that used it first; run `bssh known-hosts remove relay+laptop` there to free it. A hub takes 12 relayed machines with 16 connections each. `--no-relays` turns this off.
+
+### Reach the hub from a phone, with Face ID
+
+```sh
+./bssh pair-phone --public-url https://bssh.example.com            # or --host-ip 203.0.113.7 for a free sslip.io name
+```
+
+This prints a [Caddy](https://caddyserver.com) block for the HTTPS address and a QR code that works once. It changes nothing on the server. After pairing, tap **Passkey** in the drawer; from then on the phone unlocks with Face ID. Passkeys need HTTPS or `localhost`. The hub stores only public keys, in `passkeys.json` (`0600`). `bssh passkeys list` and `bssh passkeys remove ID` manage them. Removing one does not end a session that is already open; replacing the web token does.
+
+A public address puts the login page on the internet. A private VPN is safer.
+
+## `@groups` Fan-Out, Auto-Pick Job Broker, Per-Lane Workspaces & Safe Sudo
+
+```sh
+./bssh exec --timeout 5s vps-1 -- uname -a                         # hard remote + client deadline (500ms, 5s, 2m, 1h, or bare seconds; exit 124 on timeout)
+./bssh exec @vps --timeout 30s -- uname -a                         # parallel @group fan-out via PoolTasks
+./bssh run @linux --timeout 2m --filter -- blood test              # parallel @group run with daemon-side log filter
+./bssh update @linux --dry-run                                     # parallel OS update preview across @group
+./bssh pick-host --group linux --need-ram-mb 4096 --json           # <1 ms live telemetry host placement
+./bssh run --group linux --auto-pick --workspace-lane lane-1 \
+  --sync ./app:/srv/app --timeout 5m --filter -- blood test        # auto-placed, CoW-isolated per-lane agent run
+./bssh jobs                                                        # list active/recent brokered jobs
+./bssh job-logs <job_id>                                           # fetch job logs & status
+./bssh cancel <job_id>                                             # clean process-group SIGTERM->SIGKILL (0 zombies!)
+./bssh sudo --dry-run -- /usr/bin/id                               # daemon-enforced safe sudo (default-deny, root-only, 1-cmd, 0 secret echo)
+```
+
+**Hard timeouts (`--timeout <duration>` / `--timeout-ms <ms>`):** Accepts human durations (`500ms`, `5s`, `2m`, `1h`, or bare seconds like `30`; rejects `<= 0` with exit `2`). Enforced on BOTH the remote daemon (kills the entire child process group via `SIGTERM` -> grace -> `SIGKILL` with `0` orphans) AND the client socket (`poll` read/connect deadline so frozen hosts or older daemons can never wedge a caller). Timed-out runs report the timeout clearly, emit `"timed_out": true` in `--json`, and exit `124` (matching GNU `timeout`).
+
+## Encrypted Port Tunnels, Cross-Machine Clipboard & Drop-in Shorthand
+
+```sh
+./bssh port home-pc --local 127.0.0.1:8080 --remote 127.0.0.1:3000 # multiplexed encrypted TCP port tunnel
+./bssh clip set home-pc --text "hello fleet"                       # encrypted cross-machine clipboard (256 KB cap, blocks private keys)
+./bssh clip get home-pc                                            # read remote clipboard
+./bssh prod -- uname -a                                            # drop-in ssh shorthand with auto mux reuse
+./bssh exec prod --fallback-ssh -- uname -a                        # explicit ControlMaster ssh fallback
+```
+
+Set `BSSH_OFF=1` at any time to bypass the daemon cleanly (exit code `78` in CLI, `{ "bypassed": true }` in MCP).
+
+## Shell Completions, Background Service & Agent MCP
+
+```sh
+eval "$(./bssh completion zsh)"                                    # also supports `bash` and `fish` (subcommands, hosts & live sessions)
+./bssh service install --dry-run                                   # preview macOS launchd plist or Linux systemd --user unit
+./bssh mcp                                                         # stdio JSON-RPC 2.0 MCP server (zero-key-arg defaults)
+```
+
+MCP exposes `bssh_offload` (same options and report as `bssh offload --json`), `bssh_exec`, `bssh_sync`, `bssh_run` (with `group`, `auto_pick`, `need_ram_mb`, `workspace_lane`, `async`), `bssh_pick_host`, `bssh_jobs`, `bssh_cancel`, `bssh_group_run`, `bssh_clip`, `bssh_sessions`, `bssh_hosts`, `bssh_doctor`, and `bssh_fleet` — with secret redaction and `BSSH_OFF=1` fail-open.
+
+## Verification
+
+```sh
+blood check && blood lint && blood test
+./bssh torture-check --all                                         # 32/32 isolated multi-daemon loopback torture checks
+```
+
+[Design](DESIGN.md) · [Plan](PLAN.md) · [Status](STATUS.md)
 
 ## License
 
-MIT. See [LICENSE](LICENSE). The vendored Termux terminal libraries keep their
-own Apache-2.0 notice in `android/terminal-emulator/README.md`.
+[MIT](LICENSE).

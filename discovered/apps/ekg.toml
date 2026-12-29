@@ -1,0 +1,11 @@
+id = "ekg"
+name = "ekg"
+summary = "A fast Kubernetes terminal UI for K9s users, written in Blood"
+repo = "https://github.com/MaxAnderson95/ekg"
+commit = "28e21d9fe459d828e697f89e0516d096672a043a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

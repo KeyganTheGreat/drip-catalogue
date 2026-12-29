@@ -1,0 +1,11 @@
+id = "ci-perf-lint"
+name = "ci-perf-lint"
+summary = "Repository-first CI audit across major CI platforms. CI Perf Lint scans workflows plus repository context, prioritize..."
+repo = "https://github.com/yoshi-taka/ci-perf-lint"
+commit = "578d475297f9a0416b963edfb2d08de6965e38a0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

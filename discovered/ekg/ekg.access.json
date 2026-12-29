@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["ssl","crypto","libssl","libcrypto","libcmt","libvcruntime","libucrt","crypt32"],"runs":[],"packages":["http","terminal","ui.tokens","yaml","fuzzy","regex"],"window":false}

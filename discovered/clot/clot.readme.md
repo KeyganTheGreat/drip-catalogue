@@ -107,6 +107,7 @@ clot issue create "Rate-limit /login" --priority 1 --kind bug --label auth
 clot ready                                       # unblocked work, most urgent first (--json for agents)
 clot issue claim                                 # atomic claim for this worktree (auto-fills Task: trailer)
 clot wt open . --name fix-login                  # isolated checkout from the warm pool (~2.6 ms)
+clot wt open --name fix-login --exec claude      # ...and start an agent inside it (no shell; exit code passes through)
 git commit -m 'fix(auth): limit logins'
 clot submit --wait                               # gate & land on the serialized merge train
 clot issue close --proof <sha> && clot pulse --heal
@@ -124,6 +125,24 @@ clot pulse: 1 alert(s)
 ```
 
 Full reference: [docs/ISSUES-AND-PULSE.md](docs/ISSUES-AND-PULSE.md) (5-state queue, retries/waits, `--events`, beads JSONL import/export).
+
+### MCP server for agents
+
+`clot mcp` is a Model Context Protocol server on stdin/stdout (JSON-RPC 2.0, one message per line, protocol `2025-06-18`). It has no network code: no HTTP, no sockets. Its tools are `ready`, `issue_show`, `issue_claim`, `issue_done`, `issue_create`, `check`, `wt_open`, `wt_finish`, `submit_status` and `pulse`. Each tool returns the same JSON as the matching `--json` command. Every tool takes an optional `root`, which must be a worktree of the repository the server started in (outside a repository, `root` is required). Add it to Claude Code (`.mcp.json` or `claude mcp add clot -- clot mcp`):
+
+```json
+{"mcpServers":{"clot":{"command":"clot","args":["mcp"]}}}
+```
+
+### Editor diagnostics
+
+`clot lsp` is a Language Server Protocol server on stdin/stdout. It scans the open buffer (not the saved file) with the same `check` rules and `secrets` pack as the gate, so a finding shows as a red or yellow underline while you type, offline. It reads `clot.json`, `.clot-secrets-ignore` and the secrets baseline from the workspace root once at start. Point any LSP client at the command `clot lsp`; in Neovim:
+
+```lua
+vim.lsp.start({ name = "clot", cmd = { "clot", "lsp" }, root_dir = vim.fs.root(0, ".git") })
+```
+
+It only publishes diagnostics: no completion, hover or formatting.
 
 ## Command Index & Docs
 

@@ -10,7 +10,7 @@
 
 A small container registry for homelabs, built for AI agents to install, run and repair. Written in [Blood](https://blood-lang.org).
 
-> **Status: early development.** There is nothing to install yet. Pulling images through Tinctura works, also without internet, and so does pushing your own. It stays under a disk limit. You can choose which images always stay. The cleanup is tested on a real, full disk. Next are permissions and the interface for agents.
+> **Status: early development.** There is nothing to install yet. Pulling images through Tinctura works, also without internet, and so does pushing your own. It stays under a disk limit. You can choose which images always stay. The cleanup is tested on a real, full disk. An agent can look after it with a few tools, and only you can lift the emergency stop. A deleted image can be restored for 7 days. Next is installing it with one command.
 
 ## What it will do
 
@@ -22,11 +22,11 @@ Tinctura keeps copies of the images you pull and stores the ones you build, so y
 - Stay under a disk limit by itself
 - Find and repair its own faults with `tinctura doctor`
 
-An agent does the work. Tinctura itself enforces what that agent may do, and deleting an image, adding a login or upgrading needs the owner's approval.
+An agent does the work. Tinctura itself enforces what that agent may do, and adding a login or upgrading needs the owner's approval. A deleted image can be brought back for 7 days.
 
 ## Try it
 
-Build it with [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25), then start it:
+Build it with [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26), then start it:
 
 ```sh
 blood build tinctura.main -o target/tinctura
@@ -46,13 +46,82 @@ Podman needs `podman push --tls-verify=false`, because there is no encryption.
 
 Only this computer can connect, unless you add `--listen ADDRESS:PORT` with an address of the server, such as `192.168.1.5:5000`. There are no logins yet. **Everyone who can reach that address can pull,** also the images you pushed. **Everything that runs on the server can push,** also a tunnel or proxy there. With `--listen 0.0.0.0:5000`, nobody can push.
 
-Tinctura uses at most 20% of the disk, and never more than 50 GB. When it is full, the pulled images that were not used for the longest time are removed. Pushed images always stay. Choose which pulled images stay too, also while Tinctura runs:
+Tinctura uses at most 20% of the disk, and never more than 50 GB. When it is full, the pulled images that were not used for the longest time are removed. Pushed images always stay. Choose which pulled images stay too. Tinctura first shows what a change will do, with the command that confirms it:
 
 ```sh
-target/tinctura keep --data ./data --add nginx:1.29
-target/tinctura keep --data ./data --limit 30GB
-target/tinctura keep --data ./data
+target/tinctura keep --add nginx:1.29 --socket ./data/tinctura.sock
+target/tinctura keep --limit 30GB --socket ./data/tinctura.sock
+target/tinctura keep --socket ./data/tinctura.sock
 ```
+
+At most 10 changes an hour are possible, until you set [another number](docs/tools.md#limit). Each change is in `changes.log` in the data folder. In an emergency, stop all changes, pushes and cleanup. Pulling continues. Only you can lift the stop, as an administrator of the server:
+
+```sh
+target/tinctura pause --socket ./data/tinctura.sock
+sudo target/tinctura resume --socket ./data/tinctura.sock
+```
+
+Ask the running server how it is doing, what is stored, and why a pull failed or an image is gone. [Tools](docs/tools.md) explains the answer:
+
+```sh
+target/tinctura status --socket ./data/tinctura.sock
+target/tinctura images --socket ./data/tinctura.sock
+target/tinctura explain nginx:1.29 --socket ./data/tinctura.sock
+```
+
+When something is wrong, collect it in one file. It has no names of images and no addresses, unless you add `--with-names`. Nothing is sent. Read the file before you or an agent sends it to anyone:
+
+```sh
+target/tinctura report --socket ./data/tinctura.sock
+```
+
+Cleanup never removes images that you pushed. You or an agent can delete one. The first answer only shows what goes, and the command that it ends with deletes it:
+
+```sh
+target/tinctura delete own/app:1 --socket ./data/tinctura.sock
+```
+
+**A delete can be undone for 7 days.** The image is gone at once, but its data stays on the disk until then. Without a number, this lists what can be restored:
+
+```sh
+target/tinctura restore --socket ./data/tinctura.sock
+target/tinctura restore 1 --socket ./data/tinctura.sock
+```
+
+**An agent must ask you first.** Tinctura tells it to show you what goes, to warn you, and to wait for your yes in the chat. Tinctura itself cannot check that it did. After 7 days, the image is gone for good.
+
+**Run your agent as a user who cannot use `sudo` without a password.** Tinctura lifts the stop, and changes the limit of changes in an hour, only for an administrator. It cannot check whether your agent is one.
+
+### Give an agent access
+
+The agent needs its own user on the server. Tinctura gets another one, so that the agent cannot open its files. Put the name of the agent's user in the place of `AGENT`:
+
+```sh
+sudo groupadd --system tinctura-agents
+sudo useradd --system --shell /usr/sbin/nologin tinctura
+sudo usermod -aG tinctura-agents AGENT
+sudo install -m 755 target/tinctura /usr/local/bin/tinctura
+sudo install -d -o tinctura -m 700 /var/lib/tinctura
+sudo install -d -o tinctura -g tinctura-agents -m 2755 /run/tinctura
+sudo -u tinctura tinctura serve --data /var/lib/tinctura --socket /run/tinctura/tinctura.sock
+```
+
+The last command keeps running. The folder `/run/tinctura` is gone after a restart of the server, so make it again then.
+
+Then add an MCP server to the settings of the agent's program, with the command `tinctura` and the argument `mcp`. [Tools](docs/tools.md#agents-over-mcp) has the details. The agent must log in again before the new group counts.
+
+- **The agent's user must not be able to use `sudo` without a password.** It must not be in the group `docker` either, because that group can change every file on the server.
+- **The mode 700 matters.** Without it, every user on the server can read the names of your images in the logs.
+- **To take the access away,** remove the user from the group with `sudo gpasswd -d AGENT tinctura-agents`, and end all its programs.
+
+Only you can lift the emergency stop, or allow another number of changes in an hour. An agent that needs this shows you the command:
+
+```sh
+sudo tinctura resume
+sudo tinctura limit 20
+```
+
+### When the store is full
 
 Cleanup leaves everything from the last hour alone. When only pushed, kept and very new images are left, a push is refused, and k3s fetches new images from the internet itself. Use it only for testing for now. [Errors](docs/errors.md) explains every error code.
 
@@ -66,18 +135,22 @@ One person with a home server, a few machines or a small k3s cluster, and an AI 
 - **Not for the public internet.** Traffic on the home network is not encrypted.
 - **Blood is in early pre-alpha,** and its encryption is not audited. Tinctura will use it only to reach Docker Hub and other upstream registries.
 - **IPv4 only** for connections to upstream registries.
-- **An agent with administrator rights on the server can go around Tinctura.** Run the agent as a normal user.
+- **An agent with administrator rights on the server can go around Tinctura.** So can one that runs as Tinctura's user. [Give it its own user](#give-an-agent-access).
+- **All agents have the same rights.** Everyone in the group of the socket can use every tool.
+- **An agent can replace an image that you pushed.** Every program on the server can push, also to a tag that exists. That needs no approval, and only the emergency stop prevents it. The older version stays, without its tag.
+- **An agent that does not ask can delete images that you pushed.** You can restore them for 7 days. `tinctura status` shows how many there are.
 
 ## Size
 
 | | x86-64 | arm64 | Limit |
 |---|---|---|---|
-| Program on Linux | 2.4 MB | 2.1 MB | 20 MB |
-| Memory when idle | 6.8 MB | 6.5 MB | 50 MB |
-| Highest memory use while Docker and k3s pull | 12.0 MB | 10.8 MB | 67 MB |
-| Highest memory use while pushing and cleaning up | 17.2 MB | 17.4 MB | 67 MB |
+| Program on Linux | 3.6 MB | 3.1 MB | 20 MB |
+| Memory when idle | 9.0 MB | 8.2 MB | 50 MB |
+| Highest memory use while Docker and k3s pull | 13.6 MB | 14.1 MB | 67 MB |
+| Highest memory use while pushing and cleaning up | 19.7 MB | 19.0 MB | 67 MB |
+| Highest memory use while an agent works, with deletes and repairs | 15.4 MB | 13.7 MB | 67 MB |
 
-Measured on GitHub's machines on 2026-12-28, at the end of build plan 3. Every check on GitHub prints the current size, and [the pull test](tools/pull-test.sh) and [the push test](tools/push-test.sh) print the memory use.
+Measured on GitHub's machines on 2026-12-28, at the end of build plan 4. Every check on GitHub prints the current size. [The pull test](tools/pull-test.sh), [the push test](tools/push-test.sh) and [the agent test](tools/agent-test.sh) print the memory use.
 
 ## Documents
 
@@ -86,7 +159,9 @@ Measured on GitHub's machines on 2026-12-28, at the end of build plan 3. Every c
 | [Design](docs/design.md) | The goal, the choices made and what was left out |
 | [Build plan 1](docs/plans/1-proof-and-image-store.md) | The first of five plans, done: the test and the image store |
 | [Build plan 2](docs/plans/2-pull-and-cache.md) | The second, done: pull images through Tinctura, also offline |
-| [Build plan 3](docs/plans/3-push-and-cleanup.md) | The third: store images you push, and stay under a disk limit |
+| [Build plan 3](docs/plans/3-push-and-cleanup.md) | The third, done: store images you push, and stay under a disk limit |
+| [Build plan 4](docs/plans/4-agent-interface.md) | The fourth: tools for agents, and what only the owner may do |
+| [Build plan 5](docs/plans/5-install-and-release.md) | The fifth: install, connect, upgrade and the first release |
 | [Errors](docs/errors.md) | Every error code, its cause and its repair |
 | [Decisions](docs/adr/README.md) | Important choices and why they were made |
 | [Rules](RULES.md) | The rules this project follows, and its exceptions |

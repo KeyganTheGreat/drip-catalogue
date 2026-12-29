@@ -1,0 +1,11 @@
+id = "doclint-blood"
+name = "doclint-blood"
+summary = "doclint, the Markdown linter and typechecker, written in Blood (experimental)"
+repo = "https://github.com/dylanfetch/doclint-blood"
+commit = "290ac7c896a23135a3487dc314dcb62d201f7fbd"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

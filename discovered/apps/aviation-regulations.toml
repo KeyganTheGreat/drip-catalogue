@@ -1,0 +1,11 @@
+id = "aviation-regulations"
+name = "aviation-regulations"
+summary = "Aviation regulations, written in Blood."
+repo = "https://github.com/ozemin/aviation-regulations"
+commit = "8219fd8aa53b497df4ec60bb683d9002ca160b97"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

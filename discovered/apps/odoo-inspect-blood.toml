@@ -1,0 +1,11 @@
+id = "odoo-inspect-blood"
+name = "odoo-inspect-blood"
+summary = "Fast, 100% static, read-only Blood CLI for deterministic inspection of Odoo 16-20 codebases"
+repo = "https://github.com/antoniodavid/odoo-inspect-blood"
+commit = "134844514e664a348128f580150d6e2b42dc0668"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

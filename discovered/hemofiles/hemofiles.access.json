@@ -1,1 +1,0 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["crypt","sodium"],"runs":[],"packages":["watch","kv","fuzzy","regex","walk","zip","tar","image","syntax","md","csv","pdf","diff","svg","xml","xz","lz4"],"window":false}

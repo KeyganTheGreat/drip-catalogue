@@ -1,0 +1,11 @@
+id = "aidengeungeun-vein"
+name = "Vein"
+summary = "A stupidly fast transcriber for your Mac. A 55-minute class in 10 seconds, and nothing leaves your Mac. Written in Bl..."
+repo = "https://github.com/AidenGeunGeun/Vein"
+commit = "1dc4140ddd385d6901d41e9c926016c70c25c1bc"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

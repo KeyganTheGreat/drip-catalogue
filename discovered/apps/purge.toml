@@ -1,0 +1,11 @@
+id = "purge"
+name = "purge"
+summary = "A macOS cleanup utility written in Blood. Inspect storage, find app leftovers, and stage selected items for recovery."
+repo = "https://github.com/AbrahamChalita/purge"
+commit = "5740ca49a03f45a59fb7bf52b3c86dbf9a596499"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

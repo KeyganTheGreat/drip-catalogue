@@ -1,11 +1,11 @@
 id = "blood-ui"
 name = "blood-ui"
-summary = "No description on GitHub yet"
+summary = "Free, open-source UI components for Blood. Agent-first: copy a component into your project or hand the registry to a ..."
 repo = "https://github.com/withden/blood-ui"
 commit = "8e6415f5ee491d1eb2cfb272db10372e0cf69ab9"
 entry = ""
 kind = "desktop"
-platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+platforms = ["windows-x64"]
 licence = "MIT"
-categories = ["utilities"]
+categories = ["ai"]
 listed_by = "community"

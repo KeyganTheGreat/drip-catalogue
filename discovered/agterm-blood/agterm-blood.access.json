@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["ui.terminal","ui","ui.desktop","ui.tokens","motion","md","vt","pty","http","log","fuzzy","toml"],"window":true}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["ui.terminal","ui","ui.desktop","ui.tokens","motion","md","syntax","vt","pty","http","log","fuzzy","toml"],"window":true}
