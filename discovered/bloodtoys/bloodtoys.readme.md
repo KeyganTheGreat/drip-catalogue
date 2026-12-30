@@ -5,98 +5,129 @@
 <p align="center">
   <img alt="platform: Windows 10/11 x64" src="https://img.shields.io/badge/windows-10%2F11%20x64-dc1f3a?style=flat-square&labelColor=0a0a0a">
   <img alt="language: Blood 0.0.25" src="https://img.shields.io/badge/blood-0.0.25-dc1f3a?style=flat-square&labelColor=0a0a0a">
+  <img alt="binary: 1.74 MiB single exe" src="https://img.shields.io/badge/single%20exe-1.74%20MiB-dc1f3a?style=flat-square&labelColor=0a0a0a">
+  <img alt="warm show: 16.2 ms" src="https://img.shields.io/badge/Alt%2BSpace%20show-16.2%20ms-dc1f3a?style=flat-square&labelColor=0a0a0a">
   <img alt="status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-e8324c?style=flat-square&labelColor=0a0a0a">
   <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-dc1f3a?style=flat-square&labelColor=0a0a0a">
 </p>
 
-**BloodToys** is a native Windows power-tools suite written in [Blood](https://github.com/anomalyco/blood) — a ground-up replacement for PowerToys that starts with the tools people use every day and ships as one fast, small, portable `BloodToys.exe`. No .NET, WinUI, WebView2, Electron or JS runtime; PowerToys' x64 installer is 301 MB, BloodToys is built to stay under 8 MB.
+<p align="center">
+  <strong>One portable native <code>BloodToys.exe</code> replacing all of PowerToys — written from scratch in <a href="https://github.com/anomalyco/blood">Blood</a>.</strong><br>
+  Native Win32 + Direct3D 12 + DirectWrite. Zero .NET, WinUI, WebView2, Electron, or JS runtime.
+</p>
 
-**Status: pre-alpha.** The foundation, launcher core, calculator, quick commands, history and an Alt+Space panel spike are built and tested. System providers, the production launcher UI, keyboard remapping and the tray/Settings shell are still landing.
+<p align="center">
+  <a href="#bloodtoys-vs-powertoys">Measured vs PowerToys</a> ·
+  <a href="#why-rewrite-powertoys">Why BloodToys</a> ·
+  <a href="#preview">Preview</a> ·
+  <a href="#the-suite">The Suite</a> ·
+  <a href="#performance-budgets">Budgets</a> ·
+  <a href="#build-and-test">Build &amp; Test</a> ·
+  <a href="#cli">CLI</a>
+</p>
 
-## What v1 replaces
+---
 
-PowerToys is 30+ tools. BloodToys v1 replaces the two everyday ones and the shell that holds them, in one process:
+> **Pre-alpha:** Built and running live on Windows 11 x64 (`Alt+Space` native D3D12 panel spike + pure launcher, calculator, quick commands, history, local answers, and Zones core). Full system providers, input bus, tray/Settings workbench, and the rest of the suite are actively landing against the approved designs below.
 
-| Pillar | Replaces | What it covers |
-| --- | --- | --- |
-| **Launch** | PowerToys Run / Command Palette | Alt+Space panel; apps, files and open windows; `=` calculator; `??` web, `//` URI, `>` shell, `$` system commands; `!!` history; fuzzy + frecency ranking; `<` window switcher |
-| **Keys** | Keyboard Manager | Remap key → key, shortcut, text, app or URL; disable a key; per-app rules; pause and health; a low-level hook with an injection guard |
-| **Shell** | PowerToys tray / Settings shell | Tray menu, Settings window, start with Windows, single instance, one TOML config with atomic save and last-good backup |
+## BloodToys vs PowerToys
 
-Everything else in the PowerToys catalog is tracked as a later row, not in v1 unless promoted: FancyZones, PowerRename, Color Picker, Always On Top, Awake, Peek, Advanced Paste, Text Extractor, Crop And Lock, File Locksmith, Hosts File Editor, Image Resizer, Mouse Without Borders, Quick Accent, Registry Preview, Screen Ruler, ZoomIt, Command Not Found, unit conversion and value generators. See [Later: PowerToys parity](#later-powertoys-parity).
+Measured live on the **same Windows 11 x64 machine** (NVIDIA GPU, 1920×1080 @ 100% DPI) against **Microsoft PowerToys v0.100.2** (11 running background processes):
+
+| Metric | PowerToys v0.100.2 | BloodToys (`0.1.0` pre-alpha) | Difference |
+| --- | ---: | ---: | --- |
+| **Install size on disk** | 959.99 MiB *(2,845 files)* | **1.74 MiB** *(1 portable `.exe`)* | **551× smaller** *(733× incl. PowerToys config/logs)* |
+| **Total Working Set (`WorkingSet64`)** | 757.25 MiB *(11 procs)* · 170.70 MiB *(Launcher alone)* | **128.88 MiB** untrimmed → **0.86 MiB** after trim-on-hide | **5.9× → 881× lower** |
+| **Active Private RAM (`WorkingSetPrivate`)** | 84.16 MiB *(11 procs)* · 21.36 MiB *(Launcher alone)* | **0.32 MiB** after trim-on-hide *(92.63 MiB before trim wiring)* | **263× lower** *(66× lower than Launcher alone)* |
+| **Committed Private (`PrivateUsage`)** | 764.59 MiB *(11 procs)* · 140.05 MiB *(Launcher alone)* | **169.81 MiB** *(NVIDIA D3D12)* · **105.52 MiB** *(WARP)* | **4.5× lower** vs suite *(~64 MiB is NVIDIA driver JIT)* |
+| **Warm `Alt+Space` → first frame** | Reported 80–300+ ms *(WinUI/WPF wake)* | **16.2 ms** *(1 frame @ 60 Hz, live trace)* | **Instant, zero blank frame** |
+| **5,000-app fuzzy search + rank** | — | **0.23 ms p50 · 0.56 ms p99** *(0 hot-path allocs)* | **>50× inside the 33 ms gate** |
+| **Runtime & background sprawl** | .NET + WinUI + 11+ persistent processes | **Native Win32 + D3D12 + DirectWrite** | **No runtime install, portable** |
+
+<sub><em>Honest context: BloodToys is currently a pre-alpha spike (native panel + pure core modules, not yet running all providers or tray), while the PowerToys snapshot reflects 11 live modules. Trim-on-hide (<code>EmptyWorkingSet</code>) is verified on Windows and being wired directly into the default hide path alongside strict per-tool performance gates so BloodToys stays light as every tool lands. Full tables and methodology live in <a href="docs/performance.md">docs/performance.md</a>.</em></sub>
+
+## Why rewrite PowerToys?
+
+PowerToys ships 30+ useful utilities, but pays a steep .NET/WinUI tax: a ~300 MB installer (~1 GB extracted), a dozen persistent background processes, slow first-open wakes, and modules fighting over low-level hooks. BloodToys is engineered from day one around five rules:
+
+- **One portable `.exe`, two lifecycles** — Resident tools (launcher, hooks, zones, small overlays) share one fast native process. Heavy viewers, editors, OCR, and elevated actions spawn as short-lived `BloodToys.exe --tool <id>` children that exit on close and return 100% of their RAM to Windows.
+- **Off means zero** — A disabled tool installs no hook, no hotkey, no thread, no timer, no watcher, and no Explorer verb. Toggling tools requires no restart.
+- **Pre-warm, then shrink** — The panel opens in one frame (~16 ms) with zero IO or decoding on the show path, then drops transient state and trims its working set on hide.
+- **One self-healing input bus** — One shared keyboard hook and one mouse hook with zero-allocation lookup tables, tagged injection guards, AltGr safety, and automatic recovery after wake/UAC — no tools fighting over hooks or leaving stuck modifiers.
+- **Private & reversible by default** — Zero telemetry, zero background network calls, one atomic TOML config (`config.toml` + `.bak`), and a restore journal that undoes window/system changes on exit or after a crash.
 
 ## Preview
 
 <p align="center">
-  <img src="design/screens/b-fluent-fire.png" alt="BloodToys launcher panel design, Fluent direction, showing search results for fire" width="760">
+  <img src="design/screens/b-fluent-fire.png" alt="BloodToys Fluent launcher panel searching apps, commands, and math" width="760">
 </p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="design/screens/suite-f-home.png" alt="BloodToys Workbench settings screen showing active live tool panels and off-tool drawers" width="100%">
+      <sub><strong>Suite Workbench</strong> — only enabled tools appear as live panels; off tools stay tucked in drawers with zero background cost.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="design/screens/suite-f-colon.png" alt="BloodToys Launcher colon command mode to toggle and configure tools from the keyboard" width="100%">
+      <sub><strong>Keyboard-first <code>:</code> mode</strong> — toggle tools, inspect conflicts, and adjust settings directly from <code>Alt+Space</code>.</sub>
+    </td>
+  </tr>
+</table>
 
 <p align="center">
-  <sub>Launcher panel design prototype (Fluent direction; the chosen of three explored directions). This is the HTML design mockup; the native panel is built against the same tokens and currently runs as the Alt+Space spike. Keyboard remapping and Settings get their own HTML prototypes and approval before implementation.</sub>
+  <sub><em>Design contracts (Fluent direction &amp; Suite F workbench) approved ahead of native UI implementation. Every BloodToys screen is prototyped and verified before native <code>pkg/ui</code> code is written; the native D3D12 <code>Alt+Space</code> panel spike already renders against these exact tokens on Windows 11.</em></sub>
 </p>
 
-## What it will do
+## The Suite
 
-### Launch — PowerToys Run / Command Palette replacement
+BloodToys aims to replace **all of PowerToys** in one portable binary, plus power-user capabilities PowerToys does not have:
 
-- Instant, borderless, topmost panel on the active monitor; press Alt+Space again, `Esc` or click away to hide. *(panel spike in place)*
-- Fuzzy search over apps, files and open windows with frecency ranking. *(launcher core built; providers in progress)*
-- `=` calculator with a safe expression evaluator and readable formatting. *(core built)*
-- Quick commands: `??` web search, `//` open a URI or path, `>` shell, `$` system commands. *(core built)*
-- `!!` recent and frequently used items, persisted atomically. *(core built)*
-- `<` window switcher: enumerate, switch and close windows. *(planned)*
+| Pillar | What it covers | Current state |
+| --- | --- | --- |
+| **Launch** | `Alt+Space` instant panel; apps, files, `<` windows, `=` calculator, unit/time/value answers & timers, `??` web, `//` URI, `>` shell, `$` system commands, `!!` history, `:` tool controls | Panel spike live on Windows · core, calc, commands, history & local answers built and tested · providers & full UI next |
+| **Keys & Input** | Key/shortcut remapping, per-app rules, tap/hold, layers, macros, mouse buttons, text snippets, Quick Accent, Shortcut Guide, on-screen keys | Designs approved · shared input bus & remap engine next |
+| **Windows & Zones** | FancyZones replacement + PowerToys layout import, auto-tiling, magnetic window grab, Always on Top / opacity / focus border / dimmer, Crop & Lock, Workspaces | Zones pure engine & PowerToys import built (269 tests, ~75–136 ns hit test, 0 alloc) · runtime & overlays next |
+| **Screen & Clipboard** | Color Picker (averages, contrast, palettes), Screen Ruler, Text & QR Extractor, Zoom & Draw, Screenshots & Pin, MP4/GIF Recorder, Clipboard History, Advanced Paste, local-first opt-in AI Paste | Designs approved · screen capture & clipboard services next |
+| **Files & System** | Peek instant preview, Bulk Rename with live diff & undo, Image Resize/Convert, File Locksmith, Folder Sizes & Duplicates, Hosts / Env / Registry live-diff editors, Awake & Theme schedule, Display & Audio control, Perf Dock, Sandboxed Extensions | Designs approved · tool host & Windows interop layer landing |
+| **Shared PCs** | Encrypted LAN pairing (Schannel + pinned certs) for shared mouse, keyboard, and clipboard | Designs approved · planned |
 
-### Keys — Keyboard Manager replacement
+## Performance Budgets
 
-- Remap a key or shortcut to another key, a shortcut, typed text, an app, a URL, or disable it. *(planned)*
-- Per-app (process name) rules, trigger recorder, live apply, toggle without deleting, pause and resume. *(planned)*
-- A low-level keyboard hook that queues and returns, never reacts to its own injected input, and passes through when unsure. Documented limits: Win+L and Ctrl+Alt+Del stay with Windows; elevated windows need BloodToys elevated; games may lose FPS. *(planned)*
+Performance is a hard gate, not a slogan. Every budget is measured automatically on real Windows x64 hardware (see [docs/performance.md](docs/performance.md)):
 
-### Shell — tray, Settings, config
+| Budget | Target | Hard Gate | Measured So Far |
+| --- | --- | --- | --- |
+| **P1** · Hotkey → panel visible (warm) | ≤ 16 ms p50 / ≤ 33 ms p95 | p95 ≤ 50 ms | **16.2 ms** *(Windows 11 live trace)* |
+| **P3** · First frame usable (no blank/spinner) | Always | 0 violations | Verified on Windows 11 |
+| **P4** · Keystroke → ranked results (5,000 apps) | ≤ 8 ms p95 / ≤ 16 ms p99 | p99 ≤ 33 ms | **0.23 ms p50 · 0.56 ms p99** |
+| **P5** · Cold start → warmed hidden panel | ≤ 200 ms | ≤ 400 ms | ~340 ms incl. process start |
+| **P7 / P8** · Hidden idle (60 s) CPU & disk | 0 ms CPU · 0 B disk | ≤ 50 ms · 0 growth | Tuning hidden-idle wakes |
+| **P9** · Hidden idle Private Working Set (trimmed) | ≤ 20 MB | ≤ 35 MB | **0.32 MiB** *(after `EmptyWorkingSet`)* |
+| **P10** · Visible panel Private Working Set | ≤ 45 MB | ≤ 75 MB | Tuning D3D12/atlas footprint |
+| **P12** · `BloodToys.exe` size on disk | ≤ 8 MB | ≤ 15 MB | **1.74 MiB** |
+| **P13** · vs PowerToys Run on same machine | ≥ 5× faster · ≤ ¼ RAM | Must beat both | **551× smaller disk · 263× less trimmed RAM** |
 
-- Tray menu (open launcher, Settings, pause remapping, start with Windows, exit), Settings window, single instance, config hot reload, About. *(planned)*
-- One TOML config at `%APPDATA%\BloodToys\config.toml`, atomic saves with a `.bak`; an invalid file is never overwritten silently. No telemetry, no background network. *(planned)*
+## Build and Test
 
-## Later: PowerToys parity
+Install **Blood 0.0.25** from the [official release](https://github.com/anomalyco/blood/releases/tag/v0.0.25).
 
-The rest of the PowerToys catalog is recorded as later rows — not in v1 unless promoted, and none of it is claimed as shipped here: FancyZones, PowerRename, Color Picker, Always On Top, Awake, Peek, Advanced Paste, Text Extractor, Crop And Lock, File Locksmith, Hosts File Editor, Image Resizer, Mouse Without Borders, Quick Accent, Registry Preview, Screen Ruler, ZoomIt, Command Not Found, environment variables editor, unit conversion, time & date, value generator, file thumbnails.
-
-## Status
-
-| Area | State |
-| --- | --- |
-| CLI, selftest, CI, Windows build | working |
-| Alt+Space panel spike | implemented on Windows; pending real-desktop verification |
-| Launcher core (parse, fuzzy rank, frecency, 5k-app benchmark) | implemented, pure Blood, tested |
-| Calculator (`=`), quick commands (`??` `//` `>` `$`), history (`!!`) | implemented as pure modules, not yet wired to the panel |
-| System providers (apps, files, windows) | planned |
-| Production launcher UI (Fluent direction) | planned |
-| Keyboard remap engine, hook and Keys UI | planned |
-| Config store, tray, Settings, autostart | planned |
-| Later PowerToys tools (FancyZones, PowerRename, …) | later rows |
-
-## Performance
-
-The launcher core is pure Blood with no platform dependency, so it is benchmarked on its own. On the reference machine (Apple M5, Blood 0.0.25), a full query over 5,000 apps — prefix parse, fuzzy score/filter, rank, top 8 — measured **p99 ≤ 0.50 ms** in a release build, over 60× inside the 33 ms p99 gate. Methodology and the full tables are in [docs/performance.md](docs/performance.md); Windows numbers will follow with the benchmark lab.
-
-The budgets are strict by design: hotkey → panel visible p95 ≤ 33 ms (hard gate 50 ms), keystroke → results p99 ≤ 33 ms hard gate, hidden idle ≤ 0 ms CPU / 0 B disk, panel ≤ 45 MB private working set, `BloodToys.exe` ≤ 8 MB.
-
-## Build and test
-
-Install Blood 0.0.25 from the [official release](https://github.com/anomalyco/blood/releases/tag/v0.0.25) (or run `blood toolchain use 0.0.25`).
-
-On macOS or Linux:
+### macOS / Linux (pure tests, headless UI tests, lint, Windows IR)
 
 ```sh
 export PATH="$HOME/.blood/bin:$PATH"
+blood pkg fetch
 blood check --frozen
 blood lint
 blood test
 ```
 
-On Windows x64 (Clang 16+ and `lld-link.exe` on PATH with MSVC Build Tools and the Windows SDK — a `.exe` can only be linked on Windows):
+### Windows x64 (native `BloodToys.exe`)
+
+Requires Clang 16+ and `lld-link.exe` on `PATH`, plus MSVC Build Tools and the Windows 10/11 SDK (a `.exe` can only be linked on Windows):
 
 ```powershell
+blood pkg fetch
 blood check --frozen
 blood lint
 blood test
@@ -104,35 +135,35 @@ blood build bloodtoys.main -o BloodToys.exe
 .\BloodToys.exe --selftest --report selftest.txt
 ```
 
-GitHub Actions runs the same gates on macOS and Windows. The Windows job builds `BloodToys.exe`, runs `--selftest`, and uploads the exe as the `bloodtoys-windows-x64` artifact.
+GitHub Actions runs the same checks on macOS and Windows and uploads `BloodToys.exe` as the `bloodtoys-windows-x64` artifact.
 
 ## CLI
 
 | Command | What it does |
 | --- | --- |
-| `BloodToys.exe` | Windows: starts hidden in the background and listens for Alt+Space. On macOS/Linux (no hotkey backend) it prints the version. |
-| `--show` | Opens the panel immediately; on Windows it also listens for Alt+Space. |
+| `BloodToys.exe` | Windows: starts hidden in the background and listens for `Alt+Space`. On macOS/Linux it prints the version. |
+| `--show` | Opens the panel immediately; on Windows it also listens for `Alt+Space`. |
 | `--panel-demo` | Opens the panel for UI checks without registering a hotkey; exits when hidden. |
-| `--hotkey-check [--report FILE]` | Tries to register Alt+Space; prints `hotkey Alt+Space: ok\|taken\|unsupported` and exits 0 / 3 / 4. |
+| `--hotkey-check [--report FILE]` | Probes `Alt+Space` registration; prints `hotkey Alt+Space: ok\|taken\|unsupported` and exits `0` / `3` / `4`. |
 | `--version` | Prints `BloodToys 0.1.0`. |
-| `--selftest [--report FILE]` | Runs headless checks and exits 0 on success, 1 on failure. |
-| `--report FILE` | Also writes the output to `FILE` (`--version`, `--selftest`, `--hotkey-check`). |
+| `--selftest [--report FILE]` | Runs headless checks and exits `0` on success, `1` on failure. |
+| `--report FILE` | Writes command output to `FILE` (`--version`, `--selftest`, `--hotkey-check`). |
 
-Set `BLOODTOYS_TRACE=1` to log panel show latency; `BLOODTOYS_LOG_FILE` overrides the log path.
+Set `BLOODTOYS_TRACE=1` to log show-frame latency (`show hotkey_ns=... frame_ns=... latency_us=...`); `BLOODTOYS_LOG_FILE` overrides the log path.
 
-## Repository layout
+## Repository Layout
 
-- `src/core/launch/` — pure launcher core: query parser and provider contract, fuzzy scoring, ranking, frecency, calculator, quick commands, history, fixtures and benchmarks
-- `src/platform/` — platform services and Win32 FFI layers with fakes (hotkey registration, history file)
-- `src/ui/` — panel state machine, placement math, panel screen (`pkg/ui` + `ui.app`)
-- `src/app/` — app runner, CLI flags, monitor placement, show trace
-- `src/` — `main.blood`, `cli.blood`, `log.blood`, `version.blood`
-- `design/` — HTML launcher prototypes, screenshots, and banner source (`design/banner/`)
-- `docs/` — performance record and banner asset
+- `src/core/launch/` — pure launcher engine: query parser, provider contract, fuzzy scoring, frecency ranking, calculator, quick commands, history, local answers (units, time, values, timers), fixtures, and benchmarks
+- `src/core/zones/` — pure Zones engine: layouts, zero-alloc hit testing, history, and PowerToys layout import
+- `src/platform/` — platform service interfaces and Win32 FFI layers with fakes
+- `src/ui/` — native `pkg/ui` panel state machine, placement math, and panel screen
+- `src/app/` — app runner, CLI flags, monitor/DPI placement, show-latency trace
+- `design/` — approved interactive HTML prototypes, screenshots, and banner source
+- `docs/` — benchmark methodology, performance tables, and banner asset
 - `.github/workflows/ci.yml` — macOS gates and Windows build + selftest CI
 
 ## License
 
 MIT — see [LICENSE](LICENSE).
 
-The banner and design follow the [Blood](https://github.com/anomalyco/blood) theme; Anton and IBM Plex Mono are used under the SIL Open Font License (see `design/banner/fonts/`).
+The banner and visual identity follow the [Blood](https://github.com/anomalyco/blood) aesthetic; Anton and IBM Plex Mono are used under the SIL Open Font License (see `design/banner/fonts/`).

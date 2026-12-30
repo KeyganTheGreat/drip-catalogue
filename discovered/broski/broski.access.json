@@ -1,1 +1,1 @@
-{"known":true,"caps":["stdio","db","env","clock","fs","process"],"unlimited":false,"c_code":true,"libs":["broski_sqlite","curl"],"runs":[],"packages":["time"],"window":false}
+{"known":true,"caps":["stdio","db","env","clock","fs","process","random"],"unlimited":false,"c_code":true,"libs":["broski_sqlite","curl"],"runs":[],"packages":["time"],"window":false}

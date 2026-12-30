@@ -1,0 +1,11 @@
+id = "fangmates"
+name = "fangmates"
+summary = "A fictional matchmaking app for exploring relational transactions in Vampiric Web."
+repo = "https://github.com/VampiricHQ/fangmates"
+commit = "f7f93d5d2b042ef10fac5a3d99d2af949bda7c92"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

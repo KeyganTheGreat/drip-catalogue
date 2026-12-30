@@ -1,8 +1,8 @@
 id = "hemlin"
-name = "hemlin"
+name = "Hemlin"
 summary = "Hemlin — a small Linux OS for real hardware and virtual machines (ARM64 + x86_64), managed from a local portal. Run..."
-repo = "https://github.com/PylotLight/hemlin"
-commit = "def55ac6930b0d5ddb6be3050a0d7e0417b028f3"
+repo = "https://github.com/PylotLight/Hemlin"
+commit = "d08be9239962bb842e0a25de3a7bff1a9b47ee21"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "macos-arm64"]

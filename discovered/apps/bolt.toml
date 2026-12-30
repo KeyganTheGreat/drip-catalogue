@@ -1,0 +1,11 @@
+id = "bolt"
+name = "bolt"
+summary = "A lightweight, native IDE for the web, currently optimized for Vue and frontend. Written in Blood"
+repo = "https://github.com/NicolaSpadari/bolt"
+commit = "2dc3dfa721c7db9a7aa5e9b7073d3ebddb4fd741"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

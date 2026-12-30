@@ -15,7 +15,7 @@ BloodFlow watches folders and sends each file through a flow you draw: convert v
 - **A flow for each kind of file.** Under **File types**, select everything that shares a flow. For example, choose **Books**, **Comics** and **Music and audiobooks** together. Click the extension count to adjust individual formats. Use **+ Add file group** for files that need different processing.
 - **One flow, several libraries.** Write `{size}` in a step, and each library fills in its own number. A default in the flow counts where a library gives none. Typing `{` offers the variables there are, and the editor lists where each one is used. It can give other numbers to downloads with a certain qBittorrent tag, such as `4k`.
 - **Paths you need not remember.** Wherever a folder or file on the server is asked for, a list opens: click through it, or type the first letters.
-- **Careful replacing.** A new file is decoded from start to end, or compared packet by packet if nothing was encoded, before it takes its place. Originals go to a trash folder.
+- **Careful replacing.** A new file is decoded from start to end, or compared packet by packet if nothing was encoded, before it takes its place. Originals go to a trash folder. If a better release arrives while the old one is being converted, the new one stays and is converted next.
 - **Colours are kept.** 10-bit and HDR films stay that way. Films whose colours exist only in Dolby Vision (profile 5) are refused with a clear reason, because converting would spoil them; the step "Only in Dolby Vision" lets a flow pass them by.
 - **A sandbox for untrusted files.** FFmpeg and every other program that opens your files sees that file and a work folder, and nothing else: no library, no saved keys, no network. It works in an ordinary container, without extra rights.
 - **Libraries with pictures.** Posters or covers, languages as flags, the codec, and a tube of blood that shows how much of each file is left. Home shows only numbers: the files and space of a week or month, and how busy the server is.
@@ -96,6 +96,7 @@ Lost your password? Set `BF_PASSWORD`, restart, log in with any name, give your 
 - **Use HTTPS**, through a reverse proxy, if others share your network. Passwords are readable otherwise.
 - **Keep `/data` private.** Keys for other services are stored there unencrypted.
 - **Backups:** BloodFlow copies its database once a day to `backups` in its data folder and keeps seven. To go back to one, stop BloodFlow, remove `bloodflow.db-wal`, and put the copy in place of `bloodflow.db`. Settings can also save everything you set up to one file, to move to another server.
+- **When the disk of `/data` is full**, BloodFlow can lose the connection to its database. It then ends by itself after half a minute, and Docker starts it again until there is room, because the compose file says `restart: unless-stopped`. Keep that line if you write your own. Conversions that were running begin again; one that finished in that half minute is converted a second time.
 - **On ZFS**, replacing a file right after an encode can pause for some seconds. It is waiting for the pool.
 - **The image has no Node.js**, so scripts can use `sh`, `bash` and `python3`.
 

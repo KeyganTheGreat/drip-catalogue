@@ -1,20 +1,137 @@
 # Codex Infinity Blood (cib)
 
-A native Blood CLI and an incremental port of [Codex Infinity](https://github.com/lee101/codex-infinity). This partial port runs text and image requests, chat and offline helpers in Blood. The interactive coding agent, shell execution, sandboxing, account login and autonomous continuation still require Rust Codex Infinity.
+A native Blood CLI and an incremental port of [Codex Infinity](https://github.com/lee101/codex-infinity). This partial port runs text and image requests, chat, selected-file coding and offline helpers in Blood. The full agent, shell execution, sandboxing, account login and autonomous coding still require Rust Codex Infinity.
 
 ## Start the interactive interface
 
-Run `cib` in a terminal to launch the installed Codex Infinity coding
-agent. It inherits the terminal, login, prompt settings and exit status.
-Set `CIB_CODEX` to select a different executable. With no configured or
-installed agent, `cib` opens native Blood chat instead. Redirected stdin
-or stdout keeps the no-argument help behavior.
+On Nicole's machine, the interactive shell function `cib` runs the Blood
+launcher with the same installed Rust agent and profile as `cx`, including
+`--yolo3`, Astra 6.3 and medium reasoning. This applies to **all** arguments,
+including `exec`. Use `command cib` or `./cib` for the standalone commands
+documented below, without that shell profile.
 
-Use `cib tui` to select Blood chat explicitly, even with the agent
-installed. It accepts `chat` options, uses the alternate screen on
+Run `cib` in a terminal for the native Blood TUI. No Rust executable is
+needed, even if `CIB_CODEX` is set. Use `cib agent [ARGS...]` explicitly
+for the separately installed Rust agent. Redirected stdin
+or stdout keeps the no-argument help behavior. On POSIX the launcher
+replaces its own process with the agent, so terminal signals and exit
+status go directly to the calling shell. Windows uses a child process.
+
+`make release` builds an optimised `cib` with thin link-time optimisation.
+Compare two builds on macOS with
+`python3 tools/startup_bench.py /path/to/old/cib ./cib`. This offline
+benchmark alternates warm launches and compares output. It measures
+version and stub-agent time to exit, plus time to the first interactive
+prompt for an empty session and a 2 MiB synthetic transcript. It does
+not time shell functions, account login or the Rust TUI.
+
+A quoted prompt such as `cib -m MODEL "Explain this"` runs once like
+`cib exec`. Use `cib -- "login"` to send a reserved command name as text.
+For interactive coding, use `cib --file PATH` without a prompt. Start a
+persistent chat with `cib --session DIR` in a terminal, then run
+`cib resume DIR` to continue it. Resume requires an existing private
+Blood transcript, not a Rust session ID.
+
+`cib tui` accepts `chat` options, uses the alternate screen on
 supported terminals and shows the model and mode. You can open it
 offline; set `OPENAI_API_KEY` before launch to send messages. This
-interface does not run shell commands. Type `/quit` to exit.
+interface does not run shell commands. On POSIX, use Left/Right to
+edit by grapheme, Up/Down to recall prompts and Ctrl-C to clear a
+draft. Paste inserts text without submitting. Type `/quit` to exit.
+
+## Development loop
+
+Run `blood pkg fetch` first. Use `make dev` and `.blood/cib-dev --help` to
+try changes without replacing the optimised `./cib`. To compare clean,
+unchanged and edited builds, run `python3 tools/bench.py --runs 3` with
+and without `--dev`. Each trial uses an isolated cache and checks that
+the edited help text reaches the executable.
+
+* `make unit` runs Blood tests without building the CLI. Use
+  `make unit TEST_ARGS='-k viewport'` to focus on one area.
+* `make -j2 ci` runs the type check, unit tests, consumer builds and CLI
+  integration tests. Integration uses `./cib`, building it if needed.
+  Use `make release` first to test an optimised build.
+
+Keep C adapters and their local headers under `native/`. Blood scans the
+directories containing FFI sources for test cache inputs. Placing a C
+file at the package root can pull unrelated Rust build outputs into
+that scan and disable verdict caching for the package.
+
+## Global user instructions
+
+`./cib home --instructions` previews the selected text without migrating
+the home directory. `./cib exec --global-instructions PROMPT` sends it as a
+separate user message before the prompt, including with `--file`. Native
+exec does not send these files by default. Native `chat` and `tui` also
+accept `--global-instructions`. They refresh the text before each request,
+including compaction and automatic follow-ups. The injected message is
+not added to session history. Opt in again when resuming. Repository
+instructions are not discovered by this option.
+
+The Blood provider checks `AGENTS.override.md` before `AGENTS.md`, skips
+blank files and directories, and decodes invalid UTF-8 with replacement.
+Shared handles retain the last successful snapshot on read errors and
+suppress recurring warnings until recovery. Confirmed absence clears the
+snapshot. Reads are synchronous; warning details use Blood I/O errors.
+
+To compare two builds offline, run
+`python3 tools/trim_bench.py /path/to/old/cib ./cib --samples 31`.
+This alternates the binaries, validates each output and reports median
+wall time including startup. It uses a disposable home and checks a patch
+without applying it. On macOS add `--chat-rss` to measure peak resident
+memory when resuming and saving an 8 MiB synthetic chat without a request.
+
+## Inspect files and review tracked changes
+
+On a POSIX alternate screen, enter `/files` or `/add PATH` from the default
+TUI. Use `/add PATH`, `/drop NUMBER`, `/view NUMBER`, and `/find TEXT` to
+manage and inspect a selection locally, even offline. `/next`, `/back` and
+`/close` control the preview. Changing the selection clears file chat.
+`/chat` closes the workspace and restores the original chat. File chat and
+local previews are separate from the saved chat transcript.
+
+Use `/diff` for tracked changes against HEAD, or `/diff --staged` for the
+index. Only `/review` sends that preview to the model. Closing the preview
+discards the snapshot. For noninteractive use:
+
+```sh
+cib diff                    # offline
+cib review --uncommitted    # tracked changes only
+cib review --staged
+cib review --base main      # working tree vs merge base
+cib review --commit HEAD
+```
+
+Use trusted checkouts only. These commands run Git directly and exclude
+untracked files and submodules. They require UTF-8 patches up to 1 MiB
+and stop Git after 10 seconds. Inspect changes for secrets before review.
+Neither Git review nor local inspection applies edits.
+
+## Review edits in Blood
+
+Run `./cib tui --file src/app.ts --file tests/app.test.ts` in a POSIX
+terminal. Set `OPENAI_API_KEY` for model requests. This mode does not launch Codex or
+run shell commands. Choose up to eight distinct existing UTF-8 files
+under the working directory, at most 1 MiB combined. Paths must be
+relative and cannot traverse symlinks, hard-linked files or `.git`.
+
+- Ask a question. The model can read bounded line ranges by file number.
+  `/files` lists the labels. `/back` and `/next` scroll through answers.
+  Use the arrow keys to edit and recall questions. `/clear` forgets them.
+- Type `/edit INSTRUCTION` to send the complete selected contents with
+  that instruction, independent of the question history. Do not select
+  sensitive files. Model requests may incur charges.
+- Review the computed changes, shown as quoted lines. Use `/next` and
+  `/back` to page through them. Type the `/apply` command with the
+  confirmation number shown on the final page, or use `/discard`.
+  `/quit` never applies pending edits. A resize invalidates the review.
+
+The CLI rechecks all selected inputs before writing and each changed
+file before replacing it. Multi-file writes are not a single transaction:
+a later write failure can leave earlier replacements in place. The
+selection and history are in memory only. Run `python3 tests/coding.py`
+after building to exercise the workflow with a fake transport.
 
 ## Render context offline
 
@@ -319,6 +436,18 @@ buffered response. The display strips hidden citations before interpreting
 standalone plan tags. Raw responses preserve the original payload. Plan
 mode cannot be combined with `--file`. The combined assistant parser is
 checked against Rust at 854 split points in plain and plan modes.
+
+For scripts, `cib exec --json -o answer.txt "Explain this"` emits JSONL
+on stdout. A native run emits `thread.started` and `turn.started`, then
+an `item.completed` agent message and `turn.completed` with usage, or
+`turn.failed` after a request failure. Validation errors can occur before
+the first event. Thread IDs are ephemeral, not saved sessions. File-tool
+turns total usage across requests and omit intermediate tool events.
+
+`-o` / `--output-last-message` atomically writes the final visible text
+without an added newline. The parent directory must exist. Failed turns
+leave previous output intact. Neither this option nor `--json` combines
+with `--stream` or `--raw-response`.
 
 Use `cib exec --stream` to print text as it arrives. A missing completion event returns a failure status even after partial output. Run `cib exec -m MODEL "Explain recursion"` or `cib chat -m MODEL` with OPENAI_API_KEY. These commands send text to the OpenAI Responses API and may incur charges. Use `/plan` and `/default` to switch collaboration modes for the current chat process. The built-in templates are loaded independently of saved turns. Use `/compact` in chat to summarize prior turns while retaining the initial prompt. A failed summary leaves history unchanged. By default, chat keeps history in memory. To save and resume a native conversation, use `cib chat --session DIR` with a dedicated private directory. The CLI creates it with mode 0700 and writes plaintext JSON after each turn. Reopen with the same directory to resume. One process can use a session at a time. /clear resets saved turns. This format is separate from Rust Codex rollouts. Plain text output strips terminal controls and Codex memory citation tags, including across streamed chunks. Use `cib exec --raw-response` for JSON. Run `cib agent exec` for Rust agent behavior.
 
@@ -757,9 +886,22 @@ CIB_CODEX=/absolute/path/to/codex ./cib agent --help
 ./cib "Explain the current project"
 ```
 
-The default backend name is `codex-infinity`. Use `CIB_CODEX` for one trusted executable path without flags. The CLI passes arguments directly and inherits the terminal and environment. It does not add approval or sandbox flags. Arguments outside the native command set go to the backend, including ordinary prompts. Use `cib agent` for the interactive interface or to escape a native command name. Normal agent requests may use network access and incur charges. CIB checks the resolved backend file identity to reject direct recursion through an alias. Avoid wrappers that indirectly invoke cib again.
+The default backend name is `codex-infinity`. Use `CIB_CODEX` for one trusted executable path without flags. The CLI passes arguments directly and inherits the terminal and environment. It does not add approval or sandbox flags. Only `cib agent` uses this backend. Unsupported registered commands return an error rather than starting another executable. Normal agent requests may use network access and incur charges. CIB checks the resolved backend file identity to reject direct recursion through an alias. Avoid wrappers that indirectly invoke cib again.
+
+Run `python3 tests/standalone.py` after fetching the locked Blood packages
+to check a source-only build with a restricted tool PATH. It uses Blood,
+the platform C toolchain and libcurl, not Cargo, rustc or rust2blood.
 
 ## Regenerate from trusted source
+
+For the 30 functions in `generated.blood`, use `make check-core` to compare
+the checked-in bytes or `make generate-core` to update them. These targets
+require Python, Blood and the source trees, but no Cargo or Rust compiler.
+They build the [Blood bootstrap compiler](https://github.com/lee101/rust2blood/tree/main/bootstrap)
+at `R2B_BOOTSTRAP` (default `../rust2blood/bootstrap`). Set `CODEX_RS` to
+the Rust source directory. Full regeneration also uses this compiler
+for the core fragment, but still needs the Rust translator for libraries,
+including the four string helpers in `port.tsv`.
 
 Use Python 3.10+, a 64-bit Rust 1.99+ toolchain and Blood 0.0.24. The
 [compiler](https://github.com/lee101/rust2blood) and
@@ -805,7 +947,7 @@ Regeneration needs Python 3.10+, Cargo and the pinned Nucleo dependency in tools
 
 ### Experimental app-server transport
 
-`cib app-server --native` reads newline-delimited JSON on stdin, up to 8 MiB
+`cib app-server` (also `cib app-server --native`) reads newline-delimited JSON on stdin, up to 8 MiB
 per request. It implements initialize, initialized, account/read, server/diagnostics and
 getAuthStatus. Account status reports local OPENAI_API_KEY presence only.
 No token export, refresh, persisted auth or model requests are used.
@@ -1049,7 +1191,7 @@ The native server does not start Rust threads or report their gauges.
 The Blood library uses an explicit registry for process-wide Rust statics.
 Create each gauge once, share the registry between tasks and release linear
 guards with `defer`. The host supplies `ProcessProbe` through
-`process_probe.c`. The macOS implementation uses `proc_pid_rusage`.
+`native/process_probe.c`. The macOS implementation uses `proc_pid_rusage`.
 `make diagnostics-parity` compares 8,192 snapshots with the upstream
 Rust crate. Blood tests cover concurrent increments, separate gauges with
 the same name, sorting, nested guards and underflow.
@@ -1161,7 +1303,11 @@ completed Cargo package count.
 The `response` module keeps a route's network permit with its final response,
 including during waits for new frames. It preserves trailer headers separately
 from data. Revocation releases the source and yields one revocation error,
-then EOF. `python3 tools/http_consumer.py blood` tests the public API with
+then EOF. The loopback driver hands its receive buffer to
+`response.buffered` after consuming the wire headers. It needs neither a
+second body buffer nor a custom frame source. Use `response.from_direct`
+only for unmanaged replies; routed replies keep their original permit.
+`python3 tools/http_consumer.py blood` tests the public API with
 a loopback redirect and a 429 response, checking the final request ID,
 bounded JSON body, removal of cross-origin authorization, Windows-1252
 diagnostic text and retry advice. The byte reader skips trailers,
@@ -1194,9 +1340,9 @@ and opening deadline through header receipt.
 `make workspace` uses Cargo metadata and the host release settings to
 translate supported Cargo packages into a separate check package. See
 `.migration/packages.tsv` for reasons a package was skipped. On the
-reference checkout, 48 of 182 packages pass, including the fuzzy matcher
+reference checkout, 49 of 182 packages pass, including the fuzzy matcher
 with a generated character table and the rustls provider with an external
-library. The 47 local libraries include codex-execpolicy-rules (Unix target),
+library. The 48 local libraries include codex-home, codex-execpolicy-rules (Unix target),
 codex-http-headers-helper (Unix target),
 codex-experimental-api-macros,
 codex-utils-cargo-bin (Unix target),
@@ -1609,7 +1755,7 @@ entries, local names, Unicode whitespace and port restrictions.
 `make winhttp-proxy` stages the CLI with a simulated WinHTTP API, checks
 the order of calls and runs two requests over a loopback TLS tunnel
 for each of four discovery scenarios. To cross-compile the adapter,
-run `zig cc -target x86_64-windows-gnu -Wall -Wextra -Werror -c winhttp_proxy.c -o /tmp/winhttp.obj`
+run `zig cc -target x86_64-windows-gnu -Wall -Wextra -Werror -c native/winhttp_proxy.c -o /tmp/winhttp.obj`
 or substitute `aarch64-windows-gnu` as the target.
 
 `make system-proxy` tests the Core Foundation adapter on macOS with

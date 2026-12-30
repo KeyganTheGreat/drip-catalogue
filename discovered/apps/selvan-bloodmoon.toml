@@ -1,0 +1,11 @@
+id = "selvan-bloodmoon"
+name = "bloodmoon"
+summary = "Blood Moon is a memory-safe, register-based Lua 5.5 bytecode compiler and VM written in Blood lang"
+repo = "https://github.com/selvan/bloodmoon"
+commit = "7eddb57c3e96f54c087c0849b76864c58da9e264"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

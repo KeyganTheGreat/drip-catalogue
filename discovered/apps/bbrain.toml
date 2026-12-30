@@ -1,11 +1,11 @@
 id = "bbrain"
 name = "bbrain"
-summary = "Offline sub-5ms local agent memory & already-built vs. gap radar, written in Blood"
+summary = "Offline sub-5ms local repo memory, auto-indexed symbol/doc/commit search & already-built vs. gap radar in Pure Blood"
 repo = "https://github.com/vilmerfrost/bbrain"
-commit = "89b4e5d8980dbc971a554616280c3eb286159304"
+commit = "dc25d90d8701c73fdff6cc1fe7724923c74ade9e"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["ai"]
+categories = ["system"]
 listed_by = "community"

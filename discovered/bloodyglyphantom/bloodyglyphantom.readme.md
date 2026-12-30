@@ -1,0 +1,367 @@
+# BloodyGlyphantom (`bglyph`)
+
+[日本語の説明書はこちら (README.ja.md)](./README.ja.md) | [Story & ARG Web Embedding Manual (docs/STORY_EMBEDDING_GUIDE.md)](./docs/STORY_EMBEDDING_GUIDE.md) | [AI Agent Proposal Guide (docs/AGENT_GUIDE.md)](./docs/AGENT_GUIDE.md) | [Architecture & Profiling Log (docs/DESIGN.md)](./docs/DESIGN.md)
+
+**BloodyGlyphantom** (`bglyph`) is a bilingual (English and Japanese) native desktop application and CLI written in **[Blood](https://blood-lang.org/)** for collaboratively authoring static OpenType fonts (`.ttf` and `.woff2`) that react to specific literal words or phrases.
+
+When a player or reader installs or views a document set in a generated font, normal text renders identically to the base typeface. The moment a registered trigger phrase appears—either typed live or applied to an existing manuscript—the text-shaping engine itself transforms that run into replacement text, a visual URL, a binarized floor-plan or diagram (`glyf` contours compiled from PNG/JPEG), or a scannable QR code.
+
+**Zero runtime dependencies on the player side:** matching and rendering happen entirely inside standard OpenType shaping engines (macOS Core Text, HarfBuzz, Safari/WebKit, Chromium/Blink, Firefox/Gecko, DirectWrite). No custom app, JavaScript replacement script, network connection, LLM inference, external asset, or configuration file is needed or distributed to players.
+
+---
+
+## License Policy (Important Distinction)
+
+- **BloodyGlyphantom Tool (`bglyph` source code and binaries):** Released under the **[MIT License](./LICENSE)** (`SPDX-License-Identifier: MIT`). Third-party bundled components retain their respective licenses (`third_party/libsodium/LICENSE` for `libsodium 1.0.20` under ISC; `third_party/quirc/LICENSE` under ISC; sample base font `assets/sample/BIZUDGothic-Regular.ttf` under SIL Open Font License 1.1 in `assets/sample/OFL.txt`).
+- **Generated Fonts (`.ttf` and `.woff2`):** **Governed by the BASE FONT's license terms—NEVER automatically MIT-licensed.**
+  - BloodyGlyphantom preserves the base font's embedded copyright (`name` ID 0), license description (`name` ID 13), and license URL (`name` ID 14) in both TTF and WOFF2 outputs, and attaches required license notices (`OFL.txt` / `FONT_LICENSE_NOTICE.txt`) to the export folder.
+  - Before modifying, embedding, or redistributing a generated font, always verify that your base font permits modification and derivative redistribution (and follow any naming rules such as SIL OFL Reserved Font Names). If a base font's license terms are unclear, do **not** assume modification or redistribution is allowed—check the distributor's terms of use or bundled license files. Also verify that you hold rights to any embedded images and text.
+- **Embedded File Attachments (`BGAT` table):** **Governed by each attached file's own copyright, license, and usage terms.**
+  - Attaching an audio recording, PDF, image, or binary file inside a font does **not** re-license that file under BloodyGlyphantom's MIT License or under the base font's license. Always verify redistribution rights for every attached file independently.
+
+---
+
+## Specification & Technical Boundaries
+
+- **Run-level literal substring matching:** OpenType `GSUB` operates within a single text-shaping run (contiguous characters sharing the same font, script itemization, direction, and style). It does not enforce whole-field exact matching or natural-language semantic understanding, and single triggers do not span across line breaks.
+- **Underlying Unicode text is unchanged:** `GSUB` substitutes glyph IDs during display shaping only. Copy/paste, full-text search, accessibility screen readers, and DOM inspection still see the original Unicode characters.
+- **URLs are visual glyph sequences only:** A `url` rule expands to visual glyphs of the URL string without fetching the network or creating a clickable hyperlink/redirect.
+- **Display triggers and decryption passphrases are completely independent:**
+  - OpenType `rules[].input` triggers control visual glyph shaping only (`cmap`/`GSUB`/`glyf` remain public inside the font so standard text editors can render ligatures with zero decryption, extraction, or playback), and `attachments[].ruleIds` is strictly an authoring-time editorial association—never used to auto-fill, infer, sync, or substitute passphrases.
+  - Attachments with `"protection": "none"` (`BGAT` v1 when all attachments are unprotected) are openly readable without a passphrase.
+  - Attachments with `"protection": "passphrase"` (`BGAT` v2) independently authenticate and encrypt each protected item's stored filename, plaintext length, original SHA-256, and file bytes using `libsodium 1.0.20` (`Argon2id13` key derivation + `XChaCha20-Poly1305` AEAD).
+  - **Scope & practical security boundaries:** Protection applies to embedded payloads inside distributed `.ttf`/`.woff2` files—**source assets and `project.json` inside your working project folder remain plaintext**. Public table metadata (`id`, item count, ciphertext length, public KDF/AEAD parameters, and display rule triggers) remains visible; use neutral IDs such as `item-01` and never write secret answers into attachment IDs or display triggers. `BGAT` v2 authenticates individual protected entries rather than preventing attachment removal or whole-font modification. Short words or clues easily guessed from a work have limited brute-force strength, and **forgotten passphrases cannot be recovered** from distributed fonts.
+
+---
+
+## Supported Environments & Verification Scope
+
+Continuous integration (`.github/workflows/ci.yml`) builds and verifies `bglyph` natively across all three desktop operating systems on pinned **Blood `0.0.26`**:
+
+| Platform / Target | CI Runner | Verified Scope | Notes |
+|---|---|---|---|
+| **macOS ARM64** (Apple Silicon) | `macos-15` | `blood check/lint/test`, CLI E2E, GUI state & async worker coalescing tests, native Cocoa/Metal `.app` + CLI build, onscreen `--smoke-first-frame` GPU window launch, in-process **Core Text** shaping & rasterization, `hb-shape`, `quirc` QR decoding (`64..512 px`), Safari/WebKit & Chromium WOFF2+CSS verification. | Full local + CI verification, including onscreen GPU first-frame launch (`--smoke-first-frame`) and `BloodyGlyphantom.app`. |
+| **Linux x86_64** | `ubuntu-24.04` | `blood check/lint/test`, CLI E2E, GUI state & async worker tests, native Wayland/X11 + `wgpu-native` v29 binary link, Xvfb/Lavapipe `--smoke-first-frame` window launch & preview texture upload, in-process **FreeType + HarfBuzz** shaping & rasterization, `hb-shape` CLI check, `quirc` QR decoding (`64..512 px`). | Live human Japanese OS IME candidate-window composition is not exercised in headless CI. |
+| **Windows x64** | `windows-2025` | `blood check/lint/test`, CLI E2E (including UTF-8 paths with spaces and Japanese characters), GUI state & async worker tests, native Win32/D3D12/DirectWrite `bglyph.exe` link (zero external DLLs), Win32/D3D12 WARP `--smoke-first-frame` window launch & preview texture upload, external **`hb-shape.exe`** + pure-Blood TrueType `glyf` outline rasterizer, `quirc` QR decoding (`64..512 px`). | Blood `0.0.26` Windows target is experimental; font preview rasterization uses `hb-shape.exe` on `PATH` + pure-Blood `glyf` scanline rasterization (`inProcessPreview: false`). |
+
+### Supported Font Formats (v1)
+
+- **Input base font:** Horizontal, standalone static TrueType (`.ttf` with `glyf` and `loca` tables).
+- **Explicitly diagnosed as unsupported in v1:** Variable fonts (`fvar`/`gvar`), TrueType Collections (`.ttc`), OpenType-CFF/PostScript outlines (`OTTO`, `CFF `, `CFF2`), and WOFF/WOFF2 containers used as base inputs. Base font files are opened read-only and never modified.
+- **Outputs:** Deterministic static `.ttf` and W3C-compliant `.woff2`, accompanied by base-font license notices (excluding `project.json`, manuscripts, proposals, or local paths).
+
+---
+
+## GitHub Actions CI & Prebuilt Artifacts
+
+### Triggering GitHub Actions
+
+The workflow at [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs automatically on:
+- Every `push` to `main`
+- Every `pull_request` targeting `main`
+- Manual **`workflow_dispatch`** from the repository's **Actions → CI → Run workflow** button on GitHub
+
+Each OS job downloads the official Blood `0.0.26` release archive, verifies its SHA-256 checksum, runs `blood check`, `blood lint`, `blood test`, builds the native binary, runs isolated CLI & JSON contract verification (including proposal revision conflicts and `quirc` QR decoding of `第七倉庫`), extracts the packaged artifact outside the repository to re-verify standalone execution, and uploads OS/CPU-specific release archives:
+
+- `bglyph-macos-arm64` → contains `bglyph-macos-arm64.tar.gz` (`bglyph` CLI + `BloodyGlyphantom.app` + sample assets + licenses)
+- `bglyph-linux-x86_64` → contains `bglyph-linux-x86_64.tar.gz` (`bglyph` CLI/GUI + `lib/libwgpu_native.so` + sample assets + licenses)
+- `bglyph-windows-x86_64` → contains `bglyph-windows-x86_64.zip` (`bglyph.exe` + sample assets + licenses)
+
+### Downloading, Extracting, and Running CI Artifacts
+
+Note: GitHub's artifact download UI wraps uploaded files in an outer `.zip` container. Unpack the outer `.zip` first, then extract the inner archive on macOS/Linux so executable permissions (`+x`) are preserved:
+
+#### macOS ARM64
+```sh
+unzip bglyph-macos-arm64.zip
+tar -xzf bglyph-macos-arm64.tar.gz
+cd bglyph-macos-arm64
+
+# If macOS Gatekeeper quarantined the downloaded archive:
+xattr -dr com.apple.quarantine ./bglyph ./BloodyGlyphantom.app 2>/dev/null || true
+
+./bglyph --version
+./bglyph init ./my-archive
+./bglyph build ./my-archive/project.json --out ./my-archive/dist
+open ./BloodyGlyphantom.app
+```
+
+#### Linux x86_64
+```sh
+unzip bglyph-linux-x86_64.zip
+tar -xzf bglyph-linux-x86_64.tar.gz
+cd bglyph-linux-x86_64
+
+export LD_LIBRARY_PATH="$PWD/lib:${LD_LIBRARY_PATH:-}"
+./bglyph --version
+./bglyph init ./my-archive
+./bglyph build ./my-archive/project.json --out ./my-archive/dist
+./bglyph gui ./my-archive/project.json
+```
+
+#### Windows x64 (PowerShell 7)
+```powershell
+# Note: GitHub's artifact download gives bglyph-windows-x86_64.zip (containing bglyph-windows-x86_64.zip or extracted folder)
+Expand-Archive -Path .\bglyph-windows-x86_64.zip -DestinationPath .\unpacked -Force
+# If nested zip is present inside .\unpacked:
+if (Test-Path .\unpacked\bglyph-windows-x86_64.zip) {
+  Expand-Archive -Path .\unpacked\bglyph-windows-x86_64.zip -DestinationPath .\unpacked -Force
+}
+cd .\unpacked\bglyph-windows-x86_64
+
+.\bglyph.exe --version
+.\bglyph.exe init .\my-archive
+.\bglyph.exe build .\my-archive\project.json --out .\my-archive\dist
+# Optional: place HarfBuzz hb-shape.exe on PATH for 'bglyph.exe verify' / 'preview'
+.\bglyph.exe gui .\my-archive\project.json
+```
+
+---
+
+## Building from Source
+
+1. **Install the pinned Blood toolchain (`v0.0.26`):**
+   - **macOS / Linux:**
+     ```sh
+     curl -fsSL https://blood-lang.org/install.sh | sh -s -- --version 0.0.26
+     export PATH="$HOME/.blood/bin:$PATH"
+     blood --version
+     ```
+     - **macOS:** Xcode Command Line Tools 16.3+ (`brew install harfbuzz` optional for extra CLI cross-checks).
+     - **Linux (`ubuntu-24.04`):** Clang 19+ (`BLOOD_CC=clang-19`), `lld-19`, `libwayland-dev`, `libxkbcommon-dev`, `libxcb1-dev`, `libxcb-randr0-dev`, `libfreetype-dev`, `libharfbuzz-dev`, `libharfbuzz-bin`, `libfontconfig1-dev`, `libdbus-1-dev`, `libvulkan-dev`, and `wgpu-native` v29 installed under `/usr/local` (see `.github/workflows/ci.yml`).
+   - **Windows x64:** Install `blood-0.0.26-windows-x86_64.zip` via the official `install.ps1` script (preserving sealed `std-store` read-only attributes and `.blood-proof-mtimes`), initialize Visual Studio 2022 `Enter-VsDevShell -Arch amd64` (MSVC x64 + Windows 11 SDK) and LLVM Clang 19+ at `C:\Program Files\LLVM\bin` (`BLOOD_WIN_DIRECT_LLD=1`), and place `hb-shape.exe` on `PATH` for shaping verification.
+2. **Check, lint, test, and build `bglyph`:**
+   ```sh
+   blood check
+   blood lint
+   blood test
+   blood build bglyph.main -o build/bglyph
+   ```
+3. **(macOS) Build standalone `BloodyGlyphantom.app` bundle:**
+   ```sh
+   ./scripts/bundle_macos_app.sh build
+   open build/BloodyGlyphantom.app
+   ```
+4. **Run the UI responsiveness benchmark suite (`5`, `100`, and `1,000` rules):**
+   ```sh
+   blood build bglyph.ui_bench.main -o build/bglyph-ui-bench
+   ./build/bglyph-ui-bench
+   ```
+
+---
+
+## Quickest Start: Sample Project to Exported Fonts
+
+### A. Via CLI (Human + AI Collaborative Flow)
+
+```sh
+./build/bglyph --lang en --help
+./build/bglyph --lang ja --help
+./build/bglyph doctor --json
+
+# 1. Initialize the Archive Seven sample project (uses OFL BIZ UDGothic + generated floor plan)
+./build/bglyph init archive
+cd archive
+
+# 2. Optionally open the desktop GUI in the background while working from the CLI
+../build/bglyph gui project.json &
+
+# 3. Inspect current project state and content-based revision hash
+../build/bglyph inspect project.json --json
+../build/bglyph --lang en validate project.json --json
+
+# 4. Propose, diff, preview, dry-run, and apply changes (changes.example.json is pre-seeded by init)
+../build/bglyph propose project.json --changes changes.example.json --out reply.proposal.json --json
+../build/bglyph diff project.json --proposal reply.proposal.json --json
+../build/bglyph preview project.json --proposal reply.proposal.json --text 'あなたは誰ですか' --out proposed.png
+../build/bglyph apply project.json --proposal reply.proposal.json --dry-run --json
+../build/bglyph apply project.json --proposal reply.proposal.json --json
+
+# 5. Build TTF + WOFF2 and verify shaping + 64/128/256/512 px rendered QR decoding
+../build/bglyph build project.json --format ttf,woff2 --out dist --json
+../build/bglyph preview project.json --text '第七倉庫' --size 256 --out qr.png
+../build/bglyph --lang ja verify project.json --out dist --json
+```
+
+### B. Via Desktop GUI (Instant Non-Blocking Live Preview)
+
+Launch `./build/bglyph gui` (or open `build/BloodyGlyphantom.app`):
+
+1. **Top bar:** Create a **New Sample**, **Open...** an existing `project.json`, **Save** (`Cmd+S`), **Save As...** (`Cmd+Shift+S`), **Undo/Redo** (`Cmd+Z` / `Cmd+Shift+Z`), **Validate**, **Export TTF + WOFF2** (`Cmd+E`, executed asynchronously in the background without blocking ongoing edits), or switch UI language between **English** and **日本語**.
+2. **Left pane:** Search and scroll virtualized rule lists smoothly even at 1,000+ rules, add (`Cmd+N`), duplicate, enable/disable, or delete rules, and see `O(1)` warning/error badges at a glance.
+3. **Center pane:** Edit the literal trigger and rule output (`text`, `url`, `image` with file picker & binarization threshold slider `0..255`, or `qr` with payload & ECC `L`/`M`/`Q`/`H`), inspect & selectively trial-build/apply `*.proposal.json` items, and click any diagnostic card to jump straight to the affected rule.
+4. **Right pane:** Test your font live via background compilation and real font shaping (zero WOFF2 compression during live preview; single-slot latest-wins coalescing during rapid typing or slider drags). Switch between **Try Phrase** and **Paste Manuscript**, toggle `liga` on/off, adjust pixel size (`18..256 px`), switch light/dark background, or compare side-by-side against the unmodified base font.
+
+### C. Browser Verification (Pure CSS + Local WOFF2, JavaScript Disabled)
+
+Copy `dist/ArchiveSeven.woff2` into `examples/browser-test/ArchiveSeven.woff2` and open `examples/browser-test/index.html` in Safari or Chromium/Chrome—even with JavaScript completely disabled, both static paragraphs and the editable `<textarea>` react purely through `@font-face` OpenType shaping.
+
+---
+
+## Embedded Font File Attachments & Per-Attachment Passphrase Protection (`BGAT` v1 / v2)
+
+BloodyGlyphantom can embed multiple arbitrary files (`.wav`, `.pdf`, `.txt`, `.bin`, `.png`, extensionless files, 0-byte files, arbitrary binary bytes) directly inside a single `.ttf` or `.woff2` font file (`BGAT` custom OpenType table) without altering text shaping or glyph rendering, with **optional per-attachment passphrase protection (`BGAT` v2)**.
+
+- **Complete independence from display triggers:** Suppose a single `.ttf` or `.woff2` embeds:
+  - `item-01` (`通報記録.wav`, associated with rule `"最後の通報"` → cassette diagram, protected by passphrase **A**)
+  - `item-02` (`調査報告書.pdf`, associated with the same `"最後の通報"` rule, protected by passphrase **B**)
+  - `item-03` (`案内.txt`, no linked rule, unprotected `"none"`)
+  Typing `"最後の通報"` in a normal text editor shapes the cassette ligature glyph as usual without triggering decryption, extraction, or audio playback. A recipient with **only** the font file can immediately extract `item-03` with no passphrase, extract `item-01` using only **A** (without needing **B** or touching `item-02`; using **A** on `item-02` fails authentication), protect unlinked items, or explicitly assign the same passphrase to multiple items (one item's input is never auto-tried against other items).
+- **Backward-compatible table selection:** `0` attachments omits `BGAT`; all `"none"` emits deterministic **`BGAT` v1** (`version = 1`); one or more `"passphrase"` items emits **`BGAT` v2** (`version = 2`), hiding the stored filename, plaintext length, original SHA-256, and file payload inside per-item authenticated ciphertext (`Argon2id13` + `XChaCha20-Poly1305`).
+
+### 1. Shortest Guide for Creators
+
+#### Option A: Embed unprotected or protected attachments from a project (`project.json` + CLI or GUI)
+
+Legacy `schemaVersion: 1` projects continue working unchanged (`"protection"` defaults to `"none"`). Enabling passphrase protection on any attachment upgrades `project.json` to `schemaVersion: 2`, where every attachment explicitly declares `"protection": "none"` or `"protection": "passphrase"` (**only policy is saved—passphrases are never stored in `project.json`, proposals, history, or logs, and files inside your working project folder remain plaintext**):
+
+```json
+{
+  "schemaVersion": 2,
+  "font": { "family": "Archive Seven", "base": "assets/base.ttf" },
+  "rules": [
+    {
+      "id": "call-sign",
+      "enabled": true,
+      "input": "最後の通報",
+      "output": { "type": "image", "path": "assets/tape.png", "threshold": 144 }
+    }
+  ],
+  "attachments": [
+    {
+      "id": "item-01",
+      "path": "assets/attachments/call.wav",
+      "name": "通報記録.wav",
+      "ruleIds": ["call-sign"],
+      "protection": "passphrase"
+    },
+    {
+      "id": "item-02",
+      "path": "assets/attachments/report.pdf",
+      "name": "調査報告書.pdf",
+      "ruleIds": ["call-sign"],
+      "protection": "passphrase"
+    },
+    {
+      "id": "item-03",
+      "path": "assets/attachments/readme.txt",
+      "name": "案内.txt",
+      "protection": "none"
+    }
+  ]
+}
+```
+
+```sh
+# Interactive TTY (prompts with echo disabled + confirmation for each protected ID):
+./build/bglyph build project.json --format ttf,woff2 --out dist
+./build/bglyph verify project.json --out dist
+
+# Non-interactive automation via --passphrases-stdin UTF-8 JSON pipe ("new" for build, "current" for verify):
+cat << 'EOF' | ./build/bglyph build project.json --format ttf,woff2 --out dist --passphrases-stdin --json
+{"item-01":{"new":"午前零時のカセット"},"item-02":{"new":"第七調査室の封蝋"}}
+EOF
+
+cat << 'EOF' | ./build/bglyph verify project.json --out dist --passphrases-stdin --json
+{"item-01":{"current":"午前零時のカセット"},"item-02":{"current":"第七調査室の封蝋"}}
+EOF
+```
+
+In `bglyph gui`, open **Attachments / 添付ファイル**, toggle **Protect with passphrase / パスフレーズで保護** (separate from **Linked rules**; enabling protection on a newly auto-named item suggests neutral IDs like `item-01` without renaming custom IDs), and click **Export TTF + WOFF2**—an **Export Passphrases** dialog prompts for `New` + `Confirm` per protected ID with live mismatch/limit indicators, builds `BGAT` once across `.ttf` and `.woff2`, reloads both files from disk, and decrypts newly encrypted items to verify exact byte/SHA-256 roundtrip before finishing.
+
+#### Option B: Add, protect, re-key, unprotect, replace, or remove attachments on a standalone `.ttf` or `.woff2`
+
+```sh
+# Interactive TTY (no passphrases on the command line; echo is suppressed automatically):
+./build/bglyph attachments add base.ttf --id item-01 --file call.wav --name "通報記録.wav" --protect --out first.ttf
+./build/bglyph attachments add first.ttf --id item-02 --file report.pdf --name "調査報告書.pdf" --protect --out second.ttf
+./build/bglyph attachments add second.ttf --id item-03 --file readme.txt --name "案内.txt" --out archive.ttf
+
+# Replace a protected item (verifies current passphrase, re-encrypts item-01, leaves item-02 untouched without needing B)
+./build/bglyph attachments replace archive.ttf --id item-01 --file revised.wav --out revised.ttf
+
+# Change passphrase (verifies current passphrase, re-encrypts into a new output font; original font is unchanged)
+./build/bglyph attachments change-passphrase archive.ttf --id item-01 --out changed.ttf
+
+# Unprotect (authenticates current passphrase, writes a new font with item-01 stored in plaintext; emits BGAT v1 if last protected item is unlocked)
+./build/bglyph attachments unprotect changed.ttf --id item-01 --out unlocked.ttf
+
+# Protect an existing unprotected item (or remove an ID by explicit Save-As)
+./build/bglyph attachments protect unlocked.ttf --id item-01 --out relocked.ttf
+./build/bglyph attachments remove relocked.ttf --id item-02 --out trimmed.ttf
+```
+
+In the desktop GUI, open **Attachments → Open Font Directly** on any `.ttf` or `.woff2`: protected items open immediately in **Locked** state without upfront prompts, and you can run **Set Passphrase**, **Change Passphrase**, **Remove Protection** (with an explicit plaintext-output warning prior to saving), **Replace**, **Remove**, and **Save Modified Font As...** without re-entering passphrases for untouched locked siblings.
+
+### 2. Shortest Guide for Recipients (Font File Only)
+
+#### Via CLI (in an empty directory with only `ArchiveSeven.ttf` or `ArchiveSeven.woff2`)
+
+```sh
+# 1. List public index metadata (no passphrase needed; protected items show id, protection, and ciphertext length only)
+./bglyph attachments list ArchiveSeven.ttf --json
+
+# 2. Extract an unprotected item immediately (no passphrase prompt)
+./bglyph attachments extract ArchiveSeven.ttf --id item-03 --out-dir ./public-files
+
+# 3. Extract or cryptographically verify a specific protected item (prompts only for that ID's passphrase)
+./bglyph attachments extract ArchiveSeven.ttf --id item-01 --out-dir ./recordings
+./bglyph attachments verify ArchiveSeven.ttf --id item-02
+
+# Non-interactive extraction via --passphrases-stdin:
+printf '%s' '{"item-01":{"current":"午前零時のカセット"}}' \
+  | ./bglyph attachments extract ArchiveSeven.ttf --id item-01 --out-dir ./recordings --passphrases-stdin --json
+```
+
+When extracting multiple IDs or `--all`, `bglyph` authenticates every selected item and checks all post-decryption filenames for collisions **before** committing any file—if any passphrase is missing or wrong, a filename collides, or the operation is cancelled, **zero plaintext files are committed**.
+
+#### Via Native Desktop GUI (no terminal required)
+
+1. Launch `BloodyGlyphantom.app` (or `./bglyph gui ArchiveSeven.ttf` / `./bglyph gui ArchiveSeven.woff2`).
+2. Protected items appear immediately as **Locked** (showing only public ID, protection mode, and ciphertext size—never fake filenames or hashes), alongside **Unprotected**, **Verified**, and **Error** badges.
+3. Select only the item(s) you want (e.g. `item-03` requires no passphrase; selecting `item-01` prompts only for `item-01` in a masked, Japanese-IME-compatible passphrase modal with show/hide toggle), review the destination folder, and confirm extraction. One-off authentication applies strictly to the active operation and is wiped immediately afterward (a **Verified** badge never bypasses passphrase entry on subsequent actions).
+
+#### Via Web Browser Only — No App Installation ([`docs/STORY_EMBEDDING_GUIDE.md`](./docs/STORY_EMBEDDING_GUIDE.md) / [`examples/browser-unlocker/`](./examples/browser-unlocker/README.md))
+
+For players who do not have `bglyph` installed—or for creators who want to embed an in-universe archive terminal directly inside a story website—see the step-by-step **[Story & ARG Web Embedding Manual (`docs/STORY_EMBEDDING_GUIDE.md`)](./docs/STORY_EMBEDDING_GUIDE.md)** and open [`examples/browser-unlocker/index.html`](./examples/browser-unlocker/index.html) in any modern browser (works offline via `file://` or static hosting with zero external CDNs and zero server communication), or include [`examples/browser-unlocker/bgat-unlocker.js`](./examples/browser-unlocker/bgat-unlocker.js) (`BgatUnlocker.inspectFont` / `BgatUnlocker.extractAttachment`) in your own webpage to inspect and unlock `.ttf` and `.woff2` attachments locally via Web Worker `Argon2id` + `XChaCha20-Poly1305`.
+
+### 3. Passphrase Rules, Safety Limits, and Third-Party Tools
+
+- **Passphrase normalization & limits:** Supports Japanese and English words/sentences, spaces, and symbols. Every input path normalizes to **Unicode NFC** UTF-8 without trimming leading/trailing whitespace, folding ASCII case, or folding fullwidth/halfwidth forms. Empty passphrases are rejected (`EMPTY_PASSPHRASE`), and inputs over **`1,024` UTF-8 bytes** (after NFC) are rejected without truncation (`PASSPHRASE_TOO_LONG`). No CLI flags, environment variables, or project files are accepted for secret passphrases (`--json` or non-TTY invocations without `--passphrases-stdin` fail immediately with `PASSPHRASE_REQUIRED` and the target ID).
+- **Supported container formats:** Standalone static TrueType `.ttf` and `bglyph`-compatible `.woff2`. Standalone attachment operations do not recompile glyphs or `GSUB` and do not require Core Text, `hb-shape`, or a GUI display. Modifying a font with an OpenType `DSIG` table strips the invalidated signature and emits `DSIG_STRIPPED`. Unrelated custom tables (such as `BGSA`/`BGSX`) are preserved untouched.
+- **Default untrusted input & KDF limits (and environment overrides):**
+  - Max SFNT tables: `256` (`BGLYPH_MAX_SFNT_TABLES`)
+  - Max attachments per font: `256` (`BGLYPH_MAX_ATTACHMENTS`)
+  - Max `BGAT` JSON index size: `1 MiB` (`BGLYPH_MAX_BGAT_INDEX_BYTES`)
+  - Max single attachment plaintext size: `64 MiB` (`BGLYPH_MAX_SINGLE_ATTACHMENT_BYTES`, plus `317`-byte `BGP2`+AEAD ciphertext envelope margin)
+  - Max total attachments plaintext size: `256 MiB` (`BGLYPH_MAX_TOTAL_ATTACHMENT_BYTES`)
+  - Max WOFF2 decompressed total size: `512 MiB` (`BGLYPH_MAX_WOFF2_DECOMPRESSED_BYTES`)
+  - Pinned Argon2id13 output parameters: `ops = 2`, `memKib = 65536` (`64 MiB`), `parallelism = 1`; untrusted font KDF ceilings default to `ops <= 6` (`BGLYPH_MAX_KDF_OPS`, hard cap `16`) and `memKib <= 262144` (`256 MiB`, `BGLYPH_MAX_KDF_MEM_KIB`, hard cap `512 MiB`) with serialized derivation concurrency (`1`).
+- **Stored filename & extraction protections:** Stored names (both public `"none"` and decrypted `"passphrase"` names) must be single filenames (no slashes, backslashes, `..`, drive letters, NTFS alternate data streams, control characters, trailing spaces/dots, Windows reserved device names `CON`/`NUL`/`COM1`–`COM9`/`LPT1`–`LPT9`, or case / Unicode NFC-NFD collisions). Extraction writes strictly to direct children of `--out-dir`, refuses symlink/junction traversal and existing-file overwrites, verifies every selected payload before committing, and rolls back cleanly on error or cancellation.
+- **Third-party font subsetters (`fontTools`):** Tools such as `pyftsubset` drop unknown custom tables by default. To preserve `BGAT` when subsetting, pass `--no-subset-tables+=BGAT` (or `--passthrough-tables`), and always run `bglyph attachments verify <final.ttf|final.woff2>` on the final artifact before redistribution.
+
+---
+
+## CLI Exit Codes & `--json` Contract
+
+When `--json` is passed, `stdout` contains **only** valid JSON (`ok`, `command`, `exitCode`, `revision`, `diagnostics`, `artifacts`, `data`), while logs go to `stderr`. Command names, option flags, JSON keys, diagnostic codes, and exit codes are identical regardless of `--lang en` or `--lang ja`.
+
+| Exit Code | Meaning |
+|---|---|
+| `0` | Success |
+| `2` | Invalid input, JSON Schema violation, or rule/font validation error |
+| `3` | Missing required host dependency |
+| `4` | Revision conflict (`baseRevision` mismatch or concurrent external edit) |
+| `5` | Font compilation, rendering, or post-build verification failure |
+
+---
+
+## Known Limitations
+
+1. **Script run boundaries (CJK + Latin, and Kanji + Kana in Chromium/Blink):**
+   - Triggers mixing CJK and ASCII/spaces (e.g. `管理番号A-031`) fire when shaped as a single run, but browsers and rich-text editors split CJK and Latin scripts into separate runs. `bglyph validate` warns (`MIXED_SCRIPT_RUN_WARNING`) and suggests single-script alternatives (e.g. `管理番号Ａー０３１`).
+   - Triggers mixing Kanji and Kana (e.g. `あなたは誰ですか`) shape as a single Japanese run in macOS Core Text, Safari/WebKit, and single-run HarfBuzz, whereas Chromium/Blink's `RunSegmenter` (`UScriptCode`) splits Han (`誰`) and Hiragana (`あなたは`, `ですか`) into separate runs. `bglyph validate` emits `KANJI_KANA_BLINK_RUN_HINT` so authors using pure CSS `@font-face` in Chromium web browsers can prefer all-Kanji (`旧市庁舎`, `第七倉庫`) or all-Kana (`あなたはだれですか`) triggers.
+   - **Web / ARG unified single-run solution:** On web pages, including the zero-dependency [`examples/browser-unlocker/bglyph-shaper.js`](./examples/browser-unlocker/bglyph-shaper.js) helper (documented in [`docs/STORY_EMBEDDING_GUIDE.md`](./docs/STORY_EMBEDDING_GUIDE.md) Recipe E) evaluates `cmap`, `GSUB`, and `glyf` directly from the `.woff2` / `.ttf` binary as a single unified run per line and renders matched spans as baseline-aligned inline `<svg>`, firing both mixed CJK + ASCII (`管理番号A-031`) and Kanji + Kana (`あなたは誰ですか`) triggers identically across Chrome, Edge, Safari, and Firefox without hardcoding triggers in HTML or JavaScript.
+2. **Large-size CJK CSS wrapping:** When displaying multi-character CJK QR or image triggers at very large CSS sizes (e.g. `140px`–`256px`) inside narrow containers, apply `white-space: nowrap` (as shown in `examples/browser-test/index.html`) so CJK line-breaking does not split the trigger across two lines prior to `GSUB` shaping.
+3. **QR minimum display size:** High-density QR payloads require enough rendered pixels per module. `bglyph verify` tests every QR rule from the actual generated font at `64`, `128`, `256`, and `512 px` with `quirc` on black-on-white rendering and reports the measured minimum recommended pixel size (typically `>= 128 px` for URL payloads at ECC `M`).
+4. **Normalization & case:** Triggers match literal codepoint/glyph sequences; case (`warehouse` vs `Warehouse`), width, kana script, and NFC/NFD forms are never conflated implicitly. Add explicit separate rules when multiple spellings should react.

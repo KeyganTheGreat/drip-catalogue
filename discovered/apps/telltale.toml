@@ -1,0 +1,11 @@
+id = "telltale"
+name = "telltale"
+summary = "Host flight recorder and agent-first metrics engine. Catch token spirals, swap pressure, and runaway loops before the..."
+repo = "https://github.com/gofastercloud/telltale"
+commit = "e03766c7f74e335bf490d22582172cccc6cb5f9e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

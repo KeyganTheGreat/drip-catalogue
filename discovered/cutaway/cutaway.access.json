@@ -1,0 +1,1 @@
+{"known":true,"caps":["clock","env","fs","net","process","random","scheduler","stdio"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["bsqlite","toml","mcp","mcp.stdio","jsonrpc","http"],"window":false}

@@ -1,11 +1,11 @@
 id = "vitals"
 name = "vitals"
-summary = "A system monitor and disk space explorer for the terminal, written in Blood (early alpha)"
-repo = "https://github.com/RohithReddy-45/vitals"
-commit = "b701478d58deaf55098885f038052d95157f24dd"
+summary = "A Task Manager clone written in Blood."
+repo = "https://github.com/OneWildViktor/vitals"
+commit = "cbf84a1ec6c3fca5f54d7f1d2f750dbcc5b3ac50"
 entry = ""
-kind = "terminal"
+kind = "desktop"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["network"]
+categories = ["productivity"]
 listed_by = "community"

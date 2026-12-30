@@ -1,7 +1,10 @@
 # Kea
 
-Kea is a terminal workbench for working alongside coding agents in shared rooms.
-It's written in [Blood](https://github.com/anomalyco/blood) and built on **[Cant](https://github.com/kitfre/cant)**.
+Kea is a terminal workbench for working alongside coding agents in shared rooms,
+with an optional GPU-accelerated native GUI (`kea gui`) sharing the same core,
+layout, shortcuts, and themes. It's written in
+[Blood](https://github.com/anomalyco/blood) and built on
+**[Cant](https://github.com/kitfre/cant)**.
 
 <p align="center">
   <img src="assets/kea.png" alt="Kea terminal workbench showing channels with nested subchannels, shared room chat with syntax-highlighted code blocks, and live agent cards" width="880">
@@ -21,7 +24,7 @@ It's written in [Blood](https://github.com/anomalyco/blood) and built on **[Cant
 
 ## Quick start
 
-On Linux you'll need Blood 0.0.25 and a current stable Rust toolchain
+On Linux you'll need Blood 0.0.26 and a current stable Rust toolchain
 with Cargo and rustup. Start a Cant v2 daemon, then run these commands from
 the repository root:
 
@@ -42,6 +45,51 @@ room with `j` and `k` and press `Enter`. To open an existing room directly:
 
 Type `:book` and press `Enter` for the built-in guide. Its examples run in
 a scratch REPL. You can also read the [chapters](book/src/) on disk.
+
+### Native GPU GUI (`kea gui`)
+
+An optional GPU-accelerated native [GUI](gui/) shares the full workbench state,
+Cant connection, Wasm extension runtime, Projects/Hooks adapter, Voice capture,
+markdown/syntax renderer, keyboard shortcuts, and themes with the terminal
+workbench — while keeping the `kea` terminal binary completely free of GPU or
+windowing dependencies for headless and SSH machines.
+
+**Linux build prerequisites:** Clang 19+, a Vulkan driver, development packages
+for Wayland, XCB, xkbcommon, FreeType, HarfBuzz, and Fontconfig, plus
+[wgpu-native v29](https://github.com/gfx-rs/wgpu-native/releases) installed in
+`/usr/local/include/webgpu` and `/usr/local/lib` **at build time** (see the
+[Blood `pkg/ui` README](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/ui/README.md)).
+Headless tests and the terminal binary do not require a GPU or `wgpu-native`.
+
+Build and install both binaries side by side so `kea gui` finds `kea-gui` automatically:
+
+```sh
+# Install the terminal binary (zero GPU deps)
+blood build --release -o kea
+install -m 0755 ./kea ~/.local/bin/kea
+
+# Build and install the companion GPU GUI binary
+(cd gui && blood build -o kea-gui)
+install -m 0755 ./gui/kea-gui ~/.local/bin/kea-gui
+
+# Launch the native GUI
+kea gui
+kea gui attach garden
+```
+
+All terminal workbench views and shortcuts work natively — Channels, Rooms,
+Agent activity/history, Model picker, Spawn agent, Quick Ask (`?`, with corner
+drag-resize), File Peek (`o` / split & overlay), Slots & Overlays (`w`), Board &
+Frictions (`b` / `F`), Notes (`n`), Config / Projects / Hooks / Extensions /
+Theme (`,` / `f`), Usage (`u`), REPL (`;`), Book (`:book`), Command palette
+(`:`), Checkpoints (`:checkpoint`), Approvals, Resets, and Wasm extension panels
+— alongside pixel-smooth scrolling with a floating Jump-to-Live pill, universal
+double-click and right-click context menus, draggable pane splitters, code-block
+copy cards, visual PNG/SVG File Peek, multi-window pop-outs (`↗` for File Peek,
+Slot Diffs, and pinned rooms), persisted GUI appearance settings under `,`
+Config → Theme, `Ctrl+`/`-`/`0` font zoom, and `Ctrl+C` copy. By default it
+loads `CaskaydiaCove Nerd Font Mono` (falling back to `monospace`; override with
+`KEA_GUI_FONT`).
 
 ## Connecting to Cant
 

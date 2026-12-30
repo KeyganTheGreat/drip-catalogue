@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":[],"window":false}
+{"known":true,"caps":["clock","env","fs","process","stdio"],"unlimited":false,"c_code":true,"libs":["ffmpeg_blood_macos"],"runs":[],"packages":[],"window":false}

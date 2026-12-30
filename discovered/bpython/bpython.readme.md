@@ -33,12 +33,15 @@ threads with no GIL.
 Install the Blood toolchain pinned in `package.blood`, then build:
 
 ```sh
-blood toolchain install 0.0.25
+blood toolchain install 0.0.26
 blood build --release -o bpython
 ./bpython script.py
 ./bpython -c "import re; print(re.findall(r'\w+', 'hello bpython'))"
 ./bpython                       # interactive REPL
 ```
+
+Or install a prebuilt release (tarball, `.deb`, `.rpm`) from the
+[GitHub releases](https://github.com/jgarzik/bpython/releases) page.
 
 See [doc/user-guide.md](doc/user-guide.md) for the command line,
 [CONTRIBUTING.md](CONTRIBUTING.md) to build and test from source.

@@ -1,0 +1,11 @@
+id = "complete-blood-work"
+name = "complete-blood-work"
+summary = "764 free everyday tools for your Mac in one app, written in Blood. AI can run on your Mac too, and AI agents can use ..."
+repo = "https://github.com/misbahsy/complete-blood-work"
+commit = "36ea9a3de87a199e3352e86e8c9759f4aa4052e0"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

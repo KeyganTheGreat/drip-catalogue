@@ -7,23 +7,23 @@ here: `UPSTREAM.md`.
 
 ## Requirements
 
-Blood 0.0.24 from its `dev` branch, commit
-[`e9efb957`](https://github.com/anomalyco/blood/commit/e9efb9577fbda03aaba94dcef6adea8b63aea8d2): the commit the
-libraries in `package.blood` and `ctl/package.blood` are pinned to, and the one this version was built and tested with on
-macOS. Move the compiler and the pins together: Blood has no backward compatibility before 1.0, and 0.0.23 libraries do
-not pass the 0.0.24 checks. Released compilers have not been tried.
+Blood 0.0.27, the release that `package.blood` and `ctl/package.blood` name in `toolchain`; the libraries come from the
+same release. A `blood` of another version switches to it by itself once it is installed (tried with 0.0.24):
 
-`blood --version` prints `0.0.24` for the release too, so it does not tell the two apart. To build this one:
+    blood toolchain install 0.0.27
 
-    tools/build-blood.sh DIR
+Without a `blood` yet, `tools/get-blood.sh DIR` downloads that release, checks it and unpacks it into `DIR`.
 
-It takes the commit from `package.blood`, builds it with the released compiler named in that commit's
-`.github/release/seed.json`, and leaves `blood` and `std-store` in `DIR`; keep them side by side. On an x86-64 CPU
-without AVX2 set `BLOOD_CPU=generic`, both for building the compiler and for every program it builds.
+Blood has no backward compatibility before 1.0. To move to another release: change `toolchain` in both files, run
+`blood pkg update` in both folders and `blood rewrite --to X.Y.Z --from 0.0.27`, read its notes and the release's
+`UPGRADE.md` for what changes without an error, and put the checksums of the release into `tools/get-blood.sh`.
 
-CI (`.github/workflows/ci.yml`) does the same on Linux and caches the result until the pinned commit changes. It runs
-`make check`, `make test`, `make linux` and what `make test-deep` consists of (guard, more seeds, asan, ubsan) on every
-pull request. The macOS parts, `native/*.m` and `make app`, are not built there.
+The released compiler for x86-64 Linux needs a CPU with AVX2, and so do the programs it builds unless `BLOOD_CPU=generic`
+is set. For an older CPU the compiler itself has to be built from source that way.
+
+CI (`.github/workflows/ci.yml`) runs `make check`, `make test`, `make linux` and what `make test-deep` consists of
+(guard, more seeds, asan, ubsan) with it on Linux for every pull request, and tries the built app as a server: `python3 tools/try-serve.py build/agterm-blood`, which works on
+macOS too. The macOS parts, `native/*.m` and `make app`, are not built there.
 
 `make app` also needs Xcode 26 for the icon.
 
@@ -33,13 +33,23 @@ pull request. The macOS parts, `native/*.m` and `make app`, are not built there.
     make app      # optimized build/AgtermBlood.app
     make test
 
+The sessions of a running app live on in processes that run from the app's own files, also while the app itself restarts. macOS
+looks at these files when a program in a session asks for the microphone, a protected folder and the like, and refuses while
+they are missing or do not fit their signature. So `make app` builds and signs beside the old app and then renames file by file.
+Do not delete and copy an app in `/Applications` by hand while it has sessions; after `make app` put the new one over it with
+
+    make replace TO=/Applications/AgtermBlood.app
+
+Nothing is removed there: when `codesign` names a file that only the old app had, remove that one.
+
 State and the socket live in `~/Library/Application Support/agterm-blood`; settings in
-`~/.config/agterm-blood/config.toml`. `AGTERM_BLOOD_STATE_DIR` moves the state directory (keep it short:
+`~/.config/agterm-blood/config.toml`, or `agterm-blood/config.toml` in `XDG_CONFIG_HOME` when that is set. `AGTERM_BLOOD_STATE_DIR` moves the state directory (keep it short:
 socket paths stop at 104 bytes), and the settings with it, to `config/config.toml` inside; `--config <file>` names
 another file. A second instance on the same directory refuses to start.
 
-`keymap.conf`, `hooks.conf`, `ghostty.conf`, `remotes.conf` and `restore-denylist.conf` are read from `~/.config/agterm-blood`, or `config/`
-inside `AGTERM_BLOOD_STATE_DIR`. Settings ▸ Key Mapping ▸ Config Directory, or `config_directory` in `config.toml`, names
+`keymap.conf`, `hooks.conf`, `ghostty.conf`, `remotes.conf` and `restore-denylist.conf` are read from the directory of
+`config.toml` named above, whatever `--config` says. When `XDG_CONFIG_HOME` is set and its directory has none of them, but `~/.config/agterm-blood` has,
+they are read there. Settings ▸ Key Mapping ▸ Config Directory, or `config_directory` in `config.toml`, names
 another directory for them; `config.toml` itself stays. A directory chosen in Settings gets a copy of each of these files that
 it does not have, and nothing in either place is replaced or removed. While the directory is not there, such as on a disk that
 is not plugged in, or has neither `keymap.conf` nor `hooks.conf`, all files of the default one are used, and the
@@ -97,11 +107,31 @@ All can be repeated, and should be after the app has moved: the hooks remember w
 take the place of the ones agterm installed. A configuration file they change is kept beside it as `.bak`, save the
 shells' own, which get one marked block at the end; one they cannot parse, or that has other hooks in their place, is
 left alone and named. From the menu the installs see the PATH and the variables of your login shell, `CODEX_HOME` and the
-like. When OpenCode does not tell its version, the dialog asks for it; in a shell that is `--opencode v1` or `v2`.
+like. Tables and hooks that Codex or you added between the two marks in Codex's `config.toml` stay when the hooks are installed again;
+agterm's own hooks there are written anew. When OpenCode does not tell its version, the dialog asks for it; in a shell that is `--opencode v1` or `v2`.
 
 agterm commands with nothing behind them here are missing: `phone` `question` `server` `terminfo` `catalog` and its
 internal `paste`, `zmx present`, `session overlay run-job`, `page-serve` and `page-attach`, and `sidebar panel attach`,
 which hands a page of the sidebar to the iPhone app.
+
+What has a name can be asked for by it:
+
+    agbloodctl act toggle_split        # an action, as its key, its menu row or the palette does it
+    agbloodctl call session.page --args '{"html":"/tmp/report.html","follow":true}'
+
+`act --list` has every action name that `keymap.conf` takes, and those of the actions that only the palette has, such as
+`closeSplit`. The answer says that the action is accepted, and it is done right after that, on what is selected then. So an action
+that asks something holds nobody up. It is refused when the menu bar shows its row dimmed, when a dialog of the app or of macOS or a
+context menu is open, and while an edge or a row of the sidebar is dragged. An open list of the app, such as the palette, dims most
+rows too. Over nothing but such a list, the actions for the palettes and the lists of sessions and workspaces still put their own in
+its place, or close it, as their keys do. While a menu of the menu bar is open the
+app answers no command at all, and this one is done after it closes. On a host with `--serve` there is no `act`.
+
+`call` sends the command as it is, prints the JSON answer, a refusal too, and exits 1 for that one; `call --list` has the names. It
+refuses an argument that it does not know, a value of another type, and, for the twelve commands that close, delete, restart, reload,
+paste or submit something, each argument that the command would pass over. Neither `act` nor its `action.run` can be asked for by a page.
+
+`call PAGE_UUID:group.method` calls what an HTML file offers to scripts, see [Pages](#pages).
 
 | Area | Commands |
 |---|---|
@@ -112,16 +142,17 @@ which hands a page of the sidebar to the iPhone app.
 | Text | `session.type` `.text` `.copy` `.paste` `.paste.text` `.selectall` `.search` |
 | Panes | `session.split` `.split.close` `.split.close.pane` `.focus` `.resize` `.swap` `.scratch` `surface.cursor` `surface.zoom` |
 | Overlays | `session.overlay.open` `.close` `.result` `.resize` `.hide` `.show` `.toggle` `.text` `.copy`, over the session or with `--pane` over one pane |
-| Pages | `session.overlay.open` with `--html` `--url` `--markdown` `--text` `--image`, then `.page` `.reload` `.navigate` `.submit` `.result --page`; `.search` `.wrap` `.follow` `.files` `.changes` `.expand` on text and markdown pages; `session.page` `session.companion.page`; `sidebar.panel.open` `.close` `.reload` `.collapse` `.expand` `.height`; `insert` `insert.submit` `browser.links` `browser.clear` |
+| Pages | `session.overlay.open` with `--html` `--url` `--markdown` `--text` `--image`, then `.page` `.reload` `.navigate` `.submit` `.call` `.result --page`; `.search` `.wrap` `.follow` `.files` `.changes` `.expand` on text and markdown pages; `session.page` `session.companion.page`; `sidebar.panel.open` `.close` `.reload` `.collapse` `.expand` `.height`; `insert` `insert.submit` `browser.links` `browser.clear` |
 | Looks | `session.background` with an image, a text or a color; `dashboard` |
 | Talking to the user | `notify` `session.hud.open` `.update` `.close` `pick.open` `.result` `.cancel` `ask.open` `.result` `.cancel` `.agent` `question.answer` `.presence` |
+| [Reviews](#reviews) | `review.open` `.show` `.note` `.submit` `.cancel` `.result` |
 | Talking to other agents | `msg.send` `.read` `.ack` |
 | Other Macs | `remote.list` `zmx.tree` `zmx.attach` `.attach.group` `session.remote.new` `session.reconnect` `session.lead` `window.remote.open` `.reconnect` `.dismiss` `session.detach` `.reattach` `workspace.detach` `.reattach` |
 | Workspaces | `workspace.new` `.rename` `.select` `.go` `.move` `.delete` `.collapse` `.expand` `.focus` `.filter` `.flag` `.tint` |
 | Window | `window.new` `.select` `.go` `.close` `.delete` `.rename` `.resize` `.move` `.zoom` `.fullscreen` `.minimize` `sidebar` `sidebar.width` `.mode` `.expand` `.collapse` `.density` `.workspace-weight` `.flagged-layout` `.projection.set` `.projection.show` `.projection.delete` |
 | Shell holders | `zmx.list` `.screen` `.prune` `.kill` `.kill.pane` `restore.mode` `.capture` `.clear` |
 | Clipboard | `clipboard.set` with `text`; there is no command that reads the clipboard |
-| App | `quick` `quick.type` `.text` `font.inc` `.dec` `.reset` `theme.set` `.list` `config.reload` `keymap.reload` `.list` `.run` `hooks.reload` `.list` |
+| App | `action.run` `quick` `quick.type` `.text` `font.inc` `.dec` `.reset` `theme.set` `.list` `config.reload` `keymap.reload` `.list` `.run` `hooks.reload` `.list` |
 
 `tree` names its fields as agterm does. What is worth knowing about them here:
 
@@ -145,7 +176,7 @@ which hands a page of the sidebar to the iPhone app.
 `session.overlay.open` and `.resize` take `width` and `height` in points beside `sizePercent`: each sets its axis of a
 floating overlay, up to 80% of the session, and counts what the program or page gets, without the page's strip. With a
 percent `.resize` starts over from that, alone the two change only their own axis. A picture opened without a size, by
-`--image` or a click, has its own: one pixel of it on one of the screen, times the zoom of the pages, at least 240 points
+`--image` or a click, has its own: one pixel of it on one of the screen, times `page_zoom`, at least 240 points
 wide and never more than 80% of the session.
 
 `quick` with `mode: show` holds the quick terminal: it stays when it loses the keyboard, also when it was on screen
@@ -168,7 +199,8 @@ of a question is a field with a caret, a selection, undo and the clipboard; one 
 question takes no answer for half a second after it comes into sight, and none from the keyboard for half a second after
 it gets the keys other than by a click on it: the key may have been meant for the shell. What is typed goes into its
 field at once. `ask.result`, `ask.cancel`, `pick.result` and `pick.cancel` with a `window` know only what was open in
-that one.
+that one, and the last 32 answers of each kind are kept. An answer that comes after the `timeout` is none: the question or
+picker is cancelled, as in agterm.
 
 `version` reads `installed` from the bundle each time, so after an update it tells the build that a restart would bring.
 A binary from `make build` has no bundle and tells only its version.
@@ -181,7 +213,8 @@ the Dock's menu, gives the app folders and an appearance, answers its folder dia
 `compose` and `commit`, and reads the dialog of an install or of the first launch
 (`picked` answers that one: 1 for the skill, 2 for the hooks, 3 for both, 0 for Later) or what went to the browser or Finder,
 which such an instance leaves out.
-Such an instance keeps web logins apart from the normal ones, and has a clipboard of its own.
+Such an instance keeps web logins apart from the normal ones, and has a clipboard of its own. It ends when its state
+directory is deleted, and a click in the Dock that macOS gives to it starts the app itself.
 
 Refused with the reason: `update.check`, since a build from source has no update feed, and the steps of the original's
 own link between Macs, which this app replaces: `zmx.present` `catalog.subscribe`
@@ -228,7 +261,9 @@ writes it as comments, with the keys that work. A setting is taken from the firs
 1. `config.toml`, which Settings writes. Delete a key there to leave it to the files below.
 2. What the two files below include with `config-file`, the last one first.
 3. `ghostty.conf`.
-4. `~/.config/ghostty/config`, with Settings ▸ Behavior ▸ Use my global Ghostty config, or `use_ghostty_config = true`.
+4. Your own Ghostty config, with Settings ▸ Behavior ▸ Use my global Ghostty config, or `use_ghostty_config = true`. It is
+   the first of these that is there: `~/.config/ghostty/config`, `~/Library/Application Support/com.mitchellh.ghostty/config`
+   (macOS) and `ghostty/config` in `XDG_CONFIG_HOME`.
 
 `font-family` is the exception, as in Ghostty, where more lines of it name fonts to fall back on: of the files in 2 to 4
 the first line that is read counts, and they are read from 4 up to 2. An empty `font-family =` before yours clears what
@@ -251,7 +286,7 @@ changes nothing, save that an amount out of range, such as a font size, becomes 
 count. While `ghostty.conf` cannot be read, a reload leaves what it said before. While any of the files cannot, a link
 to one leads to nowhere, one included without `?` is missing or the config directory is away, a reload makes
 `clipboard-read` and `clipboard-write` no looser, and after a start programs have to ask, unless a `config.toml` that
-can be read says otherwise.
+can be read says otherwise. While `config.toml` is a link to nowhere, Settings saves nothing into it and says so.
 
 **File ▸ Edit ghostty.conf…** opens the file as Edit Keymap… does, and applies it when it changed. **Reload Config** and
 `agbloodctl config reload` read all of the files again and answer how many mistakes there are, `config.toml` included.
@@ -260,8 +295,9 @@ Ghostty knows and this app does nothing with; that is not counted, as a config w
 reload gives every terminal the font size of the settings again.
 
 Import from Ghostty in Settings ▸ Behavior is another thing: it copies the settings that `config.toml` knows into that
-file once. That file then has every key, so what `ghostty.conf` says of the same settings counts no more. Without a line
-for `clipboard-write` in what it copies, that setting stays as it is.
+file once, from the same Ghostty config and what it includes, by the same rules as above. That file then has every key, so
+what `ghostty.conf` says of the same settings counts no more. What Ghostty has no setting for stays as it is, and so does
+`clipboard-write` without a line for it. Settings lists what could not be copied.
 
 ## What the window shows
 
@@ -506,7 +542,8 @@ goes on showing it and alerting there, and needs no connection for it.
 ## Shells outlive the app
 
 Every session's shell runs under a small process of this same program (`agterm-blood __hold`), so it goes on
-when the app quits, crashes or is replaced, and the next start finds it again with its history.
+when the app quits, crashes or is replaced, and the next start finds it again with its history: as many lines as
+`scrollback_lines` says, however wide the window is, up to 1 GiB for a terminal. A holder packs old history a few seconds after it was written.
 The app connects to these shells by itself after a start, a few at a time, so a session can be read and typed into
 before it was ever shown; one whose shell is gone starts a new one when it is shown, and is `not realized` until then.
 A `completed` status comes back too, if the shell it was reported from still runs; `active` and `blocked` do not.
@@ -612,7 +649,8 @@ palette, or use the CLI:
   screen under a panel with ssh's own message. It connects again by itself after 1, 2, 4, 8 and 16 seconds, then every
   30, and after eight failures about every five minutes; when the display wakes or the network changes, at once. So does
   any key, a click on the panel or right-click ▸ Retry Connection. A pane that alone lost its connection comes back at
-  that Mac's next report, some ten seconds later. `tree` has the same under `presentation`.
+  that Mac's next report, some ten seconds later. `tree` has the same under `presentation`. Trying again never
+  starts a second login beside one that is under way. A connection that says nothing for 40 seconds is made anew.
 - When the ssh agent refuses to sign, as after a declined Touch ID prompt or one it gave up waiting for, nothing is
   tried again until you ask. A prompt nobody answers for two minutes counts as a lost link and is tried again on the
   schedule. When only the own login of one pane or overlay was refused, the others go on, but that Mac is not told of
@@ -627,7 +665,8 @@ palette, or use the CLI:
   companion's copy and the scratch terminal, which shows and hides in both places. A tint given with it is this Mac's own.
   `session restart` ends and starts the shell there and wants the pane named, with `--pane left|right` or `--pane-id`; the
   pane here connects again at once and takes the lead. All of this needs the connection: nothing starts here instead, and
-  when that Mac gave no answer a message says that nobody knows whether it was done. Nothing is asked twice.
+  when that Mac gave no answer a message says that nobody knows whether it was done. Nothing is asked twice, and a
+  request that gets no answer ends with an error after a few minutes.
 - A question (`ask open`) or a picker (`pick open`) for a session shows on the attached Mac that leads the pane it is about,
   or the main pane when it is about the session, and says "Asked by HOST" there. Where no attached Mac leads, the first one
   that attached the session has it, and when the pane is used on its own Mac it stays there. An open one follows the lead,
@@ -636,9 +675,9 @@ palette, or use the CLI:
   goes away, the next attached one has it, or it is back too; without a place there it ends as cancelled with the reason
   `presentation-lost`. On a Mac with `--serve` it waits until another one can show it. A Mac that says nothing for 30
   seconds counts as gone, one whose ssh ends at once.
-- Such a question does not come up while you type, only a second and a half later. A `gui` one waits until its session
-  is on screen, a picker until any session of the same Mac is, and both for the end of another dialog and until you
-  leave the quick terminal. A message says that something waits, at most every 30 seconds per Mac. A picker that comes
+- Such a question does not come up while you type, only a second and a half later, nor while you give a session its name
+  or have Find open in the pane where you type. A `gui` one waits until its session is on screen, a picker until any
+  session of the same Mac is, and both for the end of another dialog and until you leave the quick terminal. A message says that something waits, at most every 30 seconds per Mac. A picker that comes
   up by itself takes no answer for half a second, as a question does.
 - What you type for one Mac does not go to another: no question comes up over a program that runs on this Mac, such as
   an overlay over a session of the other one. One that is out of sight there goes down again, with what was typed in it.
@@ -650,6 +689,14 @@ palette, or use the CLI:
   it, and waits again. A question about one pane has no strip while the scratch terminal hides that pane or anything is
   zoomed. Nor has one that would lie over a pane with a page of this Mac, or one about the whole session while such a page
   has the keyboard: there the message that something waits shows over the page.
+- While you are in a page over such a session or have Find open there, or were in the page until a second and a half ago, what
+  its Mac does to the scratch terminal and the split waits for a later report, so that no terminal comes in front and gets keys meant for the page. A
+  scratch terminal that you ask for there comes at once, unless you used the page since, and a new split then opens beside
+  the page without the keyboard. A page of that Mac that you type in is hidden or closed by it only after a pause of as long.
+  When it takes away the page that you are in, or the pane or the session under it, or the page closes itself, what you type,
+  paste or drop in the next second and a half goes to no terminal, and a click in the first half second types nothing there; a
+  later one or a shortcut that does something else ends that. A session that you asked for there does not come in front of a page that you went to since, and a remote window
+  that does takes no keys for as long.
 - One Mac has at most 16 questions and pickers open here. One whose request is over 128 KB stays on its Mac.
 - In `tree` a question or picker has `remote` where it was asked and `replica` where it shows, with `waiting` while it has
   no place there yet. A pane has `remote` when the next one goes elsewhere, and a session has `presenters`, the rows on
@@ -665,8 +712,11 @@ palette, or use the CLI:
   ssh ends, with its session or pane, or when the app on the session's own Mac ends. Then `overlay result` says `overlay
   ended: canceled`; `launch-failed` means that it did not start, and `unknown` that nobody can say. It goes on while
   only the link between the two apps is made again.
-- An overlay from another Mac opens over terminals of that same Mac only, and when you have not typed for a second and a
-  half. While the session has a page open that is not hidden, over another overlay, or beside a split of this Mac, it
+- The answer to `session.overlay.open` with a program names this opening in `overlayID`, and `overlay result --overlay ID` gives its exit
+  status, whatever became of its place: `--block` waits by it. The app knows the last 256 that ended. By session and pane, `overlay result`
+  tells of the last program there.
+- An overlay from another Mac opens over terminals of that same Mac only, when you have not typed for a second and a
+  half, and not while Find is open there. While the session has a page open that is not hidden, over another overlay, or beside a split of this Mac, it
   waits. One that is open already and would get the keyboard as a page loses it goes out of sight until no page is open
   there. When nobody has shown it for 30 seconds, or its ssh failed, it opens on the session's own Mac. With `--serve` it
   ends there as `launch-failed`, but waits as long as no Mac is attached, or the one that has it waits for a place. One
@@ -674,6 +724,30 @@ palette, or use the CLI:
   declined none opens here until you ask. `--follow` neither selects the row on another Mac nor raises a window there.
 - In `tree` such an overlay is in the list `remoteOverlays`, with its `pane` and `sizePercent`: on its own Mac as long as it
   has its place, and with `replica` on the other one while it waits. `waiting` means that it is not open yet.
+- The page of `overlay open --html`, `--url`, `--markdown`, `--text`, `--image` and `--pdf` for such a session shows on
+  the same Mac. Unlike a program it follows the lead: when another Mac takes the pane, or you do, the page goes there and
+  loads again. Its id stays, so `overlay result --page` and a caller that blocks get the answer wherever it was given. A
+  page with `--accept-files` or `--file-drops`, and one from a clicked link, stays on the Mac it was opened on. When the
+  connection is gone for 30 seconds the page comes back to the session's own Mac; with `--serve` it waits for the next
+  one. A page that no other Mac takes in 30 seconds or can show opens on the session's own Mac too; with `--serve` it ends
+  as `dismissed`. Closing the page ends it, closing only its row there does not: the page comes back the same way. It
+  waits for its place there as a program does, so also while its session has another page open.
+- That Mac gets the files over ssh as for a page session, and asks again on a reload. A web address loads there; one on
+  the loopback of the session's Mac goes through a port that ssh forwards for this page alone, closed with it, at most 8
+  per Mac. Such a page keeps no storage, not even with `--persistent`: it would share cookies with the `localhost` pages
+  of that Mac. No page of another Mac gets anything from `localhost` or 127.0.0.1 of the Mac that shows it, only from the
+  port forwarded for it.
+- `submit` and `agterm.request` of such an HTML page go to the session's own Mac and run there; nothing of them runs on
+  the Mac that shows the page, and a web address has neither. Only the document that was opened can ask: one it leads to,
+  or a frame in it, cannot. It may have 16 requests open, and all pages of a Mac together 20 in a second; each request and
+  each answer may have up to 64 KB.
+- On the session's own Mac `overlay hide`, `show`, `resize`, `reload`, `navigate back`, `forward`, `search`, `files`,
+  `changes`, `wrap`, `expand` and `close` work for it. A page that is to come back waits as a new one does. `navigate
+  browser`, and `finder` for a file, answer `page is shown on another Mac`; `page` answers that only the Mac that shows it
+  can read it. In `tree` the page is in `htmlOverlays` on both Macs, with the search and the counts of a text page as they
+  are where it shows. Of a web address, which may load with the logins of the Mac that shows it, that Mac tells no title,
+  address or reason of an error, except while it is at the address that came through the forwarded port. The entry comes
+  with `remote` on its own and `replica` on the other, and `remoteOverlays` has its `pageID`.
 - `remote.opened` and `remote.closed` come as events and for hooks when such a row appears and when it goes, with the host
   in `AGT_EVENT_HOST`. A lost link sends neither.
 - `agterm-blood --serve` runs without a window, for a Mac nobody sits at. It is the same program with the same
@@ -681,7 +755,8 @@ palette, or use the CLI:
 - `AGTERM_BLOOD_SSH` names another program to run in place of `ssh`.
 
 A remote window shows a whole window of another Mac: `agtermctl window remote open studio.local`, right-click a
-workspace ▸ Open Remote Window…, or pick it in the command palette. Creating, copying, renaming, moving, flagging and
+workspace ▸ Open Remote Window…, or pick it in the command palette. The command answers once the window has connected
+or failed to, at the latest 20 seconds after it opened. Creating, copying, renaming, moving, flagging and
 closing sessions and workspaces there act on that Mac, and so does swapping the panes of a session; its own changes show
 up here. ⌘W and Detach only hide a session here and leave it running; Detached Sessions… or `session reattach` brings it
 back, and Terminate ends it. Detached ones also show while the window over there has no others. What an undo or Recently
@@ -701,6 +776,24 @@ folder, up to 1000 files and 32 MB, without links and names that start with a do
 closes and when the app quits. Such a page has no `agterm` object, and cannot be opened in the browser or shown in
 Finder.
 
+## Find in a terminal
+
+⌘F opens Find over the focused pane, filled with the text that is selected there, and closes it again. Typing marks and
+counts the matches; ⏎ goes to the oldest one and then down, ⇧⏎ to the newest one and then up. With selected text that
+match is the current one, and both go on from it. The field edits as the other fields do, also with the mouse and an
+input method. An editing key edits also when it is bound to an action, unless it has ⌘⌥, ⌃⌥ or ⌃⇧, such as ⌘⌥← for the
+pane to the left.
+`Aa` minds the case. Esc closes. A strip on top, such as that of a lost connection, moves
+below an open bar that it would cover.
+
+Over a question of the session or the pane ⌘F opens Find too, as in agterm: it lies above the question and has the keys
+until it closes or the question is clicked. So it does when the question comes while you type in Find. While Find has the
+keys ⌘W passes the question by and closes what is next, such as the session. Under a question of the window, a picker, or a
+question that covers a page, ⌘F does nothing.
+
+A program with a screen of its own, such as `less`, `vim` or Claude Code, keeps its earlier lines to itself. Over one the
+bar says that only the visible screen is searched. `agtermctl session search` goes to the first match at once.
+
 ## Paste and drop
 
 Files copied in Finder and pasted with ⌘V or `agtermctl session paste`, or dropped on a terminal, arrive as their paths,
@@ -712,6 +805,8 @@ later, at the next such paste.
 
 A drop goes to the pane under the pointer and leaves the keyboard where it was. A question, a palette, the dashboard, a
 page's title strip and the find bar let no drop through. What a page does with one is under [Pages](#pages).
+
+A field, such as that of a palette or a name, takes several lines as one, with spaces between them.
 
 Text of several lines, or with control characters, is pasted with ⌘V or a right click only after a question. A drop asks
 only when the program has no bracketed paste, since the text would run at once; `session.paste` refuses it then. Without
@@ -737,7 +832,8 @@ plain files, also of a script. `session.paste` answers once the paths are in the
   and has no other meaning.
 - A file of this Mac opens as a page over the session: text and source at the line of `path:line`, the end of a `.log` or
   `.out`, markdown, HTML, a picture or a PDF, by the ending of its name. Any other file, a folder, and all with ⌘⌥-click
-  are selected in Finder. Nothing that is clicked is ever started.
+  are selected in Finder. Nothing that is clicked is ever started, but an `open` line of `keymap.conf` gives a file of any kind
+  to a command of your own.
 - In a HUD ⌘-click opens an address in the browser and selects a file in Finder, and with the key held the address shows
   at the bottom of the pane. A link that is cut off, and one to a session, opens nothing.
 - `agterm://session/<id>` goes to that session, from the terminal and from any other app: the app registers the scheme
@@ -747,18 +843,19 @@ A program in the terminal picks the text of a link, so the app does not trust it
 mount a disk of another machine, as in `/net` or on a Mac `/home`, is not looked at, not even behind a symbolic link; neither is
 a file on a network disk, or one of iCloud that is not on this Mac. The contents must be what the name says: a picture
 or a PDF by its first bytes, text without binary data, up to 4 MB, or 64 MB for a picture or a PDF; of a log clicked
-without a line only the end is read, so it may have any length. Any other file is only selected in Finder. A clicked
-HTML file shows only what is in it: no scripts, no other files, no network.
+without a line only the end is read, so it may have any length. Any other file is only selected in Finder, or given to your
+`open` line. A clicked HTML file shows only what is in it: no scripts, no other files, no network.
 
 A path in plain text ends at a space; one with spaces can be linked with OSC 8. A link under the find bar cannot be
 clicked, nor a plain path right beside a narrow one. Links in an overlay's program or in the quick terminal only select a file
 in Finder or go to the browser.
 
 In a session of another Mac a file is looked for there, as a click in that pane would there, and copied here for the page: a
-picture, markdown with the pictures beside it, text, HTML or a PDF, within the same limits. The copy is checked here once more,
-in a folder that only you can read, and goes with its page. ⌘R fetches the file again; a log shows its end as it was then and does
-not follow, and links between markdown files do nothing. No other file opens, and none is selected in Finder. When there is no
-page, a message says why, in this Mac's words; when the connection fails, with the last line of what ssh wrote.
+picture, markdown with the pictures beside it, text, HTML or a PDF, within the same limits. The copy is checked here once
+more, in a folder that only you can read, and goes with its page. ⌘R fetches the file again; a log shows its end as it was
+then and does not follow, and links between markdown files do nothing. Any other file comes only for an `open` line, and none
+is selected in Finder. When there is no page, a message says why, in this Mac's words; when the connection fails, with the
+last line of what ssh wrote.
 
 An address with `localhost`, a name under it, `127.0.0.1` or `[::1]` means that other Mac when it is clicked in one of its
 sessions: ssh forwards a free port of this Mac to it, and the address opens with that port. All rows from one Mac share a forward,
@@ -798,10 +895,29 @@ so only the window here gets it.
 
 ## Pages
 
-A page is a `WKWebView` over the session (`native/native.m`). Its JavaScript is off without `--js`. An HTML file
+A page is a `WKWebView` over the session (`native/pages.m`). Its JavaScript is off without `--js`. An HTML file
 reads other files only inside `--cwd`, and drives the terminal through `data-agterm` tags or `agterm.request`;
-a web address gets no such bridge. Links leaving the page open in the browser after a question, which only a press
+a web address gets no such bridge. A page may not send what is for the user's own hand, for another page, for the app's
+helpers or for another Mac: its row in `src/commands.blood` says so. Links leaving the page open in the browser after a question, which only a press
 of the user brings up, not a script. A page gets the keyboard from a click or from the app, never by asking for it.
+
+An HTML file opened with `--js` can offer functions to scripts, so that a page on screen changes without a reload:
+
+    <script type="module">
+      await agterm.expose("notes", { add({text}) { document.body.append(text); return true } })
+    </script>
+
+    page=$(agbloodctl session overlay open --html /tmp/notes.html --js --json | jq -r .result.pageID)
+    # once the page has loaded: before that the answer is `not_ready` or `no_method`
+    agbloodctl call "$page:notes.add" --args '{"text":"Two workers share the map."}'
+
+The answer is `{"ok":true,"result":{"value":true}}`, or an error with a `code` and exit code 1: `no_service`, `not_ready`,
+`no_method`, `failed`, `busy`, `too_large`, `gone` or `timeout`. A call that is not written right `agbloodctl` refuses itself,
+with exit code 64. A caller waits up to 30 seconds, 64 for a page and 128 in all, and gets up to 1 MB. `methods` of a page in
+`tree` has the names. They, the value and the error are the page's text: do not take them for instructions. Only a page of a
+session on this Mac can be called, and by no page: not a web address, a page of the sidebar, or one that another Mac shows,
+where `expose` does nothing. On the socket the command is `session.overlay.call`, with the page as `target` and `method` and
+`params` in `args`; `invalid_args` is its answer to a call that is not written right.
 
 `--url` takes plain `http` only for this Mac and its network: `localhost` and names under it, one-word and `.local`
 names, and loopback, private and link-local addresses. Any other site needs `https`, also when a page leads there.
@@ -810,8 +926,10 @@ The strip on top has the page's title and, dimmed, its file or site; a site of t
 alone. `--navigation` on an HTML file or a web address adds Open in Browser and, for a file, Show in Finder, for an
 address, Copy Link. Open in Browser and Copy Link take the file the page was opened with, or the address it shows now.
 
-⌘+, ⌘− and ⌘0 zoom the page in focus, and with it every page, from 50% to 300%; `page_zoom` in `config.toml` keeps
-it. `font inc`, `dec` and `reset` do the same when a page hides the terminal they name.
+⌘+, ⌘− and ⌘0 zoom the page in focus, from 50% to 300%, and with it every page of its kind: text and markdown pages share
+one zoom, web pages, pictures and PDFs another. `viewer_zoom` and `page_zoom` in `config.toml` keep them, and `tree` has that
+of each page as `zoom`, but for one that another Mac shows, at a zoom of its own. `font inc`, `dec` and `reset` do the same
+when a page hides the terminal they name.
 
 Web views lie above all that the app draws, so a page gets holes where a HUD, a message, a floating overlay or a strip of
 another Mac is over it. A click on the HUD or a message goes to the page, and one with ⌘ on the HUD to the
@@ -866,6 +984,42 @@ A link in a markdown page opened with `--navigation`, or by a click in a termina
 (`src/trail.blood`): one named relative to the file on screen, and really in the folder of the first file or below it. Back and
 Forward are in the strip, and in `session overlay navigate`. `session overlay reload` goes back to the first file;
 `--current` reads the one on screen again. From a file right in `/` or the home folder no link opens another.
+
+## Reviews
+
+`agbloodctl review open FILE` shows the user a text or markdown file to write notes on, over a session or with `--pane` over
+one pane, and prints the id of the review. With `--wait` it waits for the answer and prints it, a record for each note:
+`## /x/plan.md:3-5 ( )` and the text under it, or `(file-level)` for a note on the whole file. It exits 0 when the user
+submitted, 2 when cancelled, 1 on an error. `review show`, `note`, `submit`, `cancel` and `result` take the id or its start.
+
+The review keeps a copy of the text and of its pictures, so a later change of the file moves no note. The file may have up
+to 4 MB of UTF-8, a note up to 64 KB. Long lines of a text are wrapped from the start; `w` turns that off.
+
+| Key | Does |
+|---|---|
+| `j`, `k`, arrows | next and previous line, or the one under the mouse; Space and the page keys go by a screen |
+| Return, a click | write a note on the line, or change the note |
+| `a` | write a note on the line under the mouse, else on the current one |
+| `A` | write a note on the whole file |
+| `n`, `p` | next and previous note |
+| `m`, `s` | the list of the notes; hide or show them |
+| ⌘Return, `q` | submit; in the note being written ⌘Return saves it |
+| Esc, `Q`, ⌘W | cancel the review; in the note being written Esc takes back what was typed since it opened |
+
+Once a note is written, a key that ends the review asks for a second press within 3 seconds, and so does Cancel. In its
+first half second a review takes no answer: the key may have been meant for the terminal under it. While a note is open, the
+keys of a review only bring the keyboard back to it. The other keys are those of the [viewer](#pages), with `t` for the list
+of headings; records and tables are reviewed as the plain lines of their file, without `e`.
+
+What the user types is saved half a second later, in `reviews` in the state directory, in folders that only this user can
+read. A review waits while its page is hidden, its window closed or the app not running, and comes back with its notes, its
+place and its size. It is cancelled when its session is closed and cannot be reopened with its programs any more, with its
+pane, with its window when that is deleted, and by `session overlay close`. When the disk refuses the last change, the page
+says so, and the window and the app ask before they close. The newest 32 answers are kept.
+
+A page can neither read, write nor end a review, and `session overlay submit` does not send one. `insert` types into the
+note that is open, and with `--submit` it goes on there with a new line. `tree` lists the open reviews of a session as
+`reviews`; the events are `review.opened`, `review.changed` and `review.ended`.
 
 ## Dashboard
 
@@ -936,21 +1090,32 @@ and goes nowhere; another key ends it and goes to the shell. After a `--repeat` 
 held, and until half a second after it is let go. Held down, the keys that go to another session, workspace, window or pane
 repeat, and so do those for the font size, the size of a split, scrolling and text; those that open, close or switch something
 do not.
+A key that is held belongs to what took it: the Esc that closed a palette is no Esc for the shell behind it, and a program
+that asks for key releases gets those of the keys it saw go down.
 
 ⌘D splits a session side by side and ⌘⇧D one above the other. In a split session the key of the way it stands hides or shows
 the second pane, and the other one turns it. Over the scratch terminal both only hide that, and an overlay over the whole
 session stops them, with a message; `session.split` acts under either. A double click on the divider makes both panes the same size. `session.swap` and
 **Swap Panes** leave the divider where it is and, while one pane is hidden, the other one on screen.
 
-`open *.md,Makefile [--error-hud …] <shell line>` runs a command of your own on ⌘-click in place of the page that the app
-would show for the file: an image, markdown, HTML, a PDF or text. A selector is an extension, in any case, or a whole file name,
-which goes first; one that a later line repeats moves to that line. The line runs as written with `/bin/sh -c` in the home folder,
-with the file in `$AGT_PATH`, the line that `path:line` names in `$AGT_LINE`, and the variables of the clicked pane, with nothing in `$AGT_SELECTION`. It runs for
-a path or a `file://` link in the plain text of a session's pane or scratch terminal. A link that a program made (OSC 8), one in a HUD, an
-overlay or the quick terminal, ⌘⇧ and ⌘⌥ do what they do without the line. A file on another Mac is copied here whole, whatever is
-in it, and the line gets the copy, with that Mac in `$AGT_SESSION_HOST`; a change to the copy stays here. Copies over an hour old are
-removed at the next such click and when the app starts or quits. A log over 4 MB shows its end as a page instead.
-Each run is the event `opener.run`, also for hooks, with the `host` of such a copy, and `keymap list` has the lines.
+`open *.md,Makefile [--error-hud …] <shell line>` runs a command of your own when you ⌘-click a file, in place of the
+page that the app would show or, for a kind that no page shows, of Finder, as with
+`open *.xlsx,*.docx /usr/bin/open "$AGT_PATH"`. It takes regular files only, so never a folder or an app. A selector is
+an extension, in any case, or a whole file name, which goes first; one that a later line repeats moves to that line. The
+line runs as written with `/bin/sh -c` in the home folder, with the file in `$AGT_PATH`, the line that `path:line` names
+in `$AGT_LINE`, and the variables of the clicked pane, with nothing in `$AGT_SELECTION`. It runs for a path or a
+`file://` link in the plain text of a session's pane or scratch terminal. A link that a program made (OSC 8), one in a
+HUD, an overlay or the quick terminal, ⌘⇧ and ⌘⌥ do what they do without the line. So does a symbolic link on this Mac
+to a file whose own name none of the line's selectors takes: `notes.md` that leads to `run.command` runs no `*.md` line.
+
+A file on another Mac is copied here whole, whatever is in it, and the line gets the copy, with that Mac in
+`$AGT_SESSION_HOST`. The copy of a symbolic link is the file it leads to, under the name you clicked. A change to the
+copy stays here, and copies over an hour old are removed at the next such click and when the app starts or quits, so
+save what you want to keep somewhere else. The copy may be as large as the page of such a file, or 64 MB when no page
+shows its kind. A larger one is not copied: of a log you get the page with its end, of any other file a message. A copy
+that no page shows is marked as downloaded, so macOS may ask before it opens it or runs anything in it; one that cannot
+be marked is given to no line. Each run is the event `opener.run`, also for hooks, with the `host` of such a copy, and
+`keymap list` has the lines.
 
 Settings ▸ Key Mapping ▸ Keyboard Layout, or `keyboard_layout` in `config.toml` with the id of a layout, such as
 `com.apple.keylayout.US`, selects that layout whenever a window of the app has the keyboard. The one from before returns in other
@@ -959,9 +1124,10 @@ another layout inside the app is undone at once; with `"switch-on-focus"` it sta
 
 ⌃1 and ⌃2 go to the first and the second pane of a split, wherever `keymap.conf` gives them to nothing else.
 
-⌘W closes one thing at a time, whatever lies on top: a palette, dialog or question, the zoom, the quick terminal (which it
-hides), the dashboard, a HUD, an overlay, the scratch terminal (which it hides), the overlay of the pane in focus, and then the
-session with both its panes, after a question when something runs in it. ⌘⌥W closes only the pane in focus.
+⌘W closes one thing at a time, whatever lies on top: a palette, dialog or question
+([not one under Find](#find-in-a-terminal)), the zoom, the quick terminal (which it hides), the dashboard, a HUD, an
+overlay, the scratch terminal (which it hides), the overlay of the pane in focus, and then the session with both its panes,
+after a question when something runs in it. ⌘⌥W closes only the pane in focus.
 
 A command from `keymap.conf` that is chosen in the palette or in the list of the title bar is about the session's own pane,
 the one that has or last had the focus, whatever covers it. One started by a key is about the terminal the key was typed in:
@@ -1031,6 +1197,8 @@ remote window takes no folders, as its sessions run on the other Mac.
 
 ## Not there yet
 
+- In a review: questions of an agent beside the lines, a diff, a folder or a rendered page to review, moving a review over
+  another session, putting one aside for later, and a review over a session of another Mac.
 - The iPhone app. A host running the original agterm can't be attached.
 - In a remote window: dragging a session in from another window.
 - Files and pictures pasted into or dropped on a page that another Mac shows. In a markdown page of another Mac, links to
@@ -1039,8 +1207,7 @@ remote window takes no folders, as its sessions run on the other Mac.
   `ui` has no such fonts.
 - The other keys of Ghostty in `ghostty.conf`, such as fallback fonts, `selection-foreground` and `minimum-contrast`, and a
   `command` with arguments.
-- `agbloodctl` refuses `--op-id` and `--attach-pending`.
-- A page over a session that another Mac shows opens on the session's own Mac only.
+- `agbloodctl` refuses `--op-id`, `--epoch`, `--expect-panes`, `--expect-scratch` and `--attach-pending`.
 - On Linux an é typed as one character does not find one written as e and an accent, and such an accent counts towards the
   length of the text of a HUD.
 - With no window open and a hotkey for the quick terminal in the settings, that one starts its shell at once, at home, and

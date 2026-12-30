@@ -3,11 +3,18 @@
   <img src="logo/wordmark-light.svg" alt="bview" height="56">
 </picture>
 
-## Version 1.5.0
+## Version 1.5.3
 
 Start with `bview check http://127.0.0.1:8080/ --a11y --json`. A check needs a URL or an existing session. Use `bview check --help` for options. The CLI validates targets before it starts a browser.
 
-Use `bview COMMAND --help` for usage. Invalid flags, repeated single-value options and missing inputs exit 2 with an example.
+**Script change in 1.5.3** — `check --json` exits 1 when the report has `ok:false`. Capture stdout on failure to keep the report. Relative paths in CLI and MCP requests start in the caller's working directory, including screenshots, audit sources, resumes, ignore files and reports.
+
+- `click` returns the resulting `url` and refuses disabled controls. A timed-out `wait` names the unmet condition and URL.
+- `press` sends character text and Enter submits forms. Unknown keys, a rejected fill, typing without editable focus and JavaScript exceptions fail the action. MCP `bview_fill` accepts `{"selector":"#search","value":"example","press":"Enter"}` to fill and submit in one call.
+- Chrome dialogs are dismissed and logged in `console`. A busy page keeps its session. The daemon exits when Chrome dies or after 30 minutes idle without sessions or jobs. `doctor --cleanup` skips startup locks and sweeps abandoned Chrome profiles.
+- `audit-status` reports a lost worker as an error. `audit-cancel` leaves finished jobs unchanged.
+
+Use `bview COMMAND --help` for usage. Invalid flags, repeated single-value options, unknown JSON fields (on daemon requests, MCP tool arguments, or `--steps` objects), empty required `value` fields (`press`/`fill`/`type`/`eval`), and missing inputs are strictly rejected with exact valid field lists (zero silent false greens). Multiple isolated `--session ID`s execute concurrently in parallel against one shared daemon via per-session CDP connections and per-session locks.
 
 bview opens web pages in a hidden headless Chrome and tells a coding agent what looks broken, written in pure [Blood](https://blood-lang.org) (`0.0.26`) with zero Node, zero Playwright, zero ImageMagick, and zero Python. It combines an instant `<5 ms` codebase UI+API route scanner (`bview discover` supporting Vue/Nuxt/React/Next/SvelteKit + FastAPI/Flask/custom Python `@*_route` with router/blueprint/Azure Functions `host.json` `/api` prefix resolution/Express/Hono while skipping test files and rejecting JS/TS template interpolations), settle-aware region-grouped ultra-compact element maps (`-98.79%` total JSON bytes vs raw DOM with uniquely stamped `data-bview-ref` attributes, `href`, visible text + aria descriptions, and honest `ready`/`status`), deterministic visual-QA + spacing + WCAG 2.1 accessibility checks (including live `.focus()` clipped focus-ring detection and `::before`/`::after` negative `z-index` pseudo-element contrast resolution), real Chrome monotonic request timings (`content_ready_ms`, `slow_requests[]`, cross-page `repeat_slow_apis[]`), page-by-page persisted resumable & cancellable async whole-site audits (`--async`, `audit-cancel`, `--resume`, `--from-repo`, `--base-url`, `--read-only`, `--require-auth`, `--steps`, `--runs N`), side-by-side multi-role permission diffs (`bview role-diff`), human-readable strictly `<880 KB` sandbox-ready interactive-lightbox HTML reports (`report.html` auto-capturing screenshots whenever enabled, deduplicated razor-sharp `1280 px` `q=82` embedded WebP thumbnails with guaranteed equal per-page slots + opportunistic full-HD sibling PNG upgrade + sandbox preview notice for non-embedded viewports/Clean toggle, working `flex-shrink: 0` Fit + `100%`–`300%` zoom/pan lightbox controls, `page_index`-keyed redirect card matching, plain-English issue titles, collapsed technical details, 1-click `"Copy fix for agent"`, wrapped viewport tags, empty-filter card hiding, and Light/Dark toggle), pure-Blood 5×7 pixel-font callout PNGs with a dedicated `28 px` top banner strip for page-level flags (zero logo overlap!), HTTP/1.1 + HTTPS TLS 1.3 Keep-Alive virtual-user load testing with gradual ramp-up & extended latency histograms, zero-knowledge 1Password blind login (`bview_login` accepting `url` directly with `60 s` Touch ID IPC timeout + `login-status` + automatic screenshot password masking), and a live background visual QA watcher.
 
@@ -34,7 +41,7 @@ Every version keeps to these invariants:
 
 - Chrome stays strictly headless (`--headless=new`). No window opens, no Dock icon bounces, and nothing steals focus.
 - It uses an isolated temporary profile (`0700`), never your personal browser profile, and binds strictly to `127.0.0.1:<ephemeral>`.
-- Busy daemon protection: if a daemon PID is alive and executing an operation, concurrent requests receive structured `status: "busy"` (with `elapsed_ms`, `active_op`, `progress`, `run_dir`) — bview NEVER kills an active daemon or spawns a duplicate! `bview doctor --cleanup` cleanly stops orphaned/stale daemons AND idle `0`-session daemons (leaving `daemon=false, chrome_procs=0`), while keeping busy daemons with active sessions or running audits alive (`skipped_busy: true`).
+- **Parallel sessions & per-session busy protection:** Each `--session ID` gets its own isolated CDP `BrowserContext` AND its own dedicated WebSocket connection inside the concurrent daemon worker pool, so parallel agents or desktop + mobile sessions run concurrently without blocking, clobbering, or colliding (including serialized cold-start locking so parallel launches attach to ONE daemon). Concurrent requests targeting the **same** busy `--session ID` receive structured `status: "busy"` (with `elapsed_ms`, `active_op`, `progress`, `run_dir`, `still_running: true`) — bview NEVER kills an active daemon or spawns a duplicate! `bview doctor --cleanup` cleanly stops orphaned/stale daemons AND idle `0`-session daemons (leaving `daemon=false, chrome_procs=0`), while keeping busy daemons with active sessions or running audits alive (`skipped_busy: true`).
 - Every logical `--session` gets its own isolated CDP `Target.createBrowserContext`. Calling any session-operating command other than `open` (or `login` with `url`) with a missing or closed `--session` returns `ok: false, status: "session_lost", error_code: "session_lost"`.
 - `Authorization`, `Bearer`, `Cookie`, `Set-Cookie`, `X-API-Key`, and `input[type=password]` values are redacted across all CLI, MCP, console, and network outputs — and every visible password input box is masked with a solid dark redaction rectangle on all screenshots.
 - `bview login` accepts `--url` / `url` directly (auto-opening a session if needed), uses a `60,000 ms` daemon IPC timeout for 1Password Touch ID approval, enforces strict `0600` allowlist permissions, verifies live `window.location.origin`, skips `"Show password"`, requires mandatory login proof, zeroizes credential buffers, and sets `blind_locked = true`.
@@ -80,6 +87,7 @@ bview auth-clone --from <src_session> --to <dst1,dst2,...> [--json]
 bview watch <url> --dir <path> [--viewports desktop,iphone15] [--status-file PATH] [--debounce-ms N] [--once] [--json]
 bview click <selector|@eN> | --ref <N> [--session ID] [--read-only] [--timeout-ms N] [--json]
 bview fill (<selector|@eN> | --ref <N>) <value> [--session ID] [--timeout-ms N] [--json]
+bview upload (<selector|@eN> | --ref <N>) <file>... [--session ID] [--timeout-ms N] [--json]
 bview type <text> [--session ID] [--json]
 bview press <key> [--session ID] [--json]
 bview wait [<selector-or-ms>] [--text STR] [--gone-text STR] [--gone-selector CSS] [--url-contains STR] [--session ID] [--timeout-ms N] [--json]
@@ -90,14 +98,31 @@ bview screenshot <out.png> [--session ID] [--viewport ...] [--full-page] [--sett
 bview sessions [--json]
 bview close <session_id> [--json]
 
-# Dedicated stdio JSON-RPC 2.0 MCP server (20 tools, compact tools/list under 6 KB for a one-digit request ID) & adversarial self-test suite
+# Dedicated stdio JSON-RPC 2.0 MCP server (21 tools, compact tools/list under 6,144 bytes for a one-digit request ID) & adversarial self-test suite
 bview mcp
 bview torture-check --all [--json]
 ```
 
+## Select local files
+
+Open a trusted page first. The page can read the selected files immediately and may submit them automatically. Chrome fires `input` and `change` on the file input. Success confirms selection only. Check the page for the result of any import.
+
+If a daemon from an earlier version is still running, end its sessions with `bview down` when safe and open a fresh session before using `upload`.
+
+```sh
+bview upload '#csv' sample.csv --session import --json
+bview map --session import
+bview upload --ref 3 first.csv second.csv --session import --json
+bview check --session import --steps '[{"action":"upload","selector":"#csv","file":"sample.csv"}]'
+```
+
+Use a CSS selector, `@e3`, or `--ref 3` from the same session's map. Multiple files require an input with `multiple`. Paths resolve from the caller's working directory. A missing, unreadable, non-regular or fenced file fails the whole command with exit 2. The `bsafe` secret-file fence checks both the given path and the resolved path. Success returns redacted basenames, for example `{"uploaded":true,"files":["sample.csv"],"count":1}`.
+
+MCP `bview_upload` takes exactly one of `selector` or `ref` (positive integer or `"@e3"`) and one of `file` (string) or `files` (nonempty string array). Optional fields are `session_id` and `timeout_ms`. In `check` and `audit` steps use `"action":"upload"` with the same target and file fields, an optional `timeout_ms` and an optional `url` filter. Daemon requests use `files` and either `selector` or `by_ref:true` with `ref_id`.
+
 ## Failed actions tell the agent how to recover
 
-A failed `click`, `fill` or `check` returns why it failed, where the page is now, and up to 3 live refs that best match the lost target. The CLI (`--json`) and MCP return the same JSON:
+A failed `click`, `fill`, `upload` or `check` returns why it failed, where the page is now, and up to 3 live refs that best match the lost target. The CLI (`--json`) and MCP return the same JSON:
 
 ```json
 {"ok":false,"status":"tool_error","error_code":"STALE_REF","code":"STALE_REF","error":"ref is stale for click: ...","current_url":"http://127.0.0.1:5173/settings","auth_redirected":false,"suggested_refs":[{"ref":"@e12","role":"button","name":"Save changes","text":"Save changes","score":80}]}
@@ -107,8 +132,9 @@ A failed `click`, `fill` or `check` returns why it failed, where the page is now
 |---|---|
 | `STALE_REF` / `REF_NOT_FOUND` | The mapped element is gone / that ref was never mapped |
 | `ELEMENT_NOT_FOUND` | The CSS selector matches nothing usable |
+| `NOT_FILE_INPUT` / `MULTIPLE_NOT_ALLOWED` | Choose a file input that permits the requested number of files |
 | `DETACHED_ELEMENT` / `OBSCURED_ELEMENT` | The element left the page during the action / a dialog or overlay covers it (click only) |
-| `ACTION_TIMEOUT` | The page did not answer in time (5 s at most; `--timeout-ms` can lower it for click and fill) |
+| `ACTION_TIMEOUT` | The page did not answer in time (5 s at most; `--timeout-ms` can lower it for click, fill and upload) |
 | `AUTH_REDIRECT` | The page moved to a sign-in URL (`/login`, `/signin`, `/auth`, `/oauth`, `/sso`) or answered HTTP 401/403 |
 
 - **Use a suggestion directly:** `bview click @e12`, or `"ref": "@e12"` over MCP. Refs you already hold keep their target, because recovery numbers new elements after the highest known ref.
@@ -143,7 +169,7 @@ Verified on Apple Silicon macOS with Blood `0.0.25` release build (`4.7 MB` / `4
 - **50-user HTTP/1.1 Keep-Alive load test:** **`24,986–36,182 req/s`**, `p50=0.96–1.40 ms`, `p95=1.16–2.45 ms`, `p99=1.31–3.35 ms`, **`13.1 MB` RSS**; Keep-Alive reused `4` TCP connections for `618` requests across 2 URLs; distinct `active_req_per_sec` vs `wall_req_per_sec` on slow tails + 9 extended latency histogram buckets (`<=50ms`..`>10s`)
 - **Async auth audits, token-gated routes, cancellation & lifecycle cleanup:** `--async` preserves authenticated `session_id` via shared CDP browser context, exempts token-gated routes (`/invite`, `/reset-password`, `/verify`, `/logout`, etc.) as `status: "redirected"` without aborting, trips `status: "auth_lost"` on first non-exempt failure or 2 consecutive non-exempt login redirects, `bview audit-cancel` stops active jobs in `59 ms`, `bview_login` accepts `url` directly, and `bview doctor --cleanup` stops idle `0`-session daemons (`daemon=false, chrome_procs=0`) while skipping busy daemons (`skipped_busy: true`)
 - **Signal precision & expanded read-only guard:** `0` false alarms on `23.98 px` rounded targets, `>= 2 px` focus clearance, negative `z-index` `::before`/`::after` ink-stamp `<mark>` backgrounds, shared category badges (`"Remote & Fleet"`) on sibling cards with distinct `<h3>` titles, stacked vertical `<li>`/`<div>`/`<tr>` list rows with parent 1px borders, open `role="listbox"` dropdowns, uniform CSS grids, and bordered switch rows; catches live `.focus()` cut-off focus rings, standalone buttons touching adjacent cards at `1280 px+`, and below-fold (`y >= 1900 px`) `3×` nested `<span class="badge">Untagged</span>` or `<button>` thumbnail cards (`DUPLICATE_ITEM_LABEL`)
-- **Adversarial torture suite:** **`37/37 PASS`** (`113,811 ms`), `0` leftover Chrome processes
+- **Adversarial torture suite for 1.5.3** includes 40 checks on macOS `arm64` and Linux `x86_64`.
 
 See [DESIGN.md](DESIGN.md), [BENCHMARKS.md](BENCHMARKS.md), and [STATUS.md](STATUS.md) for architecture and full measurements.
 

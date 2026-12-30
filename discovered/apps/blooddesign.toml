@@ -1,0 +1,11 @@
+id = "blooddesign"
+name = "blooddesign"
+summary = "A design tool where you and any AI model work on the same canvas. Self-hosted, with MCP for coding agents. Written in..."
+repo = "https://github.com/anything-that-has-blood/blooddesign"
+commit = "ac409c86a820fae792a0fc2957f07ecdd313204f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

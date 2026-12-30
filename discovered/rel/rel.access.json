@@ -1,1 +1,0 @@
-{"known":true,"caps":["env","fs","process","stdio"],"unlimited":false,"c_code":true,"libs":["libvcruntime"],"runs":[],"packages":["semver","yaml"],"window":false}

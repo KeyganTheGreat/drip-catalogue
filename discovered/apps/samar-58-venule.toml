@@ -1,0 +1,11 @@
+id = "samar-58-venule"
+name = "venule"
+summary = "Write one app in Blood and run it on iPhone and Android"
+repo = "https://github.com/samar-58/venule"
+commit = "d46dacf7ef270e9d53358f02997921325306cd2c"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

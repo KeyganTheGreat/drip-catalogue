@@ -1,0 +1,11 @@
+id = "ai-agent-skills"
+name = "ai-agent-skills"
+summary = "Universal skill installer and package manager for AI coding agents. One command, 12+ runtimes. npx ai-agent-skills"
+repo = "https://github.com/MoizIbnYousaf/ai-agent-skills"
+commit = "09738702509ced84add11ce1e56b39c06bb4da50"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

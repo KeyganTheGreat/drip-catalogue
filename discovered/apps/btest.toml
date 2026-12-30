@@ -1,8 +1,8 @@
 id = "btest"
 name = "btest"
-summary = "Zero-subprocess, Blood-native test & verification engine for Python and Blood test suites"
+summary = "High-speed Pure-Blood test runner & verifier for Python (pytest/unittest) and Blood with warm zygote pool, sharding &..."
 repo = "https://github.com/vilmerfrost/btest"
-commit = "9b28fb6fe3c70ab1cb742b33354be4c2edb44514"
+commit = "b978132d35c3286aa819a975ba723533c4231ce5"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]

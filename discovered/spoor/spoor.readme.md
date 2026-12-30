@@ -1,4 +1,4 @@
-<a href="https://zozi96.github.io/spoor/">
+<a href="https://getspoor.dev/">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
   <img src="docs/assets/hero-light.svg" alt="spoor: code search your agent can afford. A trail of paw prints crosses a field of 2,502 files straight to the two that match." width="100%">
@@ -17,7 +17,7 @@ One binary, written in [Blood](https://github.com/anomalyco/blood).
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-dc1f3a?style=flat-square&labelColor=1a1717" alt="MIT License"></a>
 </p>
 
-[Install](#install) &nbsp;·&nbsp; [Agents](#agent-integrations) &nbsp;·&nbsp; [Benchmarks](#benchmarks) &nbsp;·&nbsp; [Architecture](#architecture) &nbsp;·&nbsp; [CLI](#usage) &nbsp;·&nbsp; [MCP](#mcp) &nbsp;·&nbsp; [Limits](#status--current-limits) &nbsp;·&nbsp; [Docs site](https://zozi96.github.io/spoor/)
+[Install](#install) &nbsp;·&nbsp; [Agents](#agent-integrations) &nbsp;·&nbsp; [Benchmarks](#benchmarks) &nbsp;·&nbsp; [Architecture](#architecture) &nbsp;·&nbsp; [CLI](#usage) &nbsp;·&nbsp; [MCP](#mcp) &nbsp;·&nbsp; [Limits](#status--current-limits) &nbsp;·&nbsp; [Docs site](https://getspoor.dev/)
 
 </div>
 
@@ -26,7 +26,13 @@ One binary, written in [Blood](https://github.com/anomalyco/blood).
 No Blood or Clang required:
 
 ```sh
+# macOS (arm64) / Linux (x86-64, arm64)
 curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Zozi96/spoor/main/install.sh | sh
+```
+
+```powershell
+# Windows (x64, PowerShell 5.1+ / pwsh)
+irm https://raw.githubusercontent.com/Zozi96/spoor/main/install.ps1 | iex
 ```
 
 Then index a repository once and search it:
@@ -37,50 +43,26 @@ spoor search 'fn handle_request' ~/code/my-repo
 spoor doctor      # checks the binary, the daemon and your agents
 ```
 
-The installer downloads the latest release for **macOS arm64**, **Linux x86-64** or **Linux arm64**, verifies its SHA-256 checksum against `SHA256SUMS.txt`, installs to `~/.local/bin/spoor`, and runs `spoor setup` for any agent it detects. **Windows x86-64** ships as `spoor-X.Y.Z-windows-x86_64.zip`. Blood `0.0.26` publishes only those four targets, so `macos-x86_64` and `windows-arm64` have no artifact yet.
+Both installers download the latest release (**macOS arm64**, **Linux x86-64**, **Linux arm64**, or **Windows x86-64**), verify its SHA-256 checksum against `SHA256SUMS.txt`, inspect the archive before extraction, install to `~/.local/bin/spoor` (`%LOCALAPPDATA%\Programs\spoor\spoor.exe` on Windows, adding it to your User `PATH`), run `spoor setup` for any agent detected, and start the background daemon (`spoor daemon start`). Blood `0.0.26` publishes only those four targets, so `macos-x86_64` and `windows-arm64` have no artifact yet.
 
 > [!WARNING]
 > **Pre-alpha foundations, stated upfront.** spoor is pinned to Blood `0.0.26`, a young language that changes fast. The engine is lexical (no AST or LSP), Windows x64 is built on Blood's experimental Windows target, and there is no PCRE lookaround. Read [status and current limits](#status--current-limits) before adopting it.
 
 <details>
-<summary><strong>Windows x64 — PowerShell install</strong></summary>
-
-<br>
-
-Download the archive (`spoor-X.Y.Z-windows-x86_64.zip`) and `SHA256SUMS.txt` from the [GitHub Releases](https://github.com/Zozi96/spoor/releases) page, verify the checksum, unpack `spoor.exe`, and add its folder to `PATH`:
-
-```powershell
-$ver = "X.Y.Z"
-$archive = "spoor-$ver-windows-x86_64.zip"
-$base = "https://github.com/Zozi96/spoor/releases/download/v$ver"
-$dir = "$env:LOCALAPPDATA\Programs\spoor"
-
-Invoke-WebRequest "$base/$archive" -OutFile $archive
-Invoke-WebRequest "$base/SHA256SUMS.txt" -OutFile SHA256SUMS.txt
-
-$expected = ((Select-String -Path SHA256SUMS.txt -Pattern "\s$([regex]::Escape($archive))$").Line -split '\s+')[0].ToLowerInvariant()
-$actual = (Get-FileHash -Algorithm SHA256 -Path $archive).Hash.ToLowerInvariant()
-if ($actual -ne $expected) { throw "SHA-256 mismatch: $actual != $expected" }
-
-New-Item -ItemType Directory -Force -Path $dir | Out-Null
-Expand-Archive -Path $archive -DestinationPath $dir -Force
-$userPath = [Environment]::GetEnvironmentVariable("Path", "User")
-if ($userPath -notlike "*$dir*") {
-  [Environment]::SetEnvironmentVariable("Path", "$userPath;$dir", "User")
-}
-& "$dir\spoor.exe" --version
-```
-
-</details>
-
-<details>
-<summary><strong>Choose a version, a folder, or skip agent setup</strong></summary>
+<summary><strong>Choose a version, a folder, or skip setup / daemon start</strong></summary>
 
 <br>
 
 ```sh
-curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Zozi96/spoor/main/install.sh | sh -s -- --version X.Y.Z --dir /usr/local/bin --no-setup
-# or: SPOOR_VERSION=X.Y.Z SPOOR_INSTALL_DIR=/usr/local/bin SPOOR_NO_SETUP=1
+# macOS / Linux
+curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Zozi96/spoor/main/install.sh | sh -s -- --version X.Y.Z --dir /usr/local/bin --no-setup --no-daemon
+# or: SPOOR_VERSION=X.Y.Z SPOOR_INSTALL_DIR=/usr/local/bin SPOOR_NO_SETUP=1 SPOOR_NO_DAEMON=1
+```
+
+```powershell
+# Windows PowerShell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Zozi96/spoor/main/install.ps1))) -Version X.Y.Z -Dir C:\tools\spoor -NoSetup -NoDaemon -NoPath
+# or: $env:SPOOR_VERSION="X.Y.Z"; $env:SPOOR_INSTALL_DIR="C:\tools\spoor"; $env:SPOOR_NO_SETUP="1"; $env:SPOOR_NO_DAEMON="1"; $env:SPOOR_NO_PATH="1"; irm https://raw.githubusercontent.com/Zozi96/spoor/main/install.ps1 | iex
 ```
 
 </details>
@@ -148,7 +130,7 @@ codex plugin marketplace add Zozi96/spoor && codex plugin add spoor@spoor
 npx skills add Zozi96/spoor      # the skill alone
 ```
 
-Hooks send `grep`, `rg` and `find` calls to the index when spoor finds what they would find, and session start warms the daemon. They never block or approve an edit and **never index silently**. Setup is reversible with `spoor setup remove`.
+Hooks send `grep`, `rg` and `find` calls to the index when spoor finds what they would find, and session start warms the daemon and attaches watched repos. They never block or approve an edit and **never index silently**. Setup is reversible with `spoor setup remove`.
 
 **Claude Code** asks before each spoor call until you allow it, so until then the hook leaves searches with `Grep`. To allow the five tools that only read, run `spoor setup --agent claude --allow-tools`. Note that `Read(...)` deny rules do not apply to MCP tools. **Codex** runs new hooks only after you approve them in `/hooks`. For subagents without MCP, opt in to an ultra-short CLI snippet with `spoor setup --agent claude --subagent-snippet` (off by default; reversible with `spoor setup remove`).
 
@@ -157,7 +139,7 @@ Hooks send `grep`, `rg` and `find` calls to the index when spoor finds what they
 
 <br>
 
-`spoor` ships embedded offline templates, `PreToolUse` redirection in indexed repos (any size) or unindexed repos with **≥500 examinable files**, `Glob`/`find`/`fd` → `find_files` redirection, full `Grep`/`rg` flag capture (`-g`, `-t`, `-T`, `-A/-B/-C`, `-U`), fan-out and **Dangling Reference** notes on file deletion or removed/renamed **Definitions** (advice that neither blocks nor approves the call), and non-mutating `SessionStart` hooks that warm the daemon and emit a `<250`-token hot map or index hint — **never auto-indexing silently**.
+`spoor` ships embedded offline templates, `PreToolUse` redirection in indexed repos (any size) or unindexed repos with **≥500 examinable files**, `Glob`/`find`/`fd` → `find_files` redirection, full `Grep`/`rg` flag capture (`-g`, `-t`, `-T`, `-A/-B/-C`, `-U`), fan-out and **Dangling Reference** notes on file deletion or removed/renamed **Definitions** (advice that neither blocks nor approves the call), and non-mutating `SessionStart` hooks that warm the daemon, attach watched repos, and emit a `<250`-token hot map or index hint — **never auto-indexing silently**.
 
 | Agent | MCP (7 tools) | Skill | Rules | `PreToolUse` Redirect & Guardrail | `SessionStart` | Native Bundle |
 |---|:---:|:---:|:---:|---|---|---|
@@ -179,7 +161,7 @@ Guides: [capability matrix](docs/integrations/README.md) · [let your agent do t
 
 ## Benchmarks
 
-spoor against seven search tools and two code graphs, on **14 open-source projects in 13 languages**, from 503 files to 196,154, and on generated repositories of up to 51,008. Absolute times vary between machines and shared-VM load; compare tools inside one run. Explore the numbers on the [benchmarks page](https://zozi96.github.io/spoor/docs/benchmarks/), or read the method and raw results in [BENCHMARKS.md](BENCHMARKS.md).
+spoor against seven search tools and two code graphs, on **14 open-source projects in 13 languages**, from 503 files to 196,154, and on generated repositories of up to 51,008. Absolute times vary between machines and shared-VM load; compare tools inside one run. Explore the numbers on the [benchmarks page](https://getspoor.dev/docs/benchmarks), or read the method and raw results in [BENCHMARKS.md](BENCHMARKS.md).
 
 ### Search
 
@@ -344,7 +326,7 @@ python3 bench/bench_v03.py ./spoor --post-consolidate --markdown results.md  # t
 
 - **Index = facts, never verdicts.** `BGIDX002` stores `base.bgi` and `delta.bgi` (with `--hidden` coverage and daemon-served `mtime_ns`) in `<repo>/.spoor/` by default (with a self-ignoring `.gitignore`; existing cache indexes under `~/.cache/spoor/indexes/<hash>/` are reused, and read-only repositories fall back to the cache) and only provides **Nomination**. Every reported match is verified in parallel against live file content with hoisted AVX2/Teddy SIMD fast paths and a linear-time regex engine.
 - **Single-pass zero-token Code Graph (`BGGPH001`).** Built alongside `base.bgi` in a single file-read pass, `graph.bgi` + `graph_delta.bgi` store compact **Definition** records, resolved imports, inheritance edges, and call edges with explicit **Edge Confidence** (`import_resolved`, `scope_resolved`, `name_match`). Zero LLM tokens, zero embeddings, zero external parsers.
-- **Live daemon freshness & Journal.** In daemon mode, every **Query** drains queued `pkg/watch` events synchronously without waiting (immediate on Linux `inotify`; on macOS `FSEvents`, events can arrive shortly after a write), maintains `GraphOverlay` and the bounded in-memory **Journal** (added, modified, and deleted paths plus symbol signature snapshots), auto-persists dirty overlays to `delta.bgi` / `graph_delta.bgi`, and compacts when stale IDs exceed **15%** or overlay files exceed **2,000**. Pass `--no-daemon` to read `mmap` segments directly, or `--fresh` for a parallel walk+stat sweep.
+- **Live daemon freshness, default watch mode & Journal.** Watch mode is **active by default** on every indexed repo: attached repos stay pinned in the daemon without idle eviction (use `spoor index unwatch <repo>` to opt out via `<idx_dir>/nowatch`, or `spoor index watch <repo>` to re-enable). Every **Query** drains queued `pkg/watch` events synchronously without waiting (immediate on Linux `inotify`; on macOS `FSEvents`, events can arrive shortly after a write), while a 1 s maintenance loop keeps watched repos up to date even with zero queries — maintaining `GraphOverlay` and the bounded in-memory **Journal**, auto-persisting dirty overlays to `delta.bgi` / `graph_delta.bgi`, and compacting when stale IDs exceed **15%** or overlay files exceed **2,000**. Pass `--no-daemon` to read `mmap` segments directly, or `--fresh` for a parallel walk+stat sweep.
 - **Declared degradation, never silent.** Whenever a valid **Index** exists, `search` uses it regardless of repo size (`--hidden` is indexed directly in `BGIDX002`). When broadened filters (`--no-ignore`, `--include-noise`) exceed index scope or a **Query** has no **Required Text** (3+ literal bytes in every alternative), `spoor` degrades transparently and explains why on `stderr`.
 - **Scoped, version-bound segments.** With an older `BGIDX001` **Index**, search scans and says so until the next `spoor index` rebuilds it; `graph.bgi` and `graph_delta.bgi` bind to `base.header_hash`.
 
@@ -355,8 +337,10 @@ python3 bench/bench_v03.py ./spoor --post-consolidate --markdown results.md  # t
 **Index and lifecycle**
 
 ```sh
-spoor index [build] <repo> [--rebuild] [--no-daemon] [--local]  # build or update the index and code graph
+spoor index [build] <repo> [--rebuild] [--no-daemon] [--local]  # build or update the index and code graph (watches by default)
 spoor index status <repo> [--json]                              # detailed index and code graph inspection
+spoor index watch <repo> [--local] [--json]                     # ensure indexed and keep pinned in the daemon
+spoor index unwatch <repo> [--json]                             # flush, unpin, and disable automatic background watching
 spoor index drop <repo> [--dry-run] [--json]                    # detach from daemon and delete index
 spoor status <repo> [--json]                                    # unified index, graph, daemon, and changes state
 ```
@@ -446,7 +430,7 @@ Point any MCP host at the binary:
 | `graph` | Definitions, references, callers, impact, dependencies, dead code, architecture map |
 | `workspace_changes` | What changed, which symbols moved, and what now dangles |
 | `edit_code` | Rename, replace, edit or insert, as a dry-run diff first |
-| `index_manage` | Status, build and drop |
+| `index_manage` | Status, build, watch, unwatch and drop |
 
 <details>
 <summary><strong>Every mode, annotation and schema</strong></summary>
@@ -461,7 +445,7 @@ Point any MCP host at the binary:
 | **`graph`** | `read-only` | Polymorphic zero-token **Code Graph** + symbol surface (`mode`): `explore`, `def` (incl. `outline`), `refs`, `callers`, `callees`, `impact` (N-hop + `changed`), `call_path`, `file_deps` (`importers`, `dependencies`, `cycles`, `all`), `dead_code`, and `arch_map` (**Architecture Map** hubs + communities). Emits `spoor.graph/v1` (and `v1` symbol/ref schemas for compat) with explicit **Edge Confidence**. |
 | **`workspace_changes`** | `read-only` | Live workspace awareness (`mode`): `files` (added, modified, deleted from daemon **Journal**), `symbols` (added, signature-changed, deleted **Definitions**), and `dangling` (**Dangling References** to deleted files and removed/renamed **Definitions**, skipping comments/strings). `dangling` finds by itself what went away since the daemon began to watch; `deleted` and `removed_defs` ask about given names instead. Emits `spoor.changes/v1`. |
 | **`edit_code`** | `destructive` | **Structured Edits** (`op`): `rename_symbol`, `batch_replace`, `edit_symbol`, `insert_after_symbol`. Multi-file ops default to `dry_run=true` (**Edit Plan** unified diff) and require `confirm: true` + optimistic `Ident` + atomic rollback to apply; single-file ops accept `dry_run=false` when `expected_hash` is supplied. Synchronously refreshes `delta.bgi`, `graph_delta.bgi`, `GlobalCache`, and `Memory`, and reports post-edit **Dangling References**. |
-| **`index_manage`** | `idempotent` / `destructive` | Unified index lifecycle (`action`: `"status"`, `"build"` with optional `rebuild`/`no_daemon`/`local`, or `"drop"`). |
+| **`index_manage`** | `idempotent` / `destructive` | Unified index lifecycle (`action`: `"status"`, `"build"` with optional `rebuild`/`no_daemon`/`local`, `"watch"`, `"unwatch"`, or `"drop"`). |
 
 </details>
 
@@ -587,7 +571,7 @@ Text output that leaves something out says how much in its last line (also with 
 - `edit rename`, `edit replace`, `edit symbol`, `edit insert`: `1` when the edit was refused or failed. A failed edit of several files is rolled back.
 - `status`: `1` when no usable **Index** exists.
 - `daemon status`: `1` when the daemon is not running.
-- `index` / `index drop`: `1` on failure. `index drop` is idempotent: dropping a repo without an **Index** prints `no index present for …` and exits `0`.
+- `index` / `index watch` / `index unwatch` / `index drop`: `1` on failure. `index unwatch` and `index drop` are idempotent and exit `0` when already unwatched or absent.
 - `uninstall`: `1` on failure or cancellation.
 
 </details>
@@ -600,8 +584,8 @@ Text output that leaves something out says how much in its last line (also with 
 - `SPOOR_CACHE_DIR` — overrides the **Index** / **Code Graph** location to the user-cache root (defaults to `$XDG_CACHE_HOME/spoor/indexes` or `~/.cache/spoor/indexes` on Linux, `~/Library/Caches/spoor/indexes` on macOS, `%LOCALAPPDATA%\spoor\indexes` on Windows). New indexes otherwise live in `<repo>/.spoor/` with a self-ignoring `.gitignore`; existing cache indexes are kept, and a repository where the local directory cannot be created or written falls back to the cache. `spoor index --local` explicitly selects `<repo>/.spoor/`.
 - `SPOOR_RUNTIME_DIR` — overrides the per-user daemon runtime directory (`0700` / `0600` permissions; loopback `127.0.0.1` TCP with a 256-bit auth token).
 - `SPOOR_CACHE_MB` (default `256`) — shared LRU RAM cache cap (files > `4 MiB` are not cached).
-- `SPOOR_REPO_IDLE_S` (default `1800`) — idle repo detach timeout.
-- `SPOOR_DAEMON_IDLE_S` (default `900`) — idle daemon self-exit timeout with zero attached repos.
+- `SPOOR_REPO_IDLE_S` (default `1800`) — idle detach timeout for unwatched repos (after `spoor index unwatch`; watched repos stay pinned by default).
+- `SPOOR_DAEMON_IDLE_S` (default `900`) — idle daemon self-exit timeout once zero repos remain attached.
 - `SPOOR_SESSION`, `SPOOR_SEEN` — name and default mode of the [session memory](#session-memory).
 - `SPOOR_STATE_DIR` — where `spoor setup` records what it installed (default `~/.local/state/spoor`, or under `$XDG_STATE_HOME`).
 - `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GROK_HOME`, `HERMES_HOME`, `XDG_CONFIG_HOME` — setup follows them to each agent's configuration.
@@ -622,7 +606,7 @@ Text output that leaves something out says how much in its last line (also with 
 ## Status and current limits
 
 - **Blood is pre-alpha:** its compiler and standard library change fast, so spoor pins Blood **0.0.26** and a newer one may not build it. This only matters if you build from source; the [installer](#install) brings a ready binary.
-- **Platform & CI coverage:** Prebuilt binaries and CI cover **Linux x86-64 / arm64**, **macOS arm64**, and **Windows x64**. Blood `0.0.26` publishes only those four targets, so `macos-x86_64` and `windows-arm64` have no artifact yet. Windows x64 ships as `spoor-X.Y.Z-windows-x86_64.zip` built on Blood `0.0.26`'s experimental Windows target (`mmap_ro_fd`, loopback TCP, `pkg/watch`, detached spawn): `install.sh` and `tests/test_install.sh` are POSIX-only, symlink creation requires Developer Mode / elevated privilege (symlink-dependent unit checks are probed and skipped when denied), and POSIX `chmod` / newline-in-filename checks do not apply to NTFS.
+- **Platform & CI coverage:** Prebuilt binaries and CI cover **Linux x86-64 / arm64**, **macOS arm64**, and **Windows x64**. Blood `0.0.26` publishes only those four targets, so `macos-x86_64` and `windows-arm64` have no artifact yet. Windows x64 ships as `spoor-X.Y.Z-windows-x86_64.zip` (installed via `install.ps1`, tested by `tests/test_install.ps1`) built on Blood `0.0.26`'s experimental Windows target (`mmap_ro_fd`, loopback TCP, `pkg/watch`, detached spawn): `install.sh` and `tests/test_install.sh` are POSIX-only, symlink creation requires Developer Mode / elevated privilege (symlink-dependent unit checks are probed and skipped when denied), and POSIX `chmod` / newline-in-filename checks do not apply to NTFS.
 - **Pure-Blood lexical engine (no AST or LSP dependency):** Definitions, the **Code Graph** (`BGGPH001`), and **Structured Edits** run deterministically in pure Blood with **0 LLM tokens** and no external `tree-sitter`/LSP processes. **16 Tier-1 languages** (Python, Go, Rust, Ruby, PHP, JS/TS, Kotlin, Swift, Blood, PowerShell, Shell, C#, Blazor Razor, Java, C, C++) plus Tier 2 generic coverage. Every **Code Graph** edge declares its **Edge Confidence** (`import_resolved`, `scope_resolved`, `name_match`). No PCRE lookaround/backreferences or `-z` compressed-archive search, inverted matches (`-v`) or replacement output (regex cap `4,096 B`, `-F` literal cap `1 MiB`).
 - **Index, freshness & cache boundaries:** **Index** and **Code Graph** segments live in `<repo>/.spoor/` by default (self-ignoring `.gitignore`; existing cache indexes under `~/.cache/spoor/indexes/<hash>/` are reused, `SPOOR_CACHE_DIR` overrides to the cache, and read-only repositories fall back to the cache). Unindexed repos below **500 examinable files** keep hooks inactive (indexed repos stay active at any size). Freshness relies on `mtime + size` — an edit that preserves both needs `spoor index --rebuild`. Broadened filters (`--no-ignore`, `--include-noise`) and queries without **Required Text** degrade explicitly on `stderr`; `--hidden` is covered directly in `BGIDX002`. The daemon's LRU RAM cache skips individual files larger than **4 MiB**.
 - **Fast-moving agent schemas:** External coding-agent hook and plugin formats change quickly; run `spoor doctor` anytime to verify installed integrations.
@@ -637,7 +621,7 @@ spoor is a personal project by [Zozi](https://github.com/Zozi96), designed and w
 
 | Document | Purpose |
 |---|---|
-| **[Documentation site](https://zozi96.github.io/spoor/)** | Install, commands, architecture, MCP, integrations, benchmarks, and FAQ |
+| **[Documentation site](https://getspoor.dev/)** | Install, commands, architecture, MCP, integrations, benchmarks, and FAQ |
 | **[BENCHMARKS.md](BENCHMARKS.md)** | Every benchmark with its method, raw results, regressions found, and the scripts to repeat it |
 | **[CHANGELOG.md](CHANGELOG.md)** | What changed in each version |
 | **[CONTRIBUTING.md](CONTRIBUTING.md)** | Building with the pinned Blood and running the tests |

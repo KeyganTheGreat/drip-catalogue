@@ -1,0 +1,11 @@
+id = "blood-sheet"
+name = "blood-sheet"
+summary = "An Excel-like spreadsheet app for macOS, written in the Blood language. Fun project."
+repo = "https://github.com/ayushlodhi11/blood-sheet"
+commit = "80ae60f253d20e14cb6191888081e32967646ed2"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

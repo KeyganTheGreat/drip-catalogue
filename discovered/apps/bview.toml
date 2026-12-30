@@ -1,11 +1,11 @@
 id = "bview"
 name = "bview"
-summary = "Pure-Blood invisible multi-agent headless CDP browser, -99% token visual-QA bug hunter, safe load tester, PNG pixel-d..."
+summary = "Headless Pure-Blood multi-session CDP browser, -99% token visual-QA bug hunter, native file upload, PNG pixel-diff & ..."
 repo = "https://github.com/vilmerfrost/bview"
-commit = "4ef91bd69b72e1f9366f7ccbec92f70d60618429"
+commit = "e1b0f56546eb90370f5d593e34dde1d7c786b41a"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["ai"]
+categories = ["graphics"]
 listed_by = "community"

@@ -1,8 +1,8 @@
 id = "pulse"
-name = "pulse"
+name = "Pulse"
 summary = "Pulse: if it stops, you're dead. A Redis-compatible in-memory store written in Blood."
-repo = "https://github.com/SnaetWarre/pulse"
-commit = "fcfbad6db66cb25d64b04f773f61be1f6531c354"
+repo = "https://github.com/SnaetWarre/Pulse"
+commit = "34950913ded422197a9e845411375230667601f7"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64"]

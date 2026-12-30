@@ -1,0 +1,11 @@
+id = "redback"
+name = "RedBack"
+summary = "No description on GitHub yet"
+repo = "https://github.com/muchsandeep/RedBack"
+commit = "51f1d321e3c5db963f183649267622fe39cbd0ca"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

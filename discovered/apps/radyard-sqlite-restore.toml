@@ -1,0 +1,11 @@
+id = "radyard-sqlite-restore"
+name = "radyard-sqlite-restore"
+summary = "No description on GitHub yet"
+repo = "https://github.com/ViriatusOG/radyard-sqlite-restore"
+commit = "503fdf0a4da293164a253af5737c35bdd399e58b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,11 +1,11 @@
 id = "blood-transfusion"
 name = "blood-transfusion"
-summary = "Sub-millisecond, prompt-cache-aware local LLM proxy written in Blood — catch silent cache busts and cut agent token..."
+summary = "Blood Transfusion is a fast, local proxy that trims redundant context to help cut token usage and API costs. Built fo..."
 repo = "https://github.com/monabji/blood-transfusion"
-commit = "5aca6c31dd8094c9d9098428e0dd55e87015710e"
+commit = "3d8332bf6dc102f44f24025a6886a6178264e249"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "Apache-2.0"
-categories = ["ai"]
+categories = ["network"]
 listed_by = "community"

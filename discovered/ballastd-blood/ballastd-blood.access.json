@@ -1,1 +1,0 @@
-{"known":true,"caps":["stdio","env","fs","net","clock","process","random"],"unlimited":false,"c_code":true,"libs":["ntdll"],"runs":[],"packages":["verify","toml"],"window":false}

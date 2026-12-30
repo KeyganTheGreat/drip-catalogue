@@ -1,11 +1,11 @@
 id = "ffmpeg-blood"
 name = "ffmpeg-blood"
-summary = "Drop-in Apple Silicon & cross-machine ffmpeg/ffprobe acceleration layer in Blood v0.0.24 with sub-ms native ffprobe &..."
+summary = "Drop-in FFmpeg/ffprobe CLI accelerator written in Blood 0.0.26 with native MP4/WAV/PNG/JPEG fast-paths, VideoToolbox ..."
 repo = "https://github.com/adityuhkapoor/ffmpeg-blood"
-commit = "226bb71294305c96a02db75ce63ab71fbe58d250"
+commit = "d7ef5720ec245ec8e71d0a9b00080ef688cb6b73"
 entry = ""
 kind = "terminal"
 platforms = ["macos-arm64"]
 licence = "MIT"
-categories = ["utilities"]
+categories = ["audio-video"]
 listed_by = "community"

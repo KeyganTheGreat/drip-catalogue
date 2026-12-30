@@ -1,1 +1,1 @@
-{"known":true,"caps":["env","fs","scheduler","stdio"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["image","pdf","zip"],"window":false}
+{"known":true,"caps":["clock","env","fs","scheduler","stdio"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["csv","fuzzy","image","mcp","mcp.stdio","md","pdf","svg","zip"],"window":false}

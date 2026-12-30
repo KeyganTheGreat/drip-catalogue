@@ -1,0 +1,11 @@
+id = "solstice"
+name = "solstice"
+summary = "A CLI for creating, reading, editing, and checking Office and PDF files from an AI agent sandbox."
+repo = "https://github.com/aayushbtw/solstice"
+commit = "797b82dc453d04a3eec59e6b8e8452581242d239"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

@@ -1,273 +1,218 @@
-<h1 align="center">
-  <img src="assets/icon/bloodnote.svg" width="112" alt=""><br>
-  BloodNote
-</h1>
+# Bloodnote
 
-<p align="center">
-  <b>A quiet place to write.</b><br>
-  Plain Markdown notes for Linux and Windows.
-</p>
-
-<p align="center">
-  <a href="#install">Install</a> &nbsp;·&nbsp;
-  <a href="#keys">Keys</a> &nbsp;·&nbsp;
-  <a href="#your-notes-are-just-files">Your notes</a> &nbsp;·&nbsp;
-  <a href="#good-to-know">Good to know</a>
-</p>
-
-<p align="center">
-  <img src="assets/readme/bloodnote.png" width="900" alt="BloodNote with a bread recipe open and the list of notes beside it. The list is a tree: a pinned note on top, then folders, one of them with another folder in it, then the other notes. The recipe has headings, a picture of a loaf, to-dos with boxes to tick, a link, code, and bold, italic and struck out words. The left half shows the dark theme, the right half the light one. Two small buttons, Aa and a question mark, sit in the bottom right corner.">
-</p>
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <p><b>Only the page</b></p>
-      <p>No toolbars, just two quiet buttons in the corner: one for the few settings there are, one for the keys. The list of notes appears when you ask for it, and steps aside when the window gets small.</p>
-    </td>
-    <td width="50%" valign="top">
-      <p><b>Saves by itself</b></p>
-      <p>Whenever you pause, switch windows or close the app. If saving ever fails, BloodNote says so and won't close without a warning.</p>
-    </td>
-  </tr>
-  <tr></tr>
-  <tr>
-    <td valign="top">
-      <p><b>Hard to lose anything</b></p>
-      <p>Deleted notes go to a trash folder that is never emptied. If another program changes the note you're writing, both versions are kept.</p>
-    </td>
-    <td valign="top">
-      <p><b>Night and paper</b></p>
-      <p>Two calm themes, one key apart: <kbd>Ctrl</kbd> <kbd>T</kbd>. Headings, <b>bold</b>, <i>italics</i>, links and code take shape as you type, and to-dos get a box to tick.</p>
-    </td>
-  </tr>
-</table>
-
-## Find it by any word you remember
-
-Press <kbd>Ctrl</kbd> <kbd>P</kbd> and type. BloodNote looks in names and text, for all your words in any order, and takes you straight to them.
-
-Inside a long note, <kbd>Ctrl</kbd> <kbd>F</kbd> marks every place with the words you type and counts them.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/search-night.png">
-    <img src="assets/readme/search-paper.png" width="900" alt="Searching for bread finds five notes, one of them in a folder, most with the words around the match.">
-  </picture>
-</p>
-
-## Your notes are just files
-
-Each note is a plain `.md` file in the `Notes` folder in your home folder, or in folders inside it. There is no account, no cloud and no database, so any other editor can open them too.
-
-```
-Notes/
-├── Travel/              folders open and close in the list
-│   ├── Italy/           and can have folders in them
-│   ├── Rome.md
-│   └── harbour.jpg      a picture that Rome.md shows
-├── Sunday bread.md      the first line names the file
-└── .trash/              deleted notes wait here
-```
-
-<details>
-<summary><b>More about names, the trash and settings</b></summary>
-<br>
-
-- **Names:** a note's file is renamed when its first line changes. Files you named yourself keep their
-  names.
-- **New notes and folders:** the buttons above the list find a note, start a new one, and make a folder.
-  Point at a folder for the same inside it: its page button starts a note there, and its folder button makes
-  a folder in that folder, as deep as you like. `Travel/Italy` as a name makes both at once.
-- **Changing folders:** pointing at a folder also shows a pencil to rename it, and a bin if it is empty. Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>M</kbd> to move the open note to another folder (or create one on the fly). Its pictures stay where they are, and its links to them and to other notes are changed to match. Hidden folders, links to
-  folders, and folders that only hold other files, such as pictures, are left out.
-- **Trash:** <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd> brings back what you deleted since starting the
-  app. For older notes, move the file out of `.trash` yourself. It has the same folders as your notes.
-- **Another folder or file:** set `BLOODNOTE_DIR` to a folder's path, or pass a folder or `.md` file path on the command line (`bloodnote path/to/note.md`). A path on the command line
-  leaves the pins, open folders and last note of your usual folder as they are. For a file outside your
-  notes folder, the list only shows the notes beside it.
-- **Settings:** press <kbd>Ctrl</kbd> <kbd>,</kbd> for the theme, font, text size, line spacing, line
-  width and focus mode. You see each change on your own note. BloodNote also remembers your window size and last open note. Settings are kept outside your notes, in
-  `~/.local/state/bloodnote` on Linux and `%LOCALAPPDATA%\bloodnote` on Windows. With `BLOODNOTE_DIR`
-  set, they are kept in that folder instead, in a file called `.bloodnote`.
-- **Another font:** the settings offer well-known fonts that your computer has. For any other installed
-  font, close BloodNote and put its name in that file, like `font = Comic Neue`.
-
-</details>
-
-## Install
-
-> [!NOTE]
-> BloodNote is an early preview. There are ready-made downloads for Windows and Linux.
-
-<details>
-<summary><b>Windows 10 or 11</b></summary>
-<br>
-
-You need 64-bit Windows 10 or 11 and a processor with AVX2 (roughly 2013 or newer).
-
-**Download it:** get the `.zip` from the [latest release](https://github.com/akimess/BloodNote/releases/latest),
-unpack the whole folder where you want to keep it, and open `BloodNote.exe`. To update, close BloodNote and
-replace the folder. Your notes and settings are kept elsewhere.
-
-- Windows may warn you the first time, because the app isn't signed. Choose **More info**, then **Run anyway**.
-- Keep the other files in the folder beside `BloodNote.exe`. It needs them to start.
-
-**Or build it yourself**, which also adds it to your Start menu:
-
-1. Install Git, Clang and Microsoft's C++ tools. In PowerShell:
-
-   ```powershell
-   winget install Git.Git
-   winget install LLVM.LLVM --version 21.1.8
-   winget install Microsoft.VisualStudio.2022.BuildTools --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
-   ```
-
-   Clang 21.1.8 is the version Blood's interface library has been reported to work with on Windows.
-
-2. Install Blood 0.0.25. Its installer needs no administrator rights:
-
-   ```powershell
-   Invoke-WebRequest https://raw.githubusercontent.com/anomalyco/blood/v0.0.25/tools/install/install.ps1 -OutFile install-blood.ps1
-   powershell -ExecutionPolicy Bypass -File install-blood.ps1 -Version 0.0.25
-   ```
-
-3. In a new PowerShell window, get the code, build it and add it to your Start menu:
-
-   ```powershell
-   git clone https://github.com/akimess/BloodNote.git
-   cd BloodNote
-   powershell -ExecutionPolicy Bypass -File tools\windows.ps1 install
-   ```
-
-   It installs for you alone, in `%LOCALAPPDATA%\Programs\BloodNote`.
-
-To update your own build, close BloodNote, run `git pull` and then the last command again. With `remove`
-instead of `install`, it takes the app away and leaves your notes and settings.
-
-To build without installing, use `build`. The app is then `build\BloodNote.exe`, and needs the `fonts`
-folder and `vcruntime140.dll` beside it. A console window opens with it, unless you add `-NoConsole`.
-
-If the app keeps the processor busy after the mouse moves over it, try software drawing:
-`$env:BLOOD_UI_PREFER_WARP = "1"`, then start it again.
-
-</details>
-
-<details>
-<summary><b>Linux</b></summary>
-<br>
-
-You need a 64-bit Intel or AMD processor with AVX2 (roughly 2013 or newer) and a fairly recent system: Ubuntu
-24.04, Debian 13, Fedora 39, or an up-to-date Arch Linux or Omarchy.
-
-**Download it:** get the `linux-x64.tar.gz` from the
-[latest release](https://github.com/akimess/BloodNote/releases/latest), then:
+A scratchpad for your Mac. Press Option-A, type, and press it again to go back to what you were doing. Notes can do sums, convert units and currencies, keep checklists and pictures, and run timers. Written in [Blood](https://blood-lang.org).
 
 ```sh
-tar -xzf BloodNote-*-linux-x64.tar.gz
-BloodNote/install.sh     # puts it in your app menu; asks for no password
+curl -fsSL https://bharathvaj-ganesan.github.io/bloodnote/install.sh | sh
 ```
 
-It installs for you alone, in `~/.local`, so you can delete the unpacked folder afterwards. To update, do the
-same with the new version. `BloodNote/install.sh remove` takes the app away and leaves your notes and settings.
-To try it without installing, run `BloodNote/bloodnote`.
+<p align="center">
+  Paste it into your terminal. Free and open source, for Macs with Apple silicon.
+</p>
 
-**Or build it yourself** on Arch Linux or Omarchy. Install [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25), then:
+[![Watch the film](docs/media/film.jpg)](docs/media/film.mp4)
 
-```sh
-git clone https://github.com/akimess/BloodNote.git
-cd BloodNote
-tools/setup-linux.sh       # once: clang, lld and wgpu-native; asks for your password
-tools/install-linux.sh     # builds BloodNote and puts it in your app menu
-```
+[Watch the film](docs/media/film.mp4) or visit [the website](https://bharathvaj-ganesan.github.io/bloodnote/).
 
-To update, get the new code and run `tools/install-linux.sh` again, also while BloodNote is open.
-`tools/install-linux.sh remove` takes the app away and leaves your notes and settings.
+## Download
 
-To build without installing:
+You need a Mac with Apple silicon and macOS 15 or later. Bloodnote isn't signed with an Apple developer certificate, and Apple hasn't checked it. If your work or school manages your Mac, its rules come first, so ask there before you install it.
 
-```sh
-blood pkg fetch
-blood build -o build/bloodnote
-./build/bloodnote
-```
+### With one line in Terminal
 
-</details>
+The line at the top downloads the latest release from GitHub and puts Bloodnote into Applications, or into the Applications folder in your home folder if you can't write to the first. It needs no password and changes no settings. [Read the script](docs/install.sh) before you run it, as you should with any script from the internet.
 
-## Keys
+An app that arrives this way isn't marked as downloaded from the internet, so macOS doesn't ask you before it opens the first time. The script compares the download with the checksum published in the same release. That catches a damaged download. It wouldn't catch a release that someone changed after breaking into the GitHub account.
 
-| Press | To |
+- **Update:** run the same line again. If Bloodnote is open, quit it and open it again afterwards.
+- **Get a certain version:** put it at the end, as in `| sh -s 0.1.1`.
+- **Use another folder:** put it before `sh`, as in `| BLOODNOTE_FOLDER="$HOME/Tools" sh`. With `BLOODNOTE_OPEN=0` there, the app doesn't open at the end.
+- **Remove:** delete the app. Your notes stay in `~/Library/Application Support/Bloodnote` until you delete that folder too.
+
+### With the zip
+
+Get `bloodnote-mac-arm64.zip` from [Releases](https://github.com/bharathvaj-ganesan/bloodnote/releases). Your Mac blocks the app the first time:
+
+1. Unpack the zip and move Bloodnote to Applications.
+2. Open it. Your Mac says it can't verify the app. Close that message without moving the app to the Trash.
+3. Open System Settings, then Privacy & Security, and scroll down to the message about Bloodnote.
+4. Choose Open Anyway, and enter your login password when your Mac asks. The button goes away about an hour after step 2. If it's gone, open the app again.
+
+These are [Apple's own steps](https://support.apple.com/guide/mac-help/open-an-app-by-overriding-security-settings-mh40617/mac). If your work or school manages your Mac, it may not let you do this.
+
+You do this once for each version you download. If you'd rather not, you can [build it yourself](#build-it-yourself).
+
+To check a download, put the `.sha256` file from the same release beside it and run `shasum -a 256 -c bloodnote-mac-arm64.zip.sha256`.
+
+To update this way, replace the app. Your notes stay where they are.
+
+![A math note in Bloodnote, drawn by the app itself](docs/media/app.png)
+
+## What it does
+
+You swipe through a stack of notes with two fingers. Swiping past the newest one starts a new note, and an empty note disappears when you leave it.
+
+The first word of a note can turn it into something else:
+
+| First line | What the note does |
 |---|---|
-| <kbd>Ctrl</kbd> <kbd>N</kbd> | New note, like the page button above the list |
-| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>N</kbd> | New note in the same folder as the open one |
-| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>L</kbd> | New folder, like the folder button above the list |
-| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>M</kbd> | Move the open note to another folder (or create one) |
-| <kbd>Ctrl</kbd> <kbd>P</kbd> | Find a note by any words in it |
-| <kbd>Ctrl</kbd> <kbd>F</kbd> | Find words in the open note. <kbd>Enter</kbd> / <kbd>↓</kbd> goes to the next place, <kbd>Shift</kbd> <kbd>Enter</kbd> / <kbd>↑</kbd> to the one before |
-| <kbd>Ctrl</kbd> <kbd>H</kbd> | Find and replace in the open note (<kbd>Tab</kbd> goes to the other field, <kbd>Enter</kbd> replaces one, <kbd>Ctrl</kbd> <kbd>Enter</kbd> replaces all) |
-| <kbd>Ctrl</kbd> <kbd>&#92;</kbd> | Show or hide the list of notes |
-| <kbd>Alt</kbd> <kbd>↓</kbd> &nbsp; <kbd>Alt</kbd> <kbd>↑</kbd> | Open the next note in the list, or the one above |
-| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>P</kbd> | Pin the open note to the top of the list, or unpin it |
-| <kbd>Ctrl</kbd> <kbd>D</kbd> | Delete the open note, without asking |
-| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd> | Bring back the note deleted last |
-| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>W</kbd> | Count the words in the note, or in the selection. Markdown marks don't count |
-| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>R</kbd> | Reveal the open note's folder and copy its file path |
-| <kbd>Ctrl</kbd> <kbd>T</kbd> | Switch between night and paper |
-| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>F</kbd> | Toggle focus mode (dims paragraphs other than the active one) |
-| <kbd>Ctrl</kbd> <kbd>+</kbd> &nbsp; <kbd>Ctrl</kbd> <kbd>−</kbd> &nbsp; <kbd>Ctrl</kbd> <kbd>0</kbd> | Larger, smaller or usual text size |
-| <kbd>Ctrl</kbd> <kbd>,</kbd> | Open the settings, like the **Aa** button |
-| <kbd>F1</kbd> | Show these keys, like the **?** button |
-| <kbd>Ctrl</kbd> <kbd>B</kbd> &nbsp; <kbd>Ctrl</kbd> <kbd>I</kbd> | Bold or italic, and back |
-| <kbd>Ctrl</kbd> <kbd>E</kbd> &nbsp; <kbd>Ctrl</kbd> <kbd>`</kbd> | Inline code, and back |
-| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>X</kbd> | Strikethrough, and back |
-| <kbd>Ctrl</kbd> <kbd>Enter</kbd> | Make a to-do, or tick it. A click on its box does too |
-| <kbd>Ctrl</kbd> and a click | Open a web/mail link, or a relative `.md` note in your `Notes` folder |
-| <kbd>Tab</kbd> &nbsp; <kbd>Shift</kbd> <kbd>Tab</kbd> | Indent or outdent list items (single line or selection) |
-| <kbd>Ctrl</kbd> <kbd>Z</kbd> &nbsp; <kbd>Ctrl</kbd> <kbd>Y</kbd> | Undo or redo |
-| <kbd>Ctrl</kbd> <kbd>Home</kbd> / <kbd>↑</kbd> &nbsp; <kbd>Ctrl</kbd> <kbd>End</kbd> / <kbd>↓</kbd> | Jump to the top or bottom of the note |
-| <kbd>Esc</kbd> | Close search, find, move, the folder field, panels or the list |
-| <kbd>Ctrl</kbd> <kbd>Q</kbd> | Quit |
+| `list` | Makes every line an item to check off |
+| `math` | Works out lines that end in `=`, with variables, percentages, units and currencies |
+| `sum` | Adds up the numbers |
+| `avg` | Averages the numbers |
+| `count` | Counts items, lines, words and characters |
+| `code` | Leaves the text alone and colours it as code |
 
-Undo, redo, copy, cut, paste and select all are where you expect them. <kbd>Enter</kbd> carries a list or a to-do on, and ends it from an empty line. Paste a web address over selected words to turn them into a link, or paste the path of an image file to save it beside the note and insert it. On Linux you can also paste a copied image, such as a screenshot, if `wl-clipboard` (Wayland) or `xclip` (X11) is installed.
+A title can follow a colon, as in `list: Groceries`. Type `/` at the start of a line to see the words, and choose others in Settings.
 
-## Markdown
+Type `timer 5` and Return for a countdown of five minutes. `timer` alone is a stopwatch, and `timer pomo` is a pomodoro.
 
-The marks stay where you type them, only fainter, so what you see is what is in the file.
+You can write on behind an answer. Tab, the arrow keys or a click take the caret past it, and what you type there doesn't change the calculation. Clicking the answer itself copies it.
 
-| Write | For |
+It also does this:
+
+- Lines that start with `[]`, `-` or `1.` become checkboxes, bullets and numbered items in any note.
+- Pasted text loses its list marks. Long links are shown short, but stay whole when you copy them.
+- Headings, bold, italic, underline and strikethrough use simple Markdown marks.
+- You can search all notes, and find and replace in one.
+- Deleted notes wait in The Void, where you can bring them back until it is emptied.
+- Notes are set in JetBrains Mono. In Settings, Appearance you can choose SF Mono, the Mac's own proportional font or Menlo instead, and one of five text sizes.
+
+### Pictures
+
+Paste a picture or drop one on a note, and it stays there on a line of its own. PNG, JPEG, HEIC, TIFF, WebP and still GIF work, but animated GIFs don't.
+
+- Click a picture to select it. Space or a double-click opens it large in Quick Look, and Backspace deletes it.
+- Right-click it to open, copy, cut or delete it, or to get the text in it. "Get Text from Picture" is in the Edit menu too, and puts the text below the picture. Your Mac does the reading.
+- If you would rather have only the text, choose "Turn it into text" in Settings, Editor. Command-Shift-V does the other one of the two for a single paste.
+- Bloodnote writes every picture anew, without the place, the camera and other private facts in the original. A picture over 4096 pixels wide or high is made smaller.
+- Markdown exports put the pictures in a folder beside the file, and PDF exports show them. Plain text, Apple Notes, Obsidian and Bear get the word `[Picture]` instead.
+
+### With the rest of your Mac
+
+- **Dock and menu bar:** Bloodnote starts in both. In Settings, General you can choose one, neither, or a note that drops down from the menu bar icon. Click the icon to show or hide the note, or right-click it for a menu.
+- **Export:** the File menu saves a note as plain text, Markdown or PDF, or sends it to Apple Notes, Obsidian or Bear. Answers and totals are included. **Sending to those three apps hasn't been tried with the real apps yet.**
+- **AutoPaste:** type `paste` and Return, and whatever you copy next is added to the note. `paste(, )` puts a comma between the copies instead of a new line. Esc stops it. Copies that a password manager marks as secret are skipped, but a password from an app that doesn't mark it lands in the note.
+- **Open at login:** a switch in Settings, General.
+
+### Links from other apps
+
+Raycast, Shortcuts, a script or a web page can open these:
+
+| Link | What it does |
 |---|---|
-| `# Title` &nbsp; `## Smaller` | Headings |
-| `**bold**` &nbsp; `*italic*` &nbsp; `~~gone~~` | **Bold**, *italic* and ~~struck out~~ text |
-| `- [ ] milk` &nbsp; `- [x] eggs` | To-dos, open and done |
-| `- one` &nbsp; `1. one` &nbsp; `> said` | Lists and quotes |
-| `[a page](https://example.com)` | Links. Plain web addresses work too |
-| `![the harbour](harbour.jpg)` | A picture, shown below its line |
-| `` `code` `` | Code in a line. Three backticks above and below make a block |
-| `---` | A line across the page |
+| `bloodnote://` | Shows Bloodnote |
+| `bloodnote://x-callback-url/createNote?content=Hello` | Makes a note |
+| `bloodnote://x-callback-url/appendToCurrent?content=Hello` | Adds a line to the note you have open |
+| `bloodnote://x-callback-url/overwriteCurrent?content=Hello` | Replaces the text of that note, after asking you |
+| `bloodnote://x-callback-url/search?searchTerm=milk` | Opens the search |
+| `bloodnote://x-callback-url/promoteAndOpen?noteId=12` | Moves a note to the front and opens it |
+| `bloodnote://x-callback-url/togglePin` | Pins or unpins the window |
+| `bloodnote://x-callback-url/hotkey` | Shows or hides Bloodnote |
+| `bloodnote://x-callback-url/reloadDB` | Saves what you typed, then reads the notes file again |
 
-Pictures can be PNG, JPEG, WebP, GIF or BMP files. Write where the file is, seen from the note or from the `Notes` folder. BloodNote never goes online, so pictures on the web stay links, and moving GIFs stand still.
+Write spaces and other special characters the way web addresses do, such as `%20` for a space.
 
-Tables aren't drawn yet and show as you wrote them. Only links to web pages, mail addresses, and relative `.md` notes inside `Notes` open.
+A search can hand the notes it finds, with their ids, to another app: add `&x-success=` and that app's address. Bloodnote asks you first and names the app. Only Raycast, Alfred, Shortcuts, Obsidian and Bear can get notes this way.
 
-## Good to know
+A link can bring at most 100,000 bytes of text. Ten links a minute can add text or ask a question, and the rest are ignored.
 
-- **Light on your computer:** it uses next to no processor time while you think, and about 100 MB of memory.
-- **Tested on** Omarchy and Windows 11. The Linux download was also tried on bare copies of Ubuntu 24.04,
-  Debian 13, Fedora 43 and Arch Linux. Windows 10 should work, but nobody has tried it yet.
-- **On Linux**, Japanese and Chinese characters and emoji show as empty boxes for now. The file keeps them
-  as they are.
-- **Notes over 8 MB** aren't opened, and are left as they are. Pasting stops at **4 MB** per note.
+## Shortcuts
 
-## Made with
+| Keys | Does |
+|---|---|
+| Option-A | Shows or hides Bloodnote from any app |
+| Command-N | Starts a new note |
+| Command-[ and Command-] | Goes to the previous or next note |
+| Command-1 | Goes to the newest note |
+| Command-Shift-1 | Moves this note to the front |
+| Command-D | Deletes this note |
+| Command-F | Searches all notes |
+| Command-Shift-F | Finds and replaces in this note |
+| Command-Shift-K | Checks off a line |
+| Command-Shift-M | Changes a line between checkbox, bullet and number |
+| Command-B, Command-I, Command-U | Bold, italic, underline |
+| Command-Shift-X | Strikethrough |
+| Command-Shift-H | Changes the heading level |
+| Command-/ | Comments a line out |
+| Option-Up and Option-Down | Moves a line |
+| Command-Shift-V | Pastes without changing the text. Gets the text from a picture. |
+| Space, with a picture selected | Opens the picture large |
+| Tab, in front of an answer | Goes past the answer |
+| Command-click, or Command-Return | Opens a link |
+| Command-plus and Command-minus | Makes the text bigger or smaller |
+| Command-P | Keeps the window above others |
+| Command-W | Closes the window. Option-A brings it back. |
 
-- [Blood](https://github.com/anomalyco/blood), the language all of BloodNote is written in
-- [iA Writer Quattro](https://github.com/iaolo/iA-Fonts), the typeface, under the
-  [SIL Open Font License 1.1](assets/fonts/LICENSE.md)
+You can change Option-A in Settings.
 
-[`CLAUDE.md`](CLAUDE.md) describes the code, and [`WINDOWS.md`](WINDOWS.md) how Claude Code can build and
-test BloodNote on Windows.
+## Your notes and the network
 
-## Licence
+Your notes and their pictures are in one SQLite file on your Mac, in `~/Library/Application Support/Bloodnote`. Bloodnote doesn't make backups, so copy that folder if you need one. They aren't encrypted by Bloodnote.
 
-BloodNote is free to use, change and share under the [MIT License](LICENSE). The typeface in `assets/fonts`
-is not part of that and keeps its [own licence](assets/fonts/LICENSE.md).
+The only thing Bloodnote itself asks the network for is exchange rates, for currencies in `math` notes. They come from the free [exchange-api](https://github.com/fawazahmed0/exchange-api). The request doesn't contain anything from your notes. There is no account, no sync, no tracking and no update check. When you open a link, your browser does what it always does. When you send a note to another app, that app may sync it or send it on.
+
+To remove everything, delete the app and that folder.
+
+## Size and memory
+
+Measured on 30 December 2026 with a build of 0.1.1 from shortly before its release, on a MacBook Pro with an M4 Pro and macOS 26.7.5.
+
+| | Bloodnote 0.1.1 |
+|---|---|
+| Download | 3.7 MB |
+| Installed | 6.5 MB |
+| Memory when idle | 43 MB |
+
+Memory is the "Footprint" that macOS reports, with one empty note on screen and a minute after starting. It peaked at 215 MB while starting.
+
+## Themes
+
+![All 14 themes side by side](assets/themes.png)
+
+Bloodnote comes with 14 themes, seven dark and seven light. Bloodnote Dark and Bloodnote Light are the defaults. A theme is a JSON file with a name and colours, and [`themes/README.md`](themes/README.md) explains each field. To make your own:
+
+1. Copy the file in [`themes/`](themes) that is closest to what you want, and change its name and colours. `python3 assets/check_themes.py my-theme.json` tells you if a field is missing or a colour is hard to read.
+2. In Settings, Appearance, open your theme folder and put the file there.
+3. Reload the themes in the same place, then choose yours.
+
+## Known limits
+
+- It runs only on Macs with Apple silicon.
+- Notes don't sync between Macs, and there is no iPhone or iPad app.
+- Sending notes to Apple Notes, Obsidian and Bear hasn't been tried with the real apps.
+- An animated GIF can't be put in a note.
+- The notes file doesn't get smaller when you delete pictures. Bloodnote uses the space again for new ones.
+- It has no slotted notes, split screen, automatic backups or extensions.
+- Apple hasn't checked the app.
+- Blood itself is at an early stage and still changing.
+
+## Build it yourself
+
+You need a Mac with Apple silicon, macOS 15 or later, Xcode 16.3 or later, and [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25). Older versions of Xcode have a compiler that [Blood can't link with](https://github.com/anomalyco/blood/issues/1926).
+
+```sh
+git clone https://github.com/bharathvaj-ganesan/bloodnote
+cd bloodnote
+blood pkg fetch    # once, for Blood's own packages
+blood test
+tools/bundle.sh    # makes build/Bloodnote.app
+```
+
+An app you build yourself opens without the steps above.
+
+`tools/test-install.sh` tests the install script against made-up releases on your Mac, and leaves your own Bloodnote alone.
+
+`tools/release.sh` makes the zip, its checksum and the release notes, and shows what it would publish. The version is in `tools/VERSION`. If you have an Apple Developer ID, the top of `tools/bundle.sh` says how to sign with it.
+
+## License
+
+[MIT](LICENSE). The app also contains other people's work, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The full license texts are in [`licenses/`](licenses), and inside the app.
+
+Bloodnote is independent. It is not affiliated with Antinote, or with the makers of Blood.
+
+## Thanks
+
+To [Antinote](https://antinote.io) for the idea and for the design that Bloodnote follows. And to Anomaly for Blood and its window toolkit.
+
+Made by [Bharathvaj Ganesan](https://bharathvaj.com).

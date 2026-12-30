@@ -1,0 +1,11 @@
+id = "raft"
+name = "raft"
+summary = "self-hosted persistent Linux workspaces. open-source alternative to boat.dev"
+repo = "https://github.com/Microck/raft"
+commit = "320757c4ac211cbaaf8e74ea5c5307e068b21dd4"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

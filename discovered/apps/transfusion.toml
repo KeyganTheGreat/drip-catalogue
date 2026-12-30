@@ -1,11 +1,11 @@
 id = "transfusion"
 name = "transfusion"
-summary = "A native file transfer app for Omarchy Linux and macOS, written in Blood. Supports SFTP, FTP, FTPS, WebDAV, S3, other..."
-repo = "https://github.com/gordysc/transfusion"
-commit = "16ced48b2f957f1a6eaaf7c794085a6c55113bc3"
+summary = "Fresh data, straight from the donor. A neon-soaked BitTorrent client written in Blood."
+repo = "https://github.com/coltwillcox/transfusion"
+commit = "66381f785fba617d06de238cceb69bac5575f084"
 entry = ""
-kind = "desktop"
-platforms = ["linux-x64", "macos-arm64"]
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["files"]
+categories = ["utilities"]
 listed_by = "community"

@@ -1,0 +1,11 @@
+id = "ocb"
+name = "ocb"
+summary = "OpenCode's terminal app, rewritten in Blood. Unofficial and experimental."
+repo = "https://github.com/DanielOu1208/ocb"
+commit = "e74da8054840bad4ebf21724f10aae27fe0c1462"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

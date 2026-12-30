@@ -1,0 +1,11 @@
+id = "blood-draw"
+name = "blood-draw"
+summary = "Hand-drawn style infinite whiteboard for macOS and Linux, written in Blood. Opens Excalidraw files."
+repo = "https://github.com/DaniGarridoNunez/blood-draw"
+commit = "a7c2a39c07f784cf441c07a5acf2b929e18c70e6"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

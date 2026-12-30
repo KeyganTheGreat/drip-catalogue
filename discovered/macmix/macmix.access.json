@@ -1,1 +1,0 @@
-{"known":true,"caps":["env","scheduler","stdio"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["tui","terminal","ui.tokens"],"window":false}

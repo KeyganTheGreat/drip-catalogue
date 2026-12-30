@@ -1,0 +1,11 @@
+id = "gordysc-transfusion"
+name = "transfusion"
+summary = "A native file transfer app for Omarchy Linux and macOS, written in Blood. Supports SFTP, FTP, FTPS, WebDAV, S3, other..."
+repo = "https://github.com/gordysc/transfusion"
+commit = "16ced48b2f957f1a6eaaf7c794085a6c55113bc3"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

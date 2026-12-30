@@ -1,183 +1,414 @@
-# solen
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/solen-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/solen-logo-light.svg">
+    <img alt="solen" src="docs/assets/solen-logo-dark.svg" width="300">
+  </picture>
+</p>
 
-High-performance, drop-in Redis/Valkey/DragonflyDB KV store written in [Blood](https://blood-lang.org/) (`0.0.26+`), powered by [`vsr-blood`](https://vsr.bloodpkgs.org/) for active-active multi-core HA clustering, disk WAL durability, and live elastic `3 <-> 6+` pod scaling.
+<p align="center">
+  <strong>Cloud-native, Kubernetes-first, Redis-compatible active-active KV store written in <a href="https://blood-lang.org/">Blood</a>.</strong><br>
+  Disruption-resistant HA in Kubernetes · Live elastic scaling · Up to <strong>5.88M rps</strong> standalone (<strong>55/56</strong> #1 or tied #1)
+</p>
 
-## Benchmarks
+<p align="center">
+  <a href="https://solen.bloodpkgs.org/"><img src="https://img.shields.io/badge/docs-solen.bloodpkgs.org-e5484d?style=for-the-badge" alt="Docs"></a>
+  <img src="https://img.shields.io/badge/Kubernetes-Native%20Operator-326ce5?style=for-the-badge&logo=kubernetes&logoColor=white" alt="Kubernetes">
+  <img src="https://img.shields.io/badge/Consensus-Multi--VSR%2B-10b981?style=for-the-badge" alt="Multi-VSR+">
+  <img src="https://img.shields.io/badge/Throughput-5.88M%20rps-f59e0b?style=for-the-badge" alt="Throughput">
+  <img src="https://img.shields.io/badge/Lost%20Writes-0-06b6d4?style=for-the-badge" alt="Zero Lost Writes">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-64748b?style=for-the-badge" alt="MIT"></a>
+</p>
 
-### 56-Command Benchmark vs Redis 8.12, Valkey 8.1, and DragonflyDB 2.2
+<p align="center">
+  <a href="#-kubernetes-fault-tolerance--elastic-scaling">☸️ Kubernetes</a> ·
+  <a href="#-performance">⚡ Benchmarks</a> ·
+  <a href="#-built-in-features">🧰 Features</a> ·
+  <a href="#-solen-operator">🤖 Operator</a> ·
+  <a href="#-quick-start">🚀 Quick Start</a>
+</p>
 
-Apple M1 Max (Arch Linux ARM64), identical Docker `--network host` containers with pinned P-cores (`--server-cpus 2-5`, `--client-cpus 6-9`), 4 cores/threads per server, 4 parallel workers × 32 pipelined clients (`-P 16`), `solen` built with Blood `0.0.26` (`--opt 3 --lto full --pgo` via [scripts/build_pgo.sh](scripts/build_pgo.sh)), measured via [scripts/bench_all_cmds.py](scripts/bench_all_cmds.py):
+> 🧪 **Early beta:** Build from source or deploy with the included Dockerfiles & Helm chart (prebuilt GHCR releases coming soon).
 
-- **Beats Valkey 8.1.13 on 53 / 55 commands** (`2.14×` geometric mean; `HEXPIRE` is unsupported on Valkey 8.1)
-- **Beats DragonflyDB df-v2.2.1 on 53 / 56 commands** (`1.43×` geometric mean)
-- **Beats Redis 8.12.2 on 49 / 56 commands** (`1.39×` geometric mean; **#1 overall on 48 / 56 commands**)
+---
 
-| Command | `solen` (4c, Blood + `io_uring`) | Redis 8.12.2 (4 io-threads) | Valkey 8.1.13 (4 io-threads) | DragonflyDB 2.2.1 (4 proactors) | vs Redis | vs Valkey | vs DragonflyDB |
+## ✨ Why Solen?
+
+| | Capability | What you get |
+|---|---|---|
+| 🛡️ | **Disruption-Resistant HA** | Active-active **Multi-VSR+** across 12 groups — survives pod `SIGKILL` and live `3 ↔ 5+` scaling with measured sub-300 ms failover pauses, **0 lost acked writes**, &amp; **0 stale reads** |
+| ☸️ | **Kubernetes-Native** | 1.5 MB native Blood [`solen-operator`](operator/) — HPA/KEDA `/scale`, quorum-safe upgrades, zero-restart TLS/ACL reload, online PVC auto-expand |
+| ⚡ | **Blazing Fast** | **#1 or tied #1 on 55 / 56 commands** standalone 4c (**5.88M PING · 5.86M PUBLISH · 5.00M GET · 4.03M SET**) &amp; **21 / 21 unbeaten** on 1 core |
+| 🧰 | **Batteries Included** | Atomic compound ops, per-member TTL (`HEXPIRE`/`SEXPIRE`/`ZEXPIRE`), cross-slot `MGET`/`MSET`/`DEL`, JSON, Bloom, Cuckoo, HNSW Vectors, Geo, Lua — **zero C-module CVEs** |
+| 💾 | **Disaster-Proof Storage** | CRC32C disk WAL, `.solen-ballast` ENOSPC guard, disk-stall watchdog, corrupt-WAL quarantine, & 5-layer fenced S3 cold-start auto-recovery |
+
+---
+
+## ☸️ Kubernetes Fault Tolerance &amp; Elastic Scaling
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/solen-k8s-chaos-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/solen-k8s-chaos-light.svg">
+    <img alt="Solen Kubernetes Live Chaos and Elastic Scaling Timeline" src="docs/assets/solen-k8s-chaos-dark.svg" width="880">
+  </picture>
+</p>
+
+Measured across **3 full trials (~7.1M live ops, `3,455,103` unique never-overwritten acked keys audited 100%)** on **Kind `v1.37.0`** managed by `solen-operator` (`RF=3`, 12 groups, 1 core/pod zero-oversubscription, 24 dedicated per-group writers/readers):
+
+| Event | Affected Write Gap (Med / Worst) | Unaffected Groups Gap | Full Heal (Med / Worst) | Lost Writes | Stale Reads |
+|---|---:|---:|---:|---:|---:|
+| ☠️ **True `kill -9` (`SIGKILL`)** (at 3 pods) | **269.4 ms** / 273.3 ms | **14.8 ms** | **8.06 s** / 8.18 s | **0** | **0** |
+| 💥 **Force-delete pod** (at 3 pods) | **20.0 ms** / 260.3 ms | **20.0 ms** | **8.10 s** / 9.80 s | **0** | **0** |
+| 📈 **Live scale-up** (`3 → 5` pods) | **67.5 ms** / 67.8 ms | — | **11.37 s** / 12.41 s | **0** | **0** |
+| ☠️ **True `kill -9` (`SIGKILL`)** (at 5 pods) | **264.9 ms** / 272.7 ms | **23.4 ms** | **3.60 s** / 4.62 s | **0** | **0** |
+| 📉 **Live scale-down** (`5 → 3` pods) | **108.7 ms** / 137.4 ms | — | **6.16 s** / 9.15 s | **0** | **0** |
+
+<details>
+<summary>🆚 <strong>Matched-fault Kubernetes failover comparison</strong> (3 faults × Solen, DragonflyDB Operator, Redis &amp; Valkey Cluster/Sentinel)</summary>
+
+Every row within each table uses the **exact same fault injection** and the **exact same client probe** (`probe_timeline.py` v2: 12 per-group writers + 12 linearizable readers, `1.2 s` socket timeout, `--unique-every 1` auditing 100% of acknowledged writes) on **Kind `v1.37.0`** (3 trials each).
+
+#### 1. Crash + Pod Network Isolation (`kill -9` + 50 ms TCP EOF + `ip link set eth0 down`)
+Forces a **true primary-to-replica failover** (`3/3` confirmed on every engine) by preventing kubelet's in-place container restart from reclaiming the primary role:
+
+| Engine (K8s HA Deployment) | Confirmed Failovers | Affected Write Gap (Med / Worst) | Unaffected Shards Gap (Med) | Lost Acked Writes | Stale Reads |
+|---|---:|---:|---:|---:|---:|
+| **Solen** (`solen-operator`, RF=3, 3 pods, 1c, `quorum-ram`) | **3 / 3** | **1,262.7 ms** / 2,474.6 ms | **5.8 ms** | **0** / 585,339 | **0** |
+| **Solen** (`solen-operator`, RF=3, 3 pods, 1c, `quorum-ram-wal` PVC) | **3 / 3** | **1,294.2 ms** / 2,536.8 ms | **136.4 ms** | **0** / 300,372 | **0** |
+| **Solen** (`solen-operator`, RF=3, 3 pods, 1c, `quorum-durable` PVC)† | 2 / 2† | 2,412.9 ms / 2,425.9 ms *(reads 8.3–15.3 s)* | 514.9 ms *(reads **5.7–17.4 s**)* | **0** / 1,812 | **0** |
+| **DragonflyDB `v2.2.1`** (`dragonfly-operator v1.9.0`, 3 pods) | 3 / 3 | 2,307.9 ms / 2,326.9 ms | — | **29** / 644,364 | **39** |
+| **Redis `8.12.2`** Sentinel (tuned `2s`, AOF everysec, 3 pods) | 3 / 3 | 3,926.7 ms / 3,929.4 ms | — | 0 / 503,318 | 0 |
+| **Valkey `8.1.13`** Sentinel (tuned `2s`, AOF everysec, 3 pods) | 3 / 3 | 3,927.2 ms / 3,928.6 ms | — | 0 / 499,912 | 0 |
+| **Redis `8.12.2`** Cluster (6 pods 3M+3R, tuned `2s`, AOF) | 3 / 3 | 4,887.1 ms / 6,100.7 ms | **944.5 ms** (`CLUSTERDOWN`) | 0 / 625,613 | 0 |
+| **Valkey `8.1.13`** Cluster (6 pods 3M+3R, tuned `2s`, AOF) | 3 / 3 | 4,892.4 ms / 6,099.2 ms | **971.2 ms** (`CLUSTERDOWN`) | 0 / 617,702 | 0 |
+| **Redis `8.12.2`** Cluster (6 pods 3M+3R, default `15s`, AOF) | 3 / 3 | 20,579.6 ms / 22,991.5 ms | **815.5 ms** (`CLUSTERDOWN`) | 0 / 1,439,883 | 0 |
+| **Valkey `8.1.13`** Cluster (6 pods 3M+3R, default `15s`, AOF) | 3 / 3 | 20,591.3 ms / 23,005.7 ms | **860.2 ms** (`CLUSTERDOWN`) | 0 / 1,365,504 | 0 |
+
+*Why Solen's affected gap is ~1.26 s (worst 2.47 s) here vs 269 ms under plain `kill -9`:* once `eth0` is blackholed, any client retry routed to the isolated pod waits on the probe's `1.2 s` TCP connect timeout (`1×` or `2× 1.2 s`). That same `1.2 s` client timeout applies equally to every engine in the table. Meanwhile, Redis and Valkey Cluster stall **all unaffected shards for 816–971 ms** (`CLUSTERDOWN` under default `cluster-require-full-coverage yes`), whereas Solen's unaffected shards stay at **5.8 ms** (`quorum-ram`) / **136.4 ms** (`quorum-ram-wal`).
+
+† *Known `quorum-durable` bug on real disk (tracked for immediate fix):* Only 2 of 3 trials reached fault injection (`trial 3` aborted pre-fault when `CLUSTER SLOTS` timed out), achieving only `745` and `1,067` acked writes/trial with **5.7–17.4 s read stalls even on healthy unaffected groups** (`733–740` `-TRYAGAIN` read errors vs `3–4` write errors). Root cause: `cluster_poll` flushes WAL synchronously per socket event (no cross-socket group commit) and `rx_wal_process_effects` runs **two** blocking `fdatasync()` calls per flush (`Prepare` + `WAL_TAG_COMMIT`) directly on the reactor thread. On LUKS+btrfs NVMe (~15 ms/fsync), chained fsyncs stall the reactor past `DEFAULT_LEASE_MS` (`150 ms`), starving VSR heartbeats and keeping 0-RTT read leases continuously expired. Use `quorum-ram-wal` (or `quorum-ram`) until the offloaded WAL-flusher thread + per-tick group-commit fix lands.
+
+#### 2. Isolated Pod (`ip link set eth0 down` ONLY — no `kill -9`, no TCP FIN/RST)
+Cuts one primary pod's network interface while its Kubernetes node stays healthy and the primary process stays alive with no TCP close, so peers and clients must detect the unreachable pod via heartbeats, leases, and timeouts:
+
+| Engine (K8s HA Deployment) | Confirmed Failovers | Affected Write Gap (Med / Worst) | Unaffected Shards Gap (Med) | Lost Acked Writes | Stale Reads |
+|---|---:|---:|---:|---:|---:|
+| **Solen** (`solen-operator`, RF=3, 3 pods, 1c, `quorum-ram-wal` PVC) | **3 / 3** | **1,273.8 ms** / 1,461.2 ms | **137.8 ms** | **0** / 312,163 | **0** |
+| **Solen** (`solen-operator`, RF=3, 3 pods, 1c, `quorum-ram`) | **3 / 3** | **1,458.7 ms** / 1,458.8 ms | **4.1 ms** | **0** / 641,490 | **0** |
+| **Valkey `8.1.13`** Cluster (6 pods 3M+3R, tuned `2s`, AOF) | 3 / 3 | 3,876.4 ms / 3,878.7 ms | **949.9 ms** (`CLUSTERDOWN`) | 0 / 621,627 | 0 |
+| **Redis `8.12.2`** Cluster (6 pods 3M+3R, tuned `2s`, AOF) | 3 / 3 | 3,877.7 ms / 5,082.2 ms | **1,129.8 ms** (`CLUSTERDOWN`) | 0 / 623,636 | 0 |
+| **Redis `8.12.2`** Sentinel (tuned `2s`, AOF everysec, 3 pods) | 3 / 3 | 5,077.4 ms / 5,079.1 ms | — | 0 / 493,331 | 0 |
+| **Valkey `8.1.13`** Sentinel (tuned `2s`, AOF everysec, 3 pods) | 3 / 3 | 5,078.2 ms / 5,078.4 ms | — | 0 / 495,330 | 0 |
+| **Redis `8.12.2`** Cluster (6 pods 3M+3R, default `15s`, AOF) | 3 / 3 | 18,364.5 ms / 19,574.4 ms | **900.3 ms** (`CLUSTERDOWN`) | 0 / 1,292,492 | 0 |
+| **Valkey `8.1.13`** Cluster (6 pods 3M+3R, default `15s`, AOF) | 3 / 3 | 20,781.6 ms / 23,192.3 ms | **813.9 ms** (`CLUSTERDOWN`) | 0 / 1,442,025 | 0 |
+| **DragonflyDB `v2.2.1`** (`dragonfly-operator v1.9.0`, 3 pods) | **0 / 3** | **>75,000 ms** *(isolated pod only; no failover in 75 s)*\* | — | *(total outage)* | — |
+
+*\*Solen finishes Multi-VSR+ consensus failover in **~652–692 ms** on an isolated pod, so the measured `1.27–1.46 s` client write gap is dominated by the probe's `1.2 s` TCP read timeout (+ `0.25 s` dead-seed timeout when the isolated pod is `seeds[0]`). `dragonfly-operator v1.9.0` checks pod health via an in-container `localhost:9999` `exec` probe; because `lo` and the Kind node remain healthy while `eth0` is down, `df-ha-0` stayed `1/1 Ready` (`role=master`) for the entire 75 s window. This demonstrates an isolated-pod failure mode, not a full Kubernetes node loss (where Kubernetes eventually marks the node and its pods `NotReady`, allowing the operator to react).*
+
+#### 3. Plain `kill -9` (`SIGKILL`, no network isolation)
+Process crash inside the running pod (`exit 137`) with pod networking intact:
+
+| Engine (K8s HA Deployment) | Affected Write Gap (Med / Worst) | Unaffected Shards Gap | Behavior on Plain `kill -9` | Lost Acked Writes | Stale Reads |
+|---|---:|---:|---|---:|---:|
+| **Solen** (`solen-operator`, Multi-VSR+ RF=3, 3 pods) | **269.4 ms** / 273.3 ms | **14.8 ms** | Cross-pod VSR primary failover | **0** / 3,455,103 | **0** |
+| **Valkey `8.1.13`** Sentinel (tuned `2s`, AOF everysec, 3 pods) | 852.7 ms / 910.5 ms | — | Old primary restarts in-place on `emptyDir` (no promotion)\* | 0 / 2,834,686 | 0 |
+| **Redis `8.12.2`** Sentinel (tuned `2s`, AOF everysec, 3 pods) | 968.1 ms / 972.7 ms | — | Old primary restarts in-place on `emptyDir` (no promotion)\* | 0 / 2,816,657 | 0 |
+| **DragonflyDB `v2.2.1`** (`dragonfly-operator v1.9.0`, 3 pods) | 1,865.3 ms / 1,908.3 ms | — | Replica promoted by operator | **13** / 73,336 | **69** |
+| **Redis `8.12.2`** Cluster (6 pods 3M+3R, default `15s` / tuned `2s`, AOF) | 2,696.8 ms / 2,791.1 ms *(worst 3.23 s)* | 6 – 14 ms | Old primary restarts in-place on `emptyDir` (no promotion)\* | 0 / 2.86M · 2.63M | 0 |
+| **Valkey `8.1.13`** Cluster (6 pods 3M+3R, default `15s` / tuned `2s`, AOF) | 2,740.2 ms / 3,246.4 ms *(worst 3.36 s)* | 11 – 14 ms | Old primary restarts in-place on `emptyDir` (no promotion)\* | 0 / 2.85M · 2.63M | 0 |
+
+*\*On plain `kill -9` with AOF on `emptyDir`, kubelet restarts the killed Redis/Valkey container in-place faster than Sentinel (`2s`) or Cluster (`2s`/`15s`) timeouts, so the old primary reloads AOF without promoting a replica. (Without AOF/RDB persistence, that same fast in-place restart revives an empty master and wipes ~4,800 acked keys/trial on resync.)*
+
+</details>
+
+<details>
+<summary>🧪 <strong>500 MiB Cgroup Memory-Saturation + Live <code>3 → 5 → 3</code> Stress Proof</strong> (0 OOMKills, 99.5% hot-key retention)</summary>
+
+Under a strict Kubernetes `limits.memory: 500Mi` cgroup (`cgroup-auto` `maxmemory: 260.4 MiB`, `allkeys-lru`, 2 cores/pod, continuous ClusterIP `Service` traffic + 16 KiB fill flood):
+
+| Phase | Service ops/s | Write p50/p99 | Read p50/p99 | Hot-Key Hit% | Max Cgroup RSS | Evicted Keys | OOMKills |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **PING** | 5,882,352 | 5,656,160 | 4,288,007 | **5,906,183** | **+4%** | **+37%** | -0% |
-| **SET** | **4,101,410** | 3,792,889 | 1,939,402 | 3,219,355 | **+8%** | **2.11×** | **+27%** |
-| **GET** | **4,953,704** | 4,568,378 | 2,572,427 | 3,611,794 | **+8%** | **+93%** | **+37%** |
-| **INCR** | **4,275,462** | 4,150,095 | 2,631,636 | 3,644,704 | **+3%** | **+62%** | **+17%** |
-| **MSET (4 keys)** | **1,590,476** | 1,076,722 | 701,754 | 986,441 | **+48%** | **2.27×** | **+61%** |
-| **MGET (4 keys)** | **2,199,818** | 1,785,785 | 1,152,766 | 1,298,729 | **+23%** | **+91%** | **+69%** |
-| **EXISTS** | **5,196,137** | 4,880,630 | 2,812,047 | 3,934,512 | **+6%** | **+85%** | **+32%** |
-| **TYPE** | **5,064,493** | 4,402,724 | 2,662,252 | 3,878,970 | **+15%** | **+90%** | **+31%** |
-| **EXPIRE** | **4,025,986** | 2,662,252 | 1,907,062 | 3,265,471 | **+51%** | **2.11×** | **+23%** |
-| **DEL** | **4,651,162** | 3,864,734 | 2,439,024 | 3,540,100 | **+20%** | **+91%** | **+31%** |
-| **HSET** | **4,041,016** | 2,898,703 | 2,162,162 | 3,131,638 | **+39%** | **+87%** | **+29%** |
-| **HGET** | **5,000,000** | 4,424,888 | 2,519,704 | 3,194,573 | **+13%** | **+98%** | **+57%** |
-| **HMGET (4f)** | **3,168,354** | 2,500,635 | 1,542,928 | 2,025,381 | **+27%** | **2.05×** | **+56%** |
-| **HINCRBY** | **4,696,374** | 3,333,449 | 2,020,228 | 3,041,869 | **+41%** | **2.32×** | **+54%** |
-| **HLEN** | **5,370,337** | 5,018,516 | 2,893,642 | 3,639,161 | **+7%** | **+86%** | **+48%** |
-| **HEXPIRE** | **3,362,069** | 2,110,862 | N/A | 2,581,182 | **+59%** | — | **+30%** |
-| **LPUSH** | **4,021,227** | 639,748 | 560,224 | 2,735,324 | **6.29×** | **7.18×** | **+47%** |
-| **RPUSH** | **4,376,998** | 3,712,838 | 2,059,212 | 3,102,163 | **+18%** | **2.13×** | **+41%** |
-| **LPOP** | **4,325,703** | 543,478 | 495,510 | 2,527,816 | **7.96×** | **8.73×** | **+71%** |
-| **RPOP** | **4,290,126** | 3,018,998 | 2,002,513 | 3,107,109 | **+42%** | **2.14×** | **+38%** |
-| **LLEN** | **5,316,264** | 5,032,442 | 2,904,446 | 4,071,326 | **+6%** | **+83%** | **+31%** |
-| **SADD** | **4,125,699** | 1,944,184 | 1,422,226 | 2,877,923 | **2.12×** | **2.90×** | **+43%** |
-| **SISMEMBER** | **5,179,015** | 4,709,889 | 2,543,739 | 3,739,316 | **+10%** | **2.04×** | **+39%** |
-| **SCARD** | **5,351,351** | 4,640,337 | 2,872,559 | 4,201,663 | **+15%** | **+86%** | **+27%** |
-| **SPOP** | **3,077,105** | 1,445,351 | 547,009 | 2,614,546 | **2.13×** | **5.63×** | **+18%** |
-| **SINTER (2x20)** | **1,696,865** | 654,155 | 517,476 | 854,917 | **2.59×** | **3.28×** | **+98%** |
-| **ZADD** | **2,631,636** | 919,018 | 704,536 | 2,054,444 | **2.86×** | **3.74×** | **+28%** |
-| **ZSCORE** | **5,063,697** | 4,020,202 | 2,216,084 | 3,571,852 | **+26%** | **2.28×** | **+42%** |
-| **ZCARD** | **5,387,881** | 4,955,977 | 2,758,816 | 3,810,215 | **+9%** | **+95%** | **+41%** |
-| **ZRANK** | **5,194,805** | 3,131,344 | 2,051,309 | 3,534,130 | **+66%** | **2.53×** | **+47%** |
-| **ZRANGE (10)** | **2,287,015** | 2,063,281 | 1,476,115 | 2,016,748 | **+11%** | **+55%** | **+13%** |
-| **ZINCRBY** | **3,119,712** | 1,127,561 | 863,931 | 2,097,025 | **2.77×** | **3.61×** | **+49%** |
-| **ZPOPMIN** | **2,822,107** | 2,247,191 | 1,629,335 | 2,680,684 | **+26%** | **+73%** | **+5%** |
-| **XADD** | **4,068,396** | 1,822,575 | 1,315,790 | 2,540,376 | **2.23×** | **3.09×** | **+60%** |
-| **XLEN** | **5,196,137** | 4,552,721 | 2,898,551 | 4,092,152 | **+14%** | **+79%** | **+27%** |
-| **XRANGE (10)** | **692,671** | 485,334 | 412,170 | 654,712 | **+43%** | **+68%** | **+6%** |
-| **XREAD (5)** | **1,190,476** | 583,095 | 497,824 | 553,256 | **2.04×** | **2.39×** | **2.15×** |
-| **SETBIT** | **4,869,090** | 4,409,435 | 2,366,864 | 3,305,898 | **+10%** | **2.06×** | **+47%** |
-| **GETBIT** | **5,388,849** | 4,741,206 | 2,605,891 | 3,864,824 | **+14%** | **2.07×** | **+39%** |
-| **BITCOUNT** | **5,333,807** | 4,660,309 | 2,635,936 | 3,820,588 | **+14%** | **2.02×** | **+40%** |
-| **PFADD** | **4,537,392** | 1,616,181 | 1,203,926 | 2,456,882 | **2.81×** | **3.77×** | **+85%** |
-| **PFCOUNT** | **4,804,934** | 4,597,228 | 2,758,621 | 106,918 | **+5%** | **+74%** | **44.94×** |
-| **PUBLISH** | **5,926,251** | 4,838,252 | 2,618,792 | 2,610,191 | **+22%** | **2.26×** | **2.27×** |
-| **EVAL (INCR)** | **1,418,440** | 748,449 | 621,121 | 1,152,747 | **+90%** | **2.28×** | **+23%** |
-| **EVALSHA (INCR)** | **1,629,402** | 882,040 | 701,754 | 1,311,490 | **+85%** | **2.32×** | **+24%** |
+| 1. Baseline (3 pods) | 6,687 /s | 0.16 / 0.36 ms | 0.10 / 0.27 ms | **100.0%** | 58.4 MiB | 0 | **0** |
+| 2. Saturate 3 pods (1.08 GiB written) | 6,633 /s | 0.15 / 0.57 ms | 0.10 / 0.46 ms | **100.0%** | 350.3 MiB | 234,497 | **0** |
+| 3. Live scale `3 → 5` while full (`10.66 s`) | 5,417 /s | 0.16 / 0.96 ms | 0.11 / 0.93 ms | **100.0%** | 361.0 MiB | 316,244 | **0** |
+| 4. Saturate 5 pods | 6,498 /s | 0.17 / 0.54 ms | 0.11 / 0.39 ms | **100.0%** | 363.6 MiB | 550,240 | **0** |
+| 5. Live drain `5 → 3` while full (`9.95 s`) | 5,184 /s | 0.17 / 0.85 ms | 0.11 / 0.67 ms | **99.5%** | 365.3 MiB | 632,592 | **0** |
+| 6. Final steady 3 pods (`35,041` keys/pod) | 6,384 /s | 0.16 / 0.38 ms | 0.10 / 0.28 ms | **99.5%** | 359.4 MiB | 533,141 | **0** |
 
-Reproduce the full 56-command suite on any Linux host with Docker:
+Peak container working set across all 6 phases: **425.8 MiB / 500 MiB** (`0` OOMKills, `0` restarts, `0` steady-state errors).
+
+</details>
+
+<details>
+<summary>🔍 <strong>How Solen handles faults &amp; live scaling</strong> (consensus, storage hardening, disk-stall watchdog &amp; S3 auto-recovery)</summary>
+
+- **Active-active Multi-VSR+ ([`vsr-blood`](https://vsr.bloodpkgs.org/)):** Omni-Paxos quorum-connected view selection, proactive primary abdication on quorum loss, monotonic leader leases (`election_timeout > lease`), and PreVote-style disruption guards prevent split-brain and stale reads.
+- **RF-preserving elastic scaling:** Every scale-up and drain uses Ongaro §4.1 two-step (`3 → 4 → 3`) voter swaps with `CLUSTER SAFETOEXIT` verification — never dropping a group below quorum.
+- **Corruption, ENOSPC &amp; disk-stall immunity:** CRC32C hash-chained WAL, dir-fsync, ping-pong `meta-a`/`meta-b`, benign torn-tail truncation, interior-corruption quarantine into non-voting VSR §4.3 `Recovering`, pre-allocated `.solen-ballast` reserve, and a background `DiskStallDetector` watchdog for hung EBS `fdatasync()` calls.
+- **2-tier peer queues:** VSR heartbeats and elections always drain ahead of 1 MiB `CheckpointChunk` transfers so slow followers never trigger view-change storms.
+- **5-layer fenced S3 recovery:** Pure-Blood SigV4 streaming backups (fresh wall-clock signing) with `StatusProbe` quorum fencing, SHA-256 verification, and non-regressing manifests recover automatically from total PVC loss.
+
+</details>
+
+---
+
+## ⚡ Performance
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/solen-bench-bars-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/solen-bench-bars-light.svg">
+    <img alt="Solen vs Redis, Valkey and DragonflyDB Throughput Chart" src="docs/assets/solen-bench-bars-dark.svg" width="880">
+  </picture>
+</p>
+
+> 📌 **Standalone vs. HA are strictly separated.** Chart bars show **same-session 5× interleaved 1-node standalone** (4 pinned P-cores, `io_uring`, no replication, persistence off, `-P 16`). **1-core apples-to-apples** and **10-topology Cluster/HA** matrices are in the collapsible tables below.
+
+| Standalone 5-Run Interleaved Spread (4c, `-P 16`) | Median | Min – Max | Median p50 |
+|---|---:|---:|---:|
+| ✍️ **SET** | **4,030,709 rps** | 3.41M – 4.14M | **0.32 ms** |
+| 📖 **GET** | **5,000,391 rps** | 4.88M – 5.05M | **0.26 ms** |
+| 🏆 **ZADD** | **2,610,584 rps** | 2.58M – 2.69M | **0.56 ms** |
+
+<details>
+<summary>📊 <strong>Full 56-command 5× interleaved standalone table (4c)</strong> (44 clear #1, 11 tied #1, 1 behind · transparent losses included)</summary>
+
+*Rigorous win rule: a clear win requires `median(A) > median(B)`, median gap `> IQR(A) + IQR(B)`, AND non-overlapping `[p25, p75]`.*
+
+- **vs. Valkey 8.1.13:** **53 clear wins, 2 ties, 0 losses** *(undefeated across all 55 supported commands; `HEXPIRE` N/A)*
+- **vs. DragonflyDB 2.2.1:** **50 clear wins, 6 ties, 0 losses** *(undefeated across all 56 commands; `HGETALL (10f)` ties due to Dragonfly's 595k–1.06M run spread)*
+- **vs. Redis 8.12.2:** **45 clear wins, 10 ties, 1 loss** *(Redis leads: `LRANGE (10)` -5.8%)*
+
+| Command | `solen` | Redis 8.12.2 | Valkey 8.1.13 | DragonflyDB 2.2.1 |
+|---|---:|---:|---:|---:|
+| PING | 5,882,352 | **5,904,302** | 4,260,939 | 5,885,536 |
+| SET | **4,030,709** | 3,773,585 | 1,965,614 | 3,213,318 |
+| GET | **5,000,391** | 4,507,434 | 2,584,835 | 3,620,874 |
+| INCR | **4,589,510** | 4,250,699 | 2,653,422 | 3,661,689 |
+| DECR | **4,680,141** | 4,241,480 | 2,649,007 | 3,644,854 |
+| INCRBY | **4,422,762** | 4,113,192 | 2,395,210 | 3,470,765 |
+| APPEND | **4,261,597** | 4,081,845 | 2,279,257 | 3,065,543 |
+| STRLEN | **5,263,158** | 5,013,089 | 2,635,936 | 3,990,899 |
+| GETRANGE | **4,848,663** | 4,576,261 | 2,159,256 | 3,382,709 |
+| MSET (4 keys) | **1,459,893** | 1,088,489 | 711,126 | 981,600 |
+| MGET (4 keys) | **1,976,591** | 1,818,182 | 1,203,016 | 1,315,987 |
+| EXISTS | **5,370,337** | 4,510,284 | 2,862,282 | 3,883,678 |
+| TYPE | **5,032,442** | 4,235,024 | 2,653,480 | 3,932,612 |
+| EXPIRE | **4,699,016** | 2,627,279 | 1,911,597 | 3,285,573 |
+| TTL | **5,263,614** | 4,762,930 | 2,480,638 | 3,884,411 |
+| DEL | **4,763,255** | 4,608,923 | 2,439,024 | 3,556,334 |
+| HSET | **4,172,548** | 3,867,935 | 2,162,162 | 3,119,039 |
+| HGET | **4,908,536** | 4,429,247 | 2,523,684 | 3,292,347 |
+| HMGET (4f) | **3,090,642** | 2,512,832 | 1,553,416 | 2,046,076 |
+| HINCRBY | **4,635,733** | 3,340,452 | 2,027,893 | 3,089,313 |
+| HLEN | **5,387,387** | 5,005,797 | 2,877,772 | 3,921,757 |
+| HGETALL (10f) | 632,914 | 640,530 | 634,962 | **820,226** |
+| HDEL | **4,671,167** | 4,214,729 | 2,409,639 | 3,149,801 |
+| HEXPIRE | **4,494,950** | 2,110,862 | N/A | 2,702,703 |
+| LPUSH | **4,016,829** | 641,283 | 559,441 | 2,739,920 |
+| RPUSH | **4,326,948** | 3,653,349 | 2,061,856 | 3,065,179 |
+| LPOP | **4,366,683** | 551,534 | 495,663 | 2,589,079 |
+| RPOP | **4,313,168** | 3,059,396 | 1,997,512 | 3,100,868 |
+| LLEN | **5,370,337** | 5,032,036 | 2,877,698 | 4,104,399 |
+| LRANGE (10) | 1,789,736 | **1,900,270** | 1,628,774 | 1,787,028 |
+| LRANGE (100) | 337,669 | **347,657** | **347,657** | 300,336 |
+| SADD | **4,167,798** | 1,932,412 | 1,423,488 | 2,914,419 |
+| SISMEMBER | **5,387,881** | 4,680,107 | 2,527,816 | 3,773,921 |
+| SCARD | **5,333,807** | 4,777,598 | 2,847,011 | 4,135,115 |
+| SMEMBERS (20) | 1,529,832 | 1,600,000 | 892,866 | **1,666,667** |
+| SPOP | **3,100,868** | 1,433,701 | 548,888 | 2,640,293 |
+| SINTER (2×20) | **1,860,505** | 641,026 | 517,132 | 834,431 |
+| ZADD | **2,610,584** | 921,659 | 708,906 | 2,030,483 |
+| ZSCORE | **5,032,036** | 4,023,505 | 2,256,713 | 3,579,472 |
+| ZCARD | **5,405,406** | 4,794,717 | 2,792,347 | 4,113,192 |
+| ZRANK | **5,246,964** | 3,100,775 | 2,056,596 | 3,493,648 |
+| ZRANGE (10) | 2,163,345 | 2,077,964 | 1,476,035 | **2,255,849** |
+| ZINCRBY | **3,138,278** | 1,122,022 | 867,211 | 2,108,196 |
+| ZPOPMIN | **2,848,493** | 2,194,800 | 1,646,090 | 2,698,168 |
+| XADD | **4,431,078** | 1,826,522 | 1,326,711 | 2,557,489 |
+| XLEN | **5,281,157** | 4,808,397 | 2,903,916 | 4,135,327 |
+| XRANGE (10) | **696,359** | 485,144 | 410,889 | 675,157 |
+| XREAD (5) | **1,146,141** | 589,542 | 497,824 | 548,698 |
+| SETBIT | **5,096,154** | 4,290,631 | 2,370,386 | 3,312,672 |
+| GETBIT | **5,333,807** | 4,678,522 | 2,576,510 | 3,856,201 |
+| BITCOUNT | **5,301,859** | 4,624,432 | 2,627,449 | 3,819,566 |
+| PFADD | **4,466,149** | 1,595,257 | 1,203,016 | 2,409,682 |
+| PFCOUNT | **4,638,416** | 4,558,516 | 2,749,238 | 107,041 |
+| PUBLISH | **5,861,676** | 4,855,724 | 2,689,159 | 2,601,976 |
+| EVAL (INCR) | **1,473,351** | 735,972 | 621,118 | 1,157,769 |
+| EVALSHA (INCR) | **1,663,398** | 889,881 | 701,141 | 1,322,325 |
 
 ```sh
 python3 scripts/bench_all_cmds.py --solen-bin ./target/solen --server-cpus 2-5 --client-cpus 6-9 --out bench_results.json
 ```
 
-### 3-Pod RF=3 Active-Active Multi-VSR+ Cluster (12 Consensus Groups)
+</details>
 
-Measured on `m1.local` (all 3 pods + 3 parallel `valkey-benchmark` clients on one host, `-c 32 -P 16 -d 64 -r 10000`, pipelined `ENG_OP_BATCH` VSR write coalescing + zero-alloc span parsing):
+<details>
+<summary>⚖️ <strong>1-Core Standalone vs. 4-Core Standalone vs. 10-Topology Cluster / HA Matrix</strong> (apples-to-apples, 3× repeats)</summary>
 
-| Configuration | Durability | SET throughput (p50) | GET throughput (p50) |
-|---|---|---:|---:|
-| 3 pods × 1 core, cluster-aware (`MOVED`) | `quorum-ram` | **664,599 rps** (2.00ms) | **2,994,012 rps** (0.20ms) |
-| 3 pods × 4 cores, cluster-aware (`MOVED`) | `quorum-ram` | **855,676 rps** (1.27ms) | **2,992,024 rps** (0.31ms) |
-| 3 pods × 1 core, transparent proxy | `quorum-ram` | **522,424 rps** (2.26ms) | **1,792,586 rps** (0.57ms) |
-| 3 pods × 4 cores, transparent proxy | `quorum-ram` | **531,398 rps** (1.23ms) | **1,228,995 rps** (0.52ms) |
-| 3 pods × 1 core, cluster-aware (`MOVED`) | `quorum-ram-wal` | **478,596 rps** (2.07ms) | **2,390,438 rps** (0.20ms) |
-| 3 pods × 1 core, cluster-aware (`MOVED`, `fdatasync`) | `quorum-durable` | **512,918 rps** (2.08ms) | **3,595,219 rps** (0.22ms) |
-| 3 pods × 4 cores, cluster-aware (`MOVED`, `fdatasync`) | `quorum-durable` | **326,323 rps** (2.02ms) | **1,794,026 rps** (0.33ms) |
+**Single-Core Standalone (1 pinned CPU, zero multi-core advantage, `-P 16`):** Solen is **21 / 21 unbeaten** (`18` clear wins, `3` ties within ±0.4%, `0` losses) — e.g. `GET 1.71M` (+19%), `HGET 1.98M` (+42%), `LRANGE (10) 1.83M` (+71%), `LRANGE (100) 341K` (+14%), `HGETALL (10f) 646K` (tied #1), `LPUSH 1.41M` (+84%), `ZRANGE (10) 1.87M` (+89%).
 
-### Verified Drop-In Compatibility, Killer Features, Storage Durability & Chaos Resilience
+**12-Tag Core 6 Standalone (`1c` vs. `4c`, `-P 16`):**
 
-- **Full Redis/Valkey parity + built-in native modules (zero C-module CVEs):**
-  - **Atomic compound ops:** `SET IFEQ|IFNE|IFDEQ|IFDNE`, `INCR`/`INCRBY` + `EX|PX|EXAT|PXAT`, `MSETEX`, `HSETEX`, `DELEX`.
-  - **Per-member TTL across Hashes, Sets, and Sorted Sets:** `HEXPIRE*`/`HTTL`/`HPTTL`/`HPERSIST`, `SEXPIRE*`/`STTL`/`SPTTL`/`SPERSIST`, `ZEXPIRE*`/`ZTTL`/`ZPTTL`/`ZPERSIST` with zero-overhead `has_ttl` gates and bounded periodic field-expiry sweeps.
-  - **Bounded Client-Side Caching & Reactive Events:** `CLIENT TRACKING` (hard FIFO cap, invalidation on eviction, O(1) disconnect cleanup), `notify-keyspace-events`, and reactive `OBSERVE`/`UNOBSERVE` push subscriptions.
-  - **Zero-Sidecar Telemetry:** constant-memory HeavyKeeper `HOTKEYS`, `MEMORY PREFIXES`, `MEMORY BIGKEYS`, and extended Prometheus `/metrics` (`solen_wal_io_failed`, `solen_prefix_memory_bytes`, `solen_disk_free_bytes`, etc.).
-  - **Cross-Slot Cluster Ergonomics:** transparent cross-slot `MGET`/`MSET`/`DEL`/`UNLINK`/`EXISTS`, cluster-wide `CLUSTERSCAN` (and transparent cluster-wide `SCAN` in proxy mode), multi-shard Lua across cores and pods, plus VSR-replicated cluster-wide `ACL`/`CONFIG`/`FUNCTION`.
-  - **RDB v11 & Pure-Blood SigV4 S3 Auto-Recovery:** `DUMP`/`RESTORE`, `BGSAVE RDB`, `RDBLOAD` (CRC64-Jones + LZF), streaming `BGSAVE S3` / periodic drive & S3/GCS/MinIO snapshots, and 5-layer fenced S3 cold-start auto-recovery on total PVC loss.
-  - **Native Built-in Data Structures:** Geo (`GEO*`), JSON (`JSON.*`), Scalable Bloom (`BF.*`), Cuckoo (`CF.*`), and HNSW Vector Sets (`VADD`/`VSIM`/...) — all VSR-replicated and RDB/snapshot-serializable.
-  - **Storage & Corruption Hardening (0% hot-path cost):** per-group WAL GC with `WAL_GROUP_RETIRED_CP`, open-before-close rotation, `ENOSPC` pre-allocated `.solen-ballast` + `ftruncate` + sticky `io_failed`, dual ping-pong `meta-a.bin`/`meta-b.bin`, streaming `ASNP` v3 with DashTable COW barriers, `<= 1 MiB` chunked bus checkpoints, and corrupt-WAL/snapshot quarantine into non-voting VSR §4.3 `Recovering`.
-- **Consolidated verification suites:** **196 / 196** guarded server tests + **49 / 49** guarded `solen-operator` tests + **56 / 56** `vsr-blood` tests (`0` lint findings across all packages), **80 / 80** compatibility checks across `standalone-1c`, `standalone-4c`, `cluster-moved`, and `cluster-proxy` (`tests/compat/test_redis_compat.py`), **117 / 117** consolidated peer regression checks ported from Valkey, DragonflyDB, Microsoft Garnet, and Apache Kvrocks (`tests/compat/test_peer_consolidated.py`), **16 / 16** live killer-feature + S3 total-wipe auto-recovery + 3-pod 2-core cluster E2E tests (`tests/compat/test_killer_features_e2e.py`), **36 / 36** Kyverno Chainsaw Kubernetes E2E matrix passes across `v1.27.16 → v1.37.0` (plus fresh `6 / 6` on `v1.37.0`), operator E2E binary verification (`operator/tests/test_operator_e2e.py`), and official **`redis-py`**, **`ioredis`**, and **`go-redis/v9`** SDK suites (`tests/compat/test_clients_docker.sh`).
-- **Jepsen-style linearizability & nemesis soak (`tests/compat/jepsen_nemesis.py`):**
-  - `quorum-durable` (1-core, 30.5s): **781,521 ops** across 26 faults (rolling `kill -9`, live `3 -> 6 -> 4 -> 3` scaling to `{0:6, 1:6, 2:6, 3:6, 4:6, 5:6}`, and simultaneous all-pod `kill -9` + cold WAL restart) -> **0 linearizability violations**, **500/500 seeded keys intact**, **`[532, 532, 532]` exact convergence**.
-  - `quorum-ram` (2-core, 19.0s, Blood `0.0.26` LTO+PGO): **575,465 ops** (`30.3k ops/s`) across 15 faults (rolling `kill -9` + live `3 -> 6 -> 4 -> 3`) -> **0 linearizability violations**, **0 indeterminate writes**, **500/500 seeded keys intact**, **`[532, 532, 532]` exact convergence**.
-  - `quorum-ram` (4-core, 25.9s): **708,057 ops** across 23 faults (rolling `kill -9` + live `3 -> 6 -> 4 -> 3`) -> **0 linearizability violations**, **500/500 seeded keys intact**, **`[532, 532, 532]` exact convergence**.
-- **Live elastic `3 -> 6 -> 3` scaling under active writes:** 10,000 seeded keys + 49,081 live-written keys during 36 Ongaro §4.1 two-step (`3 → 4 → 3`) VSR swaps (`2.01s` scale-up, `0.80s` drain to `SAFETOEXIT=1`) -> **59,081 / 59,081 keys intact (0 lost keys)**.
+| Setup | `SET` | `GET` | `INCR` | `HSET` | `LPUSH` | `ZADD` |
+|---|---:|---:|---:|---:|---:|---:|
+| **Solen 1c** | **1.81M** | **2.07M** | **2.04M** | **1.43M** | **1.40M** | **1.33M** |
+| Redis 1c / Valkey 1c / Dragonfly 1c | 1.24M / 1.22M / 872K | 1.44M / 1.37M / 1.03M | 1.39M / 1.40M / 1.01M | 1.22M / 1.21M / 867K | 861K / 839K / 806K | 865K / 825K / 690K |
+| **Solen 4c** | **5.82M** | **6.04M** | **6.56M** | **5.05M** | **4.36M** | **4.26M** |
+| Redis 4c / Valkey 4c / Dragonfly 4c | 3.63M / 1.95M / 2.97M | 4.54M / 2.65M / 3.55M | 4.19M / 2.70M / 3.55M | 3.43M / 2.08M / 3.05M | 1.34M / 1.01M / 2.68M | 1.40M / 1.04M / 2.38M |
 
-## Architecture
+**Cluster &amp; HA Topologies (12 deterministic slot-tag workers, 3× repeats, `-P 16` &amp; `-P 1`):**
 
-See [docs/adr/0001-solen-architecture.md](docs/adr/0001-solen-architecture.md).
+| Topology | Durability Semantics | `GET` P=16 | `SET` P=16 | `INCR` P=16 | `HSET` P=16 | `GET` P=1 | `SET` P=1 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **Solen 3-pod RF=3 (`quorum-ram`, 2c, direct)** | Sync Multi-VSR+ quorum RAM + HMAC | **5.43M** | 1.26M | 1.54M | 1.21M | 414K | 213K |
+| **Solen 3-pod RF=3 (`quorum-ram`, 2c, proxy)** | Sync Multi-VSR+ quorum RAM + HMAC | **5.17M** | 1.21M | 1.58M | 1.19M | **425K** | 217K |
+| **Solen 3-pod RF=3 (`quorum-durable`, 1c, direct, `tmpfs` WAL)\*** | Sync quorum WAL + HMAC *(on `/tmp` `tmpfs`)* | **5.57M** | 881K | 1.16M | 880K | 354K | 134K |
+| Redis Cluster 6-pod (3M+3R, 1c, no AOF) | Async replication, RAM only | 4.04M | **3.16M** | 3.59M | **3.03M** | 418K | **414K** |
+| Redis Cluster 6-pod (3M+3R, 1c, AOF everysec) | Async replication + AOF everysec | 4.03M | 2.67M | 3.08M | 2.46M | 416K | 394K |
+| Valkey Cluster 6-pod (3M+3R, 1c, no AOF) | Async replication, RAM only | 3.96M | 3.03M | **3.74M** | 2.91M | 412K | 406K |
+| Valkey Cluster 6-pod (3M+3R, 1c, AOF everysec) | Async replication + AOF everysec | 3.97M | 2.41M | 3.00M | 2.36M | 410K | 388K |
+| DragonflyDB 1-pod 4c (`--cluster_mode=emulated`) | Single-node RAM (no replication) | 3.92M | 3.48M | 3.90M | 3.30M | 459K | 440K |
 
-## Quick start
-
-Requires Blood `0.0.26+` (`https://blood-lang.org`).
+*Honest trade-off:* With `-P 16` pipelining, Solen 3-pod RF=3 leads cluster reads (**5.17M–5.57M GET/s**, +37–40% over 6-pod Redis/Valkey Cluster) with only ~3% overhead for transparent `--proxy-redirects`; without pipelining (`-P 1`), `GET` ties or trails slightly (`354K–425K` vs `410K–418K`). On writes, Redis/Valkey 6-pod Cluster are **2–3× faster** in both `-P 1` and `-P 16` because they acknowledge locally on one master *before* replicating asynchronously (non-zero RPO on master loss), whereas Solen pays one synchronous Multi-VSR+ quorum round-trip on every write. *\*Important `quorum-durable` caveat:* the `881K SET/s` row above used `tempfile.mkdtemp()` on `/tmp` (`tmpfs`, where `fdatasync()` is a no-op). On physical LUKS+btrfs NVMe (Kind PVCs), current per-socket blocking double-`fdatasync` on the reactor thread drops `quorum-durable` to ~75 writes/s and causes multi-second read-lease stalls (see Table 1 above; offloaded WAL flusher + group-commit fix in progress). (DragonflyDB 3-pod replicated HA is omitted from this table pending an isolated CPU-placement re-measure.)*
 
 ```sh
-blood pkg fetch
-blood check --all-errors
-blood lint
-blood test --guard
-blood build solen.main -o target/solen --opt 3 --lto full
-# Optional two-stage PGO release build (requires llvm-profdata + compiler-rt profile):
-./scripts/build_pgo.sh target/solen
+python3 scripts/bench_standalone_vs_cluster.py --solen-bin ./target/solen --rounds 3 --cluster-repeats 3 --out standalone_vs_cluster.json
 ```
 
-### Standalone (multi-core)
+</details>
 
-```sh
-./target/solen --host 0.0.0.0 --port 6379 --cores 4 --metrics-port 9121
-# With authentication and group-committed disk WAL durability:
-./target/solen --host 0.0.0.0 --port 6379 --requirepass secret --durability quorum-durable --data-dir ./solen-data
+---
+
+## 🧰 Built-In Features
+
+- ⚛️ **Atomic Compound Ops** — Native CAS & rate-limiter primitives without Lua boilerplate.
+- ⏱️ **Per-Member TTL** — Individual field/member expiry across Hashes, Sets, and Sorted Sets.
+- 📡 **Client-Side Caching & Reactive Push** — Bounded `CLIENT TRACKING`, keyspace notifications & `OBSERVE`.
+- 📊 **Zero-Sidecar Telemetry** — Built-in `HOTKEYS`, `BIGKEYS`, `MEMORY PREFIXES` & Prometheus `/metrics`.
+- 🔀 **Cross-Slot Cluster Ops** — Transparent multi-key `MGET`/`MSET`/`DEL`, `CLUSTERSCAN` & multi-shard Lua.
+- 🧩 **Native Data Structures** — JSON, Scalable Bloom, Cuckoo, HNSW Vector Sets, Geo, Streams, HLL, Lua & `FUNCTION`.
+- 🧹 **Full Eviction & RDB/S3** — 10 eviction policies (LRU/LFU/SIEVE/S3-FIFO/TTL), RDB v11 & streaming S3/GCS/MinIO backups.
+
+<details>
+<summary>📖 <strong>Expand full command &amp; capability reference</strong></summary>
+
+| Category | Commands &amp; Details |
+|---|---|
+| ⚛️ **Atomic Compounds** | `SET IFEQ\|IFNE\|IFDEQ\|IFDNE`, `INCR`/`INCRBY` + `EX\|PX\|EXAT\|PXAT`, `MSETEX`, `HSETEX`, `DELEX` |
+| ⏱️ **Per-Member TTL** | `HEXPIRE*`/`HTTL`/`HPTTL`/`HPERSIST`, `SEXPIRE*`/`STTL`/`SPTTL`/`SPERSIST`, `ZEXPIRE*`/`ZTTL`/`ZPTTL`/`ZPERSIST` |
+| 📡 **Caching &amp; Events** | Bounded `CLIENT TRACKING` (FIFO cap + eviction invalidation + O(1) disconnect cleanup), `notify-keyspace-events`, `OBSERVE`/`UNOBSERVE` |
+| 📊 **Telemetry** | Constant-memory HeavyKeeper `HOTKEYS`, `MEMORY PREFIXES`, `MEMORY BIGKEYS`, Prometheus `/metrics` |
+| 🔀 **Cluster Ergonomics** | Cross-slot `MGET`/`MSET`/`DEL`/`UNLINK`/`EXISTS`, `CLUSTERSCAN`, transparent `SCAN` in proxy mode, multi-shard Lua, VSR-replicated `ACL`/`CONFIG`/`FUNCTION` |
+| 🧩 **Data Structures** | `GEO*`, `JSON.*`, `BF.*`, `CF.*`, `VADD`/`VSIM`/… (HNSW), Streams, Bitmaps, HyperLogLog, Lua + `FUNCTION` |
+| 🧹 **Eviction &amp; RDB/S3** | `noeviction`, `allkeys-lru`/`sieve`, `volatile-lru`, `volatile-ttl`, `allkeys-lfu`/`s3fifo`, `allkeys-random`, `volatile-random`; `DUMP`/`RESTORE`/`BGSAVE RDB`/`RDBLOAD`, `BGSAVE S3` |
+
+</details>
+
+---
+
+## 🤖 `solen-operator`
+
+A **1.5 MB native Blood Kubernetes operator** ([`operator/`](operator/)) with zero GC pauses, Server-Side Apply, OpenSSL 3 TLS/mTLS, and Lease leader election.
+
+- 🔄 **Quorum-safe rolling upgrades** — 1 pod at a time, gated on healthy voters &amp; zero active swaps, with auto-rollback.
+- 📈 **Elastic `/scale` for HPA &amp; KEDA** — Automates `--join`, `CLUSTER SCALEUP`, `CLUSTER DRAINNODE` &amp; `SAFETOEXIT`.
+- 🔐 **Zero-restart security** — `0400` file-mounted TLS/ACL Secrets, live cert/ACL hot-reload, auto HMAC cluster-bus secret.
+- 💾 **Self-healing storage &amp; backups** — Online PVC auto-expansion (with cooldown + ENOSPC emergency bypass), `Multi-Attach` deadlock guard, &amp; cron/on-demand `SolenBackup` CRDs to local disk or S3.
+
+<details>
+<summary>📄 <strong>Example <code>SolenCluster</code> manifest &amp; operator deep-dive</strong></summary>
+
+```yaml
+apiVersion: solen.io/v1alpha1
+kind: SolenCluster
+metadata:
+  name: prod-cache
+spec:
+  replicas: 3
+  replicationFactor: 3
+  groups: 12
+  cores: 4
+  durability: quorum-ram-wal
+  scheduling:
+    strictZoneSpread: true
+  storage:
+    enabled: true
+    size: 50Gi
+    autoExpand:
+      enabled: true
+      maxSize: 500Gi
+  metrics:
+    enabled: true
 ```
 
-### 3-Pod Multi-Core HA Cluster (RF=3)
+- **CRDs:** [`SolenCluster`](operator/crds/solenclusters.solen.io.yaml) &amp; [`SolenBackup`](operator/crds/solenbackups.solen.io.yaml) with CEL validation.
+- **Probes &amp; healing:** 5-minute `startupProbe` restore window, non-aggressive 90s `livenessProbe`, fast `readinessProbe`, 300s `NotReady` grace (fast 30s for `Evicted`/`OOMKilled`), quorum-floor healing.
+- **Multi-AZ &amp; hardening:** `automountServiceAccountToken: false`, hostname `podAntiAffinity`, strict zone `topologySpreadConstraints` (`DoNotSchedule` + `minDomains: 3`), `/healthz`, `/readyz`, `/metrics`, `ServiceMonitor`.
 
-Space base cluster ports by at least `--cores` when running multiple pods on localhost (core `c` listens on `cluster_port + c`):
+</details>
 
-```sh
-PEERS="0=127.0.0.1:17000:17100,1=127.0.0.1:17001:17110,2=127.0.0.1:17002:17120"
-./target/solen --cluster-mode cluster --node-id 0 --cores 4 --rf 3 --peers "$PEERS"
-./target/solen --cluster-mode cluster --node-id 1 --cores 4 --rf 3 --peers "$PEERS"
-./target/solen --cluster-mode cluster --node-id 2 --cores 4 --rf 3 --peers "$PEERS"
+---
 
-# Built-in Kubernetes readiness and preStop drain probes (zero external dependencies)
-./target/solen --check-ready 127.0.0.1:17000
-./target/solen --send-drain 127.0.0.1:17000
-```
+## 🚀 Quick Start
 
-### Live Elastic Scaling (`3 <-> 6` Pods, Zero Data Loss)
-
-```sh
-# 1. Start joining blank pods (3, 4, 5) with --join and full peer list
-PEERS6="$PEERS,3=127.0.0.1:17003:17130,4=127.0.0.1:17004:17140,5=127.0.0.1:17005:17150"
-./target/solen --cluster-mode cluster --node-id 3 --cores 4 --rf 3 --join --peers "$PEERS6"
-./target/solen --cluster-mode cluster --node-id 4 --cores 4 --rf 3 --join --peers "$PEERS6"
-./target/solen --cluster-mode cluster --node-id 5 --cores 4 --rf 3 --join --peers "$PEERS6"
-
-# 2. Rebalance RF=3 groups online via Ongaro §4.1 two-step (3 -> 4 -> 3) swaps
-valkey-cli -p 17000 CLUSTER SCALEUP "3=127.0.0.1:17003:17130,4=127.0.0.1:17004:17140,5=127.0.0.1:17005:17150"
-
-# 3. Scale back down safely without losing RF or data
-valkey-cli -p 17000 CLUSTER DRAINNODE "5,4,3"
-valkey-cli -p 17000 CLUSTER SAFETOEXIT 5   # wait for :1 before terminating each pod
-```
-
-### Kubernetes Operator (`solen-operator`), Helm & Zero-Data-Loss Scaling
-
-`solen-operator` ([operator/](operator/)) is a native 1.5 MB Blood `0.0.26+` Kubernetes operator using OpenSSL 3 FFI (`http.Tls`, TLS 1.2/1.3, custom CA, mTLS, dual-stack IPv4/IPv6), Server-Side Apply, chunked NDJSON watch streams, and `coordination.k8s.io/v1` Lease leader election:
-
-- **CRDs with CEL validation & HPA/KEDA `/scale`:** `SolenCluster` ([operator/crds/solenclusters.solen.io.yaml](operator/crds/solenclusters.solen.io.yaml)) and `SolenBackup` ([operator/crds/solenbackups.solen.io.yaml](operator/crds/solenbackups.solen.io.yaml)).
-- **Quorum-safe lifecycle automation:** `OnDelete` StatefulSet topology with hostname-first peers, 5-minute `startupProbe` restore grace window, automatic `--join` on ordinals `>= rf`, `0400` file-mounted TLS/ACL Secrets (zero env-var passwords), RF-preserving elastic `3 <-> 6+` scaling (`CLUSTER SCALEUP` / `CLUSTER DRAINNODE` / `CLUSTER SAFETOEXIT`), strict 1-pod-at-a-time rolling upgrades, quorum-safe `NotReady` healing, online PVC auto-expansion (`spec.storage.autoExpand`), zero-restart TLS/ACL hot-reload, cron/on-demand local & S3 SigV4 backups (`spec.backup.s3`, `SolenBackup.spec.s3`) with retention pruning, and `/healthz`, `/readyz`, `/metrics`.
+### ☸️ Kubernetes (Helm + `solen-operator`)
 
 ```sh
 helm install solen ./deploy/charts/solen \
   --set replicas=3 \
   --set cores=4 \
-  --set durability=quorum-durable \
+  --set durability=quorum-ram-wal \
   --set metrics.enabled=true \
-  --set operator.enabled=true
+  --set operator.enabled=true \
+  --set auth.autoGenerateClusterSecret=true
 ```
 
-- Native Blood Kubernetes Operator + CRDs + Dockerfile: [operator/](operator/)
-- Raw StatefulSet manifest: [deploy/k8s-cluster-rf3.yaml](deploy/k8s-cluster-rf3.yaml)
-- Lightweight standalone autoscaler (`CLUSTER SCALEUP` / `CLUSTER DRAINNODE` / `CLUSTER SAFETOEXIT`): [deploy/k8s-autoscaler.yaml](deploy/k8s-autoscaler.yaml) & [deploy/autoscaler/solen_autoscaler.py](deploy/autoscaler/solen_autoscaler.py)
-- Production Helm v3 chart (CRDs, `solen-operator` Deployment/RBAC, StatefulSet, PDB, headless/client Services, ServiceMonitor): [deploy/charts/solen/](deploy/charts/solen/)
-- Docs site: [solen.bloodpkgs.org](https://solen.bloodpkgs.org/)
+<details>
+<summary>🔨 <strong>Build from source &amp; run locally (standalone + 3-pod HA + live <code>3 ↔ 6</code> scaling)</strong></summary>
 
-## License
+Requires [Blood `0.0.26+`](https://blood-lang.org/).
 
-[MIT](LICENSE)
+```sh
+blood pkg fetch && blood check --all-errors && blood lint && blood test --guard
+blood build solen.main -o target/solen --opt 3 --lto full
+# Optional two-stage PGO build:
+./scripts/build_pgo.sh target/solen
+
+# Standalone (4 cores, Prometheus metrics)
+./target/solen --host 0.0.0.0 --port 6379 --cores 4 --metrics-port 9121
+```
+
+**Local 3-pod RF=3 HA cluster + live scaling (`3 ↔ 6` pods):**
+
+```sh
+PEERS="0=127.0.0.1:17000:17100,1=127.0.0.1:17001:17110,2=127.0.0.1:17002:17120"
+./target/solen --cluster-mode cluster --node-id 0 --cores 4 --rf 3 --cluster-secret dev --peers "$PEERS"
+./target/solen --cluster-mode cluster --node-id 1 --cores 4 --rf 3 --cluster-secret dev --peers "$PEERS"
+./target/solen --cluster-mode cluster --node-id 2 --cores 4 --rf 3 --cluster-secret dev --peers "$PEERS"
+
+# Scale 3 -> 6 online (start pods 3..5 with --join, then rebalance)
+valkey-cli -p 17000 CLUSTER SCALEUP "3=127.0.0.1:17003:17130,4=127.0.0.1:17004:17140,5=127.0.0.1:17150"
+
+# Drain & scale back safely
+valkey-cli -p 17000 CLUSTER DRAINNODE "5,4,3"
+valkey-cli -p 17000 CLUSTER SAFETOEXIT 5   # wait for :1 before stopping pod 5
+```
+
+</details>
+
+<details>
+<summary>✅ <strong>Verification, compatibility &amp; chaos test suites</strong></summary>
+
+- **Unit &amp; lint:** `272` guarded server tests + `70` guarded operator tests + `57` `vsr-blood` tests (`0` lint findings).
+- **Drop-in parity:** `80/80` compat checks ([test_redis_compat.py](tests/compat/test_redis_compat.py)), `117/117` peer regressions ([test_peer_consolidated.py](tests/compat/test_peer_consolidated.py)), native **`Bun.RedisClient`** RESP3 suite (`34/34` tests / `1,405` assertions across 1-pod 4c &amp; 3-pod RF=3 proxy/MOVED, 100% method coverage — [solen.test.ts](tests/compat/bun/solen.test.ts)), plus **`redis-py`**, **`ioredis`**, and **`go-redis/v9`** SDK suites.
+- **Torture &amp; DR:** `16/16` killer-feature E2E, `6/6` extensive multi-pod placement, `13/13` eviction torture, `7/7` DR/corruption/S3 wipe suites.
+- **Kubernetes &amp; Jepsen:** `36/36` Kyverno Chainsaw passes across K8s `v1.27 → v1.37` + linearizability soak (`781k ops`, 26 faults including simultaneous all-pod `kill -9` → `0` violations, `0` lost keys).
+
+</details>
+
+---
+
+📚 **Docs:** [solen.bloodpkgs.org](https://solen.bloodpkgs.org/) · 🏗️ **Architecture:** [ADR 0001](docs/adr/0001-solen-architecture.md) · ☸️ **Chart:** [deploy/charts/solen/](deploy/charts/solen/) · 📄 **License:** [MIT](LICENSE)

@@ -1,0 +1,11 @@
+id = "bloodsoup"
+name = "bloodsoup"
+summary = "A drop-in replacement for mediasoup's worker, written in Blood"
+repo = "https://github.com/BreadGenie/bloodsoup"
+commit = "f95bbf3c97fe9fe64d7a7e09c8906438ba198602"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "ISC"
+categories = ["developer-tools"]
+listed_by = "community"

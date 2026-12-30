@@ -1,0 +1,11 @@
+id = "brianmichel-marrow"
+name = "marrow"
+summary = "A task-first workload orchestrator in Blood"
+repo = "https://github.com/brianmichel/marrow"
+commit = "f2c1a5ee22cde61f5549fcf26256301b2f9a2762"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["productivity"]
+listed_by = "community"

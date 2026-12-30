@@ -1,0 +1,11 @@
+id = "bloodparse"
+name = "bloodparse"
+summary = "PDFs, scans, Word, Excel and PowerPoint to Markdown, text or JSON, on your own machine. Written in Blood."
+repo = "https://github.com/doug-andrade/bloodparse"
+commit = "46085def6bbdc92e2a7dbb9999f31d6755f77e6b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["text"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "docs-to-pdf"
+name = "docs-to-pdf"
+summary = "Generate PDF for document website 🧑‍🔧"
+repo = "https://github.com/jean-humann/docs-to-pdf"
+commit = "db4d8b134b1a5474f45c173ff471768d75456a81"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

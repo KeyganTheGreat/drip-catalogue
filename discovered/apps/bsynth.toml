@@ -1,8 +1,8 @@
 id = "bsynth"
 name = "bsynth"
-summary = "Deterministic chaos prover & minimal race-reproducer synthesizer, written in Blood"
+summary = "Static concurrency/async race detector, deterministic chaos prover & minimal reproducer synthesizer in Pure Blood"
 repo = "https://github.com/vilmerfrost/bsynth"
-commit = "2c84502a9593ede0c60bd6696e6e391680a32497"
+commit = "943b7a2ff6074ca4b8040461c1c1415c69f0119a"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]

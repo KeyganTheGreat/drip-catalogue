@@ -1,1 +1,1 @@
-{"known":true,"caps":["fs","clock","stdio","env","process","net","random","scheduler","tty"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["http"],"window":false}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["ssl","crypto","sqlite3","stdc++","c++"],"runs":[],"packages":["html"],"window":false}

@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/plusky/bquilt/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/plusky/bquilt/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/plusky/bquilt)](https://github.com/plusky/bquilt/releases/latest)
+[![BloodPkg](https://bloodpkg.org/badge/plusky/bquilt.svg)](https://bloodpkg.org/pkg/plusky/bquilt/)
 
 bquilt manages patch stacks and applies large patch series in parallel.
 It implements the commands of [GNU quilt](https://savannah.nongnu.org/projects/quilt/)
@@ -11,7 +12,8 @@ an installed copy of either tool.
 
 Use `bquilt new` to start a patch, `bquilt push` to apply the next one,
 or `bquilt --rapid push -a` to apply a whole series in parallel.
-See the [CLI guide](docs/cli.md) for worked examples and the
+See the [CLI guide](docs/cli.md) for worked examples, the
+[architecture](#architecture) for how `push` works and the
 [benchmarks](#benchmarks) for time and memory comparisons.
 
 ## Install
@@ -57,12 +59,14 @@ the package manager's prompt, verify the release provenance with
 for your download):
 
 ```sh
-gh attestation verify bquilt-0.1.0-1.aarch64.rpm -R plusky/bquilt \
-  --source-ref refs/tags/v0.1.0 --signer-workflow plusky/bquilt/.github/workflows/ci.yml
+gh attestation verify bquilt-0.1.2-1.aarch64.rpm -R plusky/bquilt \
+  --source-ref refs/tags/v0.1.2 --signer-workflow plusky/bquilt/.github/workflows/ci.yml
 ```
 
 The same check works for a DEB or tar archive. Each release also includes
 `SHA256SUMS` for the six builds and the signed `provenance.jsonl` bundle.
+Starting with 0.1.1, the signed tag also records the SHA-256 hashes of
+the two executables. CI checks those hashes before publishing.
 
 ### Tar archive
 
@@ -172,28 +176,61 @@ hunks that match in more than one place. `--threads N` overrides
 `RAPIDQUILT_THREADS`. `RAPIDQUILT_WRITE_BUFFER_SIZE` sets the write buffer
 size in bytes. See `bquilt --rapid push --help` for all options.
 
-On a hunk failure, bquilt saves changes through the last successful patch,
-writes `.rej` files and exits with status 1. `.pc/applied-patches` records
+On a hunk failure, bquilt writes `.rej` files, saves changes through the
+last successful patch and exits with status 1. It skips a reject if its
+parent directory does not yet exist. `.pc/applied-patches` records
 where to resume. By default, bquilt saves backups for the last 100 successful
 patches only on failure. Use `-b always --backup-count all` if you need to
 save the whole series. Choose quilt mode from the start for a reversible
 stack with a versioned database.
 
-bquilt normally reads patches in batches and keeps pending changes in memory.
-It can reread the series when patches link previously independent paths or
-when a failure needs diagnostics. Verbose mode uses the full series from the
-start to preserve message order.
+## Architecture
 
-On Btrfs, bquilt limits concurrent saves to four. It uses `RENAME_EXCHANGE`
-to replace nonempty regular files atomically, avoiding writeback under the
-directory lock. If exchange is unavailable, it uses ordinary atomic rename.
-Both methods leave other hard links to the original file intact.
+One executable handles both workflows. For `push`, bquilt checks for an
+explicit flag, then a `quilt` or `rapidquilt` executable name, then
+[detects the workflow](docs/cli.md#workflow-selection).
+Both paths share a byte-oriented patch parser, hunk matcher and filesystem
+operations. They differ in how they schedule work and keep backups.
+
+```mermaid
+flowchart TD
+    cli["push: select workflow"]
+    cli -->|Quilt| stack["Read the next patch"]
+    cli -->|Rapid| series["Read unapplied patches in batches"]
+    stack --> stage["Stage one patch in memory"]
+    series --> groups["Apply independent path groups in parallel"]
+    stage --> quilt["Back up originals and save the patch"]
+    groups --> rapid["Save through the last successful patch"]
+    quilt --> log["Update .pc/applied-patches"]
+    rapid --> log
+```
+
+**Quilt** repeats this cycle one patch at a time. The backups let `pop`
+restore the previous version and give `refresh` a baseline for local edits.
+
+**Rapid** keeps each file's edits in series order. For example, if two
+patches edit `a.c` and a third edits `b.c`, a worker can process `b.c`
+while another applies both edits to `a.c`. A rename connects the two
+paths. If it joins groups already processed independently, bquilt replays
+the series before saving. `--dry-run` skips all writes.
+
+The [filesystem policy](docs/architecture.md#shared-file-operations)
+separates CPU work from writes. A rapid push with `--threads 16` can
+apply edits on 16 workers but saves with at most four writers on a
+Btrfs root. XFS and tmpfs can use all 16. The destination mount
+determines how each file is replaced, even across a bind mount.
+
+The [architecture guide](docs/architecture.md) covers
+[CPU pinning and SMT](docs/architecture.md#cpu-pinning-and-worker-counts),
+[memory use](docs/architecture.md#memory-and-replay),
+[Btrfs writeback](docs/architecture.md#why-btrfs-uses-rename_exchange)
+and [recovery after a failed save](docs/architecture.md#failure-and-recovery).
 
 ## Build
 
 Use [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25)
-and Clang 16 or newer. Linux builds require libc with `renameat2`
-(glibc 2.28 or newer). From the repository root:
+and Clang 16 or newer. Linux builds use `renameat2` and `mallopt`
+from glibc 2.28 or newer. From the repository root:
 
 ```sh
 export BLOOD_CPU=generic
@@ -207,74 +244,61 @@ and avoids relying on optional CPU instructions.
 
 ## Benchmarks
 
-Wall time for `push -a -F0 --threads N`, including file writes. Each run
-started with a fresh copy of the input tree. Hard links (`cp -al`) share
-inodes with the source. Btrfs reflinks (`cp -a --reflink=always`) give
-each copy its own inodes. Run order varied across six rounds. Timing
-stopped at process exit, without waiting for background writeback.
-Setup and tree verification were outside the timer.
+We compared the native Linux release builds of bquilt 0.1.2 with
+[rapidquilt 0.7.1](https://github.com/openSUSE/rapidquilt/tree/3f0242a)
+on two systems. We built rapidquilt natively on ARM64 and cross-compiled
+it for x86_64. Each run kept the source, patches and working copy on the
+same filesystem.
 
-| Workload | Threads | bquilt median (range) | rapidquilt median (range) | Time saved |
-|---|---:|---:|---:|---:|
-| Synthetic, hard links | 1 | 272 ms (268–283) | 299 ms (294–316) | 9.2% |
-| Synthetic, hard links | 64 | 121 ms (120–138) | 165 ms (161–172) | 26.5% |
-| Linux 6.4, hard links | 64 | 6.49 s (6.22–7.19) | 11.16 s (10.57–11.69) | 41.9% |
-| Linux 6.4, reflinks | 64 | 7.60 s (7.02–7.95) | 13.45 s (12.97–14.47) | 43.5% |
+- **x86_64 bare metal:** two AMD EPYC 9354s, 64 cores with SMT. Btrfs
+  on SATA SSD RAID1, XFS on NVMe RAID10, and tmpfs.
+- **ARM64 KVM guest:** 128 ThunderX2 vCPUs. Btrfs with `compress=zstd:1`
+  on a virtual disk, and tmpfs.
 
-bquilt finished first in all 24 full pushes. The advantage depends on
-the filesystem and includes Btrfs-specific save optimizations. With
-`--dry-run`, rapidquilt finished first in all six kernel comparisons:
-0.98 s (0.95–1.00) versus 1.73 s (1.61–1.80) for bquilt at 64 threads.
+bquilt had a lower median elapsed time in **40/40 configurations** and
+finished first in **167/168 pairs**. On the 67,062-patch Linux 6.4 series
+it took 7.2–53.7% less time by median across 36 configurations.
 
-### Peak memory
+| Host | Filesystem | Workers | bquilt | rapidquilt |
+|---|---|---|---:|---:|
+| x86_64 | Btrfs | 8 cores, 8 threads | 1.432 s | 1.544 s |
+| x86_64 | Btrfs | 8 cores, 16 threads | 1.339 s | 1.583 s |
+| x86_64 | XFS | 64 pinned | 0.491 s | 0.607 s |
+| ARM64 | Btrfs | 16 pinned | 5.061 s | 8.360 s |
+| ARM64 | tmpfs | 64 pinned | 0.629 s | 1.165 s |
 
-On the 67,062-patch kernel series, bquilt used **46% less peak resident
-memory** than rapidquilt. Each row is a separate 64-thread run per tool
-measured with `/usr/bin/time` (`%M`), outside the six timing rounds.
+These are medians of four runs per tool on hard-linked kernel trees.
+rapidquilt won one eight-worker x86_64 Btrfs pair by 13 ms. In a
+[separate repeat](docs/benchmarks-0.1.2.md#btrfs-with-eight-workers)
+there, bquilt won 10 of 12 rounds, with a 2.7% lower median. In an
+[earlier comparison of 0.1.1](docs/benchmarks.md#writer-scheduling)
+on those eight cores, bquilt took 1.603 seconds on Btrfs and rapidquilt
+took 1.589.
 
-| Linux 6.4 workload | bquilt peak RSS | rapidquilt peak RSS | Reduction |
-|---|---:|---:|---:|
-| Hard links | 1.26 GiB | 2.34 GiB | 46.4% |
-| Reflinks | 1.28 GiB | 2.35 GiB | 45.5% |
-| Dry run | 1.27 GiB | 2.35 GiB | 45.8% |
+In [19 further sets on those eight cores](docs/benchmarks-0.1.2.md#limiting-affinity-to-the-writers),
+the published 0.1.2 binary had a lower median than rapidquilt in every
+set and won **208/228 pairs**. Its largest loss was 161 ms.
 
-In the full pushes, 70–73% of bquilt's wall time elapsed between
-“Saving modified files” and the final `--stats` output.
+In 22 separate kernel comparisons, **median peak RSS was 34–59% lower**
+with bquilt (0.84–1.36 vs 1.77–2.33 GiB). On ARM64 tmpfs, bquilt had up
+to 3.1 times as many minor faults with one worker and 3.9% more voluntary
+context switches with 16 on a full push. On x86_64 tmpfs and XFS,
+64-worker pushes used [more CPU time](docs/benchmarks-0.1.2.md#linux-profiles)
+despite finishing sooner.
 
-### Reproducing the comparison
+On the 2,000-patch synthetic series on Btrfs, bquilt finished first in
+all 24 pairs. With `--threads 64`, median times were 43 vs 70 ms on
+x86_64 and 108 vs 175 ms on ARM64.
 
-Measured on a Linux 6.12 KVM guest with 128 AArch64 vCPUs
-(Cavium ThunderX2) and Btrfs.
-The bquilt 0.1.0 ARM64 binary was built on Ubuntu 24.04 with Blood
-0.0.25, `BLOOD_CPU=generic` and `--release --opt 3`.
-[rapidquilt 0.7.1 at 3f0242a](https://github.com/openSUSE/rapidquilt/tree/3f0242a)
-used `cargo build --release --locked` with rustc 1.100.1.
+Every `push -a -F0` started from a fresh tree. Timings include process
+startup and writes through exit. Setup and verification were outside the
+timer. All 2,204 synthetic paths and 88,521 kernel paths matched,
+including modes, symlinks and `.pc/`. bquilt also created one empty
+file requested by a Git patch, checked separately.
 
-- **Synthetic, 2,000 patches:** follows [rapidquilt's workload dimensions](https://github.com/openSUSE/rapidquilt/blob/3f0242a/src/rapidquilt/cmd.rs#L35-L44).
-  Each patch changes two lines in separate hunks in each of 20 randomly
-  selected files out of 200. Each file starts with 128 lines (seed 12345).
-- **Kernel, 67,062 patches:** follows the [kernel-source benchmark](https://github.com/openSUSE/rapidquilt/pull/48#issuecomment-7738551477)
-  with Linux 6.4 and [SLE15-SP7 kernel-source](https://github.com/SUSE/kernel-source/tree/6120b67f4ae5616f8347655d7492cd79be3bc72b).
-  The series was generated with `scripts/guards < series.conf`.
-
-To time a kernel push, start with a disposable Linux source tree and
-the kernel-source checkout above. As in `scripts/sequence-patch`, make
-the original files read-only before creating the working copy:
-
-```sh
-find linux-6.4 -type f -exec chmod a-w,a+r {} +
-(cd kernel-source && scripts/guards < series.conf) > linux-6.4/series
-cp -al linux-6.4 work
-time bquilt push -a -F0 --threads 64 -d work -p "$PWD/kernel-source"
-```
-
-Use a new copy for each run. Substitute `rapidquilt` for the comparison
-and `cp -a --reflink=always` for independent inodes on Btrfs.
-
-Every run checked exit status, file contents, modes and symlink targets,
-including `.pc/`. All 2,204 synthetic paths and 88,521 kernel paths matched.
-bquilt also created the empty `drivers/gpu/drm/ci/xfails/virtio_gpu-none-flakes.txt`
-requested by a Git patch.
+See the [full benchmark results](docs/benchmarks-0.1.2.md) for worker
+counts, CPU placement, ranges, memory, faults, context switches and
+[reproduction instructions](docs/benchmarks-0.1.2.md#timing-and-verification).
 
 ## Compatibility notes
 
@@ -287,14 +311,23 @@ requested by a Git patch.
   directives. It does not execute arbitrary build scripts or shell filters.
   The `obs` spec filter is built in. Links from an unpacked tree to an
   external patch source are read-only to keep writes in the working tree.
+- A quilt series entry can use [`-d DIR`](docs/cli.md#patches-in-a-subdirectory)
+  to apply a patch below the stack root. The directory must exist when
+  `push` starts. bquilt rejects `-d` in `QUILT_PATCH_OPTS` so replay
+  always uses the directory recorded in the series. GNU quilt 0.69
+  can lose track of a relative patch path when it changes directories.
 - If `delete` cannot read a backup directory, bquilt keeps the patch in
   both the series and `.pc/applied-patches`. GNU quilt can drop the
-  applied entry before restoring the files. Fix permissions and retry.
+  applied entry before restoring the files. Fix permissions and retry
+  `delete`. This accounts for all four differences in
+  [the GNU command tests](#reference-tests).
 - `push` and `fold` refuse changes to the series, patch sources or stack
   metadata so that the original patch remains available for `pop`.
   Forced folds run without interactive prompts. Quilt uses a zero-length
   backup for a missing file. When the patch lacks creation metadata, an
   originally empty file can be indistinguishable from a missing one.
+  bquilt uses Git object IDs, explicit modes and renames to restore empty
+  originals that GNU quilt can remove during `pop`.
 - Patch updates use atomic replacement to protect other hard links. Refresh
   refuses whitespace stripping when a newer patch shadows the file.
 - `mail` rejects conflicting delivery modes and refuses to send without
@@ -310,6 +343,13 @@ requested by a Git patch.
   replace the following line or panic.
 - A reverse rename moves the file back to its original name. If neither
   name exists, bquilt reports a missing source and leaves both names absent.
+- A rename to a new path writes the destination before removing the
+  source. For a reused path, bquilt keeps the original inode available
+  for rollback. rapidquilt can lose the source on a failed destination
+  write, even with backups requested.
+- If a reverse edit removes a newline, the next patch sees the joined line
+  even when both edits run in a single push. rapidquilt can retain the old
+  line boundary until the file is reopened.
 - When resuming, bquilt separates the new entry from an unterminated last
   line in `.pc/applied-patches` so the two names stay distinct.
 - `--mmap` accepts empty files without requesting a zero-length mapping.
@@ -322,6 +362,60 @@ requested by a Git patch.
 - bquilt rejects invalid numbers for fuzz and strip counts so a typo cannot
   silently select a different patch target. Git binary hunks and delta
   results are limited to 256 MiB each.
+
+## Reference tests
+
+GNU quilt 0.69 (`cf91eb1`) passed all 1,371 command checks in 60 suites.
+The packaged bquilt 0.1.2 executables each passed **1,367/1,371** checks and
+**59/60** suites, on ARM64 natively and x86_64 under QEMU. The unmodified
+runner reports four failures in `delete.test` for a single failed pop:
+
+| Line | Command | What bquilt does |
+|---|---|---|
+| 77 | `delete test3` | Reports the unreadable backup before announcing removal. |
+| 88 | `applied` | Still lists `test3`. |
+| 94 | `delete` | Restores the files and deletes the patch after permissions are fixed. |
+| 97 | `delete test3` | Reports an empty series because the retry succeeded. |
+
+Separate recovery tests check the working files, backups and applied log
+after failure and retry. Both implementations passed all 38 checks in the
+optional GNU `patch-wrapper.test`, using GNU's wrapper for that test.
+The disabled `basedir.no-test` is outside those totals. Run separately,
+it passed 14/14 checks with bquilt and 13/14 with GNU quilt.
+
+The [rapidquilt fixtures](https://github.com/openSUSE/rapidquilt/tree/3f0242a/testdata)
+cover 15 parsing cases, 59 application cases and 13 series. All passed
+with bquilt. In a separate CLI check, 39 successful pushes round-tripped
+through `upgrade` and `pop`, and 20 expected failures preserved the
+inputs. We also compared series output and diagnostics against an
+independently built rapidquilt. In 32 reject scenarios per architecture
+we checked exit status, output, backups, rejects and the resulting tree.
+We allowed parallel progress lines to arrive in a different order, as
+they did between rapidquilt runs. The upstream Rust suite passed 88/88
+tests on that reference checkout.
+
+### Blood verification
+
+For 0.1.2 we ran 219 tests in development, release and guarded builds
+on each architecture. Five guarded properties each passed 1,024 cases.
+A separate guarded test checked all 18,434 layouts of one to ten groups
+split between two directories at every strip count. It checked the
+batch boundaries and that every group and error rank occurred once.
+
+For 0.1.1 we tested the matcher in a separate build with Blood contracts
+on byte bounds and offsets. A direct scan checked nearby matches in
+227,316 cases: up to eight lines drawn from two values, one- or two-line
+patterns, every target and cursor up to that target, and both fixed and
+movable hunks. Blood's VM ran 1,024 generated cases against the line
+index and cursor.
+
+Blood's [`verify`](https://github.com/anomalyco/blood/tree/v0.0.25/pkg/verify)
+explored all 13,966 states of a small [scheduler model](docs/architecture.md#parallel-push).
+It checked path grouping, edit order and when streaming must fall back
+to the full scheduler. The model covered up to three file actions on
+three names, including a non-UTF-8 name, with every patch boundary.
+It caught all three deliberately introduced errors. The result applies
+to this finite set of inputs. It excludes thread interleavings and I/O.
 
 ## Contributing
 

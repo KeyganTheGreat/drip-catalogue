@@ -1,1 +1,1 @@
-{"known":true,"caps":["clock","env","fs","process","scheduler","stdio"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["ui","ui.app","ui.desktop","md","image","syntax"],"window":true}
+{"known":true,"caps":["clock","env","fs","process","scheduler","stdio"],"unlimited":false,"c_code":true,"libs":["winhttp","curl","xcb"],"runs":[],"packages":["ui","ui.app","ui.desktop","md","image","syntax"],"window":true}

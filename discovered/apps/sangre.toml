@@ -1,0 +1,11 @@
+id = "sangre"
+name = "sangre"
+summary = "Sangre is an independent project by zatoshi.dev, built with the Blood programming language. It is not affiliated with..."
+repo = "https://github.com/port1991/sangre"
+commit = "fc5b9706bb90c4448f0df78250f83e43da8f1620"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

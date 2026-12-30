@@ -1,0 +1,11 @@
+id = "t4-code"
+name = "t4-code"
+summary = "Unofficial native client for T3 Code, for Mac and Android. Not affiliated with T3 Tools."
+repo = "https://github.com/tomaszbk/t4-code"
+commit = "2f71c3bcc815ea5496d2eff3b30ab56791c3c0b0"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

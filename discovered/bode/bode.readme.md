@@ -17,12 +17,14 @@ Node 26 (pinned in `mise.toml`).
 
 Pre-alpha: do not run anything important on it.
 
-- **Engine:** 51,865 of the 51,901 [test262](tests/test262/summary.md) tests it runs pass, those of Intl among
-  them. Another 604 are skipped by feature (a few proposals).
-- **Runtime:** 5,804 of the 5,877 [Node tests](tests/node/summary.md) that apply pass. Tests of V8 or Node internals
+- **Engine:** 51,947 of the 51,968 [test262](tests/test262/summary.md) tests it runs pass, those of Intl among
+  them. Another 537 are skipped by feature (a few proposals).
+- **Runtime:** 5,830 of the 5,885 [Node tests](tests/node/summary.md) that apply pass. Tests of V8 or Node internals
   are not counted.
 - **Packages:** `tools/packagetest.mjs` runs programs that use some 100 packages from npm and compares them with Node:
   Express, Fastify, NestJS, React, Vue, TypeScript, Babel, webpack, Vite, Next.js, ESLint, Jest, Vitest, npm and pnpm among them, and native addons such as sharp, lmdb and swc.
+  `tools/suitetest.mjs` runs the test suites of 96 packages themselves, of noble-curves only the quick part, as large BigInts are slower than in Node.
+  They end as with Node, except that one test of parse5 is too slow for its limit; what differs for a reason is in `tests/suites/stays.txt`.
 - **There:** CommonJS and ES modules with loader hooks, type stripping, streams, fs, net, http, fetch, dgram, dns,
   child processes, cluster, worker threads, zlib with brotli and zstd, readline, the REPL, vm, the permission model,
   web streams, the test runner with coverage, Intl with every calendar of Node, Temporal, sqlite, Web Storage, crypto and WebCrypto,
@@ -36,7 +38,7 @@ Pre-alpha: do not run anything important on it.
   thread what Node spreads over several, and mostly more memory ([docs/LARGE.md](docs/LARGE.md)). Servers take 1.3 to 2.1 times Node's CPU
   time for a request ([docs/SERVERS.md](docs/SERVERS.md)). Of 69 small measurements (`tools/bench/run.mjs`) 18 are as fast as in Node or faster,
   and the median takes 1.8 times as long; furthest behind are `Buffer.alloc`, comparing strings, regular expressions and
-  private fields. Objects of classes that are made anew each time, as by a factory, take three to five times Node's time.
+  private fields.
 - **Not secure:** the cryptography is a new implementation that nobody has audited. Do not protect anything
   that matters with it.
 

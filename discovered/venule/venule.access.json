@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["ui","ui.android"],"window":true}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["ui.tokens","fuzzy","terminal","walk","lua","regex","toml","yaml","diff"],"window":false}

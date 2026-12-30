@@ -1,0 +1,11 @@
+id = "crimson"
+name = "crimson"
+summary = "Observability, telemetry, uptime monitoring, and alerting engine written in Blood."
+repo = "https://github.com/knevan/crimson"
+commit = "f393aa91d85c8e8503068cfec9fa37149f84df95"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "Apache-2.0"
+categories = ["network"]
+listed_by = "community"

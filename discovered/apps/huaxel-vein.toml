@@ -1,0 +1,11 @@
+id = "huaxel-vein"
+name = "vein"
+summary = "Blood implementation of the Strix Halo (gfx1151, RADV) Vulkan inference harness"
+repo = "https://github.com/huaxel/vein"
+commit = "8b389a8114d6b8203bfee77268b711a617247d6b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

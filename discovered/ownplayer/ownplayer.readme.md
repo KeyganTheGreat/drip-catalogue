@@ -7,12 +7,16 @@
 <p align="center">
   A native player for the music you own, written in
   <a href="https://github.com/anomalyco/blood">Blood</a>.
+  <br>
+  <a href="https://seba2390.github.io/OwnPlayer/"><b>Documentation</b></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/seba2390/OwnPlayer/actions/workflows/ci.yml"><img src="https://github.com/seba2390/OwnPlayer/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/seba2390/OwnPlayer/releases"><img src="https://img.shields.io/github/v/release/seba2390/OwnPlayer" alt="Release"></a>
+  <a href="https://seba2390.github.io/OwnPlayer/"><img src="https://img.shields.io/badge/docs-seba2390.github.io-1f6fd9" alt="Docs"></a>
   <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue" alt="License"></a>
+  <a href="https://bloodpkg.org/pkg/seba2390/ownplayer/"><img src="https://bloodpkg.org/badge/seba2390/ownplayer.svg" alt="BloodPkg"></a>
 </p>
 
 <picture>
@@ -35,6 +39,7 @@ of memory while playing (measured on an M1 Pro), however long the song.
   turn it on, a speech model on your computer times every word.
 - **Ten themes** that can follow your computer's light and dark mode.
 - **English and Danish.**
+- **Agent Mode.** Let an AI assistant build playlists and play music for you, over MCP.
 
 <table>
   <tr>
@@ -75,7 +80,7 @@ of memory while playing (measured on an M1 Pro), however long the song.
 - **Other Linux (x86-64, glibc 2.38 or later):** unpack the `.tar.gz` from Releases and run
   `bin/ownplayer`. It needs a Vulkan driver, and ffmpeg for MP3, M4A, Ogg and WMA.
 
-Keyboard shortcuts and the command line are in [docs/USAGE.md](docs/USAGE.md). Windows is planned. To build it yourself, see [CONTRIBUTING.md](CONTRIBUTING.md#setup).
+The [documentation](https://seba2390.github.io/OwnPlayer/) covers keyboard shortcuts, the command line and [Agent Mode](https://seba2390.github.io/OwnPlayer/MCP.html). Windows is planned. To build it yourself, see [CONTRIBUTING.md](CONTRIBUTING.md#setup).
 
 ## Privacy
 

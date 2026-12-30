@@ -1,1 +1,1 @@
-{"known":true,"caps":["stdio","env"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["jsonrpc","mcp","mcp.stdio"],"window":false}
+{"known":true,"caps":["stdio","env","scheduler"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["jsonrpc","mcp","mcp.stdio"],"window":false}

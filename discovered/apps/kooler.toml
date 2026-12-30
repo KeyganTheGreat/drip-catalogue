@@ -1,0 +1,11 @@
+id = "kooler"
+name = "kooler"
+summary = "S3-compatible object storage server written in Blood"
+repo = "https://github.com/kool-dev/kooler"
+commit = "0cc6133a7cbe7a948d49e8a46ebec27ac17c5d4d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

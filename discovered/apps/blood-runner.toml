@@ -1,0 +1,11 @@
+id = "blood-runner"
+name = "blood-runner"
+summary = "Runs Qwen language models on Macs with Apple Silicon, up to Qwen4 35B in 24 GB. Written in Blood and Metal."
+repo = "https://github.com/ogabrielluiz/blood-runner"
+commit = "ecf1b984e7888c8d40531b7e7bfa7fe30d0d7d89"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

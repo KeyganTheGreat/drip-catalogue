@@ -2,17 +2,17 @@
 
 **Port your Python, Go, TypeScript and Rust to [Blood](https://github.com/anomalyco/blood). It writes the functions, runs them against the originals, and keeps only what matches.**
 
-[![8,776 functions from open source projects; the 7,065 that paint2blood ported by itself turn red](assets/wall.gif)](https://paint2blood.dev)
+[![10,316 functions from open source projects; the 8,360 that paint2blood ported by itself turn red](assets/wall.gif)](https://paint2blood.dev)
 
 Each block is a real function from an open source project. Red ones were ported with no hand edits and gave the same answers as the
 original. **[See all of them, with both versions side by side](https://paint2blood.dev).**
 
 | | Ported by itself | Of |
 |---|---:|---:|
-| Rust: TheAlgorithms, regex, chrono, image and 9 more | 3,451 | 4,077 |
-| Python: TheAlgorithms, keon/algorithms, more-itertools and 2 more | 1,935 | 2,511 |
-| Go: TheAlgorithms, gods, stats, go-colorful and 2 more | 1,150 | 1,488 |
-| TypeScript: es-toolkit, TheAlgorithms | 529 | 700 |
+| Rust: TheAlgorithms, regex, chrono, image and 9 more | 3,558 | 4,203 |
+| Python: TheAlgorithms, keon/algorithms, more-itertools and 2 more | 2,036 | 2,511 |
+| Go: the standard library, gods, TheAlgorithms, samber/lo and 6 more | 2,030 | 2,649 |
+| TypeScript: es-toolkit, TheAlgorithms, remeda | 736 | 953 |
 
 The second number is the functions it can take: ones that only work on their input. It lists the rest with the reason. What `draft` can't
 translate stays a typed stub for you or your coding agent, and gets the same check. Then it times both versions. The tool itself is
@@ -47,7 +47,7 @@ brew trust --formula haalp/tap/paint2blood && brew install haalp/tap/paint2blood
 ```
 
 The script puts the latest release in `~/.local/share/paint2blood` and a link in `~/.local/bin`. Run it again to update. You also need
-[Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25) and the tools of the language you port from. paint2blood
+[Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26) and the tools of the language you port from. paint2blood
 builds itself the first time you run it.
 
 ## Try it
@@ -168,20 +168,20 @@ Anyone can run it in a fork; [its runs](https://github.com/haalp/paint2blood/act
 
 | Project | Functions | Stubs | Drafted and matching | Drafted, not checked |
 |---|---:|---:|---:|---:|
-| [TheAlgorithms/Python](https://github.com/TheAlgorithms/Python) at `9059f70` | 3,105 | 1,940 | 1,517 | 62 |
-| [keon/algorithms](https://github.com/keon/algorithms) at `bd1d152` | 674 | 486 | 390 | 21 |
-| [more-itertools/more-itertools](https://github.com/more-itertools/more-itertools) at `a49d0c5` | 186 | 67 | 18 | 0 |
+| [TheAlgorithms/Python](https://github.com/TheAlgorithms/Python) at `9059f70` | 3,105 | 1,940 | 1,604 | 72 |
+| [keon/algorithms](https://github.com/keon/algorithms) at `bd1d152` | 674 | 486 | 400 | 24 |
+| [more-itertools/more-itertools](https://github.com/more-itertools/more-itertools) at `a49d0c5` | 186 | 67 | 22 | 0 |
 | [jpvanhal/inflection](https://github.com/jpvanhal/inflection) at `1d1699d` | 13 | 12 | 7 | 0 |
 | [python-humanize/humanize](https://github.com/python-humanize/humanize) at `5455ef8` | 36 | 6 | 3 | 0 |
 
 "Matching" leaves out what matches only for smaller numbers, which `draft` counts apart. "Not checked" means too few usable inputs to tell; give those a domain in `paint.json` and run `check`. That second look
-found eight: five in Python where a number on the way outgrows 64 bits, so Blood stops instead of answering wrong, two searches in Rust that
-take too long there, and `shrink_to_fit` in image, which panics on some data that the port takes.
+found two that take too long there: the adjugate of a matrix in Python and a search in Rust.
 
-Floats have to match to the last digit. For `**`, `math.exp` and `math.log`, `draft` uses the same steps as the C library Python
+Floats have to match to the last digit. For `**`, `math.exp`, `math.log`, `math.log2` and `math.log10`, `draft` uses the same steps as the C library Python
 gets them from on Linux ([`libm.blood`](adapters/helpers/src/libm.blood): no difference in 18 million inputs), after testing that your machine's
-library gives those digits. If it doesn't, as with other C libraries, and for sines and the like, a function is left out unless `paint.json` sets a
-`tolerance`. Sums follow your Python, as 3.12 and later round them better. A function inside another is written next to it, with its cache if it has one; when its types aren't written, its calls tell. A `deque` is a list, so taking from its front costs more.
+library gives those digits. If it doesn't, as with other C libraries, and for sines and the like, a Python function that only goes on calculating with them is compared within 1e-9 (relative
+above 1): its line starts with ▓ and says so, the last line of `draft` counts it apart, and `paint.json` has its name under `close`. Where the last digit could decide something else, as in `floor(log10(x))`, and
+in the other languages, a function is left out unless `paint.json` sets a `tolerance`. Sums follow your Python, as 3.12 and later round them better. A function inside another is written next to it, with its cache if it has one; when its types aren't written, its calls tell. A `deque` is a list, so taking from its front costs more.
 A function that takes a function, as in `Callable[[int], bool]`, is tried with a few small ones, the same on both sides. `*args` is a list and keyword-only arguments are ordinary ones in the port; a function with `**kwargs` stays out.
 A generator, or a function that returns an iterator, becomes one that gives a list of everything, and its stub says so; `wire` leaves it alone, and one that may never end stays out.
 Regular expressions run on a small engine of their own ([`pyre.blood`](adapters/pylists/src/pyre.blood)), which stops at what it doesn't know; `re.VERBOSE`, atomic groups and conditions
@@ -193,12 +193,18 @@ In Go:
 
 | Project | Functions | Stubs | Drafted and matching | Drafted, not checked |
 |---|---:|---:|---:|---:|
-| [emirpasic/gods](https://github.com/emirpasic/gods) at `1d83d5a` | 688 | 605 | 393 | 13 |
-| [TheAlgorithms/Go](https://github.com/TheAlgorithms/Go) at `5ba447e` | 723 | 481 | 389 | 33 |
+| [emirpasic/gods](https://github.com/emirpasic/gods) at `1d83d5a` | 688 | 606 | 509 | 13 |
+| [golang/go](https://github.com/golang/go) at `f5502b7` | 1,189 | 751 | 440 | 49 |
+| [TheAlgorithms/Go](https://github.com/TheAlgorithms/Go) at `5ba447e` | 723 | 513 | 419 | 25 |
+| [samber/lo](https://github.com/samber/lo) at `9996d8f` | 726 | 267 | 230 | 0 |
 | [montanaflynn/stats](https://github.com/montanaflynn/stats) at `58db283` | 223 | 213 | 194 | 1 |
-| [lucasb-eyer/go-colorful](https://github.com/lucasb-eyer/go-colorful) at `f00d1de` | 221 | 118 | 109 | 5 |
-| [Masterminds/semver](https://github.com/Masterminds/semver) at `dd2b995` | 62 | 48 | 42 | 3 |
+| [lucasb-eyer/go-colorful](https://github.com/lucasb-eyer/go-colorful) at `f00d1de` | 221 | 119 | 110 | 4 |
+| [Masterminds/semver](https://github.com/Masterminds/semver) at `dd2b995` | 62 | 48 | 44 | 1 |
+| [bits-and-blooms/bitset](https://github.com/bits-and-blooms/bitset) at `68a95e3` | 102 | 77 | 43 | 0 |
 | [dustin/go-humanize](https://github.com/dustin/go-humanize) at `40bf541` | 40 | 23 | 23 | 0 |
+| [google/uuid](https://github.com/google/uuid) at `2d3c2a9` | 77 | 32 | 18 | 3 |
+
+The standard library is its pure packages, such as `strings`, `strconv`, `sort` and `unicode/utf8`, copied into a module of their own by [`gostd.py`](bench/coverage/gostd.py), as nothing else may import what is internal.
 
 `math.Log`, `Exp` and `Pow` take the same steps as Go on x86-64. Sines and the like, regular expressions for more than one kind of character, `any`, functions that arrive as arguments or in fields, and slices shared under two names are left out.
 
@@ -219,16 +225,21 @@ In TypeScript:
 
 | Project | Functions | Stubs | Drafted and matching | Drafted, not checked |
 |---|---:|---:|---:|---:|
-| [toss/es-toolkit](https://github.com/toss/es-toolkit) at `e37c4e7` | 849 | 481 | 349 | 9 |
+| [toss/es-toolkit](https://github.com/toss/es-toolkit) at `e37c4e7` | 849 | 524 | 393 | 13 |
 | [TheAlgorithms/TypeScript](https://github.com/TheAlgorithms/TypeScript) at `19b4ced` | 245 | 219 | 180 | 3 |
+| [remeda/remeda](https://github.com/remeda/remeda) at `b7d47c0` | 395 | 210 | 163 | 3 |
 
 A `Set`, a `Map` and an object used as one keep JavaScript's order and its rules for `NaN` and -0. Other objects are read when they are
 arguments and written when they are the result. Where a function changes one, keeps one in an array or follows links from one to the next, as in lists and trees,
 every object has a place in a list in the generated `src/linked.blood`, so two names for one object stay that. One that has no objects inside and only one name, such as a stack's `this`, is changed without that list. Inputs are trees: no object is in one twice. A function that takes a function is handed a few simple ones, the same on both sides, or none where it may be left out.
-A function that is written where it is handed over stands by itself in the port, so it can't use what is around it.
+A list of functions is one of those simple ones. A function that is written where it is handed over stands by itself in the port. When it uses what is around it, what it is handed to gets a copy next to the caller, with that function called in it; it may not set a variable outside.
 What it changes in an array, `Map` or `Set` that it was handed is given back after its result, as in Python.
-A generic function is taken for `number`, for `string` where it makes keys, and for `Record<string, number>` where it asks for any object.
-`unknown`, `any` and unions such as `string | string[]` are a `js.Value`, an enum of what JavaScript has. What it does with one of those is in the port's `src/anys.blood`, and anything that isn't sure traps, such as the text of a `Date`.
+A generic function is taken for `number`, for `string` where it makes keys, and for `Record<string, number>` where it asks for any object. A function that calls one with other types gets its own copy of it.
+When its types name the keys of such a type, `keyof T`, that is a `Record<string, number>` too, and `Record<PropertyKey, T>` is a `Record<string, T>`.
+So is a function that hands `unknown` values to one that it is given, unless it asks what they are. Of `number | bigint` only the number is taken.
+A list that is never empty, `[T, ...T[]]`, is a list, and so is one under a name of the project, `T extends IterableContainer`.
+A function that takes its data first or last, by how many arguments it gets or by what the first one is, is the one that gets them all; its stub says so. A function to sort by is only tried with ones that don't contradict themselves, as JavaScript leaves open what comes out then.
+`unknown`, `any` and unions such as `string | string[]` are a `js.Value`, an enum of what JavaScript has. What it does with one of those is in the port's `src/anys.blood`, and anything that isn't sure traps, such as the text of a `Date`. An object that is made in a function can have any names, with any of these under them.
 An `Iterable` argument is a list, and so is an `Iterator` that is only read with `next()` or handed on once; one of a function's own is a list too, with everything that it gives, whether the function is a generator, returns an object with `next()` or
 passes on what `Iterator.from(..).map(..)` or another function makes. Its stub says so, and one that may never end stays out.
 The key of an object, `string | number | symbol`, is a string, except in a function that asks for its type.
@@ -245,15 +256,15 @@ In Rust, functions and methods:
 
 | Project | Functions | Stubs | Drafted and matching | Drafted, not checked |
 |---|---:|---:|---:|---:|
-| [TheAlgorithms/Rust](https://github.com/TheAlgorithms/Rust) at `976f1cd` | 1,243 | 1,082 | 976 | 20 |
+| [TheAlgorithms/Rust](https://github.com/TheAlgorithms/Rust) at `976f1cd` | 1,243 | 1,083 | 975 | 20 |
 | [rust-lang/regex](https://github.com/rust-lang/regex), `regex-automata`, at `fde4946` | 1,915 | 843 | 734 | 52 |
-| [rust-lang/regex](https://github.com/rust-lang/regex), `regex-syntax`, at `fde4946` | 527 | 407 | 355 | 6 |
-| [chronotope/chrono](https://github.com/chronotope/chrono) at `e7742ad` | 713 | 467 | 342 | 15 |
+| [chronotope/chrono](https://github.com/chronotope/chrono) at `e7742ad` | 713 | 551 | 421 | 17 |
+| [rust-lang/regex](https://github.com/rust-lang/regex), `regex-syntax`, at `fde4946` | 527 | 407 | 358 | 6 |
 | [rust-lang/libm](https://github.com/rust-lang/libm) at `8f7436d` | 414 | 275 | 265 | 5 |
-| [image-rs/image](https://github.com/image-rs/image) at `e70e9fe` | 1,022 | 314 | 246 | 8 |
-| [serde-rs/json](https://github.com/serde-rs/json) at `fb0e084` | 654 | 183 | 133 | 10 |
-| [rust-itertools/itertools](https://github.com/rust-itertools/itertools) at `1cfc0a7` | 447 | 150 | 113 | 0 |
-| [image-rs/imageproc](https://github.com/image-rs/imageproc) at `f28465e` | 423 | 112 | 83 | 6 |
+| [image-rs/image](https://github.com/image-rs/image) at `e70e9fe` | 1,036 | 335 | 259 | 8 |
+| [serde-rs/json](https://github.com/serde-rs/json) at `fb0e084` | 654 | 183 | 135 | 14 |
+| [rust-itertools/itertools](https://github.com/rust-itertools/itertools) at `1cfc0a7` | 460 | 169 | 122 | 0 |
+| [image-rs/imageproc](https://github.com/image-rs/imageproc) at `f28465e` | 423 | 113 | 85 | 6 |
 | [BurntSushi/memchr](https://github.com/BurntSushi/memchr) at `9a17961` | 444 | 73 | 68 | 4 |
 | [marshallpierce/rust-base64](https://github.com/marshallpierce/rust-base64) at `fe14bcf` | 98 | 76 | 53 | 4 |
 | [rust-lang/log](https://github.com/rust-lang/log) at `38d4dd4` | 115 | 47 | 41 | 1 |
@@ -363,7 +374,7 @@ Blood from another language costs extra and isn't included. For larger pieces of
 
 - `check` runs the current original each time, so a change there shows up as a difference.
 - Inputs come from the types: edge cases first, then random values with a new seed every run. A third of those fit each other: lists of
-  one length, and numbers that are places in them. A name or a path that TypeScript looks for in a value of any type is often one that is there. For Rust, some are made from the texts and numbers in the original's own source.
+  one length, and numbers that are places in them. A name or a path that TypeScript looks for in an object or a value of any type is often one that is there. For Rust, some are made from the texts and numbers in the original's own source.
 - A method of a class would mostly get objects that the class never has, such as a heap out of order. So in TypeScript every other input starts from one that the
   original makes itself: its constructor is called, and then up to 12 of its methods that change it, picked at random, with random arguments. The object after each step is an
   input for any method. A `private` or `protected` method gets what it was called with on the way. When a method differs only on objects that the class doesn't make, it counts as a match, and its line
@@ -373,7 +384,8 @@ Blood from another language costs extra and isn't included. For larger pieces of
   matches on those, with seven seeds, it gets a ▓ and that as its domain, as below.
 - An input that hangs or stops the original is left out, twice at most. After that the function is tried again with small numbers and short lists
   only, and its line says so. `--seed` repeats a run.
-- A Python draft that outgrows 64 bits, where Python's own numbers can't, is tried with smaller numbers. When it matches on those, with
+- A Python draft that outgrows 64 bits on the way, where Python's own numbers can't, gets numbers of 128 bits inside when its result still fits in 64, or numbers of any size where
+  that isn't enough; the others stay as they are. When that isn't enough, it is tried with smaller numbers. When it matches on those, with
   three different seeds, `draft` keeps it and writes them into `paint.json` as the function's domain. That isn't a full match: its line starts with ▓ and
   says for which numbers it holds, the last line counts those functions apart from the ones that match, and `check` only tries numbers from that domain. An input that takes the original more memory than there is says nothing.
 - A Python function that calls itself fails with `RecursionError` at the same depth as in Python, 1000 calls, instead of ending the process.
@@ -423,7 +435,7 @@ There is no sandbox, so only use it on code that you would run yourself. [SECURI
 - Matching on sampled inputs isn't a proof.
 - Rust functions are copied out with the constants, types and functions of the crate that they use. One that needs more is set aside, with the compiler's reason.
 - `draft` writes only simple functions. A Go string that isn't UTF-8, or half of a surrogate pair in TypeScript, can't be a Blood `str`, so a port traps there.
-- Blood is pre-alpha and changes often. This was tested with 0.0.25 on Linux x86-64. The tool builds with the Blood you have, and a
+- Blood is pre-alpha and changes often. This was tested with 0.0.26 on Linux x86-64. The tool builds with the Blood you have, and a
   new port names that version. A later Blood may refuse a port that names an older one: raise `toolchain` in its `package.blood`.
 
 ## Tests

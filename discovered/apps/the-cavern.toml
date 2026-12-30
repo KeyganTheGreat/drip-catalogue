@@ -1,0 +1,11 @@
+id = "the-cavern"
+name = "the-cavern"
+summary = "The Cavern of the Evil Wizard – Written in Blood🩸"
+repo = "https://github.com/johnnygreco/the-cavern"
+commit = "0b0113f6ca6f71b4a3a204f91794a9825c15c1ab"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,0 +1,1 @@
+{"known":true,"caps":["clock","env","fs","net","process","stdio"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["mcp","mcp.stdio","toml"],"window":false}

@@ -1,0 +1,11 @@
+id = "agent-search"
+name = "agent-search"
+summary = "Fast, native, offline-by-default, agent-oriented retrieval CLI built in Blood"
+repo = "https://github.com/Effizienzal/agent-search"
+commit = "d37857c3df1b54c38bea8e05e3afcf7a3246092e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

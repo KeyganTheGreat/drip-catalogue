@@ -11,23 +11,62 @@ safe asynchronous operations and minimal runtime overhead.
 
 ## Current features
 
-- **Real Chromium tab management:** initial snapshots, live lifecycle events,
-  reconnects, and asynchronous commands confirmed by browser events/snapshots.
+- **Multi-browser tab management:** real Chromium, Firefox and Zen Browser
+  adapters (Gecko shared adapter) with multiple simultaneously connected
+  browser instances/profiles, independent snapshots/events/connections/pending
+  work/metrics, source-attributed concurrent bridge connections, browser-instance
+  filtering (`b`) and browser ownership badges (`[chr1]`, `[ffx2]`). Initial
+  snapshots, live lifecycle events, reconnects, and asynchronous commands are
+  confirmed by browser events/snapshots. Disconnected instances keep cached
+  state during a bounded configurable grace period (default 30 s), recover on
+  exact same-ID reconnect, and are deterministically retired afterwards; the
+  TUI bridge enforces configurable live-connection (default 16) and per-peer
+  queued-byte (default 2 MiB) bounds with slow/malformed-peer isolation.
 - **Tab operations:** activate/focus window, close, pin/unpin, discard/sleep,
   wake, move to another window, move to a new window, undo closed tab/window,
   and physical tab reorder (`J`/`K`).
 - **Fuzzy search and filters:** title, URL, domain, browser/window metadata and
   status, with `is:pinned`, `is:active`, `is:discarded`/`is:sleeping`,
-  `is:audible`, `is:loading`, `domain:` and `window:` operators.
-- **Sorting modes:** Manual, Name A-Z/Z-A, Domain, Recent (newest first), Pinned
-  and Active with deterministic ties and missing values last.
+  `is:audible`, `is:loading`, `is:grouped`, `is:ungrouped`, `group:`, `domain:`
+  and `window:` operators.
+- **Sorting modes:** Manual, Name A-Z/Z-A, Domain, Recent (newest first),
+  Oldest (oldest first), Pinned and Active with deterministic ties and missing
+  values last.
+- **Window sections:** compact one-line per-window headers with stable fallback
+  window labels, visible/total tab counts, pinned count, `continued` markers
+  under global sorts and text `ACTIVE` markers, while preserving global sorting
+  and tab-only navigation.
+- **Move picker:** consistent aligned destination rows for existing windows and
+  `New Window`, active/count/pinned metadata, full keyboard navigation,
+  explicit unavailable-destination warnings, already-destination skip
+  reporting and sequential bulk moves that preserve failed selections.
 - **Visual selection and Space marks:** Vim-style `v` range selection with
   stable tab-ID tracking across sorting, filtering and tab replacement, plus
   direct visual actions and bulk close/pin/discard/move/reorder.
+- **Domain Tree Mode (`t`):** a separate file-explorer-style view grouping tabs
+  by browser-scoped registrable domain, with `localhost`/IP/scheme/unknown
+  handling, expand/collapse, hierarchy navigation, search/filter-aware counts,
+  domain marks and safe group close/pin/unpin/discard/move using the existing
+  operation batch/confirmation system. Flat Mode remains the default and keeps
+  its own selection/marks across mode switches. See
+  [docs/DOMAIN_TREE.md](docs/DOMAIN_TREE.md).
+- **Native Groups Mode (`T`):** a separate view for browser-native tab groups
+  derived from authoritative group metadata/membership, with Browser → Window →
+  Native group → member tabs plus ungrouped tabs, multi-browser badges, stable
+  selection/search/sort integration, TUI folds separate from browser-native
+  collapsed state, capability-gated create/add/remove-tabs/rename/color/native
+  collapse/remove-group actions, explicit overlays/confirmations, honest
+  metadata-unavailable/membership-only and ambiguous-group states, and removal
+  that always ungroups and keeps tabs open. See
+  [docs/NATIVE_GROUPS.md](docs/NATIVE_GROUPS.md).
 - **Resource monitor (`r`):** Linux browser-process-tree CPU/memory/process
   count via the native host and `/proc`, process sorting, freshness and explicit
   unavailable/estimated/shared labels. Per-tab CPU/memory is not fabricated and
   remains unavailable on Chromium.
+- **Capability-aware mixed operations:** each browser reports capabilities;
+  supported tabs execute with per-browser routing, while unsupported or
+  disconnected tabs are skipped and explicitly reported without losing the
+  retryable selection.
 - **Mock mode:** deterministic browser/process fixture over the same JSON
   protocol for development and tests without a browser.
 
@@ -35,11 +74,14 @@ safe asynchronous operations and minimal runtime overhead.
 
 | Browser / platform | Status |
 | --- | --- |
-| Chromium 159, Linux x86-64 | Primary supported target; verified with real headless Chromium integration tests |
-| Chromium other versions/platforms | May work, but not currently verified; native-host installation automation is Linux/Chromium only |
+| Chromium 159, Linux x86-64 | Supported; verified with real headless Chromium integration tests (including multiple profiles/instances) |
+| Firefox 162.0.2, Linux x86-64 | Supported; verified with real headless Firefox through the shared Gecko adapter |
+| Zen Browser 1.28b, Linux x86-64 | Basic adapter path verified with real Zen; **experimental** for default window-sync/workspace cross-window moves (`docs/ZEN.md`) |
+| Chromium other versions/platforms | May work, but not currently verified; native-host installation automation is Linux-focused |
 | Mock adapter | Cross-platform development/testing mode |
-| Firefox / Zen Browser | Planned in Milestone 11 — not implemented yet |
-| Domain Tree / native browser tab groups / action-history popup | Planned in Milestones 10, 12 and 13 — not implemented yet |
+| Domain Tree Mode | Implemented in Milestone 10 (multi-browser aware in Milestone 11) |
+| Native browser tab groups | Implemented in Milestone 12 Phases 1–4 (Chromium/Firefox/Zen + mock, separate Native Groups view `T`); Zen window-sync mirroring remains experimental (BUG-056) |
+| Action-history popup | Planned in Milestone 13 — not implemented yet |
 
 ## Installation
 
@@ -73,16 +115,23 @@ blood build bloodytabs.host.main -o bloodytabs-host
 
 Generated binaries `bloodytabs` and `bloodytabs-host` are ignored by Git.
 
-### Chromium extension and native host
+### Browser extensions and native host
 
-See [docs/CHROMIUM.md](docs/CHROMIUM.md) for loading `adapters/chromium` as an
-unpacked extension, installing the native-messaging host manifest and the
-mandatory extension reload procedure after updates. The extension ID is
-`hbifdeolpkkkidgfmiolfhppbjnjjbeb`; current extension version is `0.4.1`.
+See [docs/BROWSERS.md](docs/BROWSERS.md) for the compatibility matrix and setup
+overview.
 
-```sh
-./scripts/install-chromium-host.sh
-```
+- Chromium: load `adapters/chromium` unpacked; extension ID
+  `hbifdeolpkkkidgfmiolfhppbjnjjbeb`, version `0.5.0` (requests `tabGroups`).
+  Register the host with `./scripts/install-chromium-host.sh`. Reload unpacked
+  extensions after updates (including new permissions). Details:
+  [docs/CHROMIUM.md](docs/CHROMIUM.md).
+- Firefox and Zen: shared `adapters/firefox` extension (Gecko MV3 event page,
+  id `bloodytabs@bloodytabs.dev`, version `0.2.0`, requests `tabGroups`).
+  Register the host with `./scripts/install-firefox-host.sh` or
+  `./scripts/install-zen-host.sh`. Details: [docs/FIREFOX.md](docs/FIREFOX.md),
+  [docs/ZEN.md](docs/ZEN.md), and native group capability/limitations in
+  [docs/NATIVE_GROUPS.md](docs/NATIVE_GROUPS.md); native groups use the separate
+  Native Groups view (`T`).
 
 ## Usage
 
@@ -94,36 +143,43 @@ Mock mode (no browser required, default):
 blood run -- --mock
 ```
 
-Chromium mode:
+Multi-browser bridge mode (`--chromium` remains a legacy alias):
 
 ```sh
-./bloodytabs --chromium
-# optional custom bridge socket shared with Chromium/native host:
-./bloodytabs --chromium --socket /tmp/bloodytabs.sock
+./bloodytabs --multi
+# optional custom bridge socket shared with browser/native hosts:
+./bloodytabs --multi --socket /tmp/bloodytabs.sock
 ```
 
-If the TUI starts before Chromium, it shows offline/disconnected state and
-connects when the extension/native host connects.
+If the TUI starts before a browser, it shows offline/disconnected state and
+connects when an extension/native host connects. Multiple browser processes/
+profiles can connect concurrently; the header shows `n/m BROWSERS`, summary
+shows `LINK n/m connected`, and `b` cycles the browser-instance filter.
 
 ### Keybindings
 
 | Key | Action |
 | --- | --- |
 | `j`/`k` or arrows | Move selection down/up; in visual mode extend/shrink range |
-| `/` | Search/filter; Enter applies/activates, Esc clears |
+| `gg` / `G` | Jump to first/last visible result (Home/End also work) |
+| `PageUp` / `PageDown` | Move one list viewport with overlap; extends visual range |
+| `/` | Search/filter; Enter applies/activates, Esc clears and restores cursor |
 | `Enter` | Activate selected tab and focus its browser window |
 | `x` | Close selected tab(s); confirms multi-selection close |
 | `p` | Pin/unpin selected tab(s) |
 | `s` | Discard/sleep eligible selected tab(s) |
 | `w` | Wake discarded selected tab |
-| `m` | Open move-window picker (existing window or New Window) |
+| `m` | Open move-window picker (existing window or New Window; `j`/`k`/`gg`/`G`/Home/End/PageUp/PageDown navigate, Enter confirms, Esc cancels) |
 | `J`/`K` | Move tab/selection down/up in browser order |
 | `Space` | Toggle independent multi-selection mark |
 | `v` | Toggle visual selection mode; direct `x p s m u J/K` act on range |
-| `n` | Cycle sort mode |
+| `n` | Cycle sort mode (manual/name/domain/recent ↓/oldest ↑/pinned/active) |
+| `b` | Cycle browser-instance filter (all / each connected/known instance; also in Tree/Resource views) |
 | `u` | Undo last closed tab/window (Chromium `sessions.restore`) |
 | `r` | Toggle resource monitor dashboard (`m`/`c`/`t` sort processes) |
-| `?` | Toggle help overlay |
+| `t` | Toggle Domain Tree Mode (tree: `j/k` move, `h/l` collapse/expand or parent/child, `Enter` toggle/open, `gg/G` first/last, `x/p/s/m` group actions, `Space` mark group/leaf, `w` wake leaf, `n` sort, `Esc` clear search or return to flat) |
+| `T` | Toggle Native Groups Mode (native: `j/k` move, `h/l` TUI-only fold, `Enter`, `c` create, `a` add selected tabs, `d` ungroup selected tabs, `R` rename, `C` color, `z` native browser collapse/expand, `X` remove group/ungroup all keeping tabs open, `Space` mark, `v` visual; capability-gated) |
+| `?` | Toggle help overlay (tree-specific help inside Tree Mode) |
 | `Esc` | Cancel overlay/visual/search or clear selection; quit when nothing to cancel |
 | `q` / `Ctrl-C` | Quit cleanly and restore terminal |
 
@@ -131,10 +187,14 @@ connects when the extension/native host connects.
 
 | Variable | Purpose |
 | --- | --- |
-| `BLOODYTABS_ADAPTER=mock\|chromium` | Default adapter mode (CLI flags override) |
+| `BLOODYTABS_ADAPTER=mock\|multi\|chromium` | Default adapter mode (CLI flags override; `chromium` is a legacy alias for `multi`) |
 | `BLOODYTABS_SOCKET=/path/to/sock` | Bridge Unix socket shared by TUI and native host |
 | `BLOODYTABS_METRICS_INTERVAL_MS=<ms>` | Linux host metrics sampling interval (default 2000 ms, clamped 500–60000 ms) |
+| `BLOODYTABS_DISCONNECT_GRACE_MS=<ms>` | Disconnected browser instance grace period before retirement (default 30000 ms, clamped 100–3600000 ms) |
+| `BLOODYTABS_MAX_BRIDGE_CONNECTIONS=<n>` | Hard maximum live TUI bridge connections (default 16, clamped 2–64; excess peers are closed without evicting healthy browsers) |
+| `BLOODYTABS_MAX_BRIDGE_QUEUED_BYTES=<bytes>` | Hard maximum pending outgoing bytes per bridge connection (default 2 MiB, clamped 4 KiB–64 MiB; overflow disconnects only the slow peer) |
 | `BLOODYTABS_CHROMIUM_PROFILE=<profile>` | Profile directory used by `scripts/install-chromium-host.sh` for manifest placement |
+| `BLOODYTABS_FIREFOX_HOME=<home>` | Optional HOME root used by Firefox/Zen host install script (manifest at `<home>/.mozilla/native-messaging-hosts`) |
 
 No configuration file or persistent preferences are implemented yet.
 
@@ -150,16 +210,19 @@ adapters, platform metrics and TUI rendering in separated modules:
 - `ui/` — retained TUI rendering, input dispatch and resource dashboard
 - `transport/` — native messaging framing, Unix socket bridge, host and worker
 - `adapters/chromium/` — thin MV3 Chromium extension
+- `adapters/firefox/` — shared thin Gecko adapter for Firefox and Zen
 - `adapters/mock/` — deterministic mock transport/fixture/runtime
 - `platform/linux/` — Linux `/proc` metrics collector
 - `main.blood`, `host_main.blood` — TUI and native-host entrypoints
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the audit, module
 dependency direction and rationale. Protocol details are in
-[docs/PROTOCOL.md](docs/PROTOCOL.md); search/sorting in
-[docs/SEARCH.md](docs/SEARCH.md); Chromium setup in
-[docs/CHROMIUM.md](docs/CHROMIUM.md); performance baseline in
-[docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+[docs/PROTOCOL.md](docs/PROTOCOL.md); domain grouping and tree semantics in
+[docs/DOMAIN_TREE.md](docs/DOMAIN_TREE.md); search/sorting in
+[docs/SEARCH.md](docs/SEARCH.md); browser setup/compatibility in
+[docs/BROWSERS.md](docs/BROWSERS.md), [docs/CHROMIUM.md](docs/CHROMIUM.md),
+[docs/FIREFOX.md](docs/FIREFOX.md), [docs/ZEN.md](docs/ZEN.md); performance
+baseline in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ## Testing
 
@@ -174,11 +237,20 @@ blood build
 blood build bloodytabs.host.main -o bloodytabs-host
 python3 tests/integration/protocol_compat_smoke.py
 python3 tests/integration/native_host_pipe_smoke.py ./bloodytabs-host
+python3 tests/integration/transport_resilience_smoke.py
+python3 tests/integration/multi_browser_worker_smoke.py
+python3 tests/integration/startup_reconnect_smoke.py
 python3 tests/integration/tui_mock_pty_smoke.py
+python3 tests/integration/tui_domain_tree_mock_pty_smoke.py
+python3 tests/integration/tui_native_groups_mock_pty_smoke.py
+python3 tests/integration/tui_native_groups_bridge_pty_smoke.py
+python3 tests/integration/tui_move_picker_mock_pty_smoke.py
 ```
 
-Real Chromium tests use temporary profiles and headless Chromium; they never
-touch a personal browser profile. See [docs/CHROMIUM.md](docs/CHROMIUM.md).
+Real Chromium/Firefox/Zen tests use temporary profiles and headless browsers;
+they never touch a personal browser profile. `multi_chromium_profiles_smoke.py`
+verifies two real Chromium profiles connected simultaneously. See
+[docs/BROWSERS.md](docs/BROWSERS.md) and [docs/TESTING.md](docs/TESTING.md).
 
 ## Roadmap and bugs
 

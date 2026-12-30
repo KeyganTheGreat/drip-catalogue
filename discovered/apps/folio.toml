@@ -1,0 +1,11 @@
+id = "folio"
+name = "folio"
+summary = "A fast log viewer that doubles as a plain text editor, written in Blood."
+repo = "https://github.com/wsgwx/folio"
+commit = "cc4592925b3007a0ec62f06aa5e9ea892fdf60db"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

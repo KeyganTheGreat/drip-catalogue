@@ -1,0 +1,11 @@
+id = "rohithreddy-45-vitals"
+name = "vitals"
+summary = "A system monitor and disk space explorer for the terminal, written in Blood (early alpha)"
+repo = "https://github.com/RohithReddy-45/vitals"
+commit = "b701478d58deaf55098885f038052d95157f24dd"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

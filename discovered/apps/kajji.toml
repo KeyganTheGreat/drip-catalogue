@@ -1,0 +1,11 @@
+id = "kajji"
+name = "kajji"
+summary = "A simple terminal interface for jj"
+repo = "https://github.com/eliaskc/kajji"
+commit = "79e8ea06d8e6d56b56dadcc3596efa8c144efa7a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

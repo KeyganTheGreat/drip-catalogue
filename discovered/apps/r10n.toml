@@ -1,0 +1,11 @@
+id = "r10n"
+name = "r10n"
+summary = "A modern, versatile automation toolkit for bulk operations"
+repo = "https://github.com/pruthivithejan/r10n"
+commit = "c451e982f00894bb44d44f28549d73e7eecde1e2"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

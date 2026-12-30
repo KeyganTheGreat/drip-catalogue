@@ -1,11 +1,11 @@
 id = "bloodnote"
-name = "BloodNote"
-summary = "A quiet, minimal Markdown notes app for Linux and Windows, written in Blood"
-repo = "https://github.com/akimess/BloodNote"
-commit = "e3c1bc5edefb8d9cfc22521406241211f1e5c030"
+name = "bloodnote"
+summary = "A native Mac scratchpad for throwaway notes, with math, checklists and timers built in. Written in Blood. Inspired by..."
+repo = "https://github.com/bharathvaj-ganesan/bloodnote"
+commit = "3d2568da955575d536ed89d20bcd1dcba2bc529a"
 entry = ""
 kind = "desktop"
-platforms = ["linux-x64", "windows-x64"]
+platforms = ["macos-arm64"]
 licence = "MIT"
 categories = ["text"]
 listed_by = "community"

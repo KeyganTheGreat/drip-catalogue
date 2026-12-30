@@ -1,0 +1,11 @@
+id = "bloodyglyphantom"
+name = "BloodyGlyphantom"
+summary = "Every glyph has a secret. Create interactive fonts that reveal hidden content through the words you type. Written in ..."
+repo = "https://github.com/zackey-heuristics/BloodyGlyphantom"
+commit = "e1a728635fb8c1121621ea1e56dc010d4d1ca001"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

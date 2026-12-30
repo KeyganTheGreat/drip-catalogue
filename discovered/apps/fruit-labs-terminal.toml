@@ -1,0 +1,11 @@
+id = "fruit-labs-terminal"
+name = "fruit-labs-terminal"
+summary = "Every agent, one terminal. A fast, free GPU terminal for running many coding agents."
+repo = "https://github.com/fruit-labs-org/fruit-labs-terminal"
+commit = "1f6c38fcdf59ccfbc2326bce936ba43240b63e11"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

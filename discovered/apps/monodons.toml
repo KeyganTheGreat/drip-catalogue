@@ -1,0 +1,11 @@
+id = "monodons"
+name = "monodons"
+summary = "Embedded analytical SQL engine for Parquet and Arrow, written in Blood"
+repo = "https://github.com/Resplendent-Data/monodons"
+commit = "f792133183c15b8061c328224cbe8f962c20c8ed"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

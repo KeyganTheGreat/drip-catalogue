@@ -1,454 +1,166 @@
-# <img src="docs/bloodline.svg" width="32" height="32" alt=""> Bloodline
+<p align="center">
+  <img src="assets/hero.svg" alt="BLOODLINE — Linux AI coding workbench built in Blood" width="100%">
+</p>
 
-**Connect two apps by pointing Bloodline at their source code.** `bloodline connect shop warehouse` works out how a record in one app becomes a request to the other, asks what the code doesn't say, puts the pieces in place and runs. When the record changes later, the change can follow it. Nothing uncertain takes effect before you approve it.
+<p align="center">
+  <img src="https://img.shields.io/badge/blood-0.0.23-dc1f3a?style=flat-square&labelColor=131211" alt="Blood 0.0.23">
+  <img src="https://img.shields.io/badge/gtk3-webkitgtk_4.1-f2f0eb?style=flat-square&labelColor=131211" alt="GTK3 + WebKitGTK 4.1">
+  <img src="https://img.shields.io/badge/tests-41%2F41_passing-84e6ae?style=flat-square&labelColor=131211" alt="41/41 tests passing">
+  <img src="https://img.shields.io/badge/lint-0_findings-dc1f3a?style=flat-square&labelColor=131211" alt="0 lint findings">
+  <img src="https://img.shields.io/badge/platform-linux-a2a2a2?style=flat-square&labelColor=131211" alt="Linux">
+  <img src="https://img.shields.io/badge/license-MIT-9e9a94?style=flat-square&labelColor=131211" alt="MIT License">
+</p>
 
-![The Order building opens into individual floors. Floor 07 holds customer.email. Two other buildings open together to trace a rule from report_no to supportingDoc.](docs/exploded.gif)
+<p align="center">
+  sharp desktop AI coding workbench for <strong>Codex</strong>, <strong>Claude Code</strong>, <strong>Antigravity</strong>, <strong>Gemini CLI</strong>, and <strong>OpenCode</strong>.<br/>
+  compiled <strong>Blood</strong> core · thin C GTK3/WebKitGTK host · brutalist <code>0px</code> print aesthetic (<code>#0a0a0a</code>, <code>#dc1f3a</code>, <code>#f2f0eb</code>).<br/>
+  part of the Blood ecosystem with <a href="https://github.com/xyzleonn/blood-notes">blood-notes</a> &amp; <a href="https://github.com/xyzleonn/blood-dotfiles">blood-dotfiles</a>.
+</p>
 
-One district per app, one building per type, one floor per field. Open `Order` and pull out floor 07 to see where `customer.email` goes. Follow an artery to see which orders arrived. **Amber means a person needs to act.**
+<p align="center">
+  <img src="assets/divider.svg" width="100%" alt="" />
+</p>
 
-[Watch the exploded view in full resolution](docs/exploded.mp4) · [18-second simulation](docs/showcase.mp4) · [Build and run](#try-it) · [Explore the city](#explore-the-city) · [Connect your own apps](#connect-your-own-apps)
+## `▸` preview
 
-> [!WARNING]
-> Bloodline is an early prototype, written in [Blood](https://github.com/anomalyco/blood), a language that is itself pre-alpha. Try it on copies of your apps, not in production.
+<p align="center">
+  <img src="assets/preview-workbench.svg" alt="Animated preview of the Bloodline desktop workbench with Blood Reservoir, Live Provider Usage bars, ECG token pulse, Refill Calculator, Voice-to-Text, and right-side terminal" width="100%">
+</p>
 
-## Try it
+<p align="center">
+  <img src="assets/divider.svg" width="100%" alt="" />
+</p>
 
-You need [Blood](https://github.com/anomalyco/blood#get-started) 0.0.25 and, for the demo warehouse, Python 3.12 or later. Build the command line and the window from this folder:
+## `▸` features
 
-```sh
-blood pkg fetch
-blood build bloodline.main
-blood build city.main -o bloodline-city
-```
+- **Multi-provider orchestration** — Live model discovery & mid-session switching for **Codex** (`app-server`), **Claude Code** (`stream-json`), **Antigravity** (`acp`), **Gemini CLI**, **OpenCode**, and custom **OpenAI/Anthropic/Gemini API Bindings**.
+- **Parallel chats** — Several chats per project, grouped in categories, optionally each in its own git worktree, with a status mark for working, waiting, finished and failed.
+- **Plan, steer, tasks** — Plan mode, messages to a working agent, its task list, context compaction, images as references and your own `/` commands.
+- **Sessions, automations, remote** — Reopen and search earlier agent sessions, run scheduled prompts, push, create a pull request with CI status, and switch MCP servers on or off.
+- **Environment Access Modes** — Per-project `Ask all` (*default*), `Ask sensitive` (Blood risk classifier pauses for `rm`, `sudo`, `git push --force`, `.env`, SSH keys, secrets, network commands), and `Full access` (crimson warning border).
+- **Provider Usage & Refill Estimate** — The Stats tab fetches Codex and Antigravity account quotas through their CLIs, reads Claude Code’s cached quota and shows usage recorded in Bloodline for each provider. Codex and Claude also show token counts from sampled local logs. The refill estimate uses the selected chat’s recent turns and a budget you set.
+- **Prompt Dictionary (`Ctrl+Shift+D` / `Words`)** — Pure Blood catalog across 9 categories (**UI**, **Motion**, **Code**, **Debug**, **Perf**, **UX**, **Tone**, **Writing**, **Media**) that turns vague words (*smooth*, *less cluttered*, *fast*) into sharper prompt vocabulary with descriptions and drop-in examples.
+- **Voice-to-Text (`Ctrl+M` / `Mic`)** — Web Speech API fast path with native Linux fallback (`pw-record` / `arecord` / `parecord` → local `whisper-cli` / `whisper-cpp` / `whisper`).
+- **Prebuilt Swarm Squads & Skills** — One-click **Feature**, **Polish & Speed**, and **Full Audit** squads plus 8 specialist role templates (**Coordinator**, **UI Designer**, **Quality Check**, **Code Reducer**, **Performance**, **Motion Engineer**, **Media Studio**, **Security & Diff**) automatically bound to installed `.agents/skills/` & `.claude/skills/` files.
+- **Vim Motions & Blood Animation Builder** — Fixed-point easing curves, damped spring physics, Normal-mode navigation (`j/k`, `gg/G`, `h/l`, `i`, `:`, `t`, `b`), and live Motion previewer with code output.
+- **Workbench essentials** — Right/bottom dockable multi-tab PTY terminal, searchable Code tab (`Ctrl+K`) with full-text search (`Ctrl+Shift+F`) and edit/save (`Ctrl+S`), Git diff/commit/worktrees, fork branching (`/fork`), `@file` mentions, Automations, Reference Images scoping, Media Studio Canvas visualizer, and first-run onboarding.
 
-For a quick look, run `./bloodline-city --showcase`. This read-only simulation loops through a delivery, an unavailable destination, a refusal and a recovery. One rule stays open for review. It uses six in-memory apps, makes no network requests and never opens integration folders or queues.
+<p align="center">
+  <img src="assets/divider.svg" width="100%" alt="" />
+</p>
 
-### Send a real order
+## `▸` swarm &amp; installed skills
 
-The demo is a coffee shop's backend in TypeScript and a warehouse in Python that know nothing of each other. Their integration is already made and approved, in `demo/integration`. See what an order becomes, without sending it:
+<p align="center">
+  <img src="assets/preview-swarm.svg" alt="Prebuilt Swarm squads and specialist roles automatically bound to installed Blood skills" width="100%">
+</p>
 
-```sh
-./bloodline try demo/integration demo/integration/record.json
-```
+<p align="center">
+  <img src="assets/divider.svg" width="100%" alt="" />
+</p>
 
-Now run it for real, with each of these in a terminal of its own:
+## `▸` architecture
 
-```sh
-python -m pip install -r demo/warehouse/requirements.txt
-python demo/warehouse/main.py
-```
+<p align="center">
+  <img src="assets/architecture.svg" alt="Bloodline architecture: Provider CLIs connect over stdio RPC to Blood core modules, driving a thin GTK3 + WebKitGTK host" width="100%">
+</p>
 
-```sh
-./bloodline run demo/integration
-```
+- **Blood core (`*.blood`, ~5.5k lines)** owns state, provider protocols, model discovery, risk classification, live usage scanning, Prompt Dictionary ranking, Swarm templates, Vim motion math, and procedural SVG asset generation (`assets.blood`).
+- **C host (`host.c`, ~560 lines)** binds GTK 3, WebKitGTK 4.1, JSON-GLib, POSIX PTYs, and `bw_read_tail()` (0 warnings under `-Wall -Wextra -Wpedantic`).
+- **View (`view/`)** renders directly in WebKitGTK with strict CSP (`0` `innerHTML` uses), `0` blur filters, and Nerd Font + bundled `OpenMono`/`OpenCond`/`Anton` typography.
 
-```sh
-./bloodline-city demo/integration demo/invoicing
-```
+<p align="center">
+  <img src="assets/streaming.svg" alt="Before vs After optimization: full state JSON replaced with incremental Blood chunk deltas, cached live usage, and 128 KB tail reads" width="100%">
+</p>
 
-Hand Bloodline an order and watch it cross the city. In Windows PowerShell write `curl.exe` instead of `curl`.
+<p align="center">
+  <img src="assets/languages.svg" alt="True source breakdown: Blood 49.6%, JavaScript 26.7%, CSS 8.9%, HTML 8.8%, C 3.6%, Python 1.3%, Shell 1.0%" width="100%">
+</p>
 
-```sh
-curl http://127.0.0.1:8787/events -H "Content-Type: application/json" -H "Idempotency-Key: order-1" --data-binary "@demo/integration/record.json"
-```
+<p align="center">
+  <img src="assets/divider.svg" width="100%" alt="" />
+</p>
 
-The shipment is now at <http://127.0.0.1:8001/shipments>. Send the same key again and nothing happens: it's the same event. Stop the warehouse, send another key, and the drop waits at the gate until the warehouse is back.
+## `▸` install &amp; run (linux)
 
-The other integration in the window, `demo/invoicing`, isn't finished on purpose. It has 18 rules to approve and three values that Bloodline says it can't work out.
-
-## Explore the city
-
-[![An order travels from the storefront to the warehouse. Two orders have stopped at one gate. The other route needs 18 approvals and three missing rules.](docs/city.png)](docs/city.png)
-
-Select an artery to see both endpoints and the counts reported by the runtime. A drop waits before the gate until Bloodline observes an outcome. A destination that doesn't answer gets another attempt automatically. A refusal needs a decision. A burst of events can share a count.
-
-[![The selected Order to ShipmentIn route and its delivery history](docs/route.png)](docs/route.png)
-
-| Inspect a field | Review a rule |
-|---|---|
-| [![Order floor 07 highlights customer.email](docs/architecture.png)](docs/architecture.png) | [![Tracing report_no to supportingDoc with both source locations](docs/approve.png)](docs/approve.png) |
-| Select a building. Click a plate, its label or a row in the **Floor index**. The wheel and **↑ / ↓** move between fields. Up to seven floors open at once. The index follows your selection in pages of 40. | Choose **Review rules** to see the change, reasoning and source locations. When both ends are known, **Locate fields in city** opens the two buildings side by side. The red line shows the rule. Use the wheel to cycle through its inputs. |
-
-| Before retry | After delivery |
-|---|---|
-| [![The service rule has no case for express, with three orders stopped](docs/stopped.png)](docs/stopped.png) | [![The recovered order brings the delivered count to seven. Two unrelated orders still need attention.](docs/recovered.png)](docs/recovered.png) |
-| In a copy of the demo we removed the `express` case. After correcting the rule we chose **Retry event** for that order alone. | The retry put the order back in the queue. The delivered count rose from six to seven when the warehouse accepted it. |
-
-| Control | Action |
-|---|---|
-| Drag or scroll over the city | Pan or zoom around the pointer |
-| **F2** | Frame the selected route or reopen the selected building |
-| **Home** or **Ctrl/Cmd+0** | Close the exploded view and fit the city |
-| **Esc** | Clear the selection and return to the overview |
-| **F4** | Show or hide the inspector and keep that choice |
-| **F6** or **Shift+F6** | Select the next or previous route |
-| **Tab** | Move through controls |
-
-In the live overview, the inspector retracts after five quiet seconds when all routes are healthy. A selection or incident brings it back. Pressing **F4** takes over that behavior.
-
-Add `--reduced-motion` to either launch command to open floors instantly and turn off camera transitions and drop animations. Counts, gate states and decisions remain visible.
-
-## Connect your own apps
-
-Open `./bloodline-city` without a folder. The first time, it looks around by itself:
-
-1. **Your apps.** It finds the apps in your home folder and says what each one is, what it holds and how many endpoints it has. This happens on your computer, and nothing leaves it. Each app rises as a district in the city beside the page, with a building for each record it holds. You untick those that don't matter, and can add a folder.
-2. **Ideas.** The AI that you choose reads those apps together and proposes up to six connections. The most useful one is on show, and its artery is lit in the city: what happens, what it saves you, what to look out for. One whose record or endpoint isn't in the code is left out. Press another one, in the list or in the city, to look at it. Say what you want in your own words and it looks for that instead.
-3. **Values, address, code, start.** Press **Connect them**: the city keeps those two apps, and only what the AI couldn't settle is asked. One answer stands out wherever there is a usual one. A required value without a rule shuts the gate on the artery, and the artery lights up when the integration starts. Nothing in your apps changes before you have seen the lines and said yes.
-
-[![The city of the four apps that were found. The artery from the shop to the warehouse is lit, and beside it the page proposes that every paid order becomes a shipment.](docs/discover.png)](docs/discover.png)
-
-The ideas that you didn't take wait under **See ideas**, at no further cost. Without an AI you pick two of the apps that it found and answer more questions. `./bloodline discover` does the same at a terminal, and `./bloodline discover FOLDER` looks only there. To choose two folders yourself, press **Connect two apps**.
-
-[![The shop and the warehouse with the artery between them. Its gate is shut, with a 1 on it: of what the warehouse will get, listed beside the city, one required value is still missing.](docs/connect.png)](docs/connect.png)
-
-The window asks the same questions as the command below and writes the same files, into `~/Bloodline`. An integration then has its own buttons: **Start** and **Stop**, **Change rules**, **Check the apps**, **Try a record** to see what the destination would get without sending it, and **Bring the sender up to date**. Close the window halfway and **Go on connecting** picks up from there. **Open an integration from a folder** adds one made elsewhere.
-
-What you start in the window runs while the window is open.
-
-Or one command, with the folders of the two apps:
+Requires **Blood 0.0.23**, Clang, Git, GTK 3, WebKitGTK 4.1, and JSON-GLib.
 
 ```sh
-./bloodline connect path/to/shop path/to/warehouse
+git clone https://github.com/xyzleonn/bloodline.git
+cd bloodline
+./install.sh
 ```
 
-It reads the code of both and asks only what the code doesn't say:
-
-1. **What to send.** Pick a record from a short list, or type a word such as `order`.
-2. **The values it can't be sure of.** Answer with a number, a name or a small sum. It knows units, dates and lists of choices, so it asks what `standard` becomes and offers `ECO` and `PRI`.
-3. **One page with everything that will be sent**, to correct or accept. What stays out is listed too.
-4. **Where the warehouse answers.** It works out the endpoint, prefixes and versions included, and proposes the address. If the warehouse wants a key, say in which header. If it wants a name and a password, answer `login`: it finds where to sign in.
-5. **Whether changes go too.** If the warehouse has an endpoint that changes what it was sent, it offers to use it: see [records that change](#records-that-change).
-6. **The lines that go into your apps.** You see each of them first. If you say no, nothing is touched.
-
-```
-declared_value.amount  text, required
-  > subtotalCents - discountCents
-  subtotalCents counts cents. Does declared_value.amount want whole units, so 1990 becomes 19.90? [Y/n]
-
-To connect them, these lines go into your apps, and nothing else:
-  shop/src/send-to-bloodline.ts  (new file)
-  shop/src/orders.ts
-    1 + import { sendToBloodline } from './send-to-bloodline.ts';
-    64 +   await sendToBloodline(order, String(order.id));
-  warehouse/once_per_key.py  (new file)
-  warehouse/main.py
-    3 + from once_per_key import OncePerKey
-    22 + app.add_middleware(OncePerKey)
-Write them? [Y/n]
-```
-
-Then it starts. Restart the two apps, and the next order arrives. Stop halfway and the same command goes on from where you were. Run it again later, and it offers what the integration doesn't do yet.
-
-**Let an AI do most of it.** `connect` and the window first ask which one should help. Say in your own words what should happen, or nothing at all, and it reads both apps and proposes which record goes, what it becomes and at which endpoint. After your yes it works out the values, conversions included, and you check its page. There are three ways, and it uses the same rules with each:
-
-| | What it needs | `--agent` |
-|---|---|---|
-| Claude Code | [Claude Code](https://claude.com/claude-code), signed in | `claude`, or `claude:MODEL` |
-| Codex | [Codex](https://developers.openai.com/codex/cli), signed in | `codex`, or `codex:MODEL` |
-| Built in | Nothing to install, only an API key from platform.claude.com. `connect` asks for it and keeps it in `~/Bloodline/ai/key`, or set `ANTHROPIC_API_KEY` | `api`, or `api:MODEL` |
-
-With `--agent` alone it takes the one used last. All three only read: Claude Code and the built-in one get tools for nothing else, and Codex runs in its own sandbox, without a network and with only the apps that you chose to read. What they read goes to Anthropic, or to OpenAI with Codex, under your account. There are at most three requests for an integration, and one each time that it looks for ideas. Claude Code and the built-in one stop at about 1 USD each, Codex only at 10 minutes. The demo above cost 0.40 USD and 80 seconds with Claude Code. The built-in one uses Claude Opus 5.6, which needs an account that lets Anthropic keep data for 30 days, and lets another Claude model answer if that one declines a request; `api:claude-sonnet-5-6` costs less.
-
-A type that Bloodline can't read by itself, such as a body checked by hand, the AI can describe. Each value counts only if the line it quotes is really there; they are kept in `found.json`, and `check` looks those lines up again.
-
-**What it writes.** The integration is a folder, `shop-to-warehouse` unless you give a third argument:
-
-| File | What it's for |
-|---|---|
-| `contract.json` | The rules, one for each value of the destination |
-| `send-to-bloodline.ts` or `send_to_bloodline.py` | The sender for the source app, with the list of the values that it lets out |
-| `once_per_key.py` or `once-per-key.ts` | A guard against duplicates for the destination |
-| `shapes.txt` | What both apps looked like when the rules were made, for [`check`](#when-the-apps-change) |
-| `README.md` | Where each piece goes, for when you'd rather do it by hand |
-| `key` | The destination's key, or the name and the password to sign in with, if it wants them. Git leaves it out |
-
-**Where it sends from.** It looks for the places where your code saves a new record and puts the line there, after what belongs to the record and before the function returns. If there are several, such as a web page and an API, you choose which ones.
-
-| In the source app | What it recognises |
-|---|---|
-| Django | `save()` of a serializer, a form or a model, `objects.create`, `order.payments.create`, `get_or_create`, and viewsets and create views that leave saving to the framework |
-| SQLAlchemy | `add`, `commit` and `refresh` in one function |
-| TypeScript | `create`, `save` and `insert` of Prisma, TypeORM, Mongoose, Sequelize, Objection, Drizzle and repositories of your own, with or without `;`. What is saved without a name, as in `await orders.create(..)`, gets one |
-| All | A function such as `createOrder` that says in its signature that it gives back an `Order` |
-
-With Django the record goes out as your serializer shows it, once its transaction is over, and never if that is undone. With Prisma, TypeORM, Objection and Knex the line gets the transaction, and does the same; a relation that a rule needs, such as an item's category, is read along, with Prisma only the values that the rules use. Prisma doesn't say when a transaction ends, so the file listens inside it: that works with versions 4 to 7, and a version where it no longer does is in the app's log. With the other TypeScript libraries it can't know: when the save is inside a transaction, `connect` says so. Sending never breaks the app: what can't be sent is in its log. When it finds no place, point at one, as in `src/orders.ts:62 order`, or add the line yourself, as the folder's `README.md` shows.
-
-**GraphQL.** When the destination has a schema, in `.graphql` files or in its TypeScript, its mutations are offered like any other type: a `Buyer` becomes `createCustomer`, and the values fill `input.firstName` and the rest. `connect` asks at which path GraphQL is answered, since no schema says it, and proposes what it finds in the code. A GraphQL server also says no with status 200. So the request asks for the type of the answer and for `errors`, `userErrors` or `success` where the schema has them, and only the answer that is the record counts as delivered. `EmailInUse` stops the event, and the window says why. An app that keeps its schema only in code, as NestJS, type-graphql, Strawberry and Graphene can, has to write it to a file first: `connect` says how.
-
-**Signing in.** Many apps have no key to give out, only a login. `connect` looks for it in the code: a type with a name and a password at an endpoint such as `/auth/signin`, a GraphQL mutation, the token views of Django REST, FastAPI's form. You confirm the place and give the name and the password once. Bloodline then signs in by itself, keeps the token in memory only, and gets a new one before it runs out, or when the destination stops taking it. The record that was refused for it goes again at once. When signing in itself is refused, `status` says why; that isn't tried again for 5 minutes, or until you change the file `key`, so that the account doesn't get locked. Then `./bloodline retry my-integration` sends what stopped. Give Bloodline an account of its own, with no more rights than it needs.
-
-**More than one destination.** Run `connect` again, from the same app to another one: each integration gets a free port, a waiting folder and a sender of its own, and its line goes beside the first, as `sendToBloodlineShopToCrm(..)` where the name is taken. Records of one never reach the other, and one destination that is down doesn't hold up the rest. `./bloodline run shop-to-warehouse shop-to-crm` runs both in one process.
-
-**What leaves the app.** Only the values that the rules use, those that wait for your yes included. The sender drops the rest before it writes anything, so a password's hash that was loaded with a customer stays where it is. The list is the line `const used = ..` of the file. When you let a rule in `contract.json` use another value, run `./bloodline sender my-integration`: it shows what changes in the app's copy and writes it after your yes. Until then an event that lacks the value stops and says which one, instead of arriving without it.
-
-### In a script, or by hand
-
-`make` does the same without questions, and leaves your apps alone. Name the two types; `types` lists those at an app's endpoints.
+`./install.sh` builds the release binary (`build/blood-workspace`), installs `~/.local/bin/bloodline`, and registers **`bloodline.desktop`** in your app launcher with the grain-drawn blood drop icon.
 
 ```sh
-./bloodline types path/to/warehouse
-./bloodline make my-integration path/to/shop Order path/to/warehouse ShipmentIn --url http://127.0.0.1:8001 --agent
+bloodline
+# or open project folders immediately
+bloodline /path/to/project-a /path/to/project-b
 ```
 
-Approve the rules in the window, or with `./bloodline approve my-integration --all`. Each shows where the value comes from, how it changes, why, and the lines of code behind it. A required value left empty needs a rule of yours in `contract.json`:
+<p align="center">
+  <img src="assets/divider.svg" width="100%" alt="" />
+</p>
 
-```json
-{
-  "to": "service", "status": "ok", "required": true, "kind": "choice",
-  "from": ["deliveryMethod"],
-  "steps": [{"op": "map", "arg": "", "cases": [{"is": "standard", "then": "ECO"}, {"is": "express", "then": "PRI"}]}],
-  "why": "", "seen": []
-}
+## `▸` local model chats
+
+Enable **Blood native tool loop** in the OpenAI binding for your local model. Chats use the project's `AGENTS.md` and `README.md`, the selected agent profile and skills, and the Blood primer for Blood projects. Loopback bindings also receive the user instructions in `~/.codex/AGENTS.md` and local background in `~/.config/bloodline/context.md` when present. The model can load installed skills and [curated Blood references](tools/blood-resources.md) on demand.
+
+When the model needs another folder, Bloodline shows its path and reason for your approval. The grant belongs to the current chat session and covers file listing, reading, and search. Open the other folder as a project to edit or run commands there.
+
+## `▸` remote control
+
+Use this PC's Bloodline from a Mac or iPhone. The models, projects and logins stay on the PC, which has to be on with Bloodline running.
+
+Once, on the PC (Arch; `tailscale serve` also asks you to enable HTTPS for your tailnet the first time):
+
+```bash
+sudo pacman -S tailscale
+sudo systemctl enable --now tailscaled
+sudo tailscale up
+tailscale serve --bg 8787
 ```
 
-The operations are `const`, `default`, `map`, `text`, `number`, `trim`, `lower`, `upper`, `join`, `first_word`, `rest_words`, `date`, `iso_to_unix`, `unix_to_iso`, `scale`, `round`, `fixed`, `add`, `subtract`, `multiply`, `first`, `count` and `sum`. Check the result on a real record with `./bloodline try my-integration record.json`, follow the folder's `README.md`, then `./bloodline run my-integration`.
+Install Tailscale on the Mac or iPhone and sign in to the same account. In Bloodline choose `⋯` → **Remote control**, switch it on, open the address `tailscale serve` printed and enter the password shown. On an iPhone, *Share* → *Add to Home Screen*.
 
-If the destination wants a key, `to` in `contract.json` says in which header, as in `"auth": "Authorization: Bearer {key}"`. The key stays in the file `key`, never in the contract. It goes only to the address in `to.url`: redirects aren't followed.
+- Remote is off after every restart of Bloodline.
+- It listens on `127.0.0.1` only. Never use `tailscale funnel`: anyone who gets in can run commands on this PC.
+- To get a new password, switch Remote off, delete `remote-password` in `~/.local/state/blood-workspace/` and switch it on again. To choose your own (at least 8 characters), write it into that file instead.
+- The terminal, file pickers, preview, voice and settings stay on the PC. The phone and the PC share the open chat.
 
-With `login`, the header takes the token that signing in gives. `send` is what goes to `url`, as JSON or as a form, with the two lines of the file `key` in the places of `{user}` and `{password}`. Without `{user}` the file has one line, as for a client secret:
+## `▸` shortcuts
 
-```json
-"auth": "Authorization: Bearer {key}",
-"login": {"url": "https://id.example.com/oauth/token", "send": "grant_type=client_credentials&client_id=bloodline&client_secret={password}", "token": ""}
-```
+| Shortcut | Action |
+| --- | --- |
+| `Enter` | Send prompt |
+| `Shift+Enter` | Insert a new line in the prompt |
+| `Tab` | Complete the highlighted command or file mention |
+| `Ctrl+P` | Command Palette & prompt templates |
+| `Ctrl+Shift+D` | Prompt Dictionary (find better words) |
+| `Ctrl+M` | Toggle voice-to-text dictation |
+| `Ctrl+`` ` `` / `Ctrl+Shift+`` ` `` | Toggle Terminal / New terminal tab |
+| `Ctrl+K` / `Ctrl+Shift+F` | Filter files / Full-text project search |
+| `Ctrl+B` / `Ctrl+,` / `Ctrl+/` | Sidebar / View & Accessibility / Shortcuts |
+| `Alt+Y` / `Alt+N` | Allow / Deny pending permission prompt |
 
-The token is found under the names that apps use, such as `access_token`. When it's somewhere else, say so in `token`, as in `data.session.id` or `header x-auth-token`.
+<p align="center">
+  <img src="assets/divider.svg" width="100%" alt="" />
+</p>
 
-For a GraphQL destination `to` also has `mutation`, the whole request, whose variables the rules fill. The result has to be called `bloodline` in it, and `made` has to be there only when the record was made:
-
-```json
-"to": {"app": "path/to/clinic", "type": "schema.graphql:registerPatient", "method": "POST", "url": "http://127.0.0.1:4001/graphql",
-  "mutation": "mutation ($input: RegisterPatientInput!) { bloodline: registerPatient(input: $input) { __typename ... on Patient { made: __typename } ... on EmailInUse { message } } }"}
-```
-
-### When the apps change
-
-An integration breaks when someone who doesn't know about it changes one of the apps. `check` reads both apps again and says which rules no longer fit their code:
-
-```
-$ ./bloodline check my-integration
-! from delivered is gone, and shipped is made from it: perhaps now it's isDelivered (src/invoice.dto.ts:369)
-? from positions[].answers (order.py:848): it's there, but not what's in it any more, and notes is made from positions[].answers[].text
-+ from dueDateFormatted (src/invoice.dto.ts:275)
-1 break (!), 1 to look at (?), 1 new (+)
-```
-
-It ends with 1 when something breaks, so it can stop a pull request. In the repository of one app, name that app and only its end is checked: `./bloodline check my-integration --from .`
-
-It also reads the sender in the source app, and says so when it leaves out a value that a rule uses. `?` is what Bloodline can't tell by reading. It never stops anything. `shapes.txt`, written by `make`, holds what the apps looked like when you agreed. After a change that's fine, `--accept` writes it again. Lines that begin with `change` are about what a [later change](#records-that-change) sends.
-
-### Records that change
-
-An order is paid, moved, shipped. When the destination has an endpoint such as `PATCH /shipments/{id}`, `connect` finds it and asks whether changes should go there too. If you say yes:
-
-- If that endpoint takes values that a new record doesn't have, such as a `status`, it asks for their rules like any other.
-- It finds the places where your code changes a record that is there already, lists them, and puts a line in those you choose: `sendToBloodline.change(order, ..)` or `send_to_bloodline(order, .., change=True)`.
-- Bloodline keeps the id that the destination gave each new record, and sends the change to that one. Changes go in order, after the record itself, also when either app was down in between. A record saved again with the same values sends nothing.
-- A record from before the integration was never sent, so its change makes nothing and is left alone. `status` counts those.
-
-| In the source app | The changes that it recognises |
-|---|---|
-| Django | `save()` of a model that was looked up or handed to the function, or in a method of the model; a serializer made with an existing record; viewsets and update views that leave it to the framework |
-| SQLAlchemy | `commit` and `refresh` of a record that was looked up |
-| TypeScript | `save` of a record that was looked up, `update` of Prisma, `patchAndFetchById` and `updateAndFetchById` of Objection, `findByIdAndUpdate` of Mongoose with `new: true`, `update` of a Sequelize record, `update(..).returning()` of Drizzle, and functions of a repository such as `updateOrder` that give the record back |
-
-A place that changes rows without giving them back, as `updateMany` or `queryset.update` do, is named with the reason, and nothing is sent from it. In the destination it finds the endpoint in FastAPI, Express, NestJS and Django REST.
-
-For an integration that you already have, run the same `connect` again. What it writes in `contract.json` is `change`:
-
-```json
-"to": {"app": "path/to/warehouse", "type": "models.py:ShipmentIn", "method": "POST", "url": "http://127.0.0.1:8001/shipments",
-       "change": {"type": "models.py:ShipmentPatch", "method": "PATCH", "url": "http://127.0.0.1:8001/shipments/{@id}", "id": "", "fields": []}}
-```
-
-`{@id}` stands for the destination's id. `id` says where its answer to a new record has it, such as `data.code`; when it's empty, the usual names are tried, and then the `Location` header. `fields` are the rules for a change; without any, they are those for a new record. When the answer has no id, a change stops and says so.
-
-Some destinations know a record by a value of yours, and make or change it at the same address. Then no `change` is needed, but that address with `PUT` or `PATCH`:
-
-```json
-"to": {"app": "path/to/warehouse", "type": "models.py:ShipmentIn", "method": "PUT", "url": "http://127.0.0.1:8001/shipments/{client_reference}"}
-```
-
-`{client_reference}` is a value that the rules fill. Values may stand only after the host, so a record never decides where it's sent.
-
-### Settings
-
-These go at the top of `contract.json`. The running process picks them up by itself, except `port`.
-
-| Setting | What it does |
-|---|---|
-| `port` | Where Bloodline listens. `connect` takes the first free one from 8787 on. After changing it, run `./bloodline sender my-integration` and start both again |
-| `at_once` | How many events may be on their way together: 8, at most 16. With 1 they go one by one. One that has to be tried again still lets the others pass |
-| `keep_days` | How long the bodies of delivered events are kept: 30, or 0 for ever |
-| `scope` | Goes before each record's key in `Idempotency-Key`, so that a destination fed by two integrations doesn't take one's record 1 for the other's. Contracts made before it have none and go on as they were; add one, such as the folder's name, only when nothing waits to be delivered |
-
-Leave `name` as it is: the sender in the source app belongs to the integration with that name.
-
-### After updating Bloodline
-
-An integration made by an earlier version goes on working. To give it what is new, stop it, then:
-
-1. `./bloodline sender my-integration` brings the sender in the source app up to date, after your yes. From then on it sends only the values that the rules use, numbers the changes of a record, keeps what waits in a folder of its own, and names the integration that it means, so that another one on the same port refuses the record instead of taking it.
-2. `./bloodline connect` on the same two apps offers to send changes too, if the destination can take them. It brings the sender up to date as well.
-3. `./bloodline check my-integration --accept` writes `shapes.txt`, if the folder has none.
-
-Then restart the source app and Bloodline.
-
-## What it promises
-
-- **Nothing uncertain without you.** Only a match that the fixed rules are sure of goes ahead by itself. What an AI proposes always waits for a person. A required value without an approved rule keeps the integration from starting; an optional one is left out.
-- **Nothing invented.** The AI has to quote the code it relies on, and Bloodline looks the quote up in the file. An endpoint without such a line is shown as one to check. A value it can't work out stays empty and is reported.
-- **No lost events.** The sender writes to disk before it returns, so the source app doesn't wait for Bloodline or fail when it's down. Accepted events are in SQLite before they are acknowledged. A Bloodline that gets a record meant for another integration refuses it, and the record waits in the source app for the right one.
-- **The latest version wins.** The versions of one record go in order, one at a time, and one that was refused is dropped when a later one arrives. A change goes to the record that was made for it and never makes a second one: without an endpoint for it, or without the id, it stops and waits for you. See [records that change](#records-that-change).
-- **At least one delivery.** After a crash an event may go out twice, always with the same `Idempotency-Key`. The destination has to recognise it, and the guard that `connect` adds does that for FastAPI, Starlette, Django, NestJS, Express and Fastify: a repeat gets the first answer again, one that is still running gets 425, and one that stopped halfway gets 409 for a person to look at. With Django it keeps a table `bloodline_done` in the app's database, with Node.js a folder `bloodline-keys`, which has to outlive a restart.
-- **Errors you can act on.** When the destination is down, Bloodline tries again for about a day. When it refuses an event, the event stops, and the window says which value was wrong and lets you send it again.
-- **Personal data doesn't pile up.** Only what the rules use leaves the source app. The body of a delivered event is erased from `events.db` after 30 days, at the daily clean-up of a running process. Its key and a digest stay, to recognise a repeat. Events that need a decision keep theirs.
-
-A contract holds no code: rules can only use the operations above, and their arithmetic is exact. The running process picks up a changed `contract.json` by itself. If the file breaks or disappears, it goes on with the last rules it could use, so stop the process to stop deliveries.
-
-## How well it works
-
-We measured the matching once on four open source apps that weren't used while building it: BigCapital, Django-CRM, Novu and pretix. That makes 8 integrations with 78 values that have a source.
-
-| | Rules only | With the agent (3 runs) |
-|---|---|---|
-| Right source as first proposal | 64 of 78 | 73 to 77 of 78 |
-| Matches marked as sure that were right | 8 of 8 | all, 26 to 35 per run |
-| Values without a source left empty | 48 of 62 | 60 to 63 of 68 |
-
-The runs with the agent are from an earlier version, when the rules found 51 of 78 without having seen these apps. The first column is from the current version, whose rules were since improved on two of the 8, so on apps of your own expect something closer to 51. The other 6 of the 68 are values that the destination only shows, which are no longer proposed.
-
-`connect` has to offer the right records before anything else. On the same 8 integrations, with a plain word for each record (`order`, `customer`), the right one is among the six it shows every time: first for 7 of 8 records to send, and for 7 of 8 that they become. Without a word it shows none of the records to send, so on a big app type one. From there it asked 0 to 3 questions about required values, 9 in all, and proposed the right endpoint 8 times out of 8. For all 8 it now proposes at least one place to send from, where at first it found none. We tuned it on these same apps, so expect a bit less on yours. `measurements/pick.py` runs it again.
-
-Two of the 8 were run for real, with both apps up. The first is Django-CRM with PostgreSQL, sending new accounts to BigCapital with MariaDB, where they become customers. We changed nothing by hand in either app. `connect` took 12 answers, and `customerType` was the one value to look up. Of 113 accounts created while the processes were being killed with `kill -9`, 65 of them after the rules were improved, all 113 arrived, each once. An account made by converting a lead arrived too. The first attempt took 20 answers and proposed the wrong name, which is what the rules were improved on.
-
-The second is the way back: new items of BigCapital become products of Django-CRM, with 8 answers and no value to look up. In the last run 335 items were created, 200 of them in one import, while the processes were being killed; all 335 arrived, each once. An import cut off halfway sent nothing, and neither did a preview, which BigCapital saves and then undoes. When the CRM is killed in the middle of a request, Bloodline can't tell whether the record was made: it stops that event with a 409 and says how to go on. That was 3 of 476 deliveries, and one of them needed sending again.
-
-**Ideas from an AI.** Given 8 open-source apps at once and nothing else, Claude Code took 58 seconds and 0.46 USD for 5 ideas, among them every new incident of Dispatch as a ticket in Peppermint. Each named a record and an endpoint that are in the code. That was one run, and none of the five was carried through.
-
-**Finding what to connect with an AI.** On 8 integrations between apps that the rules read badly, Claude Code was told only the name of each, such as "a new ticket of peppermint becomes a new case of dispatch". It proposed an accepted endpoint for 7 of 8, and for the eighth after we changed how it has to quote code; the rules alone had found 2 of 8. For 2 of the 8 the record to send was another type than the one in the key. It cost 0.20 USD and 37 seconds on average. This was one run, and the values weren't measured. We had already studied these apps, so they are no blind test. `measurements/unseen/scout.py` runs it again.
-
-**A blind test on two more apps.** Vendure and InvenTree had never been opened before, the version was frozen, and an answer key was written from their code alone by an agent that hadn't seen Bloodline. We tried customer to company, product variant to part, order to sales order, and company to customer.
-
-| | Frozen version | After fixing what it showed |
-|---|---|---|
-| The app's own record is offered first, given its name | 2 of 4 | 4 of 4 |
-| Values wrongly called required | 16 | 0 |
-| Endpoint proposed | 0 of 4 | 4 of 4 |
-| Customers that arrived, run for real | 0 of 5 | 5 of 5, with 15 answers |
-
-The right column isn't blind any more. Vendure takes customers in by GraphQL, which Bloodline has learned since: a customer sent to a running Vendure was created, one with an address already in use was stopped with Vendure's own reason, and one sent while Vendure was off arrived when it was back. The requests made for all 211 mutations of Vendure and all 285 of GitHub's public schema are valid against those schemas. What is still wrong: an order is proposed when the cart is opened, not when it's placed, and its code isn't recognised as the customer's reference. For a variant the first place to send from is one of its tools, not the service that saves it.
-
-**Eight apps nobody had opened.** In December 2026 we drew sixteen more apps at random from a list of 24. On eight we studied what goes wrong and fixed what other apps would share. Then we froze the version and ran it, and the one from before the fixes, once on the other eight, against keys written from their code alone.
-
-| | Before the fixes | After |
-|---|---|---|
-| The record to send is among the six shown, given a word | 6 of 8 | 6 of 8 |
-| The record it becomes is among the six shown, given a word | 7 of 8 | 7 of 8 |
-| Right endpoint proposed | 2 of 8 | 2 of 8 |
-| Right source as first proposal, rules only | 18 of 32 | 18 of 32 |
-| Matches marked as sure that were right | 3 of 3 | 3 of 3 |
-
-The fixes helped the apps they were made on and hardly any other. On an app of your own, expect the right records to be offered, about half of the values matched by the rules alone, and to type the endpoint yourself more often than not. [What failed and why](measurements/unseen/README.md).
-
-`check` was replayed over the last year of the same four apps, with contracts that use every value of 15 types. In 56 comparisons, three or six months apart, it reported 9 breaks among 3,072 values. We looked each of them up in the code: all were real changes, 3 of them renames whose new name it suggested. One change it couldn't follow came out as `?`. This tells how rarely it's wrong when it speaks, not how much it misses.
-
-Complete contracts, constants and conversions included, were tested blind on two pairs of small apps written for the purpose, three times each:
-
-| Pair | Right | Wrong | Left empty and reported |
-|---|---|---|---|
-| Shop to warehouse, the demo, with the first version | 20 of 23 | 3 | 0 |
-| Boiler service to invoicing, after fixing what the first pair showed | 19 of 22 | 0 | 3 |
-
-Sending changes was run for real between small apps written for the tests, with the processes killed in turn: 10 orders and 20 changes arrived, each in its order and on its own record. On real code we only checked what `connect` finds: from Django-CRM to BigCapital and from BigCapital to InvenTree it proposed the right endpoint and places that change the record. No changes were delivered between those apps.
-
-AI agents wrote both the answer keys and the small apps, separately from the tool, so take these numbers as a first indication. The data and the scripts are in `measurements/`, except those of the blind test on Vendure and InvenTree and of the runs with real apps.
-
-## Limits
-
-- Codex and the built-in Claude were tested only against stand-ins, not with a real account. For Codex we also checked its sandbox for real on Linux. On Windows, `claude` and `codex` installed with npm aren't found, since those are scripts and not programs.
-- It reads TypeScript (interfaces, classes, zod, Prisma) and Python (Pydantic, dataclasses, Django REST serializers, SQLAlchemy). It finds endpoints in Express, NestJS, tRPC, FastAPI and Django REST, and mutations in GraphQL schemas.
-- With GraphQL one record becomes one mutation. It can't look a record up first, and a change of a delivered record stops, since the mutation would make a second one. Mutations grouped under another field aren't found. Errors that say `INTERNAL_SERVER_ERROR` or that there were too many requests are tried again; all others, also those without a code, stop the event.
-- Senders made by earlier versions keep their limits until you [bring them up to date](#after-updating-bloodline). Those made before each integration had a folder of its own share `bloodline-unsent`, so with two of them in one app records meant for one may reach the other: `check` says so. What waited in the shared folder until then goes to whichever looks first.
-- Integrations are told apart by the name in `contract.json`, which `connect` takes from the folder. Two with the same name in one app count as one. When two end up on the same port, records of the one that isn't running wait in the source app, whose log says so, until you give one of them another `port`.
-- Changes go only to destinations with a REST endpoint for them, and one that answers a new record with its id. With GraphQL they stop. Records delivered before you turned changes on have no id kept, so their changes stop too. A value that is left out because it's empty now isn't emptied at a destination that takes `PATCH`, and one that takes `PUT` may empty what the rules don't fill, also when somebody wrote it there by hand: `connect` says so. A deleted record stays there. What changes a record without saving it through your code's models, such as plain SQL, isn't found.
-- It sends JSON over HTTP in one direction, one event at a time. It can send a key, or the token of a login, in one header. It can't sign in with a second step, a cookie or a single sign-on page, and an app that wants another header besides the token, such as BigCapital with `organization-id`, needs a key of its own. The address of a new record can only use values that the record has.
-- It finds single records that are saved, not lists (`bulk_create`, `insertMany`, `insert(rows)`), those made inside `Promise.all([..])`, or triggers. What it adds has to be read before you say yes: a place that it finds may be one of several, or save the record before it's finished.
-- With Mongoose, Sequelize and Drizzle it doesn't wait for a transaction to end: `connect` says when a save is inside one, and the record has gone even if that is undone. With TypeORM it waits when the save goes through the transaction's manager or repository, or in a file that uses `@Transactional()`. Where a method of your own hides that, hand it to the line as the third argument.
-- The values that the rules use wait in a folder of the integration's own, inside `bloodline-unsent` of the source app, until Bloodline has them, readable by whoever can read that folder. What an early sender, which sent the whole record, has already put in the queue stays whole, until 30 days after its delivery or, for an event that stopped, until you decide about it.
-- A rule that uses a whole object, such as `customer`, sends all that is in it.
-- `check` compares names, kinds and what may be missing. It doesn't see a new choice, such as a status that no `map` names, nor a value that keeps its name and changes meaning.
-- It listens on `127.0.0.1` only, and has no users or permissions.
-- It knows the time zones of the EU, UTC and fixed offsets. Others are refused.
-- An approval can't be undone in the window. Set the rule's `status` back to `confirm` in `contract.json`.
-- An endpoint isn't found when its handler doesn't declare what it takes in, when the body is written inside the call (`body: z.object({ .. })`), or with oRPC. You can always type it.
-- Integrations that the window started stop when it closes. Records wait in the source app until it's open again. For a server, use `bloodline run`.
-- The window has been used on Windows 11 and, on a virtual display only, on Ubuntu 24.04. The page that connects two apps has been clicked through only on the second, where **Browse folders...** has no system dialog to open: type the path or press one of the folders shown. On Ubuntu every pull request and every push to `main` also runs all the tests and the demos below, with real processes.
-
-## Commands
-
-| Command | What it does |
-|---|---|
-| `scan APP` | Counts types and lists routes |
-| `types APP` | Lists the types its endpoints use |
-| `discover [FOLDER...] [--agent [AI]] [--again]` | Finds the apps on this computer, or in these folders, proposes what to connect and connects what you choose. `--again` looks anew instead of showing the ideas that are left. At a terminal, `bloodline` alone does this too |
-| `connect FROM_APP TO_APP [DIR] [--url BASE] [--agent [AI]]` | Connects two apps from start to end, asking what it needs |
-| `connect FROM_APP TYPE TO_APP TYPE` | Shows proposed matches without writing anything |
-| `make DIR FROM_APP TYPE TO_APP TYPE` | Writes an integration to `DIR` |
-| `approve DIR (--all \| VALUE...)` | Approves rules |
-| `try DIR RECORD.json` | Shows what a record becomes, waiting rules included |
-| `check DIR [--from APP] [--to APP] [--accept]` | Says which rules no longer fit the apps' code |
-| `sender DIR [--from APP]` | Brings the sender in the source app up to date with the rules |
-| `run DIR...` | Receives and delivers events until you stop it, for one integration or several |
-| `status DIR`, `retry DIR` | Counts events, with the changed records that were left alone, and sends the stopped ones again |
-
-`bloodline-city [--reduced-motion] [DIR... | --showcase]` opens the [city](#explore-the-city) on integration folders or runs the isolated simulation. Without a folder it opens those in `~/Bloodline`, or in `BLOODLINE_HOME` if that is set, and those opened before with **Open one**.
-
-## Development
+## `▸` verification
 
 ```sh
+node --check view/workspace.js
 blood check
-blood test
 blood lint
+BLOOD_CC="$PWD/gtk-cc" blood test
+./build.sh
+./tests/smoke.sh
 ```
 
-CI runs these and all the demos below. `node demo/test-ai.mjs` plays the three AIs with stand-ins, so it costs nothing; not on Windows. `python demo/test-django.py` connects a small Django app and checks what it sends, changes included (needs Django and Django REST framework). `python demo/test-django-guard.py` and `node demo/test-node-guard.mjs` repeat requests to the guards and kill servers halfway; the first needs Django and gunicorn. `node demo/test-prisma.mjs`, `node demo/test-typeorm.mjs` and `node demo/test-knex.mjs` get Prisma 6 and 7, TypeORM 0.3 and 1.1 and Knex 3 from npm and check that only what a transaction keeps is sent; they need Node 22.18 or later, and take other versions as arguments. They use SQLite, and PostgreSQL too when `POSTGRES_URL` names a database, in a schema of their own that they delete at the end.
+All animated SVGs in `assets/` are generated directly from compiled Blood ([`assets.blood`](assets.blood)). See [`assets/bloodyframes/`](assets/bloodyframes/) for the optional 60 fps `bloodyframes` (`bf`) promo scene.
 
-`node demo/test.mjs` connects copies of the demo apps with `connect` and delivers real orders while it kills processes and stops the warehouse. It needs Node 24 and a built `bloodline`. `node demo/test-city.mjs` does the same while watching what the window would show; build it first with `blood build city.check.main -o city-check` (`city-check.exe` on Windows). Both run on Windows and Linux and use ports 3001, 8001 and 8787. `node demo/test-window.mjs` connects the two apps with what the window's buttons do, starts and stops the integration and changes a rule; it needs `city-check` too. `node demo/test-discover.mjs` goes through the first launch in the same way, from finding the apps to taking an idea, with a stand-in for the AI; not on Windows. `node demo/test-graphql.mjs` gets Apollo Server from npm, connects an app to two mutations of one schema, and checks that a refusal with status 200 stops a record and that a killed process makes none twice; it needs Node 22.18 or later and port 4001. `node demo/test-login.mjs` does the same with an app that wants a login, while its tokens run out, it forgets them and its password changes; it uses port 8003. `node demo/test-changes.mjs` moves and pays orders after they were delivered, also with one side off, and checks that each change reaches the parcel that the order became, and that another integration on the same port takes nothing; it uses port 8004. `node demo/test-two.mjs` connects one shop to a warehouse and twice to a CRM, and checks that each gets its own while it kills them; it also uses port 8002.
-
-### How the city is drawn
-
-The root package stays graphics-free and can run on a server. [The window](city/main.blood) uses Blood's existing UI package and system fonts. No new graphics dependency or font download is required.
-
-- [Layout](city/plan.blood) places districts and routes. [Construction](city/build.blood) builds two levels of geometry including [facades, rooftop equipment and shadows](city/architecture.blood). Camera moves reuse that geometry.
-- [Inspection](city/inspection.blood) uses the field order from each type and the source and target paths from the contract. The [exploded view](city/plates.blood) draws the same plate geometry used for hit testing. Its conduit shows a field mapping even when the integration is offline.
-- [Painting](city/paint.blood) budgets for the Windows backend's 4,096 triangles per window frame. It culls objects outside the view and spends spare triangles on selected buildings first. Dense views switch to stroke paths and endpoint markers. Very large maps simplify bends and omit secondary labels.
-- [The scene](city/scene.blood) lays out the same kind of city for the pages that connect, from what `connect --forms` and `discover --forms` tell: apps found, connections proposed, required values still missing. In a window narrower than 880 points the page has it to itself.
-- [The feed](city/feed.blood) reads changes from the integration folders. [Motion](city/motion.blood) tracks arrivals and outcomes by event key. An idle city polls for changes without rendering a decorative loop. [Showcase](city/showcase.blood) supplies scripted events to the same renderer.
-
-Run `blood test -k "stress worlds"` to check the encoded city at 1, 2, 10, 50 and 100 routes, including a type with 1,000 fields.
-
-<details>
-<summary>Rendering measurements on Windows</summary>
-
-One instrumented run on a Ryzen 5 5600X with Blood 0.0.25. We forced 50 redraws of each fitted city at 982 × 768 with the last route selected and one arrival per route. The demo row uses the two demo contracts. The other rows use [synthetic test cities](city/showcase_tests.blood).
-
-| Scene | Mean CPU time per draw | Allocated per draw | Triangles | Strokes | Quads |
-|---|---:|---:|---:|---:|---:|
-| 1 route | 2.95 ms | 403 KiB | 1,552 | 61 | 19 |
-| 2 routes | 4.91 ms | 696 KiB | 2,508 | 139 | 37 |
-| 2 routes, demo | 5.69 ms | 720 KiB | 2,686 | 466 | 26 |
-| 10 routes | 2.59 ms | 391 KiB | 674 | 409 | 116 |
-| 50 routes | 5.83 ms | 1,225 KiB | 510 | 1,640 | 413 |
-| 100 routes | 5.40 ms | 2,478 KiB | 918 | 348 | 539 |
-
-These are headless measurements of `draw_city` through the UI command encoder with outline text. They exclude initial layout, the inspector, GPU rendering and presentation. Allocation measures cumulative heap bytes during the run divided by 50. The 100-route view uses simplified paths, which explains the drop in stroke count.
-
-</details>
-
-**If the window doesn't build on Windows.** With Visual Studio on another drive, Blood 0.0.25 stops with "resolves outside package root". Installing the 2022 Build Tools on `C:` and pointing `VCINSTALLDIR` and `VCToolsInstallDir` at them solved it for us. Set the two variables only for the `city` builds: `bloodline.main` needs them unset.
-
-## License
-
-[Apache 2.0](LICENSE)
+<p align="center">
+  <sub>MIT License · <a href="DESIGN.md">DESIGN.md</a> · Bundles xterm.js 5.5.0 &amp; Fit Addon 0.10.0 (MIT).</sub>
+</p>

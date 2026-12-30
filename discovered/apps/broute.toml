@@ -1,8 +1,8 @@
 id = "broute"
 name = "broute"
-summary = "Multi-provider win-rate model router & live spin-loop detector, written in Blood"
+summary = "Multi-provider win-rate model router, quota tracker & live spin-loop detector in Pure Blood"
 repo = "https://github.com/vilmerfrost/broute"
-commit = "d8151161ab69714d7b6539b7ba55751e4943b9a3"
+commit = "9c873dc4324e5a7121b355e506592e522ec37d25"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]

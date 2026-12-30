@@ -1,0 +1,11 @@
+id = "mehmetcanwt-bloodfetch"
+name = "bloodfetch"
+summary = "Fast (~1.1ms), lightweight Linux system fetch written in Blood with Kitty/Sixel/Octant/Video/3D graphics"
+repo = "https://github.com/MehmetCanWT/bloodfetch"
+commit = "da1834ce46c9dfa85a449066443811c8eacceb83"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

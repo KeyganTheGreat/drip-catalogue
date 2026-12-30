@@ -1,11 +1,11 @@
 id = "bloodling"
 name = "bloodling"
-summary = "Docling's document conversion, rewritten in Blood. Unofficial."
+summary = "PDFs, scans, Office, web pages and email to Markdown, HTML or JSON. Docling, rewritten in Blood. Unofficial."
 repo = "https://github.com/Mamdouh66/bloodling"
-commit = "4cb65ccfef6e8affda63c65aee4444f17f5b1e34"
+commit = "dded8818b5109ecd7f564026584d34ffcbf9f16c"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["text"]
+categories = ["network"]
 listed_by = "community"

@@ -34,9 +34,9 @@ The first time it asks for the address of your server and the key, which it keep
 | | |
 |---|---|
 | [Get started](docs/start.md) | installing, settings, and what to do when something goes wrong |
-| [Everyday use](docs/use.md) | questions, modes, checks, commands and keys |
+| [Everyday use](docs/use.md) | questions, modes, checks, commands and keys, also in your editor |
 | [Safety](docs/safety.md) | what needs your yes, and what Ichor does not protect you from |
-| [Skills and tool servers](docs/extend.md) | teaching it something new |
+| [Rules, skills and tool servers](docs/extend.md) | teaching it something new, and hooks |
 | [The exam](exam/README.md) | ten tasks to try it with a real model, also beside other agents |
 
 The same pages as a website: <https://erdinhrmwn.github.io/ichor/>. How it is built: [site](site/README.md).
@@ -50,34 +50,50 @@ blood check && blood lint && blood test
 blood build ichor.main -o ichor
 ```
 
-`tools/release.sh` checks everything and packs the files of a release into `dist/`. To install those instead of the latest release:
+`tools/` checks everything and packs the files of a release into `dist/`. To make those, and install them instead of the latest release:
 
 ```bash
+(cd tools && blood run release.main)
 ICHOR_FROM="file://$PWD/dist" ./install.sh
 ```
+
+After a release, `release packages FILE` writes what Homebrew and Winget need, from the `SHA256SUMS` of that release.
 
 | File in `src/` | |
 |---|---|
 | `session.blood` | one agent at work, with a conversation, tools, rights and limits of its own |
 | `message.blood`, `model.blood` | the format of the messages, and the way to the server, by curl |
 | `tool.blood` | the tools as the model sees them |
-| `files.blood`, `find.blood`, `shell.blood` | what the tools do |
+| `files.blood`, `edit.blood`, `find.blood`, `shell.blood` | what the tools do |
 | `jobs.blood` | commands that go on in the background |
 | `page.blood`, `html.blood` | pages of the web, and turning them into text |
+| `outer.blood`, `far.blood` | tool servers on this computer, and behind a web address |
+| `rules.blood`, `hooks.blood` | `AGENTS.md`, files kept away, and commands of the person that run by themselves |
+| `worktree.blood` | work beside the project |
+| `lines.blood` | events as lines of JSON |
+| `acp.blood`, `acp_client.blood` | the way to an editor, and what a conversation shares with it |
+| `acp_session.blood`, `acp_person.blood` | a conversation in an editor, and what the person sees of it |
 | `update.blood` | new versions of Ichor |
 | `guard.blood` | which files are allowed |
 | `voice.blood`, `card.blood` | what goes on while it works, and cards for changes and commands |
+| `live.blood`, `total.blood`, `words.blood` | the rows that move below the text, what a task came to, and the words of a line that changed |
 | `markdown.blood` | answers in Markdown, as a terminal can show them |
 | `system.blood` | what differs between macOS, Linux and Windows |
 | `sandbox.blood` | what is around a command: nothing, or the sandbox of the system |
 | `image.blood` | images that the model gets to see |
 | `mention.blood`, `settings.blood` | files named with `@`, and what is shown |
-| `stop.blood` | Ctrl-C while it works |
+| `stop.blood` | Ctrl-C and closed terminals while it works |
 | `person.blood`, `terminal.blood`, `theme.blood` | who is asked, and how it looks |
 | `stream.blood` | answers that come in pieces |
 | `editor.blood`, `keyboard.blood`, `menu.blood` | the line to write in, the keys, and the lists to choose from |
+| `typing.blood` | what the person writes while it works |
+| `asking.blood` | questions of the model, and the steps of a task |
+| `clipboard.blood` | images that were copied |
 | `conversation.blood`, `command.blood` | one task after the other, and the commands between them |
 | `record.blood` | conversations that are kept |
+| `history.blood` | going back, copies, and writing a conversation down |
+| `changes.blood`, `review.blood` | what differs from the last commit, and an agent that looks at it |
+| `kept.blood` | files that several Ichors write to |
 | `mode.blood` | how much is done without asking |
 | `helper.blood` | agents that look something up for another one |
 | `skill.blood`, `outer.blood` | skills, and servers for tools |

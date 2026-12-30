@@ -1,4 +1,4 @@
-![Vein, a small, fast coding agent for the terminal, written in Blood. Open source.](assets/banner.png)
+![Vein, with a smiling red drop as the dot of the i. A small, fast coding agent, written in Blood. Open source.](assets/banner.png)
 
 # Vein
 
@@ -121,6 +121,7 @@ Something does not work? [Open an issue](https://github.com/GatienBoquet/vein/is
 With [Blood](https://github.com/anomalyco/blood) 0.0.22:
 
 ```sh
+blood pkg fetch
 blood test
 BLOOD_CPU=generic BLOOD_NO_RELR=1 blood build vein.main -o ./vein
 python3 e2e/run.py --vein ./vein      # needs node, git and tmux

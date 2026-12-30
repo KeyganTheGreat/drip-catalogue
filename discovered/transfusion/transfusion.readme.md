@@ -1,72 +1,250 @@
-<img src="assets/icon.png" width="64" height="64" alt="">
+# 🩸 Transfusion
 
-# Transfusion
+<div align="center">
+<pre>
+████████╗██████╗  █████╗ ███╗   ██╗███████╗███████╗██╗   ██╗███████╗██╗ ██████╗ ███╗   ██╗
+╚══██╔══╝██╔══██╗██╔══██╗████╗  ██║██╔════╝██╔════╝██║   ██║██╔════╝██║██╔═══██╗████╗  ██║
+   ██║   ██████╔╝███████║██╔██╗ ██║███████╗█████╗  ██║   ██║███████╗██║██║   ██║██╔██╗ ██║
+   ██║   ██╔══██╗██╔══██║██║╚██╗██║╚════██║██╔══╝  ██║   ██║╚════██║██║██║   ██║██║╚██╗██║
+   ██║   ██║  ██║██║  ██║██║ ╚████║███████║██║     ╚██████╔╝███████║██║╚██████╔╝██║ ╚████║
+   ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚═╝      ╚═════╝ ╚══════╝╚═╝ ╚═════╝ ╚═╝  ╚═══╝
+</pre>
+</div>
 
-A native file transfer app for Omarchy Linux and macOS written in [Blood](https://blood-lang.org/).
-Connect to SFTP, FTP, FTPS, WebDAV, Amazon S3 and [ten more object
-storage providers](docs/object-storage.md), including B2, Azure Blob and Swift.
-See screenshots at [gordysc.github.io/transfusion](https://gordysc.github.io/transfusion/).
+<div align="center">
 
-[Cloud drives](docs/drives.md) include Dropbox, Google Drive, OneDrive,
-OneDrive for Business and Box. Choose **Connect…** on macOS or **Storage** on Omarchy, then pick a provider to sign in.
+💜 *A qBittorrent-style BitTorrent client for the terminal, drawn in Blood* 💜
 
-## Download for Mac
+**Version 0.6.0** ▀▄▀▄ *First Draw Edition*
 
-Look for **Transfusion-universal.dmg** on [GitHub Releases](https://github.com/gordysc/transfusion/releases).
-The same download works on Apple silicon and Intel Macs running macOS 14.4 or later.
-These builds are not notarized. Read the [Mac setup guide](docs/workspace.md) for
-first launch and optional tools.
+</div>
 
-## Build from source
+---
 
-Install Blood 0.0.25. On **Omarchy**, run the following from a desktop terminal
-with a working Vulkan driver and Omarchy’s default Nerd Font for monospace. The first build downloads and verifies wgpu-native
-in the checkout. No system-wide renderer installation is needed.
+> ⚠️ **WARNING: PRE-ALPHA SOFTWARE** ⚠️
+>
+> *It takes and it gives now!*
+>
+> Add a .torrent file, a magnet link or a bare info-hash and Transfusion
+> fetches it from the swarm, then seeds it. It asks the router to forward
+> its port (6881, TCP and UDP) by UPnP or NAT-PMP; without either, forward
+> it by hand so peers can reach you.
+> The screenshots show the demo engine: `TRANSFUSION_DEMO=1` runs it.
+> Trust no one. Not even this README.
+>
+> *The needle is still being sterilised, choom.*
+
+---
+
+<table align="center">
+<tr>
+<td colspan="2" align="center" valign="top"><img src="images/screen-main.png" width="776"><br><sub><b>The ward</b><br>Filters on the left, the transfer list, and the details of the torrent under the cursor: Debian downloading, its General tab below. Seven demo torrents, one in every state.</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="images/screen-palette.png" width="380"><br><sub><b>Ctrl+P - Commands</b><br>Every action, filter, tab, sort and theme, found by typing. The matched letters light up.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-options.png" width="380"><br><sub><b>F11 - Options</b><br>Theme, background, progress, key hints and removal, each changed in place with <code>&larr;</code>/<code>&rarr;</code>.</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="images/screen-content.png" width="380"><br><sub><b>Content</b><br>Big Buck Bunny's files, the poster skipped with Space, so its size leaves the torrent's.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-pieces.png" width="380"><br><sub><b>Pieces</b><br>Debian's piece map: what it has, what is on the way, what is missing, and what nobody has.</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="images/screen-vitals.png" width="380"><br><sub><b>Vitals</b><br>Debian on the heart monitor: each beat as tall as its speed was then, 160 BPM while it seeds.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-add.png" width="380"><br><sub><b>Paste a magnet</b><br>Anywhere: the Add dialog opens with it, the save path and a start-paused box below.</sub></td>
+</tr>
+</table>
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="50%"><img src="images/screen-transfusion.png" width="380"><br><sub><b>Transfusion</b><br>Its own theme: crimson and arterial red on clotted black, plasma straw for headers.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-outrun.png" width="380"><br><sub><b>Outrun</b><br>Hot pink and amber on near-black.</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="images/screen-nord.png" width="380"><br><sub><b>Nord</b><br>The muted blue-grey end of the range.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-latte.png" width="380"><br><sub><b>Catppuccin Latte</b><br>Light themes too: 19 in all, changed in F11 or Ctrl+P.</sub></td>
+</tr>
+</table>
+
+---
+
+## 🔮 The Vibe
+
+A torrent client is a blood bank: you take what the swarm gives and give back
+what you can. Transfusion is a terminal client in the spirit of qBittorrent -
+sidebar filters, a transfer list, details tabs, F-keys - lit in synthwave neon by default, or its own blood red, or 17 more themes.
+
+Every themed word has a plain meaning beside it, so you never have to guess:
+
+| Transfusion | Means |
+|-------------|-------|
+| Transfusing | Downloading |
+| Donating | Seeding |
+| Clotted | Stalled |
+| Blood test | Checking |
+| Triage | Queued |
+| On ice | Paused |
+| Metadata | Fetching metadata |
+| Hemorrhage | Error |
+
+Built with 💜 in **Blood**, using **Batatui**.
+
+---
+
+## ⚡ What works today
+
+*The interface, on the real engine: add a .torrent and it downloads.*
+
+### 🗂️ The ward
+- **Sidebar filters** by status, category, tag and tracker, combined as in qBittorrent, with counts
+- **Transfer list** sorted by any column, by key or header click; columns drop as the window narrows, the name never
+- **Blood bag progress**: each torrent fills an IV bag in eighths of a cell; while it downloads, the blood runs dark to arterial red in Transfusion, magenta to cyan in the neon themes. F11 swaps them for plain bars
+- **Donor card** (`b`): everything given and taken since the first run, kept between runs; awards at 1, 10, 50, 100, 500 and 1024 GiB donated, as for blood donors, with a bag filling toward the next; the best speeds as arcade high scores
+- **Columns** shown, hidden and reordered with `v` or a right-click on the header
+- **Marks** with Space or Insert, so pause, resume, recheck and remove act on many at once; Ctrl+A marks all
+- **Find by name** with Ctrl+S or `/`
+
+### 🔬 Details
+- **General**, **Trackers**, **Peers**, **Content**, **Pieces** (a map, with pieces nobody has in red) and **Vitals** (a heart monitor: the beats grow with the speed, the BPM climbs from 60 at rest to 180, and the line flatlines in red when no peer is connected)
+- **File priorities** from the Content tab: skip, low, normal, high
+
+### 💉 Dialogs
+- **Add** a magnet, URL, info hash or .torrent file - or just paste a magnet anywhere
+- **Remove**, with or without the files
+- **Speed limits** (F9), normal and alternative, switched with `t`, and per torrent (`L`)
+- **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing
+- **Options** (F11): 19 themes, the terminal's own background, blood bags or plain bars, key hints, confirmation before removing and before quitting
+- **Settings kept** in `config.toml` - options, automation, columns, sort and the details panel - in `~/.config/transfusion/` on Linux, `~/Library/Application Support/transfusion/` on macOS, `%APPDATA%\transfusion\` on Windows
+
+### 🖱️ Everywhere
+- F-keys, vim keys and the mouse, with the wheel
+- Resizes down to tiny terminals without falling over
+- **Languages**: fm84's 23: English, Serbian (Latin and Cyrillic), Turkish, Norwegian Bokmål, German, Italian, Greek, French, Slovenian, Croatian, Macedonian, Hungarian, Slovak, Czech, Polish, Swedish, Spanish, Brazilian Portuguese, Dutch, Danish, Irish, Romanian and Bulgarian, picked from `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` and `LANG` or chosen in F11; translations live in `lang/*.lang` (fm84's format), and `tools/lang.py` builds them in
+
+### 🧪 The first of the engine
+- **Create Torrent** (Ctrl+N): a .torrent of a file or folder (typed, or picked with Ctrl+O in a browser that shows every file; Space there shares a whole folder), with trackers, web seeds, a comment, the piece size and the private flag; it hashes on a worker with a progress bar (Esc hides the dialog, hashing goes on), is written beside the data unless told otherwise, and seeds at once from where the data is
+- **Open Torrent** (F3 or Ctrl+O): a browser for .torrent files, folders first, with a preview of the one under the cursor (name, size, files, trackers, private or not) and why a broken one will not load; type to filter, Space to mark several, the mouse to click and double-click; it opens where it was left
+- **In the interface**, `a` adds a .torrent file: it is checked against what is already in the save path, then downloaded, with live speeds, peers, pieces, files and trackers in the details; pause, resume, recheck and remove (with or without its files) work on it
+- Torrents are kept next to `config.toml`, in `torrents/`, and come back on the next start, checked again, paused or not as they were
+- Announces run on worker tasks, so a dead tracker never freezes the interface, and quitting never waits for one
+- **Donating**: finished torrents keep seeding; peers that come to us (port 6881, or the next free one) are routed to their torrent by its info-hash; every ten seconds the interested peers that give us most (or, seeding, take most) are unchoked, plus one at random every thirty
+- **Speed limits** (F9), normal and alternative, hold both ways, shared between the running torrents; the alternative ones can switch on by themselves on a schedule (hours and days, local time), and a switch by hand holds until the next change. A torrent can have limits of its own (`L`, for the marked torrents or the one under the cursor), kept between runs and shown in the General tab; the global limits still apply on top
+- **Magnet links** with trackers: the info dictionary is fetched from peers (BEP 9 and 10), checked against the info-hash, and kept as a .torrent; Transfusion gives its own to peers that ask
+- **DHT** (BEP 5): peers without trackers, so magnets without them and bare info-hashes work too; on the same port as TCP, its nodes kept between runs, the count in the status bar; not for private torrents
+- **Encryption** (MSE/PE): connections are encrypted first (RC4 after a Diffie-Hellman handshake), falling back to plain text for peers that hang up on it; peers that come to us may use either; the Peers tab marks encrypted ones with E
+- **Peer exchange** (BEP 11): peers tell each other of more peers once a minute, so a swarm keeps growing between announces; not for private torrents
+- **Port mapping**: the router is asked to forward the port, by NAT-PMP or else UPnP, at start and every twenty minutes; the status bar says whether it is open
+- **Queueing**: only so many torrents download, seed, and run at once (3, 3 and 5, set in F11); the rest wait as Triage, in the order of the `#` column; Ctrl+Up/Down (or K/J) and Ctrl+Home/End move them
+- **Sequential download** and **first and last pieces first**, per torrent, from the command palette (Ctrl+P)
+- **File priorities** in the Content tab: skipped files are never fetched and do not count toward size or progress, high ones come first; kept between runs
+- **Automation** (F7): a finished download moves to another folder (a rename, or a copy to another drive), then a command of yours runs, with `%N` its name, `%F` its file or folder, `%D` that folder, `%I` the info-hash and `%Z` the size, passed safely to `sh -c` (or `cmd /c`); and a watched folder's .torrent files are added, then renamed `.torrent.added`. Moves and commands run on the worker tasks, so a slow copy never freezes the interface
+- **`transfusion info FILE.torrent`** - name, info-hash, size and pieces, privacy, trackers by tier, web seeds and files
+- **`transfusion create PATH`** - a new `.torrent` of a file or folder: trackers (`-t`, one tier each; none makes it DHT only), web seeds (`-w`), a comment (`-c`), private (`-p`), the piece size (`-s` KiB, else about 1500 pieces); it is read back and described when written
+- **`transfusion check FILE.torrent DIR`** - the Blood test: which pieces are already in `DIR`, file by file, hashed on every core; exits 0 if all are there, 3 if some are missing
+- **`transfusion get FILE.torrent DIR`** - a real download: finds peers through the trackers, takes blocks from many peers at once, rarest piece first with an endgame at the end, checks every piece's hash before it is written, and picks up where it left off; exits 0 when complete, 4 if no one was left to ask
+- **`transfusion announce FILE.torrent`** - asks its HTTP and UDP trackers for peers and shows what they say
+- **`transfusion peers FILE.torrent`** - meets some of its peers at once: their clients, which pieces they have, and whether they would send
+- Reads what real torrents get wrong (unsorted keys, odd numbers, old non-UTF-8 names) and says so
+- The info-hash is taken of the `info` bytes exactly as written, never of a tidied copy
+- File names from strangers are made safe: `..` is refused, `/` and, on Windows, `<>:"\|?*`, `CON`, `NUL.txt` and friends are rewritten, and files that would land on each other are kept apart
+
+---
+
+## 🛣️ The road ahead
+
+1. ~~**Plasma** - bencode, .torrent parsing, the info-hash, rechecking data on disk, network groundwork~~ done
+2. ~~**First donation** - trackers (HTTP and UDP), the peer wire, downloading and seeding a real torrent~~ done
+3. ~~**The ward on the real engine** - this interface, with resume data~~ done
+4. ~~**Magnets and the swarm** - magnet links, peer exchange, DHT, protocol encryption~~ done
+5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler, creating torrents, moving when done, a watch folder, a command when done~~ done
+6. **Synthwave theatrics** - ~~an EKG for vitals, a blood bag for progress, a donor card~~ done
+7. **Release** - ~~languages (fm84's 23)~~, binaries for Linux, macOS and Windows
+
+---
+
+## 🎹 Keybindings
+
+F1 lists them all inside Transfusion.
+
+| Key | Action |
+|-----|--------|
+| `F1` / `?` | Help |
+| `Ctrl+P` | Command palette |
+| `F2` / `a` / paste | Add a torrent |
+| `F3` / `Ctrl+O` | Open a .torrent file from a folder (also `Ctrl+O` in Add) |
+| `Ctrl+N` | Create a torrent from a file or folder |
+| `F4` / `p` | Pause (on ice) |
+| `F5` / `s` | Resume |
+| `F6` / `c` | Recheck (blood test) |
+| `F8` / `Del` / `d` | Remove (`D` or `Shift+Del`: with files) |
+| `F7` | Automation: move when done, watch folder, command |
+| `F9` / `t` | Speed limits / alternative limits on or off |
+| `L` / `l` | Speed limits of their own for the selected torrents |
+| `F11` | Options |
+| `v` / `V` | Columns |
+| `b` | Donor card |
+| `Ctrl+S` / `/` | Find by name |
+| `Space` / `Insert` | Mark rows; `Esc` clears |
+| `Tab` / `Shift+Tab` | Filters, transfers, details |
+| `↑` `↓` / `j` `k` | Move |
+| `←` `→` / `[` `]` | Details tabs |
+| `<` `>` / `r` | Sort by another column / reverse |
+| `i` / `Enter` | Show or hide details |
+| `q` / `Q` / `F10` | Quit (asks first, unless F11 says not to; `Ctrl+C` quits at once) |
+
+---
+
+## 🔧 Building
+
+Transfusion needs the **Blood** toolchain; `workspace.blood` pins the version
+(0.0.25).
 
 ```sh
-sudo pacman -S --needed make clang curl unzip bubblewrap wayland libxkbcommon libxcb freetype2 harfbuzz fontconfig openssh python zenity xdg-utils
-make app/open
+blood run                                   # start it
+TRANSFUSION_DEMO=1 blood run                # start it on the demo engine
+blood build transfusion.main -o transfusion # build a binary
+blood test                                  # run the tests
+blood lint                                  # check the style
 ```
 
-On **macOS with Apple silicon**, install the Xcode command line tools, then run
+`transfusion --version` prints the version, `transfusion --help` the commands.
 
-```sh
-make app/open
-```
+### 📚 Documentation
+- [doc/INSTALL.md](doc/INSTALL.md) - the archives, where to put them, macOS's and Windows's warnings about an unsigned program, the port, building
+- [doc/transfusion.1](doc/transfusion.1) - the man page: `man ./doc/transfusion.1`; in a release archive it is `doc/transfusion.1`
+- [CHANGELOG.md](CHANGELOG.md) - what each release brought
 
-To install or update `/Applications/Transfusion.app`, run `make app/install`.
-For a per-user install, run `make app/install INSTALL_DIR="$HOME/Applications"`.
+### 📁 Layout
 
-To try it with a sample server, start Docker with Compose and run
-`make sftp/open` for SFTP. For S3, install AWS CLI v2 and run
-`make rustfs/open`. Both open a connected window.
+| Path | What |
+|------|------|
+| `src/model/` | The contract between interface and engine: snapshots in, commands out |
+| `src/engine/` | The engine behind the interface: torrents, rechecks, downloads, tracker workers, kept between runs |
+| `src/demo/` | The demo engine: seven pretend torrents for screenshots and a look around |
+| `src/ui/` | The interface: state, keys, drawing, themes |
+| `src/config/` | Settings in `config.toml`, in each platform's folder |
+| `src/i18n/` | Languages: the lookup, plural forms, the locale; `langs.blood` is generated from `lang/` |
+| `lang/` | Translations in fm84's `.lang` format; `sr-cyrl.lang` is made from `sr.lang` by `tools/lang.py` |
+| `src/bencode/` | Bencode: a lenient reader that keeps every value's bytes, a canonical writer |
+| `src/meta/` | .torrent files: pieces, files, trackers, safe names, the info-hash; magnets; making new ones |
+| `src/storage/` | Data on disk: recheck, and writing checked pieces into their files |
+| `src/net/` | Network groundwork: message framing, socket calls with deadlines, sockets for the event loop, addresses, DNS, port mapping |
+| `src/tracker/` | Trackers: HTTP and UDP announces, compact peer lists |
+| `src/peer/` | The peer wire: handshake, messages, bitfields, client names, meeting a peer |
+| `src/dht/` | The DHT: its messages, the routing table, and the node that answers queries and looks up peers |
+| `src/download/` | The swarm: the piece picker, and the session that downloads from and seeds to many peers in one loop |
+| `src/cli.blood` | The command line: `info`, `check`, `get`, `announce`, `peers`, `create`, `--help`, `--version` |
+| `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |
+| `vendor/batatui/` | Batatui, vendored with a Windows console fix ([VENDORED.md](vendor/batatui/VENDORED.md)) |
 
-## Develop
+---
 
-```sh
-make app/dmg     # build a universal Mac download in dist/
-make app/run     # build and launch
-make test/unit   # run the unit tests
-make check/all   # types, lint, unit and SFTP tests (requires uv)
-```
+## 🙏 Credits
 
-See [Releasing for macOS](docs/releases.md) for packaging and publishing.
-Run `make` to list every target. Start reading here:
+- **[Batatui](https://github.com/orhun/batatui)**, the Ratatui port to Blood, under the MIT license
+- The themes come from **[fm84](https://github.com/coltwillcox/fm84)**
 
-| File | What it does |
-| --- | --- |
-| `macos/workspace/` | macOS window and shared transfer queue |
-| `src/app/window.blood` | Draws the Linux GUI |
-| `src/app/desktop.blood` | Holds app state and handles events |
-| `src/cli/main.blood` | Entry point |
-| `src/cli/args.blood` | Turns the command line into a request |
-| `src/storage/storage.blood` | Routes requests to the SFTP, S3, FTP and WebDAV adapters |
+---
 
-## Learn more
+## 📜 License
 
-- [Transfusion on macOS](docs/workspace.md) for connections, tabs, sync, remote editing, Finder and resumable transfers. Requires macOS 14.4 or later.
-
-- [Using the app](docs/using-the-app.md): connecting, transferring and managing files
-- [Command line](docs/command-line.md): scripting transfers
-- [Development](docs/development.md): local servers, tests and adding a storage provider
-- [Roadmap](ROADMAP.md) and [contributing](CONTRIBUTING.md)
+MIT - see [LICENSE](LICENSE).

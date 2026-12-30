@@ -1,11 +1,11 @@
 id = "bssh"
 name = "bssh"
-summary = "Speed-of-light remote exec, content-addressed delta sync & persistent sessions in Blood"
+summary = "Fast Pure-Blood remote exec, content-addressed delta sync, persistent PTY sessions & web terminal hub"
 repo = "https://github.com/vilmerfrost/bssh"
-commit = "868c1f2f2f0e87588f6388065256c33df41d999b"
+commit = "912022baa01d7f1d8857303db1ea72c01d258022"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["files"]
+categories = ["network"]
 listed_by = "community"

@@ -1,11 +1,11 @@
 id = "kura"
 name = "kura"
-summary = "The saddle between rider and machine — native on-screen keyboard & local AI voice dictation for Wayland and Windows"
+summary = "Kura is an on-screen keyboard for Linux and Windows, with local voice dictation and word prediction."
 repo = "https://github.com/CodePlue/kura"
-commit = "d53c85f37760c7013b09f3502357e4bea48b4341"
+commit = "2db95dad34d69aeb30fb756910ebdf181aaabd9e"
 entry = ""
 kind = "terminal"
-platforms = ["linux-x64"]
+platforms = ["linux-x64", "windows-x64"]
 licence = "MIT"
-categories = ["ai"]
+categories = ["text"]
 listed_by = "community"

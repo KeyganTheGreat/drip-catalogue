@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["ui","ui.app","ui.desktop","ui.tokens","mcp","mcp.stdio","regex","csv","yaml","xml","md","semver"],"window":true}

@@ -10,32 +10,39 @@ Review a Counter-Strike 2 match offline. Pick a death, press Space and watch the
 
 ## Run on a Mac
 
-Deadeye 0.1.0 is a native Blood application for Apple Silicon. Open `dist/Deadeye.app` if you already have a local build. Drag an uncompressed `.dem` onto the window or press **⌘O** to choose files and folders. A single import opens the match overview from Library or Imports. Review works without launching CS2, creating an account or connecting to the network.
+Deadeye 0.1.0 is a native Blood application for Apple Silicon. Open `dist/Deadeye.app` if you already have a local build. Drag an uncompressed `.dem` onto the window or press **⌘O** to choose files and folders. A single import opens the match overview from Library or Imports. Importing and the match overview work right away. 2D and 3D replay need a one-time map download, described below. After that, Deadeye works offline, without CS2 or an account.
 
-For a new build, install Blood 0.0.19 and Xcode Command Line Tools. Run from the repository root. The first dependency fetch needs network access.
+A new build needs Apple's Command Line Tools, which `xcode-select --install` adds, and Blood 0.0.25. Blood's [installer](https://github.com/anomalyco/blood/blob/HEAD/tools/install/install.sh) checks its download and writes only to `~/.blood`.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/anomalyco/blood/HEAD/tools/install/install.sh -o install-blood.sh
+sh install-blood.sh --version 0.0.25
+```
+
+Then get Deadeye and build it. The first build downloads its packages and takes a minute or two.
 
 ```sh
 export PATH="$HOME/.blood/bin:$PATH"
-blood pkg fetch --frozen
+git clone https://github.com/wcygan/deadeye.git
+cd deadeye
+blood pkg fetch
 scripts/package.sh
 open dist/Deadeye.app
 ```
 
 The script builds the optimized executable, creates the icon from the original mark and verifies an ad hoc signature. This is a local build. It has no Developer ID signature or notarization. A matching C23 Vulkan 1.3 backend plus 51 GLSL 4.60 shaders lives under [native/vulkan/](native/vulkan/README.md) (compile-checked on macOS; live Linux/Windows GPU execution and platform packaging remain to be verified on target hardware).
 
-### Bring local map files (or download on demand)
+### Download the CS2 maps
 
-The repository contains no third-party map artwork, game geometry, `.pack` files or demos. A brand-new Apple Silicon Mac user with no CS2 installation or pre-installed tools can set up full 2D radar + Realistic Metal 3 3D replay directly inside Deadeye:
+2D and 3D replay are drawn from Valve's own maps, players, weapons and sounds, which this repository does not contain. Neither view opens until the match's map is installed.
 
-1. Import any `.dem` and open **3D View** (or **2D Replay**, **Assets**, or **Settings → 3D Assets**).
-2. Click **Install DepotDownloader & Download** (explicit opt-in — Deadeye never downloads anything automatically on launch, open, or playback).
-3. Deadeye downloads the pinned official `SteamRE/DepotDownloader` `v3.4.0` macOS arm64 release (`30.8 MB`, SHA-256 verified, installed `0700` into `<data_dir>/tools/DepotDownloader`), then streams only the CS2 VPK chunks needed to pack:
-   - The map's 3D `NADESPK` v5 pack (`maps-v1/<map>.pack`, e.g. `de_dust2.pack` at `900 MB`)
-   - First-time shared packs (`maps-v1/shared/`: `players-v1.pack` `17 MB`, `viewmodel.pack` `269 MB` including shoot/reload/silencer animations, `effects.pack` `67 MB`, and `cues-v2.pack` `9.6 MB` with 51 spatial audio cues)
-   - Calibrated 2D radar artwork (`maps/<map>/manifest.json`, `radar_upper.webp`, optional `radar_lower.webp`, and `badge.webp`)
-4. Temporary Steam CDN staging files are purged automatically after pack verification, and the active 3D view and 2D radar hot-reload immediately without restarting. Re-running a fetch short-circuits in ~47 ms with zero network calls, and canceling mid-download preserves the `.deadeye-fetching` journal so retry resumes without re-downloading completed chunks.
+1. Click **Download CS2 maps** on the Welcome page, in the library, on a locked 2D or 3D page, or in **Settings**. Nothing is downloaded until you do.
+2. Deadeye fetches the needed parts of CS2 straight from Valve's public servers with [depotfetch](https://github.com/wcygan/depotfetch), which is built in. Steam does not have to be installed or running, and no account is needed. Every part is checked against Valve's SHA-1.
+3. The bar shows progress for the whole download. **Pause** stops it and **Resume download** continues from the data already on disk.
 
-From the command line you can also run `--install-depot-downloader`, `--fetch-map <map> [--no-external-packs] [--progress-json]`, `--pack-map <map> --vpk-dir <dir> [--compact]`, `--pack-shared --vpk-dir <dir>`, or `--dedup-textures <packs_dir>`. Existing local AWPy assets and read-only `NADESPK` v5 pack folders (`DEADEYE_PACKS_DIR`, `--packs`, or **Settings → 3D map packs**) continue to work as before (pass `--no-external-packs` or `DEADEYE_NO_EXTERNAL_PACKS=1` to disable external folder discovery). See [supported file layouts](docs/guide.md#map-files).
+All seven Active Duty maps take about 7 GB of download and 9 GB of disk. Installing needs about 16 GB free, because temporary files are deleted at the end. The open match's map comes first, and its replay opens as soon as that map is ready. If CS2 is installed on the same computer, Deadeye reads its files and skips the download.
+
+From the command line, `--fetch-maps all` or `--fetch-maps de_mirage,de_nuke` does the same. Existing `NADESPK` v5 pack folders still work through `--packs`, `DEADEYE_PACKS_DIR` or **Settings**. Maps found there are not downloaded again. See [supported file layouts](docs/guide.md#map-files).
 
 To include an existing, authorized directory of per-map overview artwork in a personal build, pass its parent directory to the packager.
 
@@ -66,7 +73,7 @@ blood build --opt 3 --lto thin -o ./deadeye
 
 [Testing](TESTING.md) includes real recordings, screenshots, offline verification, interruption tests and measurements. [Architecture](ARCHITECTURE.md) explains the worker, SQLite library, replay clock and Metal renderer.
 
-[package.blood](package.blood) pins the [Bloodhound library](https://github.com/wcygan/bloodhound/tree/7c81bba306a2623f00f946efa74e04d62940cc0c/lib) by commit. Keep [package.lock](package.lock) with it. A build has no dependency on local checkouts outside this repository.
+[package.blood](package.blood) pins the [Bloodhound library](https://github.com/wcygan/bloodhound/tree/6cba0fa63fd9845cd987d5c258497d90c379999b/lib) by commit. Keep [package.lock](package.lock) with it. A build has no dependency on local checkouts outside this repository.
 
 [Product spec](SPEC.md) · [User stories](STORIES.md) · [Interface guide](design/README.md) · [Original interactive study](design/review.html) · [Implementation plan](PLAN.md)
 

@@ -1,0 +1,11 @@
+id = "pulpcms"
+name = "pulpcms"
+summary = "Agent-first static CMS built in Blood. Frontmatter-driven multi-site publishing to Cloudflare and GitHub Pages with b..."
+repo = "https://github.com/gofastercloud/pulpcms"
+commit = "644185716c309409f061324fcacfa82b7ffafe0a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

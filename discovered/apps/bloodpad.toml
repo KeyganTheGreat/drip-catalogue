@@ -1,0 +1,11 @@
+id = "bloodpad"
+name = "bloodpad"
+summary = "BloodPad — Notepad++-inspired cross-platform native GPU desktop code editor written in pure Blood"
+repo = "https://github.com/niklasfp/bloodpad"
+commit = "076fd2195cadae937d3f6041b4d116910f90b02e"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

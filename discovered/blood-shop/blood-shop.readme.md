@@ -1,6 +1,6 @@
 # Blood Shop
 
-**Live demo:** <https://rustshop.stylez.us> (invented products, test payments, emptied every night).
+**Live demo:** <https://bloodshop.stylez.us> (invented products, test payments, emptied every night).
 
 A headless ecommerce server: you, or your coding agent, build the shop front, and it keeps the
 catalogue, prices, baskets and orders. It is one binary and one Postgres 17 database, written in
@@ -84,7 +84,7 @@ A basket button, a drawer and live totals. Options: [sdk/README.md](sdk/README.m
 
 ## Build from source
 
-Install Blood 0.0.25 as in [docs/setup.md](docs/setup.md), then:
+Install Blood 0.0.26 as in [docs/setup.md](docs/setup.md), then:
 
 ```sh
 blood pkg fetch    # download the pinned packages

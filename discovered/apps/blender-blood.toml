@@ -1,8 +1,8 @@
 id = "blender-blood"
 name = "blender-blood"
-summary = "Clean-room, hyper-optimized 3D asset pipeline & headless Blender CLI accelerator written in Blood v0.0.24"
+summary = "Headless 3D asset pipeline and Blender CLI replacement written in Blood 0.0.26 with native .blend/glTF/OBJ I/O, SAH B..."
 repo = "https://github.com/adityuhkapoor/blender-blood"
-commit = "6a578c70562c93549a4ae0a0c2ccfd3053a51d6b"
+commit = "65a81c9501c327376f92cc2d3b6b6ae18058743f"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64"]

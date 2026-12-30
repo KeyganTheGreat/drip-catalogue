@@ -1,11 +1,11 @@
 id = "marrow"
 name = "marrow"
-summary = "A task-first workload orchestrator in Blood"
-repo = "https://github.com/brianmichel/marrow"
-commit = "f2c1a5ee22cde61f5549fcf26256301b2f9a2762"
+summary = "A high-performance headless browser for AI agents and swarms. Discover APIs automatically, share sessions, checkpoint..."
+repo = "https://github.com/New1Direction/marrow"
+commit = "9e158f8a836de41a5442b8176e2dbd37777320d7"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "Apache-2.0"
-categories = ["productivity"]
+categories = ["ai"]
 listed_by = "community"

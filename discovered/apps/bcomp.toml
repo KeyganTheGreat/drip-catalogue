@@ -1,8 +1,8 @@
 id = "bcomp"
 name = "bcomp"
-summary = "Dynamic context-window compiler for AI coding agents, written in Blood"
+summary = "Dynamic context-window compressor, task packer & transcript token auditor for AI coding agents in Pure Blood"
 repo = "https://github.com/vilmerfrost/bcomp"
-commit = "353edeeb998d544aec3e8399b8550d70ffef2015"
+commit = "5b75c4b855c9c817e1026ac33b57d9ea4aa79f09"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]

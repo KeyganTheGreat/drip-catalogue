@@ -7,7 +7,7 @@
 > [!WARNING]
 > **Alpha software. No warranty, and not for production.** blama is new, and so is Blood, which calls itself early pre-alpha. Anything may break or change. Read the [disclaimer](DISCLAIMER.md) before you use it.
 
-**Docs:** [Getting started](docs/getting-started.md) · [What works](docs/status.md) · [Coming from llama.cpp](docs/from-llama-cpp.md) · [API](docs/api.md) · [Reference](docs/reference.md) · [All docs](docs/README.md) · [Website](site/index.html) (not hosted yet: download it and open it in a browser)
+**Docs:** [Getting started](docs/getting-started.md) · [What works](docs/status.md) · [Coming from llama.cpp](docs/from-llama-cpp.md) · [API](docs/api.md) · [Reference](docs/reference.md) · [All docs](docs/README.md) · [Website](https://killerapp.github.io/blama/)
 
 **Video:** [blama: A New Engine for Local AI, Written in Blood](https://youtu.be/8-DCD6uKgf0) (2:37)
 
@@ -24,10 +24,10 @@
 
 You need Windows or Linux on x86-64, and for Ichor an NVIDIA RTX 30 or newer with 24 GB or more.
 
-**Download** the program from [release 0.1.1](https://github.com/killerapp/blama/releases/tag/v0.1.1) and unpack it:
+**Download** the program from [release 0.1.2](https://github.com/killerapp/blama/releases/tag/v0.1.2) ([what changed](CHANGELOG.md)) and unpack it:
 
-- Windows: `blama-0.1.1-windows-x64.zip`. It needs the [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist).
-- Linux: `blama-0.1.1-linux-x64.tar.gz`, for glibc 2.34 or later.
+- Windows: `blama-0.1.2-windows-x64.zip`. It needs the [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist).
+- Linux: `blama-0.1.2-linux-x64.tar.gz`, for glibc 2.34 or later.
 
 Or [build it yourself](docs/getting-started.md#build-it-on-linux) with Blood 0.0.25.
 
@@ -88,7 +88,7 @@ See [Contributing](CONTRIBUTING.md). Most of blama was written by coding agents;
 
 blama is under the MIT License, in [`LICENSE`](LICENSE), with these exceptions:
 
-- `cuda_read.blood` and `cuda_few.blood` follow ninfer's `fq4_gemm.cu`, rewritten as PTX and changed. What comes from ninfer stays under the Apache License 2.0, in `LICENSE-ninfer`. Both files say so at the top, and that notice has to stay there.
+- `ichor/read.blood` and `ichor/few.blood` follow ninfer's `fq4_gemm.cu`, rewritten as PTX and changed. What comes from ninfer stays under the Apache License 2.0, in `LICENSE-ninfer`. Both files say so at the top, and that notice has to stay there.
 - The skill in `.claude/skills/blood-anything` has a license of its own next to it.
 
 llama.cpp is MIT licensed. The number formats and Glimmer's structure were worked out from its source.

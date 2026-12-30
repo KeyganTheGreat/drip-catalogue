@@ -1,0 +1,11 @@
+id = "o-negative"
+name = "o-negative"
+summary = "A fast, standalone code-health linter for Blood, written in Blood"
+repo = "https://github.com/russtacean/o-negative"
+commit = "ee2c4fa2608e738df9509b94d0b05a7716214672"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

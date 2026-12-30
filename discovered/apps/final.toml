@@ -1,0 +1,11 @@
+id = "final"
+name = "final"
+summary = "A native Mac window on your coding agents: Claude Code, Codex, Antigravity and Grok. Made with MarrowKit."
+repo = "https://github.com/wannabespace/final"
+commit = "aacbab12c58b626d5481ff37e2a71404a5a58526"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

@@ -19,7 +19,11 @@ like. *Hemo* is blood, and a *lumen* is both a unit of light and the inside of a
   and three grading wheels. Check results with scopes, clipping warnings and ICC soft proofing.
 - **20 film looks** inspired by Fujifilm simulations, Kodak and CineStill. Compare them on a contact sheet, adjust
   the strength and add bloom, halation, grain or a vignette.
-- **Crop and straighten**, freely or to a set shape.
+- **Crop and straighten** freely or to a set shape. Adjust vertical and horizontal perspective
+  and correct barrel or pincushion distortion in **Crop → Geometry**.
+- **Virtual copies.** Save a named edit in **Recipes → Versions of this photo**.
+  Update writes your current grade to that copy. Undo there steps back through its
+  own history. Restore applies it to the main photo, where ⌘Z reverses the change.
 - **Noise reduction** that measures how noisy each photo is, so a clean one is left alone.
 - **Lens correction** for Sony and Canon: distortion, dark corners and color fringes, from the numbers
   the camera stores in the file.
@@ -48,9 +52,10 @@ A PowerShot G7 X Mark III photo as its lens drew it, and corrected:
 ## Build and run
 
 Build on an Apple silicon Mac with Blood 0.0.23, [LibRaw](https://www.libraw.org)
-and [Little CMS](https://www.littlecms.com/). The application targets macOS 26.
-The libraries bundled from Homebrew also need to support the Mac you run it on.
-If you plan to distribute the bundle, check each library’s minimum OS version.
+[Little CMS](https://www.littlecms.com/) and Python 3.11 or newer. The OS floor is macOS 26.
+The build checks the executable and every bundled library and raises the app's declared
+minimum when needed. For example, Little CMS built for 27.2 requires macOS 27.2.
+Use `make app REQUIRE_MACOS=26.0` to reject a bundle with newer dependencies.
 
 ```sh
 brew install libraw little-cms2
@@ -106,13 +111,50 @@ and returns to the last photo you were viewing there. Use **Refresh** after reco
   Editing and export require the original. Run **Save offline** again after changing grades.
 
 The library lives under `~/Library/Application Support/Hemolumen` (or `HEMOLUMEN_HOME`).
-Back up `library.json` for ratings, collections and paths, `edits.tsv` for edits and picks,
-`presets.json` plus `lut-*.bin` for custom looks, and `masks-v1-*.json` for local edits. Paths in the library are absolute.
-The `previews-v1` folder contains disposable JPEGs. Automatic caching pauses around 2 GiB.
-**Save offline** can go beyond that limit. A background writer saves the catalogue and
-edit history while you work. The app waits for pending saves when you switch folders or quit.
-With the app closed, you can remove that folder to reclaim space. Offline previews then need
-to be rebuilt from the originals.
+The background writer saves ratings, keywords and collections in `library.json`, and edits,
+flags and command undo in `edits.tsv`. Versions, masks, LUTs, camera calibrations and recipes
+live alongside them. The app waits for pending writes on folder changes and shutdown.
+
+### Protect and recover edits
+
+Keep an independent backup of the entire application support folder and of your originals.
+With the window closed, run `hemolumen backup` to verify existing files and create local
+recovery copies. The first save upgrades a legacy edit book and its undo history together.
+**Older builds cannot safely write the new format.** Preserve a separate pre-upgrade copy
+if you plan to switch back.
+
+New writes protect the last saved file and its previous generation in `backups-v1`.
+A mask or LUT is immutable and has one recovery copy. These copies share the same disk.
+If the app reports damaged data, close the window and inspect the available copies.
+
+```sh
+hemolumen recover
+hemolumen recover edits.tsv --dry-run
+hemolumen recover edits.tsv
+```
+
+Use `--previous` for the older generation. A restore keeps the replaced bytes in
+`backups-v1` and prints their location. Restore any missing mask or LUT files separately.
+To find moved originals, use `hemolumen relink OLD_FOLDER NEW_FOLDER --dry-run`.
+Remove `--dry-run` after checking the count. The app verifies each indexed fingerprint first.
+
+The `previews-v1` folder holds disposable JPEGs. Automatic caching pauses around 2 GiB.
+**Save offline** can go beyond that limit. With the app closed, you can delete just
+`previews-v1` to reclaim space. Reconnect originals to rebuild previews.
+
+### Find photos and exchange metadata
+
+`hemolumen tag FOLDER` suggests and saves scene tags and face counts using Vision on this Mac.
+Add `--dry-run` to preview tags. Search in the library for `tag:mountain` or `faces`.
+Optional `--visual` indexing enables offline image and face-crop similarity search.
+Use `hemolumen people PHOTO --face 1 --name Sam` to confirm a name, then
+`hemolumen people --name Sam` to review suggestions. Search for `person:sam`
+to see confirmed photos. Only manual keywords and ratings appear
+in exported XMP. See the [command guide](docs/cli.md) for examples.
+
+Open a locally synced Google Drive folder like any other folder, with the originals
+available offline. For cloud-only files, the [optional Google importer](docs/google.md)
+downloads RAWs from a Drive folder or an explicit Google Photos selection.
 
 ## Cull a shoot
 
@@ -190,6 +232,8 @@ encoding. ImageIO embeds the matching profile.
 **Camera EXIF** is off by default. Turn it on for available camera, lens, capture date
 and exposure fields. GPS, camera serial numbers, maker notes and thumbnails are excluded.
 The exporter writes a new file and adds a number to duplicate names.
+The [export command](docs/cli.md#export) also supports reusable settings, custom names,
+text watermarks and resumable batches.
 
 ## Film looks and recipes
 
@@ -247,7 +291,9 @@ Acros filter variants share the measured tone curve and use hand-tuned channel m
 Run `python3 scripts/check-film.py` with NumPy and Pillow to repeat the relative
 comparison. It downloads the checksum-verified JPEGs in the reference list and
 estimates a common input by matching Standard to Provia. This measures differences
-between simulations on the same scene. Absolute RAW colour requires paired originals.
+between simulations on the same scene. The test flags a rise of more than one
+8-bit level in a mode's mean absolute RGB error. The RAW test separately compares
+an X-T3 Classic Chrome exposure with its embedded camera JPEG.
 
 The results are approximations. Camera settings, lighting and the RAW development pipeline
 all affect the match.
@@ -354,7 +400,8 @@ files on the internal drive of an M4 Pro Mac with other work running.
 
 - **Flipping never waits for RAW.** Background threads decode the previews of the photos around you.
 - **Color adjustments share one matrix, one curve and one color cube.** RGB curves and imported
-  LUTs are folded into that cube. Glow effects add a separate pass only when enabled.
+  LUTs are folded into that cube. Light and white balance changes reuse it.
+  Glow effects add a separate pass only when enabled.
 - **Noise reduction, sharpening and cropping are kept.** They run before color, so they aren't redone
   while you grade.
 
@@ -369,8 +416,9 @@ the preview. **Full** corrects everything the file has numbers for. **Off** show
 - Canon CR3 files have them, and so do CR2 files from some bodies since 2012, such as the 80D.
 - For other cameras that straighten their JPEGs, such as Nikon's Z, Hemolumen works out the distortion
   by comparing the RAW with the JPEG.
-- Older cameras and lenses the camera doesn't know aren't corrected, and there are no sliders to do it
-  by hand yet.
+- For lenses that lack a correction profile, open **Crop → Geometry**. Use **Distortion**
+  to correct barrel or pincushion distortion, then adjust **Horizontal** and **Vertical**
+  to straighten converging lines.
 
 Neither company documents these numbers. How they are read was checked by measuring the RAW against the
 JPEG: over 107 sample files, the two are usually within 2 pixels of each other in a 6000-pixel photo,
@@ -392,7 +440,7 @@ persistence and tests. The app and CLI share a binary. Both use the same RAW dev
 film simulation and export code.
 
 `make check` needs the normal build tools and Python 3.11 or later. The full verification
-suite also needs Pillow. Its first run downloads about 102 MiB of checksum-verified, public
+suite also needs Pillow. Its first run downloads about 160 MiB of checksum-verified, public
 domain RAW files from [raw.pixls.us](https://raw.pixls.us). It uses isolated libraries.
 
 ```sh
@@ -405,6 +453,10 @@ Add `REQUIRE_METAL=1` to check real GPU execution and on-device analysis or `RAW
 use a local copy of the files in [the manifest](tests/photos/sources.tsv). For a specific check,
 use `make check-layers`, `make check-pictures`, `make check-window` or `make check-performance`.
 These last three run the signed bundle. The performance check uses 10,000 hard links.
+Run `make verify-hardware` on Apple silicon with Metal, installed models, uv and Pillow.
+It also checks the shipped denoising weights on a real held-out sensor pair and compares
+the film simulations with Fujifilm camera JPEGs. Use `make bench-drive PHOTOS=/Volumes/SSD/Roll`
+for a separate read-only tour with isolated edits and caches.
 
 ```sh
 make check                                       # build, types, dependencies, lint, tests, agent guide

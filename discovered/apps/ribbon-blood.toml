@@ -1,0 +1,11 @@
+id = "ribbon-blood"
+name = "ribbon-blood"
+summary = "Side-by-side diff viewer for the terminal, with curved ribbons between the two sides. Written in Blood."
+repo = "https://github.com/mcesar/ribbon-blood"
+commit = "fafea26d5e99e78a711f952adb8e1137199130bd"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

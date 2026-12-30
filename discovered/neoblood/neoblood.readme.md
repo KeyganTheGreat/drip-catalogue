@@ -58,13 +58,15 @@ Use **Space ag** to follow a chat across workspaces or **Space aw** to move it a
 
 ## Blood Hunt
 
-Press `t` on the welcome screen, `Space t` from a buffer or run `:Tutor`. Blood Hunt is a turn-based roguelike. Follow the mint glow with `w` and `e` across INK. Type `fx` to jump to the little x, then `x` to kill the bat. Pack a flask with `f+`, move down with `4j`, then use `f>` and Enter to descend. Press `p` to drink when wounded.
+Press `t` on the welcome screen, `Space t` from a buffer or run `:Tutor`. In Blood Hunt the monsters move on a clock. Press `P` to pause or `?` for a guide you can page through with `h` and `l`. Follow the mint glow with `w` and `e` across INK. Type `fx` to jump to the little x, then `x` to kill the bat. Pack a flask with `f+`, move down with `4j`, then use `f>` and Enter to descend. Press `p` to drink when wounded.
 
 ![The first floor of a Blood Hunt run with a full map](docs/dungeon.png)
 
-The [camera](docs/blood-hunt.md) follows you across a generated 33 × 17 floor. Press `m` for the whole map. Find the gold seals, defeat the guardian and take the stairs (`>`). Each kill raises your level. Word and character jumps stay on your visible row. Press `f` to light targets to the right or `F` for the left. Later skills include `dd` to cut across a row, `/hex` and `n` to travel by portal, `Vjd` to sweep two rows, `Ctrl-W v` to summon a twin and `Ctrl-W w` to trade places. At level eight, `u` rewinds one living turn per floor. Later kills heal one life. The Red King returns every eighth floor.
+The [camera](docs/blood-hunt.md) follows you across a generated 33 × 17 floor. Press `m` to see a route to your next objective and the first movement command. Find the gold seals, defeat the guardian and take the stairs (`>`). Each kill raises your level. Word and character jumps stay on your visible row. Press `f` to light targets to the right or `F` for the left. Later skills include `dd` to cut across a row, `/hex` and `n` to travel by portal, `Vjd` to sweep two rows, `Ctrl-W v` to summon a twin and `Ctrl-W w` to trade places. At level eight, `u` rewinds one living turn per floor. Later kills heal one life. The Red King returns every eighth floor.
 
-- A complete command takes one turn. Watch for red tiles. Dodge or interrupt an attack with a hit. Move next to a monster to strike with `x`. Diagonals count.
+- Each action advances the enemies one beat. Idle enemies keep moving, even with `NEOBLOOD_MOTION=0`. Dodge red tiles or interrupt an attack with `x` from an adjacent tile. Diagonals count. Try `:set difficulty=story` to learn without taking damage.
+- Press `a` for [local agent spells](docs/blood-hunt.md#agent-spells). GPT shields you, Grok blasts exposed enemies, Claude leaves a decoy and OpenCode has a free special on every floor. These spells never contact real agents.
+- Press `v` to aim with `hjkl`. Use `y` to turn an inscription into mana, `d` to cut targets or `c` to blink to your cursor. Try `j` from the entrance and press Enter at the well (`%`). Explore for bells (`^`) and relics (`?`).
 - `?` lists your skills. `Esc` cancels a combo. `Enter` waits or descends from unlocked stairs. In plain text, `@` marks you, `M` the monster, uppercase `W A H` and `*` the seals, and `+` a healing flask.
 - Wounds persist. Death ends your run. Press `Enter` for a fresh map and starting skills. Switch buffers to keep a live run in memory. `Space t` resumes it and `q` discards it.
 - Try 100 × 24 or larger for the side map. At 60 × 23 and up, render.blood draws the terrain, monsters and attacks. Direct Kitty, Ghostty and SIXEL-capable Windows Terminal sessions show full pixel art. Color terminals without image support use miniature sprites. Use `NEOBLOOD_MOTION=0` for still frames.
@@ -108,25 +110,28 @@ Press Ctrl+C in the waiting bridge terminal to end the connection.
 
 ## Build a workflow with an agent
 
-Press **Space wb** or type `:builder`. From the full agent workspace (`Space af`), press `b`. Choose an installed ACP provider, type a request and press Enter. Tab fills in an example.
+Press **Space wb** or type `:builder`. From the full agent workspace (`Space af`), press `b`. Choose an installed ACP provider. Ask a question or describe a workflow, then press Enter. Tab inserts an example.
 
 > Check the diff, run tests and a Codex review in parallel, then summarize.
 
-Neoblood sends your request to a new ACP session in a temporary directory. It does not attach the current buffer. The graph grows as the provider returns complete steps. A provider that batches its reply may show several steps together. Braki checks the finished plan without running it.
+The composer stays below the graph. Press **i** to type a follow-up while steps arrive. Enter during generation keeps your message for you to send when ready. Press **Ctrl-G** to expand the conversation or return to the graph.
 
 | Key | In the [workflow builder](docs/diagrams/builder.braki.svg) |
 | --- | --- |
-| `h j k l` | Inspect stages, commands, prompts and edit access |
-| `i` | Ask the agent to revise the current draft or retry a failed request |
-| `r` | Request a run of this exact draft in the current workspace |
-| `e` | Open a separate unsaved `.braki` buffer. Use `:w` to save it |
-| `w` | Run the saved workflow currently open in the editor |
-| `x` | Cancel generation or the attached run |
-| `n` / Esc | Cycle through tasks and earlier drafts / return to the editor |
+| Enter / Ctrl-O | Send the prompt / insert a new line in Insert mode |
+| Esc / Ctrl-H | Switch to Vim Normal mode / focus graph review |
+| `:model`, `:effort`, `:harnesses` | Open settings from the prompt in Normal mode |
+| `m`, `f`, `v` | From graph review, choose the designer model, designer effort or a workflow agent setting |
+| `c` / PgUp, PgDn | Toggle the conversation from review / scroll it |
+| `h j k l` | Inspect stages, commands, agent prompts, model settings and edit access |
+| `i` / `p` | Reply or retry / revisit the previous checked plan |
+| `r` / `x` | Request a run of this checked draft / cancel generation or an attached run |
+| `e` / `w` | Open an unsaved copy / run the saved workflow open in the editor |
+| `n` / Esc | From review, cycle through tasks and earlier drafts / return to the editor |
 
-Revisions include the prior draft. Save a copy to keep it across editor restarts. To run your manual changes, save the file, press `Space af` and then `w`. The original draft stays unchanged.
+The designer can ask for clarification without replacing your plan. Each turn sends the request, up to eight recent exchanges, the last checked graph and installed workflow model choices to a fresh private ACP session. Your current buffer stays private. Conversations and earlier drafts stay in the editor workspace. Use `e` then `:w` to keep a copy across restarts.
 
-The builder follows the attached runner's graph limits of five stages and four parallel branches per stage, with a single join after a fork. Steps can run a local command or call OpenCode, Codex, Claude or Grok. The ACP provider designing the graph can differ from the tools used to run it. Agent calls can be billable. Review the run and each step before approving with `y` then Enter, or press `d` to deny.
+The designer and the agents that carry out each step can use different tools and models. See [model setup, local verification and the ACP response format](docs/builder.md). Braki checks the plan without running it, including the five-stage, four-branch graph limits and the selected harnesses. Agent calls can be billable. Review the run and each step before approving with `y` then Enter, or press `d` to deny. After the run finishes or stops, press **i** to refine the original draft. To run manual changes instead, save the file, press `Space af` and then `w`.
 
 ## Quick-run a Braki workflow
 
@@ -176,6 +181,9 @@ Open `./neoblood notes.txt` from the checkout. Press `i`, type a line, press `Es
 | `f F t T`, `; ,` | Find or stop before a character, repeat or reverse |
 | `W B E`, `^` | Whitespace-delimited words and first nonblank |
 | `Ctrl-D/U`, `Ctrl-F/B` | Half-page and full-page movement |
+| `yy`, `yiw`, visual `y` | Yank a line, word or selection across tabs, splits and worktrees |
+| `p` / `P` | Put after or before the cursor. Over a selection, `p` saves the replaced text and `P` keeps the original yank. |
+| `Space y` | Copy the current line or visual selection to the system clipboard and the editor register |
 | `V`, `D C Y`, `s S` | Visual lines, delete or change to end, yank line, substitute |
 | `ysiw)`, `ysiw(`, `yss"` | Surround a word tightly, pad it with spaces, or quote a line |
 | `cs"'`, `csi]`, `ds)` | Change quotes, change the innermost pair, or remove parentheses |
@@ -183,7 +191,7 @@ Open `./neoblood notes.txt` from the checkout. Press `i`, type a line, press `Es
 | `gcc` / visual `gc` | Toggle line comments |
 | `gd` | Show definition results in the task dock |
 | `K`, `Space ch` | Float documentation by the cursor. Scroll with `j` and `k`, close with Esc |
-| `gt`, `gT` | Next and previous buffer |
+| `Shift+H`, `Shift+L` | Previous and next tab in Normal mode. Also `gT` and `gt`. |
 | `w b e`, `gg G`, `3j`, `2dw`, `diw`, `ciw` | Word and line motions, counts and objects |
 | `v`, `d c y`, `p P`, `"ayy`, `"ap` | Select, delete, change, copy and paste with an optional named register |
 | `/text`, `?text`, `n N`, `ma`, `'a`, `Ctrl-O` | Search by pattern, mark and return |
@@ -202,6 +210,8 @@ Open `./neoblood notes.txt` from the checkout. Press `i`, type a line, press `Es
 | `:qa`, `:qa!` | Quit all, or discard edits and unsent chat drafts and quit |
 | `:q`, normal-mode `q` or `Ctrl-C` | Quit if there are no unsaved file changes |
 | `:wq`, `:q!` | Save and quit, or discard changes and quit |
+
+Plain `y` keeps the yank inside Neoblood. For the system clipboard, `Space y` (`:clipboard`) asks the terminal to write via OSC 52. Enable clipboard writes in your terminal if needed. You can still paste with `p` inside Neoblood if the terminal declines.
 
 Insert mode accepts UTF-8 text, Enter, Backspace, Tab and bracketed paste. A paste is one undo step. Tabs display as four cells. This is native modal editing with selected Vim bindings. It does not provide full Vim compatibility. In documents `f` finds a character. Use `Space e` for the explorer. The demo reserves `W` for Braki and `p` for its patch.
 
@@ -238,7 +248,7 @@ Saving an existing file checks its contents against the last load or save before
 
 File edits checkpoint into private `~/.neoblood-recovery` snapshots. After interruption use `:recover` or explicitly discard with `:forget!`. For a disk conflict, write a new copy with `:w NEW` and reload with `:e!`. For files with extended attributes, Neoblood uses a native clone on macOS and copies `user.*` attributes on Linux. If the filesystem cannot preserve the metadata, the original stays in place. Hard links, ownership changes, special permissions and ACLs still block replacement. A concurrent writer can still race the final rename. Recovery is unavailable if another session holds the slot or the state directory is inaccessible.
 
-[Save and quit](docs/diagrams/save.braki.svg) works across splits and hidden buffers. `:wa` (`:wall`) and `:wqa` (`:wqall`, `:xa`, `:xall`) save modified files one at a time. The first error stops the command and keeps all buffers open. Earlier successful writes stay on disk. Use `Space fb` to reach the failing buffer. `:qa` (`:qall`) and `:wqa` protect unsent chat drafts.
+[Save and quit](docs/diagrams/save.braki.svg) works across splits and hidden buffers. `:wa` (`:wall`) and `:wqa` (`:wqall`, `:xa`, `:xall`) save modified files one at a time. The first error stops the command and keeps all buffers open. Earlier successful writes stay on disk. Use `Space fb` to reach the failing buffer. `:qa` (`:qall`) and `:wqa` work from the editor and chat Normal mode and protect unsent chat drafts. `:wqa` also saves modified buffers in other open worktrees using their original directories. `:wa` stays within the current workspace.
 
 ### Code navigation
 
@@ -251,7 +261,7 @@ File edits checkpoint into private `~/.neoblood-recovery` snapshots. After inter
 | `[m` `]m`, `[M` `]M` | Previous or next method start or end in brace-based classes |
 | `gf` `gF` | Open the filename under the cursor, optionally at a `:line` suffix |
 | `+` `-` `_` `g_`, `ge` `gE`, `12\|` | Nonblank lines, previous word ends and columns |
-| `H` `M` `L`, `zt` `zz` `zb`, `Ctrl-E/Y` | Move within the visible window, reposition the current line or scroll |
+| `1H` `M` `1L`, `zt` `zz` `zb`, `Ctrl-E/Y` | Move within the visible window, reposition the current line or scroll |
 | `*` `#`, `g*` `g#`, `n` `N` | Search the identifier under the cursor, allow partial matches or repeat |
 | `ma` `'a`, `Ctrl-O` `Ctrl-I`, `g;` `g,` | Set a mark, visit its line, traverse jumps or visit previous and next changes |
 | `dip` `yap` `ci(` `di"` `va{` | Delete a paragraph, yank it with whitespace, edit pairs or select a block |
@@ -300,7 +310,7 @@ From normal mode use `Ctrl-P` or `Space ff` for fuzzy file search, `Space fg` fo
 
 ![Project file picker](docs/finder.png)
 
-Project search needs Python 3.11+. Install ripgrep (`rg`) for fast results and full ignore-file syntax. A built-in scanner handles common glob exclusions when ripgrep is unavailable. Negation rules are ignored by that fallback. The root is the directory where you launch Neoblood. Searches use files on disk, honor ignore rules and skip hidden paths and symlinks. Grep uses smart case and a 1 MiB file limit. Results are capped at 120 and file discovery examines at most 50,000 paths. Buffer switching works offline without either tool.
+Project search needs Python 3.11+. Install ripgrep (`rg`) for fast results and full ignore-file syntax. A built-in scanner handles common glob exclusions when ripgrep is unavailable. Negation rules are ignored by that fallback. The root is the directory where you launch Neoblood. Searches include dotfiles and hidden directories on disk, honor ignore rules and skip symlinks, `.git`, `.blood`, `.neoblood-recovery`, `.cache`, `.venv` and `node_modules`. Grep uses smart case and a 1 MiB file limit. Results are capped at 120 and file discovery examines at most 50,000 paths. Buffer switching works offline without either tool.
 
 ## Move between panes
 
@@ -355,7 +365,15 @@ The native editor supports text, ANSI colors, cursor movement, alternate screens
 
 ![Native browser with Blood syntax preview](docs/project.png)
 
-Press `Space e` to browse the current directory. The editor keeps your changes and cursor in a tab. Press `\` for commands. Use `:tab` to cycle, `:other` to return to the previous view and `:split` to open an editable second view. Quitting closes one tab. Narrow windows collapse the split automatically.
+Press `Space e` to browse the current directory or use `:files ~` to browse your home folder. Dotfiles are visible by default. Press `.` to toggle them and `S` to save that preference for this workspace.
+
+Open `:e ~/.zshrc` or `:vsplit ~/.bashrc` directly. Neoblood recognizes shell startup files including `.zprofile`, `.profile`, `.basic` and `.envrc` by name. Shell highlighting and `gcc` comments work without installing a language server. Common config files such as `.gitconfig`, `.editorconfig` and `.npmrc` also get highlighting.
+
+When you open a second buffer, a tab bar appears above the editor. Tabs stay in opening order. The red tab with `▸` is active and `+` marks unsaved edits. Each buffer keeps its own cursor, changes and undo history.
+
+In Normal mode, press `Shift+H` to move left or `Shift+L` to move right. Both wrap around. Use `Space fb` to pick a buffer by name or `:other` to return to the last one. With one buffer, `H` and `L` keep their Vim screen motions. Use `1H` and `1L` for those motions with multiple tabs.
+
+Press `\` for commands. Use `:split` to open an editable second view. Narrow windows collapse the split automatically. `:q` closes the focused split first. With one pane it closes the current buffer and selects the tab to its right, or the previous tab at the end.
 
 | In Files | Action |
 | --- | --- |
@@ -366,7 +384,7 @@ Press `Space e` to browse the current directory. The editor keeps your changes a
 | `a m c D` | Create, move or rename, copy, or trash a regular file. Confirm the target with `y`. |
 | `L i t S` | Cycle layouts, toggle icons, switch accent or save workspace preferences |
 
-Trash moves a file to a hidden `.trash-` sibling. Show hidden files and move it back to restore. Close a file before moving it. Destinations are relative to the displayed directory. Operations refuse existing targets and symlink parents. Preview reads at most 8 KiB, binary mode shows up to 512 bytes, and copies are limited to 8 MiB. The workspace holds up to 25 editors.
+Trash moves a file to a `.trash-` sibling. Move it back to restore it. Close a file before moving it. Destinations are relative to the displayed directory. Operations refuse existing targets and symlink parents. Preview reads at most 8 KiB, binary mode shows up to 512 bytes, and copies are limited to 8 MiB. The workspace holds up to 25 editors.
 
 ## Try the language servers
 
@@ -388,7 +406,7 @@ Open a Blood package, position the cursor, then use `:lsp` for diagnostics, `:ho
 
 Try `:extension` in `--demo` to run the [Blood width guard](examples/guard.blood) in a temporary working directory. Review the patch and use `:accept` or `:reject`. Acceptance requires the entire diff to fit on screen, the original buffer and an unchanged revision. Press `u` to undo. The ordinary demo keys work with the dock hidden.
 
-The optional adapters need Python 3.11+ (`/usr/bin/python3` on Linux, Homebrew Python or `NEOBLOOD_PYTHON` on macOS) and the `adapters` and `examples` directories beside the binary. Offline editing has no Python dependency. In `~/.config/neoblood/tools.json`, configure trusted tools with argument arrays. A process has the user's filesystem privileges. The protocol limits editor operations, not OS access. The bundled guard uses the snapshot and response types in its source. External extensions have 12 seconds to return a UTF-8 JSON line. Their messages remain text and edits require approval.
+Use Python 3.11+ for the full toolset. On macOS, the worker uses an absolute `NEOBLOOD_PYTHON` path first, then `/opt/homebrew/bin/python3`, then `/usr/bin/python3`. The library and Cursor ACP also work with the Python 3.9 fallback. Linux uses `/usr/bin/python3`. Keep the `adapters` and `examples` directories beside the binary. Offline editing has no Python dependency. In `~/.config/neoblood/tools.json`, configure trusted tools with argument arrays. A process has the user's filesystem privileges. The protocol limits editor operations, not OS access. The bundled guard uses the snapshot and response types in its source. External extensions have 12 seconds to return a UTF-8 JSON line. Their messages remain text and edits require approval.
 
 ```json
 {
@@ -426,7 +444,7 @@ Press the keys in sequence from normal mode. Each shortcut opens a separate conv
 | Claude Code | `Space a l` (lowercase L) | `:chat claude` | `:acp claude` |
 | [Cursor Agent](#cursor-agent) | `Space a u` | `:chat cursor` | `:acp cursor` |
 
-Press **`Ctrl+L`** to focus the visible chat and start typing. `Shift+L` keeps the Vim motion to the bottom of the window. If there is no selected conversation or live chat, choose an ACP provider. Type to filter, use the arrow keys or `Ctrl+N` / `Ctrl+P` to move and press `Enter` to start a draft. The provider starts when you send.
+Press **`Ctrl+L`** to focus the visible chat. The cursor lands on a pending tool request or, if none is waiting, in your draft. `Shift+L` keeps the Vim motion to the bottom of the window. If there is no selected conversation or live chat, choose an ACP provider. Type to filter, use the arrow keys or `Ctrl+N` / `Ctrl+P` to move and press `Enter` to start a draft. The provider starts when you send.
 
 The picker lists installed clients and runnable `agents` entries from `~/.config/neoblood/tools.json`. Set an entry to `false` to disable it. The picker checks for an executable without starting it or checking sign-in.
 
@@ -439,13 +457,28 @@ The picker lists installed clients and runnable `agents` entries from `~/.config
 
 ### Follow an agent turn
 
+**Answer in chat.** Press `Ctrl-L` to focus a pending request, then `y` to allow it once or `n` to deny it. Entering a chat from `Space aj` or moving into its pane also focuses the request. `Esc` returns to the draft and `Ctrl-H` returns to the editor without answering. If a request arrives while you type, keep typing or press `Ctrl-L` to review it.
+
+For long requests, press `Space` to read the next page, `k` to go back and `y` on the last page to approve. `Ctrl-G` toggles full width. You can decline from any page.
+
 **Auto-approve tools for one chat** with `Space ay` in Normal mode, or set `:autoapprove on` and `:autoapprove off` in the chat or editor. The default is off. You can enable it before sending the first message or while a tool request is pending. **AUTO ON** means the agent can run commands and edit files with its existing access, including the pending request. The toggle applies to the selected connection only. Ending it, reconnecting or moving the chat to another worktree resets the toggle.
 
 Neoblood selects the provider's [one-time ACP approval](https://agentclientprotocol.com/protocol/v1/tool-calls) for each request and logs the result. Ambiguous options or requests offering only permanent access are declined. Claude Code keeps its [own permission rules](https://code.claude.com/docs/en/permissions). The switch leaves workflow runs, patch acceptance, extensions and worktree access prompts unchanged.
 
-A red heartbeat moves while the visible agent works and pauses for decisions. Each ACP tool call has a single folding row with its live status. Press `Space ao` or `:tools` in the editor, or `Space ao` in chat Normal mode. Filter by title, then press `Enter` to expand or collapse its output. The picker opens with the newest call first. Folding a row never grants permission. Review a pending request with `Space ap` in the editor or chat Normal mode. Your draft stays in place.
+**Read chat like a buffer.** From the first draft line press `Up` or Normal `k`, or use `Ctrl-K` anywhere in the draft. `PageUp` also enters history. The mouse wheel scrolls over chat without moving focus. Use `hjkl`, `gg`, `G`, `/`, `?`, `n`, `N` and page keys. New replies wait behind a `G latest` hint while you read.
 
-The transcript formats streamed Markdown with headings, emphasis, lists, tables, quotes, inline code and fenced source. On Ubuntu use `sudo apt install python3-markdown-it python3-pygments` for rich text. Neoblood uses the language after the opening fence to choose a lexer. Unrecognized languages stay in a plain code block. With missing dependencies, the agent remains usable in plain text. The terminal never executes embedded links, HTML or control codes.
+- Press `i` in history to type in the same draft. `j` or `Down` past the last row, `Ctrl-J` or `Esc` returns to the draft. `Ctrl-H` returns to the file.
+- Use `[` and `]` to jump between tool calls. `Enter` opens or closes a group or an individual output.
+- Press `y` for the line or a tool's retained output. Use `v` or `V` then `y` for a selection. Paste with `p` in Normal mode in the draft or file. `Y` also asks the terminal to copy via OSC 52, where supported.
+
+**Inspect tools.** A red heartbeat runs while the agent works and pauses for decisions. Each turn starts with its tools collapsed. The summary shows how many calls are running, pending, done, stopped or failed. Approval requests and your decisions stay visible.
+
+- `Space av` or `:toolgroup` toggles the latest group. A single call expands straight to its output. If your extensions already use `av` or a longer sequence starting with it, your binding wins. Use `:toolgroup` or bind another key.
+- `Space ao` or `:tools` lists groups and calls, newest first. Filter by title and press `Enter` to open an individual output, even inside a collapsed group. The same shortcuts work in chat Normal mode. Folding never answers a request.
+
+**Read the response.** Streamed Markdown supports headings, emphasis, lists, quotes, inline code and highlighted code blocks. Tables align by terminal cell width, wrap long values and switch to labeled records in narrow panes. Press `Ctrl-G` in chat to see the table full width.
+
+Core formatting works with the system Python. For broader Markdown and code language coverage on Ubuntu, install `python3-markdown-it` and `python3-pygments`. The terminal never executes embedded links, HTML or control codes.
 
 [![Agent transcript](docs/diagrams/transcript.braki.svg)](docs/diagrams/transcript.braki)
 

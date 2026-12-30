@@ -1,558 +1,198 @@
-# Marrow
+<h1 align="center">
+  <img src="assets/marrow-banner.webp" alt="Marrow" width="100%" />
+</h1>
 
-Marrow is an experimental task orchestrator written in [Blood](https://github.com/anomalyco/blood).
-The goal: run work on your own machines, disconnect, and come back to a durable
-record of what ran, where, why, and with which inputs and outputs.
+<p align="center">
+  A headless browser built for AI agents and high-concurrency swarms, written in <a href="https://github.com/anomalyco/blood">Blood</a> &amp; C11. Marrow keeps 10,000 encrypted browser profiles in one vault, executes modern SPAs natively with zero Chromium in Tier 1 and Tier 2, and escalates to an opt-in Tier-3 browser only when full pixel rendering is required.
+</p>
 
-**Status:** schedule trusted commands across a Mac and Linux machines, or pick
-a target explicitly. Marrow checks capabilities and load, transfers missing
-inputs, and saves the placement decision. Each target owns its processes,
-logs and outputs. One controller, no replication or automatic failover yet.
+<p align="center">
+  <strong>Pure Blood + C11</strong> · <strong>Linux x86_64/arm64 &amp; macOS Apple Silicon</strong> · <strong>100% Tested Test262 ES2025</strong> · <strong>100% html5lib</strong> · <strong>Zero Chromium in Tier 1/2</strong>
+</p>
 
-## Build and run
+---
 
-[mise](https://mise.jdx.dev/) installs the Blood toolchain pinned in
-[`mise.toml`](mise.toml) from upstream GitHub releases. From the repository root:
+## Install
 
-```sh
-mise trust ./mise.toml
-mise install
-mise exec -- blood pkg fetch
-mise exec -- blood build -o ./marrow
-```
-
-With mise activated in your shell, you can omit `mise exec --`.
-
-For an unsigned local candidate, use the [release checks and rollback guide](docs/specifications/release.md).
-They build each platform twice and verify one executable per target. Keep the
-manifest digest separately; checksums alone do not authenticate a download.
-
-## Schedule your first task
-
-Start with just this machine. No server, container or configuration file needed.
-Run `join` once per node. This example uses a fresh private controller directory.
+**1. Prebuilt binaries** (Linux `x86_64`/`aarch64` & macOS Apple Silicon `darwin/arm64`, fail-closed SHA-256 verification + read-only `marrow doctor`):
 
 ```sh
-export MARROW_HOME="$(mktemp -d)"
-./marrow join here local --slots 2
-./marrow nodes
-./marrow plan --require tool:cp --input README.md --output result.md -- cp README.md result.md
-id=$(./marrow schedule --name 'Copy README' --require tool:cp \
-  --input README.md --output result.md -- cp README.md result.md)
-./marrow attach "$id"
-./marrow fetch "$id" result.md "$MARROW_HOME/$id.result.md"
-cmp README.md "$MARROW_HOME/$id.result.md"
-./marrow explain "$id"
+curl -fsSL https://new1direction.github.io/marrow/install.sh | bash
 ```
 
-`plan` probes nodes and caches inputs locally without transferring or launching.
-`schedule` probes again and runs in a fresh directory, **not a sandbox**.
-Matching workers [verify private input copies](docs/specifications/local.md#worker-local-launch-contract)
-before starting the program and require the admitted output list on success.
-Changing or deleting the workspace manifest cannot waive output collection.
-Each refresh probes up to eight nodes concurrently and waits for all results.
-A slow node can still delay placement; the first reply does not win. Repeat
-`--input PATH` and `--output NAME` for up to 16 files each, 8 MiB per file.
-Use distinct flat names (letters, digits, `.`, `_`, `-`). `fetch` verifies
-content and refuses to overwrite an existing destination. A storage error can
-leave a partial destination; check the exit status and use a new path to retry.
-
-### Require earlier tasks to succeed
-
-Use `--after ID` with `plan` or `schedule` for a **success check, not a
-queue**. For example, package only after two scheduled checks have passed:
+**2. Distroless multi-arch OCI container** (~17 MiB compressed, `linux/amd64` + `linux/arm64`, non-root `10001:10001`, `--read-only` rootfs):
 
 ```sh
-lint=$(./marrow schedule --name Lint -- sh -c 'echo lint passed')
-tests=$(./marrow schedule --name Tests -- sh -c 'echo tests passed')
-./marrow attach "$lint" && ./marrow attach "$tests" &&
-  ./marrow schedule --key package-1 --after "$lint" --after "$tests" -- echo package
+docker run -d --name marrowd --read-only \
+  --tmpfs /run/marrow:uid=10001,gid=10001,mode=0700 \
+  -v marrow-vault:/var/lib/marrow \
+  -e MARROW_MASTER_KEY="replace-with-strong-random-key-32-chars" \
+  ghcr.io/new1direction/marrow:latest
 ```
 
-Each prerequisite must be an acknowledged, tagged placement in this controller.
-The original worker must confirm success and intact evidence. If a parent is
-still running, offline or has a problem, no new placement or key is created.
-Check `./marrow doctor ID`; nothing waits or retries in the background. This
-doesn't copy parent outputs. Declare inputs explicitly.
+**3. Zero-dependency native SDKs & connectors:** TypeScript/JS [`@marrow/sdk`](sdk/js/README.md) (Node.js 20+ ESM), Python [`marrow-browser`](sdk/python/README.md) (sync + `asyncio`, Python 3.10+), drop-in [MCP / Recodeing / Playwright / Puppeteer connectors](connectors/README.md), and 5 verified framework starters in [`examples/`](examples/README.md).
 
-Use up to eight distinct IDs. Their order is part of the keyed request; an
-exact replay returns the original ID without checking the workers again.
-`explain`, backups and Fleet details preserve the IDs. Upgrade controllers and
-workers before using [prerequisites](docs/specifications/fleet.md#prerequisite-success-gates);
-old controllers cannot read dependent plans.
-
-### Wait for a node or prerequisite
-
-Use the separate [deferred queue](docs/specifications/queue.md) for a trusted
-script or executable that can run with no arguments in a clean workspace:
+## Quickstart
 
 ```sh
-printf '#!/bin/sh\nuname -m > result\n' > build.sh
-./marrow enqueue build-1 --priority 80 --input build.sh --output result -- ./build.sh
-./marrow queue
-id=$(./marrow pump) && test -n "$id" && ./marrow attach "$id"
+export MARROW_MASTER_KEY='at-least-16-characters-stored-safely'
+marrowd &
+marrow doctor --json
+marrow profile create --count 10
+marrow open p1 https://example.com -i --sanitize
+marrow preview p1 click 'role=button[name="Checkout"]'
+marrow act p1 click 'role=button[name="Checkout"]' --settled --diff --idempotency-key step-1
+marrow open p1 https://example.com/docs --format markdown --main-only
+marrow mcp --profile core   # 5-tool MCP 2025-06-18 server (-91.5% schema) + on-demand 31-tool catalog
 ```
 
-`enqueue` captures inputs now, without contacting workers. Add `--node here`
-to pin a registered node or `--after ID` to wait for an acknowledged placement
-to succeed. `pump` evaluates waiting tasks in priority order (99 highest,
-50 default, oldest first on ties). It skips blocked tasks and places **at
-most one**, printing the accepted ID or nothing when idle. Fleet shows saved
-tickets. Run `pump` again when conditions change, or use `./marrow pump
---watch 5` in a terminal to keep evaluating **all** waiting tickets, including
-new arrivals, five seconds after each pass. Ctrl-C stops this foreground
-watcher, not accepted work. Restart it explicitly after a failure.
+```js
+// TypeScript / JavaScript (@marrow/sdk — zero runtime deps, lazy daemon startup)
+import { createMarrow } from '@marrow/sdk';
 
-Use `./marrow withdraw build-1` to stop waiting, including after a failed
-prerequisite. A reserved ticket cannot be withdrawn or reused. It may have
-started even if `pump` failed: check `queue`, `doctor ID` and `reconcile ID`.
-Use `cancel ID` to request cancellation. Ticket names are public, distinct
-from `--key`, and retained permanently (256 per controller). Do not downgrade
-writers or delete the queue. `restore FILE queue` reads a backup offline.
+const marrow = createMarrow();
+try {
+  await marrow.createProfiles(1);
+  const page = await marrow.session('p1').open('https://example.com', {
+    format: 'markdown', mainOnly: true, sanitize: true,
+  });
+  console.log(page.markdown);
+} finally {
+  await marrow.close();
+}
+```
 
-### Limit environment inheritance
+```python
+# Python (marrow-browser — zero runtime deps, sync + AsyncMarrow)
+from marrow_browser import Marrow
 
-By default, managed tasks inherit the **worker account's environment**,
-which can include credentials. To start a task with **only** `PATH=/usr/bin:/bin`:
+with Marrow() as m:
+    m.create_profiles(1)
+    page = m.session("p1").open("https://example.com", format="markdown", main_only=True, sanitize=True)
+    print(page["markdown"])
+```
+
+## Why AI Agents & Swarms Pick Marrow
+
+### 1. Built for Agent Swarms
+
+<p align="center">
+  <img src="assets/agent-swarms.webp" alt="Agent Swarms — Marrow agents working in parallel at browser terminals" width="600" />
+</p>
+
+- **10,000 encrypted `0600` profiles** in one SQLite WAL vault (`vault.db`), mounted only while in use (zero-write clean reads).
+- **Copy-on-Write auth forking (`0.45 µs`/worker)** via `marrow session freeze|fork` with scoped HTTP verbs and origins.
+- **Shared public asset & compiled-JS `Unit` caches** (RFC 9111 SSRF-checked: `95%` asset hits, `92.7%` JS unit hits, `0` private leaks).
+
+### 2. Token & Action Reliability
+- **Low-token reading & atomic actions:** `-i --diff` snapshots, zero-JS `--format markdown --main-only`, `--format tables`, and atomic `act --steps` batching (`1..64` sequential actions in one RPC) cut prompt and output tokens dramatically.
+- **Deterministic settling & APIs:** `act --settled` waits natively for network/timer/microtask/DOM quiescence without `sleep` polling; `observe api` streams secret-redacted JSON API traffic directly to agents.
+- **Guarded actions, anti-stuck & visual grounding:** live DOM-verified `snap-ref:` staleness guards, semantic locators piercing Shadow DOM & iframes, CSS Flex/Grid occlusion checks (`--check-occlusion` / `--force`), auto-scroll, native popups/dialogs/downloads (`marrow tab`, `marrow dialog`, `--download-dir`), `contenteditable`, ARIA comboboxes, HTML5 validation diagnostics, and `<4 ms` zero-Chromium Tier-2 Visual Set-of-Marks SVG/PNG capture (`marrow visual`).
+- **Adaptive Toolsmith & Saved Flows (`open --auto-adapt`, `marrow tool`, `marrow flow`):** probes bounded same-origin public feeds/APIs with leaf-path relevance verification (`0` wrong-page leaks) and shares encrypted declarative `GET`/`HEAD` tools (`marrow://tools/registry`) plus parameterized `login`/`search`/`checkout` workflows (`marrow://flows/registry`, `secret_env`-only, mandatory checkout `--approve` + durable `--idempotency-key`).
+
+<p align="center">
+  <img src="assets/checkpoint-replay.webp" alt="Checkpoint &amp; Replay — one checkpoint branches into three timelines" width="600" />
+</p>
+
+- **Swarm coordination & durability:** atomic 128-bit fencing leases (`-32018`), 1-to-32 speculative lane forks, `SIGKILL`-safe AES-256-GCM durable checkpoints & idempotency, streaming JSONL batch, fail-closed TLS/mTLS remote RPC, and portable `.marrowprofile` bundles.
+- **Offline multi-agent debugging:** `.marrowtrace` causal DAG merger, SHA-256 tamper verifier, byte-identical offline replay (`0` sockets), and self-contained HTML/SVG inspector.
+
+### 3. Defense-in-Depth Security
+- **Encrypted & redacted by default:** AES-256-GCM at rest (`0600` vault, sockets, traces, bundles) plus a high-confidence secret redactor across snapshots, Markdown, tables, visual renders, API streams, traces, and logs.
+- **Prompt-injection & egress defenses:** `--sanitize` strips CSS/layout-hidden, camouflaged, and bidi-spoofed payloads across Tier 2 & Tier 3; `--taint-wrap` adds cryptographic untrusted boundaries; fail-closed Swarm Egress Firewall (`evilConns=0`) and transactional `preview` / `--dry-run` gate risky mutations.
+- **Honest authentication & identity:** human-in-the-loop `marrow auth mint` ("Mint Once, Vault Forever") imports origin-scoped sessions and demotes immediately to zero-Chromium Tier 2; boringly honest `Marrow/0.1` UA (`navigator.webdriver === true`, `"challenge": true`, zero stealth or CAPTCHA bypasses).
+
+### 4. Spec-Grade Engine & Native Speed
+- **100% of Tested Test262 Core (`34,250/34,250`; `3,665` unsupported skipped) & Expanded ES2025 (`35,844/35,844`; `2,071` unsupported skipped — `UNSUPPORTED` in [`bench/test262.blood`](bench/test262.blood))** on a zero-JIT 2-tier PIC bytecode VM with Unicode 17.0.0 `.rodata` tables, circular ESM, `WeakRef`/`FinalizationRegistry`, and `BigInt`.
+- **100.00% `html5lib` (`3,549/3,549`) & modern platform APIs:** exact React 18/19 SSR hydration, nested & cross-origin iframes, Custom Elements v1 + Constructable CSSOM, encrypted `IndexedDB` + `BroadcastChannel`, cooperative Web Workers, and Wasm + Fixed-Width SIMD128.
+- **Pure-Blood transport, 250-site honest-UA audit & continuous verification:** pure-Blood RFC 7932 Brotli (`br`), pooled HTTP/2, authenticated HTTPS/SOCKS5 proxies, adaptive per-tab JS heap, `246/250` public sites opened (`0` crashes, `173/221 = 78.3%` clean 2xx; [`docs/web_audit.md`](docs/web_audit.md)), `20/20` live multi-step public-site operating workflows ([`docs/web_operate.md`](docs/web_operate.md)), and live pinned-Chromium conformance via Blood `pkg/verify` (`tools/verify_gate.sh`).
+
+## Headline Benchmarks
+
+### 50-Agent Head-to-Head (4-Round Medians)
+
+Measured on the `v0.5.0` engine (`f2fc720`) with `Cache-Control: no-store`, 100% DOM outcome verification, and full process-tree memory (`PSS` on 8-vCPU Linux ARM64 in [`RESULTS.md`](bench/compare/RESULTS.md); `phys_footprint` natively on 10-core Apple M4 `darwin/arm64` in [`M4_AIR_RESULTS.md`](bench/compare/M4_AIR_RESULTS.md)):
+
+| Platform & Workload (`N=50`) | Marrow (CDP) | Marrow (MCP) | Lightpanda `1.0.11` (CDP) | Headless Chromium / Chrome (CDP) |
+|---|---|---|---|---|
+| Linux · Static Read (800/800) | **6,562.8/s** · 99.6 MiB | 5,364.7/s · 115.8 MiB | 1,684.2/s · 143.9 MiB | 345.7/s · 936.3 MiB PSS |
+| Linux · Form / Cart (600/600) | **4,080.3/s** · 100.9 MiB | 2,968.6/s · 119.0 MiB | 1,514.4/s · 152.0 MiB | 268.0/s · 1,214.7 MiB PSS |
+| Linux · Cookies + Storage (600/600) | **3,711.9/s** · 100.9 MiB | 3,472.6/s · 117.3 MiB | 789.0/s · 153.8 MiB | 159.5/s · 1,315.5 MiB PSS |
+| Linux · React 100-Item SPA (400/400) | **1,133.7/s · 172.8 MiB** | **1,092.7/s · 194.7 MiB** | 367.0/s · 232.2 MiB | 178.7/s · 1,789.2 MiB PSS |
+| Apple M4 · Static Read (800/800) | 9,033.5/s · **110.8 MiB** | **9,238.8/s** · 162.8 MiB | 3,322.9/s · 125.5 MiB | 58.4/s · 4,035.6 MiB FP |
+| Apple M4 · React 100-Item SPA (400/400) | **1,615.5/s · 223.6 MiB** | **1,457.8/s** · 280.8 MiB | 591.2/s · 216.7 MiB | 51.9/s · 5,110.6 MiB FP |
+
+### Real Autonomous `claude-sonnet-5-6` Evals, Real-Site Swarm & 1,000-Task Gauntlet
+
+End-to-end autonomous frontier-LLM head-to-head on unified `a02ea7f` ([`AGENT_EVAL_REPORT.md`](eval/agent-eval/AGENT_EVAL_REPORT.md), identical prompts, `--strict-mcp-config`, independent live DOM/IDB/server verification): Marrow beats Chrome on **every metric** — **3.20× fewer input tokens** (`211k` vs `677k`), **1.15× fewer output tokens** (`6,980` vs `8,035`), **1.53× lower cached USD** (`$0.2515` vs `$0.3846`), **2.91× lower uncached USD** (`$0.4926` vs `$1.4336`), **1.26× faster wall time** (`92.3` vs `116.2 s`), and **26.4× less RAM** (`11.1` vs `293.8 MiB`).
+
+| Metric (15 Autonomous WebArena-Style Tasks) | Marrow Native MCP (`--profile core`) | Headless Chrome `159` (`@playwright/mcp 0.0.88`) | Marrow Advantage |
+|---|---:|---:|---:|
+| Verified Autonomous Pass Rate | **15/15 (100%)** | **15/15 (100%)** | 100% parity |
+| MCP `tools/list` Schema | **5 tools / 2,839 B** | 25 tools / 21,901 B | **7.71× smaller schema** |
+| LLM Turns / Tool Calls (Errors) | **69 / 54** (1 err) | 102 / 87 (0 errs) | **1.48× fewer turns** |
+| Real Effective Input / Output Tokens | **211,395** / **6,980** | 676,643 / 8,035 | **3.20× in · 1.15× out** |
+| Uncached API List-Price USD (`$2/$10`) | **$0.4926** | $1.4336 | **2.91× lower uncached** |
+| Provider-Billed USD (1h Prompt Caching) | **$0.2515** | $0.3846 | **1.53× (34.6%) cheaper** |
+| Local Browser + MCP Overhead (Total Wall) | **4.10 s** (**92.3 s**) | 28.01 s (116.2 s) | **6.83× overhead · 1.26× wall** |
+| Browser + MCP Memory (Med / Peak FP) | **11.13 / 13.75 MiB** (2 procs) | 293.83 / 360.59 MiB (14 procs) | **26.40× less RAM** |
+
+- **1,000-Task Reliability Gauntlet** ([`RELIABILITY_1000_REPORT.md`](eval/reliability-1000/RELIABILITY_1000_REPORT.md)): **1,000/1,000 (100%)** across 12 hostile classes (`63.98 tasks/s`, `18.29 ms` p50, `fd_delta=0`, `thread_delta=0`, `36/36` wrong-page traps blocked with `0` leaks, positive-control attack proofs: egress `7 reqs / 2,059 B -> 0/0` & prompt-injection `9 raw hits -> 0 leaks`).
+- **Real-Site 100-Agent Learning Curve ("Agent #100 vs #1")** ([`TOOLSMITH_100_REPORT.md`](eval/toolsmith-100/TOOLSMITH_100_REPORT.md)): **600/600 (100%)** across 100 isolated profiles on 6 live public sites under honest `Marrow/0.1` UA — Agent #1 `1,838 ms / 7 probes` -> Agents #2..100 **`346 ms` p50 / `0` probes** (**5.31× faster, -99.4% discovery probes**), `20/20` live negative wrong-page traps blocked, `0` cookie leaks, `20.5 MiB` swarm peak FP.
+- **Live `claude-sonnet-5-6` Real-Site Cost-Per-Completed-Task** ([`REAL_SITE_SWARM_REPORT.md`](eval/agent-eval/REAL_SITE_SWARM_REPORT.md)): **10/10 (100%)** real public domains (unseen parameterized targets, all attempts counted) — Warm Shared Toolsmith + Saved Flows cut cost to **`$0.0149/task`** cached vs `$0.0218` Cold (**1.46× cheaper**), `$0.0230` vs `$0.0267` uncached, `20t/10c` vs `24t/14c`, `37.5 s` vs `52.9 s`, and `33.9` vs `84.7 MiB` med FP.
+- **20-Site Live Operating Suite & 30-Task Reliability Eval**: **20/20 (100%)** multi-step real-site workflows ([`docs/web_operate.md`](docs/web_operate.md), `73/73` steps, `0` crashes) + **30/30 (100%)** `claude-sonnet-5-6` hostile SPA & live-web eval ([`RELIABILITY_EVAL_REPORT.md`](eval/agent-eval/RELIABILITY_EVAL_REPORT.md), `$0.0229/task`, `0` tool errors).
+
+Full benchmark index & reproduce commands: [`docs/benchmarks.md`](docs/benchmarks.md) · 15-task protocol-matched MCP/CDP: [`COMPARE_REPORT.md`](eval/agent-eval/COMPARE_REPORT.md) · 40-task offline-verified bundle: [`EVAL_REPORT.md`](eval/agent-eval/EVAL_REPORT.md) · Honest-UA audits: [`docs/web_audit.md`](docs/web_audit.md) & [`docs/web_operate.md`](docs/web_operate.md).
+
+## Documentation Hub
+
+| Guide | What It Covers |
+|---|---|
+| [CLI, MCP & RPC Reference](docs/cli.md) | Every `marrow` & `marrowd` command/flag, 31-tool progressive MCP profiles, locators, and RPC error codes |
+| [Architecture](docs/architecture.md) | Tiers 1/2/3, worker lanes, dirty-tracked WAL vault, CoW sessions, zero-JIT PIC VM + `UnitCache`, Visual SoM, CDP, Wasm |
+| [Security Model](docs/security.md) | Threat model, AES-256-GCM vault, secret redaction, Swarm Firewall & `dry-run`, `--sanitize`/`--taint-wrap`, `auth mint`, TLS/mTLS |
+| [Benchmarks](docs/benchmarks.md) & [62 Gates](docs/gates.md) | Complete Linux ARM64, Apple M4, 1,000-task gauntlet, 100-agent Toolsmith & autonomous `claude-sonnet-5-6` numbers plus all 62 verified gates |
+| [Verification](docs/verification.md) · [Platforms](docs/platforms.md) · [Web Audit](docs/web_audit.md) | Enforceable `pkg/verify` + Chromium conformance gate, multi-arch Linux/macOS/OCI packaging, Wasm ([`docs/wasm.md`](docs/wasm.md)), live web audit |
+| [Changelog](CHANGELOG.md) · [Starters](examples/README.md) · [Agent Skill](skills/marrow/SKILL.md) | Release history (`v0.1.0`–`v0.5.0`), 5 verified framework starters, `SKILL.md` / [`llms.txt`](docs/llms.txt), and [`tools/README.md`](tools/README.md) |
+
+## Honest Known Gaps (`v0.5.0`)
+
+- **Full pixel painting, WebGL & media:** Tier 1/2 include CSS Flex/Grid layout geometry, headless Canvas 2D metrics & framebuffer, and deterministic Tier-2 Set-of-Marks SVG/PNG wireframes (`marrow visual`), not full GPU/Skia pixel painting, font rasterization, WebGL, inline PDF rendering, or video codecs. Enable opt-in `--tier 3` / `--auto-escalate` when real browser rendering is required (on Ubuntu 24.04 AppArmor hosts, set `MARROW_TIER3_NO_SANDBOX=1`).
+- **Iframe & Worker bounds:** Tier 2 natively runs nested same-origin & cross-origin iframes (`MAX_FRAME_DEPTH=4`, `MAX_FRAMES=64`) and cooperative per-lane Web Workers (`MAX_WORKERS=8`, no `SharedWorker`/`ServiceWorker`). Deeper nesting or cross-origin/opaque `<script type="module">` child frames auto-escalate cleanly to Tier 3; in-page `WebSocket` omits `permessage-deflate`.
+- **Wasm & zero-JIT trade-offs:** Optional C11 Wasm supports Core 1.0 + Fixed-Width SIMD128 under bounded memory/fuel caps and intentionally omits threads/atomics, WasmGC, exceptions, tail calls, memory64, and JIT ([`docs/wasm.md`](docs/wasm.md)). Heavy CPU-only tight JS loops still favor native JIT compilers, and unimplemented JS proposals are explicitly skipped via `UNSUPPORTED` in [`bench/test262.blood`](bench/test262.blood).
+- **Honest identity & bot gates:** Marrow identifies honestly as `Marrow/0.1` (`navigator.webdriver === true`, `"challenge": true` on bot walls) and never spoofs fingerprints or bypasses CAPTCHAs; use human-interactive `marrow auth mint` for SSO/MFA login handoff.
+- **Operational boundaries:** Live OS sockets are not serialized across checkpoints; CDP `getCookies` redacts `value: ""`; above `--max-rss-mb` (450 MiB default), idle vaulted tabs evict and reload on demand; Intel Macs run the `linux/amd64` OCI image ([`docs/platforms.md`](docs/platforms.md)).
+
+## Repo Layout
+
+```text
+marrow/
+├── main.blood & cli/       # CLI client, doctor, JSONL batch, .marrowtrace hub, 31-tool MCP/Recodeing/CDP core
+├── daemon/                 # Sharded marrowd reactor, worker lanes, leases, policy, CDP, Tier-3 parity, auth mint
+├── dom/                    # 100%-html5lib parser, DOM, Custom Elements, CSSOM, Flex/Grid layout, Visual SoM, sanitizer
+├── js/                     # Zero-JIT PIC bytecode VM, UnitCache, circular ESM, ES2025, Unicode 17.0.0, Wasm bridge
+├── net/                    # HTTP/1.1, pooled HTTP/2, BoringSSL TLS, RFC 7932 Brotli, proxies, firewall, shared cache
+├── vault/                  # AES-256-GCM SQLite WAL vault, CoW sessions, portable .marrowprofile, bookmarks, IDB
+├── native/                 # Strict C11 shims (TLS/mTLS, kqueue/epoll, Tier-3 supervisor, Wasm + SIMD128 interpreter)
+├── sdk/ & connectors/      # Zero-dep @marrow/sdk (JS/TS), marrow-browser (Python), Recodeing/Playwright/Puppeteer
+├── examples/ & skills/     # 5 verified AI framework starters + agent SKILL.md
+├── docs/                   # CLI, architecture, security, benchmarks, gates, verification, platforms, wasm, web audit
+├── bench/ & eval/          # Reproducible Linux/M4 benchmarks, 40-task trace bundle, 15-task WebArena & LLM evals
+├── tools/                  # Build/release scripts, 62 verification gates, pkg/verify conformance & mutation harnesses
+└── Dockerfile              # Multi-arch distroless OCI image (linux/amd64 + linux/arm64)
+```
+
+## Build from Source
+
+Requires Linux (`x86_64`/`arm64`) or macOS 15+ Apple Silicon (`darwin/arm64`), Blood `0.0.25`, `clang`/`gcc`, and SQLite headers (`libsqlite3-dev` on Linux; Xcode CLT on macOS):
 
 ```sh
-./marrow plan --env clean --require tool:sh -- sh -c 'uname -m'
-id=$(./marrow schedule --env clean --require tool:sh -- sh -c 'uname -m')
-./marrow attach "$id"
+tools/vendor_boringssl.sh   # once: builds pinned BoringSSL (needs cmake, ninja, go)
+tools/build.sh              # writes build/marrow and build/marrowd
+blood test                  # 317/317 unit & pkg/verify tests
+tools/release.sh --check    # optional: stripped release tarballs & SHA256SUMS
 ```
 
-`--env clean` also limits bare program and `tool:` lookup to those directories.
-Absolute paths and declared `./PROGRAM` inputs still work. `--env inherit`
-is the default; `run` and direct `on` are unchanged. Changing the policy
-conflicts on an existing submission key. Upgrade workers first: an older
-worker rejects the clean workspace. Marrow never falls back to inheritance.
+## License
 
-This prevents accidental inheritance, **not** access to files, network or
-other processes as the same user. Programs can set their own variables.
-Keep secrets out of arguments, files and logs. See the [launch boundary](docs/specifications/local.md#managed-environment).
-
-### Add machines
-
-A controller supports up to 256 unique members. If an older fleet exceeds
-that limit, reduce it with its existing controller before upgrading. An invalid
-roster blocks new placements rather than silently ignoring a node.
-
-To grow the fleet, install a matching `marrow` on each [target](#run-on-a-target),
-then register it with `./marrow join arm container:marrow-lab` or
-`./marrow join builder ssh:my-host`. Try `--require linux,arm64,tool:git`.
-All requirements must match. By default `--policy locality` minimizes missing
-input bytes, then busy slots as a fraction of capacity. `--policy spread`
-reverses those priorities. `--policy pack` fills the busiest eligible nodes
-first, then minimizes missing bytes. Ties go to the first alias alphabetically.
-Use `--node builder` to require one registered alias without bypassing admission
-or falling back to another machine. `plan`, `explain` and Fleet show why other
-eligible nodes were not requested. Both options use v3 plans; upgrade controllers
-before using them.
-
-On the worker, run `marrow capacity 2` to cap managed work at two slots in
-that `MARROW_HOME`, across all controllers. `marrow capacity` shows the
-setting; `marrow capacity auto` restores the CPU-based default. `join --slots`
-can only lower the number available to one controller. On Linux, `offer.cpus`
-reflects worker affinity and the tightest visible cgroup v2 quota, rounded
-down to at least one CPU. [Unsupported or unreadable layouts](docs/specifications/fleet.md#observed-cpu-budget)
-fall back to one. The worker checks again at admission. Lowering capacity
-never stops accepted work. Explicit `run` and `demo` still count toward load
-and can bypass the slot limit, **not** the [storage check](#storage-limits).
-Upgrade workers before controllers.
-
-- `nodes --json` refreshes inventory. `drain ALIAS` stops new placements,
-  `resume ALIAS` restores them, and `leave ALIAS` removes the member.
-- `placements` lists scheduled IDs. `attach`, `logs`, `inspect`, `status` and
-  `cancel` follow the recorded destination even after `leave`. `history` stays local.
-- An **unconfirmed** dispatch might have started. Inspect the ID before retrying.
-  A new submission can repeat side effects.
-
-### Check fleet health
-
-```sh
-./marrow health           # compare live checks with the last saved inventory
-./marrow health --json    # version 1, including on exit 2
-```
-
-`health` contacts each registered member once, including drained nodes. It
-never updates the dashboard snapshot, enrolls a worker or starts a task.
-Upgrade workers first: an older worker rejecting the pinned probe can look
-`offline`. Use `nodes` to save a new observation.
-
-Read `nodes[].current.state` and `issue` first. `ready`, `drained`, `full`,
-`storage_limit` and `volume_limit` describe capacity for an empty managed task, not a
-reservation. `offline` means no usable connection, `replaced` means a
-different node ID, and `unhealthy` means unusable identity, inventory or
-reply evidence. Check the worker and transport; none proves a task failed.
-`drained` is also a separate policy flag, even offline.
-
-`current.observed_ms` is when this check finished, in controller Unix
-milliseconds. `last` is the previous **saved** observation from `nodes`,
-`plan` or a fresh `schedule`, or null. It is never used to fill missing load.
-Exit **0** means at least one ready and no reported faults. **2** means
-no ready nodes, a failed check or damaged saved inventory; keep the report.
-**1** means command or controller error. See the [JSON contract and limits](docs/specifications/fleet.md#pinned-inventory-and-health).
-Repeat a ten-member failure demo without network access using
-`python3 tests/health.py ./marrow`.
-
-### Recover a lost response
-
-Choose a unique submission key **before** sending work that must not run twice:
-
-```sh
-./marrow schedule --key report-001 -- uname -a
-id=$(./marrow lookup report-001)
-./marrow reconcile "$id"
-./marrow status "$id"
-```
-
-Within one controller home, repeating the same keyed submission returns the
-original ID even if the target is offline. It does **not** indicate success or
-redispatch the work. Changing the request, including input contents, is an
-error. `lookup` needs neither the inputs nor the network. Use a case-sensitive
-portable filename as the key (up to 128 bytes), not a secret. Bindings persist.
-
-`reconcile` checks an unconfirmed dispatch against the original node's stored
-attempt and dispatch tag. It never launches a process. If the controller died
-just before dispatch, the binding may remain unconfirmed forever. Investigate
-before using a fresh key. This protects against duplicate client submissions,
-not lost disks, multiple independent controllers or repeated external effects.
-Upgrade workers before scheduling with a newer controller; legacy placements
-remain readable but lack dispatch tags.
-
-Use a local filesystem that supports file and directory sync. A storage error
-can leave a visible binding or an accepted task even when `schedule` exits
-nonzero. Check `lookup` and `reconcile` before considering another submission.
-See [dispatch persistence and its limits](docs/specifications/persistence.md).
-
-See the [three-node demo and measured results](docs/evidence/fleet.md) and
-[fleet protocol](docs/specifications/fleet.md).
-
-### Verify controller history across an upgrade
-
-Pause submissions and membership edits. From the **one original controller**,
-use a new file in a private directory outside all Marrow homes:
-
-```sh
-cut=$(mktemp -d)/controller.marrow
-./marrow backup "$cut"
-./marrow restore "$cut"                            # verify and count records in memory
-./marrow restore "$cut" lookup report-001          # if previously submitted
-./marrow restore "$cut" schedule --key report-001 -- uname -a
-./marrow verify-backup "$cut"                      # compare before resuming writes
-```
-
-Use the candidate binary for read-only checks of an older home. `restore` is
-**offline only**: it can also `explain ID`. Keyed replay reads any supplied
-input files but never launches or caches work. Missing or conflicting keys
-fail. The backup contains sensitive roster, decision and binding metadata,
-not worker state, logs or artifacts. A stale file can omit accepted work;
-never start a second controller from a copy or clone a node identity. If
-verification fails, preserve both sides and investigate. See the [format,
-8 MiB limit and recovery assumptions](docs/specifications/recovery.md).
-
-## Diagnose incomplete work
-
-```sh
-./marrow doctor                # local history and receipts; no remote calls
-./marrow doctor "$id" --json   # follow this placement to its pinned worker
-```
-
-`doctor` checks the record, supervision, log file, workspace and cached
-artifacts without changing Marrow state. It never starts, cancels, confirms
-or frees work. Remote checks need a matching worker. A scan leaves remote
-receipts `remote_not_checked`; use an explicit ID to check one.
-
-- **unknown**: evidence is missing or inconsistent. `unclaimed` may be normal
-  startup or a crash before claim. `orphaned_receipt` means no attempt directory
-  was found on the pinned worker. Recheck the node and storage before acting.
-- **unsupervised**: the supervisor lock was released after claim without a
-  terminal record. Check for surviving work and effects on the node. If the
-  recorded phase is `pending`, see the narrow cancellation case below.
-  After Start, run `./marrow settle ID` **on the original worker** to publish
-  a [complete but interrupted final report](docs/specifications/local.md#interrupted-completion-publication)
-  if one exists. Then check `inspect ID` for the actual outcome. This cannot
-  stop or repeat work, invent a report or fix missing evidence. If it fails,
-  preserve the directory and recheck `doctor ID`; a rename may be visible.
-- **offline**: no usable connection. Check transport and worker version.
-- **failed**: a failure was recorded. Review `logs` and `inspect`.
-
-Only the last of these establishes failure. Missing artifacts don't change a
-recorded success. Read `reports[].observation` in [JSON version 1](docs/specifications/local.md#read-only-diagnosis-and-following-output)
-for `state`, recorded `phase`, `code` and `issues`. Exit zero means the report
-was produced, not that the work succeeded. A new submission can repeat effects.
-
-## Try the monitors
-
-```sh
-./marrow console
-```
-
-Press **d** to start a real 20-second sample. Use **↑/↓** or **k/j** to select
-an attempt, **c** then **y** to request cancellation, **f** to toggle the
-read-only fleet view and **q** to leave. Use a terminal at least 66 columns by
-14 rows. Redirected output falls back to `history`.
-
-In another terminal, with the same `MARROW_HOME`:
-
-```sh
-./marrow ui
-```
-
-Open the private link it prints. Press **/** to search by task name, program or
-ID, then **↑/↓** or **j/k** to navigate. Filter by state, inspect events or JSON,
-pause and copy output, start a demo or cancel an attempt. The outcome strip
-shows up to 32 recent attempts, newest on the right. Both monitors preview
-the last 16 KiB; `logs` prints the full retained log. Press **g** to find literal
-text in that preview. **Enter** and **Shift+Enter** cycle through matches;
-**Esc** closes the search. **?** shows the keyboard reference.
-
-![Marrow task monitor with a synthetic build log](docs/evidence/task-monitor.png)
-
-Press **f** in the browser for **Fleet**. Use the same navigation keys and
-**Enter** to expand a node or one of the last 32 placement decisions. Press
-**t** for local tasks. Use **/** to search by alias or endpoint, or **Needs
-attention** to narrow the list to nodes with missing evidence, current drain,
-pressure or a non-ready sample. Summary counts always cover the full fleet;
-slot totals include only nodes reporting capacity. Neither monitor must stay open.
-
-[View the fleet dashboard with sample data](docs/evidence/fleet-monitor.png).
-
-**Fleet reads saved data only.** Compare current drain policy with the state,
-busy slots, CPU budget, worker limit, controller cap and attempt space **at the
-last sample**. A node can have been ready then and be drained now. The local
-connection light does not mean a worker is online. Run `./marrow health` in a
-terminal to check now or `./marrow nodes` to save a new sample. Investigate
-unconfirmed placements with `./marrow doctor ID` before resubmitting. Monitor
-cancellation only requests a stop; [startup recovery](#submit-your-own-command)
-requires the CLI.
-
-The [dashboard](docs/specifications/monitor.md) and all assets ship inside the
-binary. It listens on a random port on `127.0.0.1`. Anyone with the link and
-local access can read logs and cancel work. The page removes the fragment
-from the current history entry; reopen the private link after refreshing.
-Do not share it, capture it in task logs or forward the port. Ctrl-C stops the
-server and invalidates the link. Arbitrary commands can only be submitted
-through the CLI.
-
-## Submit your own command
-
-```sh
-id=$(./marrow run --name 'Five ticks' -- /bin/sh -c 'for i in 1 2 3 4 5; do echo "tick $i"; sleep 1; done')
-./marrow history
-./marrow attach "$id"
-./marrow inspect "$id"
-```
-
-`run` prints an ID and returns immediately. Interrupt `attach` with Ctrl-C to
-disconnect without stopping the task. From a different terminal, use `history`
-to find the ID, `logs ID` for a snapshot, or `attach ID` to stream from the
-beginning and return the command's exit code. `cancel ID` requests a hard stop
-of the process group. Check `status ID` for the outcome.
-
-To **cancel**, not retry, use `marrow cancel ID` on the original controller
-and check `marrow inspect ID`. Matching workers can settle two startup cuts:
-
-- `unclaimed`: an intact v3 attempt can be [cancelled before claim](docs/specifications/local.md#explicit-cancellation-before-claim)
-  even if its supervisor never starts. New supervisors [prepare Start before
-  claiming](docs/specifications/local.md#pre-claim-start-preparation), so a
-  short first write can still be cancelled if the exact prefix survives.
-- `unsupervised` with recorded phase `pending`: only if the new supervisor
-  left an exact [unpublished Start](docs/specifications/local.md#cancelling-an-unpublished-start).
-  A bare claim, older writer or partial write is not enough. Never edit the
-  directory to make a cancellation pass.
-
-Look for exactly `["Cancel"]` and exit 130. A `Start` means work may already
-have had effects. On storage errors or a lost response, check the worker
-before repeating `cancel`; the change may be visible despite the error. No
-key is released.
-
-The [local supervisor](docs/specifications/local.md) runs the exact argument
-vector in the submitting directory with your environment and no stdin. This is
-**not a sandbox**. Use an explicit shell for pipelines. The private history
-root defaults to `~/.marrow`; override it with an absolute `MARROW_HOME`.
-Records store the executable, optional task name (up to 80 bytes), lifecycle
-and timing, not arguments or environment. Don't put secrets in task names.
-Logs can still contain sensitive data and are not rotated. If a supervisor dies,
-its output pipe closes. Work can survive, but further writes can fail or kill
-the writer. After claim, `status` and both monitors show **unsupervised**.
-`attach` drains available output, warns and exits 125. The workload may still
-be running. After Start, Marrow keeps its slot reserved until a terminal
-record is published and refuses cancellation on known supervisor loss. Before claim or without lock
-evidence, `attach` allows about two seconds for startup, then warns and exits
-125 if supervision is still **unknown**. A hung lock holder can still leave
-plain `attach` waiting; Ctrl-C detaches. Use `./marrow attach ID --timeout 30`
-to bound following output, even while the log grows (1–86400 seconds). A
-timeout warns and returns 125; it **does not stop the workload**. Check
-`doctor ID` and `inspect ID` for the actual state. Matching workers also
-support this option over [remote transports](docs/specifications/target.md#bounded-attachment).
-Blocked disk or stdout can outlast the budget.
-
-### Storage limits
-
-On the worker, `marrow storage` reports the **1 GiB logical attempt budget**
-for this `MARROW_HOME`. `charged_bytes` includes retained logs, workspaces
-and 256 KiB per attempt directory, even after an interrupted start.
-`reserved_bytes` is unused headroom for unfinished work. `remaining_bytes`
-is available for admission, **not** free space on the volume.
-
-- Every start needs room for its metadata and an 8 MiB log. Managed starts
-  also need 8 MiB scratch, each input copy (at least 4 KiB per name) and
-  8 MiB per declared output. `nodes --json` and `plan` show `offer.storage`;
-  `storage_limit` means the request would not fit. The worker checks again
-  before accepting. Completion releases only unused headroom. Nothing is
-  evicted; history, cancellation and keyed lookup remain available.
-- `marrow volume` reports **physical headroom** on the home filesystem.
-  New starts also need space after subtracting outstanding reservations and
-  a 64 MiB safety margin. `volume_limit` means the sampled space was too low.
-  Check `offer.volume` or the saved Fleet details. Upgrade workers before
-  controllers: [v7 starts](docs/specifications/fleet.md#volume-headroom)
-  enforce this check even after a successful probe. This is a point sample,
-  not a reservation against other writers or a check for free inodes.
-- New attempts can write **8 MiB combined stdout and stderr**. The next byte
-  stops the group, keeps the prefix and fails the attempt with code 125 and
-  `log_limit`. No outputs are collected. `logs` and `attach` warn on stderr;
-  `inspect` and `doctor` distinguish this from a command returning 125. A
-  descendant keeping the output pipe open can delay completion; use `cancel`
-  for a hard stop. Cancellation can lose output still in transit.
-- Each home admits **1 GiB of cached artifacts**, charging at least 64 KiB per
-  file, including staging and the old copy during repair. Verified hits still
-  work when full. Marrow refuses new objects with `artifact_limit` rather
-  than evicting old ones.
-  A task can finish its command but fail collecting outputs. Check `doctor ID`
-  and storage before acting; resubmission can repeat side effects.
-
-Upgrade all writers first. [Attempt admission](docs/specifications/fleet.md#attempt-storage-admission)
-scans history and workspaces. It is **not a quota or sandbox**: commands can
-exceed the estimate, and retained data alone can block further starts. No
-automatic reclamation. Keep monitoring physical free space; even with the
-[log](docs/specifications/local.md#bounded-capture) and separate
-[object](docs/specifications/fleet.md#object-admission) limits a full volume
-can prevent recording failure. Never assume incomplete work is safe to repeat.
-
-### Reclaim redundant workspace copies
-
-On the original worker, stop all writers and check for surviving descendants.
-Back up any workspace files and metadata you need. Preview one successful,
-tagged managed attempt first:
-
-```sh
-./marrow reclaim "$id"           # names and logical bytes; removes nothing
-./marrow reclaim "$id" --apply   # recheck, then remove only verified duplicates
-```
-
-[Reclamation](docs/specifications/fleet.md#explicit-workspace-reclamation)
-requires intact cache objects. A changed input or output blocks the entire
-pass. Undeclared files, history, logs, bindings and cached artifacts remain;
-`fetch` still works. A crash can remove some copies. Inspect storage and
-preview again. The reported charge is not a promise of physical free space.
-This does not prune history, remove failed attempts or evict cached objects.
-
-## Run on a target
-
-Install a matching build of Marrow on the target's PATH. Prefix a command
-with `on container:NAME` (Apple Containers) or `on ssh:ALIAS` (OpenSSH):
-
-```sh
-target=container:marrow-lab
-id=$(./marrow on "$target" run --name 'Remote inventory' -- uname -a)
-./marrow on "$target" attach "$id"
-./marrow on "$target" inspect "$id"
-./marrow on "$target" console
-```
-
-`history`, `demo`, `status`, `logs` and `cancel` work the same way. The
-console runs on the target through its terminal. The web dashboard stays
-local. Commands use the target's account, environment and working directory;
-local files aren't copied. Keep the target running. A lost response doesn't
-mean the command failed: check target history before resubmitting.
-
-For a disposable Apple Containers target, with a Linux ARM64 build available:
-
-```sh
-container run -d --name marrow-lab --arch arm64 ubuntu:24.04 sleep 3600
-container cp .tools/marrow-linux-arm64 marrow-lab:/usr/local/bin/marrow
-container exec marrow-lab chmod 755 /usr/local/bin/marrow
-# Run the commands above. Remove the target and its history when done:
-container stop marrow-lab
-container rm marrow-lab
-```
-
-**SSH is an experimental lab bridge.** Use a known host with noninteractive
-login, trusted local SSH configuration and a client/server pair supporting
-hybrid key exchange. Marrow refuses classical-only exchange. Host and user
-signatures can still be classical. This is not production post-quantum
-identity or delegated agent access.
-
-Allow 5 seconds for SSH algorithm discovery, then 10 seconds per fleet probe,
-diagnosis or prerequisite check and 60 seconds per other exchange. Following `attach` output and
-interactive `console` have no total timeout. A transport timeout can leave
-work running. Check `doctor`, `lookup` and `reconcile` before retrying.
-Fleet calls suppress raw transport stderr; check the trusted target directly
-for details. `on` streams raw output, including diagnostics. See [the protocol
-and failure model](docs/specifications/target.md).
-
-## Verify
-
-```sh
-mise exec -- blood test --engine native
-mise exec -- blood check
-mise exec -- blood lint src/*.blood
-sh tests/smoke.sh ./marrow
-sh tests/supervision.sh ./marrow  # kills only its own throwaway supervisor
-sh tests/ui.sh ./marrow  # requires curl
-python3 tests/console.py # local pseudo-terminal
-node tests/browser.mjs   # optional headless Chrome drill; set CHROME to the executable outside macOS
-python3 tests/submissions.py  # concurrent clients and lost responses
-python3 tests/recovery.py     # legacy controller upgrade and isolated replay
-python3 tests/environment.py  # synthetic credentials, child processes and keyed environment policy
-python3 tests/dependencies.py # prerequisites, pinned replies, graph integrity and keyed replay
-python3 tests/deferred.py     # priority queue, pins, interruption and replay; add --trace on Linux
-python3 tests/transport.py    # SSH policy, reply limits and concurrent probes; requires two CPUs
-python3 tests/doctor.py       # missing evidence, damaged files and bounded attach
-python3 tests/health.py       # disposable mixed fleet, pinned probes and partial failures
-python3 tests/admission.py    # worker limits and stale starts; requires at least two CPUs
-python3 tests/persistence.py  # isolated file-size limit; Linux sync faults run in fleet --build
-python3 tests/storage.py      # bounded output, partial writes and concurrent attempt/object admission
-python3 tests/reclaim.py      # preview, checked removal and replay; add --trace for Linux fault injection
-python3 tests/volume.py       # native free space, optional Linux --trace for statfs failures
-python3 -u tests/budgets.py   # optional: bounded timings, disposable workers, no remote connections
-python3 -u tests/soak.py ./marrow --rounds 4  # optional: local fault and recovery cycle, no network
-# Optional, on a running disposable target:
-sh tests/target.sh container:marrow-lab ./marrow
-# Optional Linux-only rebuild and emulation check, not release qualification:
-# mise exec -- python3 tests/linux_pair.py --cross-cc /path/to/cross-clang --qemu /path/to/qemu-guest --sysroot /path/to/guest-prefix --trace
-# Apple Silicon, Apple container running, x86 translation, Python 3 and network:
-python3 tests/fleet.py --build  # build all three binaries and run in disposable containers
-python3 tests/fleet.py          # repeat fleet checks with existing binaries
-python3 -u tests/fleet.py --soak  # optional: 64 rounds per platform, existing binaries and network
-# Optional full-history release drill, new private destination only:
-work=$(mktemp -d)
-python3 -u tests/release.py build "$work/candidate"
-python3 tests/release.py verify "$work/candidate" --sha256 EXPECTED_MANIFEST_DIGEST
-```
-
-`blood pkg fetch` installs Blood's `http` and `verify` packages and their locked dependencies.
-The [model](src/attempt_tests.blood) enumerates all four events in each of six
-reachable states. A conformance test compares the [core](src/attempt.blood)
-against that model, including duplicate events and cancellation races.
-This check covers only the [single-attempt specification](docs/specifications/attempt.md).
-The [replay scenario](docs/specifications/replay.md) separately simulates a
-partition and a stale result after a retry; it is not a distributed implementation.
-
-## Direction
-
-One binary per platform, one task model from a laptop to a fleet. Start with
-native execution on Apple Silicon macOS and Linux x86-64/ARM64. Broaden Linux
-architecture coverage as Blood supports it. Keep the CLI and typed API usable
-without authoring configuration files or installing external services.
-
-- [Vocabulary](CONTEXT.md)
-- [Architecture and milestones](docs/architecture.md)
-- [Release gates and verification commands](docs/readiness.md)
-- [CLI and scheduling measurements](docs/evidence/budgets.md)
-- [Contended dispatch and recovery drill](docs/evidence/soak.md)
-- [Why the core is deterministic](docs/adr/0001-deterministic-core.md)
-- [Why fleet membership is separate from consensus](docs/adr/0002-fleet-authority.md)
-
-Licensed under [Apache-2.0](LICENSE).
+Licensed under the Apache License, Version 2.0. See [`LICENSE`](LICENSE) for full terms and [`SECURITY.md`](SECURITY.md) for vulnerability reporting.

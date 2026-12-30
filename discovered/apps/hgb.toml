@@ -1,0 +1,11 @@
+id = "hgb"
+name = "hgb"
+summary = "AOT Ruby compiler written in Blood."
+repo = "https://github.com/elcuervo/hgb"
+commit = "f9e37e4c5531d2e0b2c5e9170ff5ff1c57908ac1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

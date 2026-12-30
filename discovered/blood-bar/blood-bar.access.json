@@ -1,1 +1,0 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["dwmapi","comctl32","uuid","iphlpapi","windowscodecs","shlwapi","propsys","wlanapi","powrprof","runtimeobject"],"runs":[],"packages":["ui","ui.app"],"window":true}
