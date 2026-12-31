@@ -59,7 +59,8 @@ jobs:
           git add discovered .scout
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git commit -q -m "scout: $(jq -r '"\(.programs|length) not-reviewed programs, \(.updates|length) updates"' .scout/last-report.json)"
-          git push -q
+          # Another workflow may have pushed meanwhile: rebase and retry.
+          for i in 1 2 3; do git push -q && break; git pull -q --rebase origin main; done
       - name: Keep downloaded icons between runs (one API call per app and commit)
         uses: actions/cache@v4
         with:
@@ -96,7 +97,9 @@ jobs:
             git commit -q -am "Update $id to ${to:0:12}"
             # Same checks as the build (licence still permissive, commit exists, entry valid).
             if drip-cat check apps; then
-              git push -q origin main && applied=$((applied + 1)) && echo "updated $id to ${to:0:12}"
+              ok=false
+              for i in 1 2 3; do git push -q origin main && ok=true && break; git pull -q --rebase origin main; done
+              $ok && applied=$((applied + 1)) && echo "updated $id to ${to:0:12}"
               continue
             fi
             # A failed check needs a person: open a pull request instead.

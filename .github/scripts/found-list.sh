@@ -17,6 +17,9 @@ GITHUB_TOKEN=$GH_TOKEN drip-cat icons discovered/apps --out icons-found && bash 
 drip-cat index discovered/apps --out discovered --serial "$(date +%s)" --base-url . \
   --builds-base-url "https://github.com/$repo/releases/download/found-builds" \
   --watch "$watch" --lists "$RUNNER_TEMP/lists.json" --icons icons-found --icons-name discovered-icons.tar.gz
+# Archives uploaded after the first release filled up live in found-builds-<platform>.
+gh release view found-builds --json assets --jq '.assets[].name' > "$RUNNER_TEMP/old-assets.txt" 2>/dev/null || : > "$RUNNER_TEMP/old-assets.txt"
+python3 "$here/found.py" urls discovered/index.json "$RUNNER_TEMP/old-assets.txt" "https://github.com/$repo/releases/download"
 cp discovered/index.json "$rel/discovered.json"
 cp discovered/discovered-icons.tar.gz "$rel"/ 2>/dev/null || true
 cp discovered/*/*.readme.md "$rel"/ 2>/dev/null || true

@@ -19,6 +19,21 @@ import tomllib
 MAX_LINES = 300_000
 
 
+def urls(index_path, old_assets_path, base):
+    """Points each build at the release that holds its archive."""
+    old = set(open(old_assets_path).read().split())
+    ix = load(index_path, {"apps": []})
+    moved = 0
+    for app in ix.get("apps", []):
+        for b in app.get("builds", []):
+            if b.get("file") and b["file"] not in old:
+                b["url"] = f"{base}/found-builds-{b['platform']}/{b['file']}"
+                moved += 1
+    with open(index_path, "w") as f:
+        json.dump(ix, f)
+    print(f"{moved} builds in per-system releases")
+
+
 def load(path, default):
     try:
         with open(path) as f:
@@ -121,4 +136,4 @@ def results(builds, apps_dir, out):
 
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
-    {"plan": plan, "record": record, "merge": merge, "results": results}[cmd](*args)
+    {"plan": plan, "record": record, "merge": merge, "results": results, "urls": urls}[cmd](*args)

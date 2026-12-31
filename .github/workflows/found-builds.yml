@@ -32,6 +32,7 @@ jobs:
       contents: read
     outputs:
       any: ${{ steps.plan.outputs.any }}
+      matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-drip
@@ -46,11 +47,23 @@ jobs:
           drip-cat lists plan/lists.json
           gh release download found-builds -p builds.json -D plan 2>/dev/null || echo '{"builds":[]}' > plan/builds.json
           any=false
+          # Macs are scarce on GitHub: an unacquired job is cancelled and the run fails. Build
+          # macOS only at 01, 07, 13 and 19 UTC (and on manual runs).
+          hour=$(date -u +%H)
+          mac=false; case "$hour" in 01|07|13|19) mac=true;; esac
+          [ "${{ github.event_name }}" = workflow_dispatch ] && mac=true
           for p in linux-x64 windows-x64 macos-arm64; do
+            if [ "$p" = macos-arm64 ] && [ "$mac" = false ]; then : > "plan/$p.txt"; echo "$p: not this hour"; continue; fi
             python3 .github/scripts/found.py plan discovered/apps plan/builds.json plan/lists.json plan/latest.json "$p" "${{ inputs.batch || '40' }}" > "plan/$p.txt"
             echo "$p: $(wc -l < "plan/$p.txt") to build"; [ -s "plan/$p.txt" ] && any=true
           done
           echo "any=$any" >> "$GITHUB_OUTPUT"
+          # Only systems with work get a machine (no Mac is requested when there is nothing to build).
+          m='['
+          [ -s plan/linux-x64.txt ] && m+='{"os":"ubuntu-22.04","platform":"linux-x64"},'
+          [ -s plan/windows-x64.txt ] && m+='{"os":"windows-latest","platform":"windows-x64"},'
+          [ -s plan/macos-arm64.txt ] && m+='{"os":"macos-15","platform":"macos-arm64"},'
+          echo "matrix={\"include\":${m%,}]}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: plan
@@ -64,11 +77,7 @@ jobs:
       contents: read
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { os: ubuntu-22.04, platform: linux-x64 }
-          - { os: windows-latest, platform: windows-x64 }
-          - { os: macos-15, platform: macos-arm64 }
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -132,8 +141,23 @@ jobs:
             --notes "Archives of not-reviewed programs, built from exact commits. Drip installs them only as \"checked by machine, not reviewed by a person\"."
           gh release download found-builds -p builds.json -D . 2>/dev/null || echo '{"builds":[]}' > builds.json
           python3 .github/scripts/found.py merge builds.json got/records-*.json
-          files=$(ls got/upload/*.tar.gz 2>/dev/null || true)
-          [ -n "$files" ] && gh release upload found-builds $files --clobber
+          # Archives go to one release per system (GitHub allows 1,000 files per release; the
+          # first `found-builds` release is full and keeps its old archives and builds.json).
+          for p in linux-x64 windows-x64 macos-arm64; do
+            files=$(ls got/upload/*-"$p".tar.gz 2>/dev/null || true)
+            [ -n "$files" ] || continue
+            gh release view "found-builds-$p" >/dev/null 2>&1 || gh release create "found-builds-$p" --latest=false \
+              --title "Builds of programs found by the scout ($p)" \
+              --notes "Archives of not-reviewed programs for $p, built from exact commits."
+            for f in $files; do
+              # Retry, and replace a half-uploaded file (HTTP 422) by deleting it first.
+              for i in 1 2 3; do
+                gh release upload "found-builds-$p" "$f" --clobber && break
+                gh release delete-asset "found-builds-$p" "$(basename "$f")" -y 2>/dev/null || true
+                sleep 5
+              done
+            done
+          done
           gh release upload found-builds builds.json --clobber
       - name: Keep downloaded icons between runs (one API call per app and commit)
         uses: actions/cache@v4
