@@ -11,7 +11,7 @@ repo=${GITHUB_REPOSITORY:-KeyganTheGreat/drip-catalogue}
 watch="$RUNNER_TEMP/latest.json"
 [ -s "$watch" ] || curl -fsSL -m 60 https://blood-watch.kit-langton.workers.dev/data/latest.json -o "$watch" || echo '{}' > "$watch"
 GITHUB_TOKEN=$GH_TOKEN drip-cat lists "$RUNNER_TEMP/lists.json"
-gh release download found-builds -p builds.json -D "$RUNNER_TEMP" --clobber 2>/dev/null || echo '{"builds":[]}' > "$RUNNER_TEMP/builds.json"
+gh release download found-builds-state -p builds.json -D "$RUNNER_TEMP" --clobber 2>/dev/null || gh release download found-builds -p builds.json -D "$RUNNER_TEMP" --clobber 2>/dev/null || echo '{"builds":[]}' > "$RUNNER_TEMP/builds.json"
 python3 "$here/found.py" results "$RUNNER_TEMP/builds.json" discovered/apps discovered
 GITHUB_TOKEN=$GH_TOKEN drip-cat icons discovered/apps --out icons-found && bash "$here/icons.sh" icons-found
 drip-cat index discovered/apps --out discovered --serial "$(date +%s)" --base-url . \

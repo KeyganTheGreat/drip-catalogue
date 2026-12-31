@@ -16,6 +16,9 @@ on:
       batch:
         description: "Apps per system this run"
         default: "40"
+      mac:
+        description: "Also build for macOS now (true/false)"
+        default: "false"
 
 concurrency:
   group: found-builds
@@ -45,13 +48,13 @@ jobs:
           mkdir -p plan
           curl -fsSL -m 60 "$WATCH_URL" -o plan/latest.json || echo '{}' > plan/latest.json
           drip-cat lists plan/lists.json
-          gh release download found-builds -p builds.json -D plan 2>/dev/null || echo '{"builds":[]}' > plan/builds.json
+          gh release download found-builds-state -p builds.json -D plan --clobber 2>/dev/null || gh release download found-builds -p builds.json -D plan --clobber 2>/dev/null || echo '{"builds":[]}' > plan/builds.json
           any=false
           # Macs are scarce on GitHub: an unacquired job is cancelled and the run fails. Build
           # macOS only at 01, 07, 13 and 19 UTC (and on manual runs).
           hour=$(date -u +%H)
           mac=false; case "$hour" in 01|07|13|19) mac=true;; esac
-          [ "${{ github.event_name }}" = workflow_dispatch ] && mac=true
+          [ "${{ inputs.mac }}" = true ] && mac=true
           for p in linux-x64 windows-x64 macos-arm64; do
             if [ "$p" = macos-arm64 ] && [ "$mac" = false ]; then : > "plan/$p.txt"; echo "$p: not this hour"; continue; fi
             python3 .github/scripts/found.py plan discovered/apps plan/builds.json plan/lists.json plan/latest.json "$p" "${{ inputs.batch || '40' }}" > "plan/$p.txt"
@@ -139,7 +142,7 @@ jobs:
           gh release view found-builds >/dev/null 2>&1 || gh release create found-builds --latest=false \
             --title "Builds of programs found by the scout" \
             --notes "Archives of not-reviewed programs, built from exact commits. Drip installs them only as \"checked by machine, not reviewed by a person\"."
-          gh release download found-builds -p builds.json -D . 2>/dev/null || echo '{"builds":[]}' > builds.json
+          gh release download found-builds-state -p builds.json -D . --clobber 2>/dev/null || gh release download found-builds -p builds.json -D . --clobber 2>/dev/null || echo '{"builds":[]}' > builds.json
           python3 .github/scripts/found.py merge builds.json got/records-*.json
           # Archives go to one release per system (GitHub allows 1,000 files per release; the
           # first `found-builds` release is full and keeps its old archives and builds.json).
@@ -158,7 +161,11 @@ jobs:
               done
             done
           done
-          gh release upload found-builds builds.json --clobber
+          # builds.json lives in a small release of its own: the first one is full, and GitHub
+          # answers HTTP 500 when replacing a file there.
+          gh release view found-builds-state >/dev/null 2>&1 || gh release create found-builds-state --latest=false \
+            --title "Build records of programs found by the scout" --notes "builds.json: every build attempt."
+          for i in 1 2 3; do gh release upload found-builds-state builds.json --clobber && break; sleep 10; done
       - name: Keep downloaded icons between runs (one API call per app and commit)
         uses: actions/cache@v4
         with:
