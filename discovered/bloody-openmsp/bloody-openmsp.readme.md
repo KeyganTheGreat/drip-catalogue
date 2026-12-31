@@ -2,15 +2,14 @@
 
 OpenMSP is a service management workspace for providers and enterprise teams. Request help, triage incidents, route approvals and verify changes from the same local Blood application. The [greenfield decision](docs/adr/0002-greenfield.md) describes its direction as a modern alternative to ServiceNow. This project is experimental. Use synthetic data.
 
-Start with the [product guide](PRODUCT.md) and [company overview](docs/overview.md). Use the [runtime guide](docs/runtime.md) to choose a process, [company metrics](docs/operations-metrics.md) to observe service health, [glossary](GLOSSARY.md) to distinguish the main records and [architecture guide](docs/architecture.md) to follow a transaction. Read [AGENTS.md](AGENTS.md) before changing or reviewing the repository.
-
-[Review an accepted service](docs/service-decisions.md) with a customer, compare a change or renewal, rehearse an exit and check an outcome fee.
-
-[Make your first contribution](CONTRIBUTING.md) to follow a change from a new worktree through its Blood checks and review.
+- **See what changed.** Read the [changelog](CHANGELOG.md) for features, fixes, security changes and breaking changes since the first commit.
+- **Explore the product.** Start with the [product guide](PRODUCT.md), [company overview](docs/overview.md) and [glossary](GLOSSARY.md). [Review an accepted service](docs/service-decisions.md) with a customer, compare a change or renewal, rehearse an exit and check an outcome fee.
+- **Run a workspace.** [Choose a process](docs/runtime.md), [identify what to back up or reconnect](docs/dependencies.md) and [monitor a company](docs/operations-metrics.md).
+- **Make a change.** Read [AGENTS.md](AGENTS.md) before changing or reviewing the repository. [Follow a transaction](docs/architecture.md) and [make your first contribution](CONTRIBUTING.md) from a new worktree through Blood checks and review.
 
 ## Build
 
-Start with the [Linux, macOS and Windows contributor guide](docs/development.md). Install [Blood](https://github.com/anomalyco/blood) 0.0.23, Clang 16 or newer and a threaded OpenSSL 3.5+ build in the 3.x series with development libraries and CLI. The [manifest](package.blood) and [lockfile](package.lock) pin the language and Blood packages. On Linux [select a private toolchain](docs/toolchain.md) before building. The host provides OpenSSL for [post-quantum connections](docs/transport.md).
+Start with the [Linux, macOS and Windows contributor guide](docs/development.md). Install [Blood](https://github.com/anomalyco/blood) 0.0.23, Clang 16 or newer and a threaded OpenSSL 3.5+ build in the 3.x series with development libraries and CLI. The [manifest](package.blood) and [lockfile](package.lock) pin the language and Blood packages. On Linux install the [libpq development files and private toolchain](docs/toolchain.md) before building. The host provides OpenSSL for [post-quantum connections](docs/transport.md).
 
 ```sh
 blood run .agents/skills/check.blood
@@ -27,7 +26,7 @@ Run the command from the checkout root in Bash or PowerShell. It checks, tests a
 
 Open [127.0.0.1:3000](http://127.0.0.1:3000/) and try the [four sample accounts](docs/workspace.md#compare-two-companies). See a branch stay connected on backup radio and a cold store open a case when the temperature rises. The accounts share a disposable workspace that resets on restart. Stop the demo with Ctrl+C.
 
-[Find a runbook or prepare a service request](docs/knowledge.md) from a question. Search results in **Knowledge** show article excerpts. **Get help** also shows the version of each article it cites.
+[Find a runbook or prepare a service request](docs/knowledge.md) from a question. **Knowledge** search, **Get help** and **Related reading** show the revision they cite. If the article has changed, review the latest instructions before acting.
 
 [Rehearse an incident queue migration](docs/incident-queue.md) with a synthetic export. Check one company's mappings, missing records and file coverage without creating tickets or starting a worker.
 

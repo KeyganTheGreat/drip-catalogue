@@ -1,0 +1,123 @@
+<h1 align="center">
+  <a href="https://bjarneo.github.io/kaiju/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+      <img src="assets/logo-light.svg" width="420" alt="Kaiju. Written in Blood.">
+    </picture>
+  </a>
+</h1>
+
+Kaiju is a fast terminal for Linux with Wayland, written in Blood. It has 19 shaders, split panes with layouts, plugins, and the colors of your Omarchy theme.
+
+**Linux only.** Kaiju needs a Wayland desktop. It does not run on macOS, Windows or X11.
+
+**[Try it in your browser](https://bjarneo.github.io/kaiju/).** The page runs the same shader code as the terminal, and you can split its panes.
+
+[![Kaiju puts a red border around a production server, becomes a blueprint with 4 agents, and then plays 9 games on a handheld screen](assets/kaiju.webp)](https://bjarneo.github.io/kaiju/#film)
+
+Click the picture to see the film with sound.
+
+## Features
+
+- **Panes and tabs.** Split to the right or down, or choose one of 9 layouts. Tabs show numbered labels, with optional kanji numbers.
+- **Shaders.** 19 looks, from an old green monitor to a Game Boy screen. Shadertoy and Ghostty shaders also work.
+- **Glass and pictures.** Make the window transparent, or put a picture behind the text.
+- **Command palette.** Find an action, a tab, a shader or a layout by its name.
+- **Sessions.** Save your tabs, folders and layouts, and open them again later.
+- **Broadcast.** Type in all panes at the same time.
+- **Safe production.** The window changes when you work on a production server, as root or over SSH.
+- **Coding agents.** See which agent works and which agent waits for you, and go to it with one key.
+- **Reactive shaders.** The shader reacts to the load of your computer and to your typing.
+- **Plugin packs.** Put shaders, layouts, themes, commands and scripts in one folder.
+- **Scripts.** `kaiju ctl` opens panes, sends keys, reads text and prints events.
+- **Links and search.** Open links from the keyboard, search the scrollback, and send output to any program.
+- **Server mode.** Run all windows in one process.
+
+The [full feature list](docs/features.md) has everything.
+
+## Install
+
+Download a build for x86_64 or arm64 from the [latest release](https://github.com/bjarneo/kaiju/releases/latest), or build Kaiju in 3 steps.
+
+1. Install the packages. These names are for Arch.
+
+   ```sh
+   sudo pacman -S --needed git make clang wayland libxkbcommon mesa freetype2 harfbuzz fontconfig libpng libjpeg-turbo libwebp
+   ```
+
+2. Install [Blood](https://blood-lang.org). Kaiju needs version 0.0.22.
+
+   ```sh
+   curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
+   sh install.sh --version 0.0.22
+   export PATH="$HOME/.blood/bin:$PATH"
+   ```
+
+3. Build Kaiju and start it.
+
+   ```sh
+   git clone https://github.com/bjarneo/kaiju
+   cd kaiju
+   make install
+   ~/.local/bin/kaiju
+   ```
+
+## Use
+
+Kaiju starts without a shader and without plugins. Choose what you want:
+
+```sh
+kaiju shader matrix           # or press ctrl+shift+s
+kaiju layout main             # each new tab starts with this layout
+kaiju background omarchy      # your wallpaper behind the text
+kaiju opacity 0.8
+kaiju plugin list
+kaiju plugin enable palette   # then press ctrl+shift+p
+```
+
+All open windows follow at once.
+
+| Key | Action |
+|---|---|
+| `ctrl+shift+s` | Choose a shader |
+| `ctrl+shift+b` | Choose a background |
+| `ctrl+shift+o` | Turn the transparent mode on or off |
+| `ctrl+shift+t` | Open a tab |
+| `ctrl+shift+r`, `ctrl+shift+d` | Split to the right, or down |
+| `ctrl+shift+l` | Choose a layout for the panes |
+| `ctrl+shift+f` | Search the scrollback |
+| `ctrl+shift+y` | Open a link with the keyboard |
+| `ctrl+shift+f1` | Show all keys |
+
+To control an open window from a script, use `kaiju ctl`:
+
+```sh
+pane=$(kaiju ctl split --direction=right)
+kaiju ctl send --pane=$pane --enter "make test"
+kaiju ctl get-text --pane=$pane --lines=5
+```
+
+## Documentation
+
+- [Features](docs/features.md)
+- [Install](docs/install.md)
+- [Plugins](docs/plugins.md)
+- [Shaders](docs/shaders.md)
+- [Panes and layouts](docs/panes.md)
+- [Keys](docs/keys.md)
+- [Settings](docs/settings.md)
+- [Scripts](docs/scripting.md)
+- [Compatibility](docs/compatibility.md)
+- [Development](docs/development.md)
+
+## Agent skill
+
+The [agent skill](skills/kaiju/SKILL.md) teaches your coding agent to open panes, run commands, read their output and change the look of the window:
+
+```sh
+npx skills add bjarneo/kaiju
+```
+
+## License
+
+Kaiju has the [MIT license](LICENSE). The Wayland protocols in `native/protocol` and the fonts in `site/src/assets/fonts` keep their own licenses. The music of the film is ["Level 3" by HoliznaCC0](https://freemusicarchive.org/music/holiznacc0/chiptunes), in the public domain.

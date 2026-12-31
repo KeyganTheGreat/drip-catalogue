@@ -3,36 +3,72 @@
   <img src="logo/wordmark-light.svg" alt="bbrain" height="56">
 </picture>
 
-bbrain tells a coding agent what is already built, what is live (vs. reverted, retired, superseded, excluded, or behind a flag), and what is still a gap — before it builds the same thing twice. Written in [Blood](https://blood-lang.org), it indexes multi-repo code symbols (Python, Blood, TypeScript/JS, C/C++, Rust, Go, shell & shebang scripts), repository documentation, policy configs, full git history, todos, specs, and past decisions into one local SQLite file with hybrid lexical BM25 + offline `pkg/blas` semantic search, live `pkg/watch` auto-refresh, and a stdio MCP server — using **zero network calls**.
+bbrain tells a coding agent what is already built, what is live (vs. reverted, retired, superseded, excluded, or behind a flag), and what is still a gap — before it builds the same thing twice. Written in [Blood](https://blood-lang.org), it indexes multi-repo code symbols (Python, Blood, TypeScript/JS, C/C++, Rust, Go, shell & shebang scripts), repository documentation, policy configs, full git history, todos, specs, and past decisions into one local SQLite file with hybrid lexical BM25 + offline `pkg/blas` semantic search, live `pkg/watch` auto-refresh, and a stdio MCP server — making **no outgoing network calls**.
 
 ## Start
 
 Inside a Git or Blood repository no setup or flag is needed:
 
 ```sh
-bbrain query "http retry with backoff"       # auto-indexes on first query, then answers
-bbrain dupes "Add HTTP retry with backoff"   # is there a todo or commit for this?
-bbrain status                                # read-only index summary, staleness & counts
-bbrain index                                 # optional explicit refresh after changes
+bbrain query "http retry with backoff"                 # auto-indexes on first query, lock-free warm reads
+bbrain query --no-refresh "http retry with backoff"    # instant read-only snapshot (<50 ms)
+bbrain dupes "Add HTTP retry with backoff"             # proof-backed verdict (not blind ALREADY_BUILT)
+bbrain callers parse_header --depth 2 --limit 25 --json # complete paginated callers + V14 cursor + edge evidence
+bbrain can-delete legacy_helper --json                 # safe deletion verdict (production, test-only, dynamic risk)
+bbrain trace discount_cents --direction both --json    # bidirectional cross-stack UI <-> API <-> service <-> SQL <-> queue <-> test trace
+bbrain impact --base main --json                       # V10 changed-symbol cross-stack impact + reaching tests
+bbrain investigate "retry backoff"                     # one brief: code, language-scoped callers, failures, tests, docs, gaps
+bbrain trace parse_header --exceptions                 # language-scoped call tree + failure paths
+bbrain verify T42 --diff --base main                   # explicit --base REF (alias: `bbrain check`)
+bbrain web                                             # the same as a page on 127.0.0.1
+bbrain status                                          # read-only index summary, provenance, staleness & counts
+bbrain index --todos-dir ~/path/to/todo-docs           # optional external Markdown cards (YAML frontmatter)
 ```
 
-The default index lives at `~/.cache/bbrain/REPO-HASH.db`. Linked worktrees share that file. It follows the last checkout indexed. Switching trees can rebuild the index. Use an explicit `--db` to retain multiple checkouts together.
+The default index lives at `~/.cache/bbrain/REPO-HASH.db`. Linked worktrees share that committed index plus an immutable content-addressed blob cache (`REPO-HASH.db.blobs.db`) and keep uncommitted edits/untracked files isolated in per-worktree overlays (`REPO-HASH.db.wt-HASH.overlay.db`). Parallel linked worktrees on the same commit update only their own overlays without locking or rebuilding the shared index. Use an explicit `--db` to retain multiple checkouts together.
 
-On the first `query` or `dupes`, bbrain builds a missing or incomplete index and reports `auto_indexed` and `auto_index_ms`. Use `--no-auto-index` to get exit 2 and a build command instead. Readers see a complete database during rebuilds. Writers coordinate through a sibling lock file. Leave it in place.
+On the first `query` or `dupes`, bbrain builds a missing or incomplete index and reports `auto_indexed` and `auto_index_ms` (`lock_state: "refreshed"`). Pass `--no-refresh` for a guaranteed instant read-only snapshot (`lock_state: "snapshot"`, reporting `head_rev`, `index_age_ms`, `dirty_files_present`, `index_sources`, and `omissions`), or `--no-auto-index` to get exit 2 and a build command instead. Readers retry transient contention with jittered sleeps and never block on concurrent WAL writers.
 
-Git scans include tracked files and non-ignored untracked files. Other directories use the filesystem walk. `watch` follows code, configuration, Markdown and extensionless scripts with a supported shebang. It reuses its write connection until the index file changes.
-
-The CLI compares the stored Git heads with the indexed checkouts. `--repo-filter` scopes the check. A linked checkout can also report a different HEAD. Look for `[STALE: run bbrain index]` in text or `"stale":true` in JSON. Uncommitted edits do not move HEAD. Run `index` or use `watch` to include them.
-
-**Upgrading to 1.6.5** Run `bbrain index --full` with all your sources. Older databases may retain unredacted text in stored rows or unused pages. A complete rebuild replaces the file.
+**Upgrading to 2.0.0** `bbrain 2.0.0` syncs the V06 shared Pure-Blood codebase index (`bsafe.index` committed `snapshot.bidx` + per-worktree `wt-<hash>.overlay.bidx` under `<git-common-dir>/blood-index/v1/`, or beside `--db` outside Git) on every `index` / `refresh` so `bbrain`, `bcode`, `bedit`, `bsynth`, `blint`, and `btest` share the exact same sub-50 ms lock-free snapshot while keeping linked worktree edits isolated. New commands: `bbrain callers` (F43 complete paginated callers with V14 read-revalidated `bsafe.handle` cursors and explicit edge evidence: `direct`, `method`, `wrapper_as_value`, `string_dispatch`, `fixture`, `exception`, `cleanup`, `writer`, `reader`, `subprocess`, `import`, `reexport`, `aliased_call`, `template_binding`), `bbrain can-delete` (`SAFE_TO_DELETE` / `HAS_CALLERS` / `DYNAMIC_DISPATCH_RISK` / `TEST_ONLY_REFS` / `NOT_FOUND` / `STALE_INDEX`), bidirectional cross-stack `bbrain trace` (F46 linking Vue/TS UI ↔ API routes ↔ Python/TS/Blood services ↔ SQL/migrations ↔ queues ↔ mocks/tests with loop cardinality hints, storage effects, and whole-output assertions), and `bbrain impact --base <ref>` (V10 changed-symbol impact).
 
 ### MCP
 
-Run `bbrain mcp` to use the current repository or supply `repo` per call. Default indexes refresh when missing or stale. Explicit database paths stay under your control. Both tools support `repo_filter` and suggest a known name for a typo. Use `"format":"text"` for a compact card. JSON is the default. Only repositories with hits contribute SHAs.
+Run `bbrain mcp` to use the current repository or supply `repo` per call. Default indexes refresh when missing or stale unless `"no_refresh": true` is passed. Explicit database paths stay under your control. Tools support `repo_filter`, `no_refresh`, and `base` (explicit Git base ref, never hardcoded to `main`). Use `"format":"text"` for a compact card. JSON is the default, except for `bbrain_investigate`, which answers in text. Only repositories with hits contribute SHAs.
 
-`bbrain_query` accepts a question in `query`, existing capabilities in `have`, or requests in `want`. For example, `{"want":["retry with backoff"],"format":"text"}` works on its own. `bbrain_dupes` requires `title`.
+- `bbrain_query`: `query`, `have`, `want`, `todos_dirs`, `no_refresh`, `base`, `max_results`.
+- `bbrain_dupes`: `title` (required), `exclude`, `todos_dirs`, `no_refresh`, `base`, `max_results`.
+- `bbrain_investigate`: `action` (`investigate`, `impact`, `trace`, `verify`), `target`, `exceptions`, `diff`, `base`, `cross_language`, `no_refresh`.
+- `bbrain_callers`: `symbol` (required), `lang`, `path`, `depth` (1–5), `limit` (1–500), `cursor` (`bcur_v1_...`).
+- `bbrain_can_delete`: `symbol` (required).
+- `bbrain_trace`: `target` (required), `direction` (`both`, `up`, `down`), `depth` (1–8).
+- `bbrain_impact`: `base`, `limit` (1–500), `cursor` (`bcur_v1_...`).
 
-### Reading query results in 1.6.5
+### Proof-backed verdicts & dynamic-dispatch caveat
+
+Every `query`, `dupes`, and `investigate`/`verify` JSON response includes a proof-backed `verdict`, `verdict_evidence`, and `dynamic_dispatch_caveat` alongside the legacy status summary:
+
+| Verdict | Proof required |
+|---|---|
+| `VERIFIED_PRESENT` | Concrete non-test implementation symbol **and** reaching test evidence, with zero contradictions and no dynamic-dispatch-only uncertainty |
+| `PARTIAL_OR_UNPROVEN` | Symbol, commit, doc, or todo match found without reaching test evidence, or when dynamic dispatch / reflection uncertainty (`getattr`, `importlib`, `eval`, `Reflect`, registry tables, etc.) is detected |
+| `CONTRADICTORY` | Conflicting records/todos (e.g., open vs. done, or superseded/reverted/excluded/flag-OFF conflicting with live code or active veto) |
+| `NOT_FOUND` | No matching implementation symbol, todo, spec, or commit |
+
+When dynamic dispatch or reflection is detected in matched code, `dynamic_dispatch_caveat` names the mechanism and `file:line`, and `bbrain` never claims `VERIFIED_PRESENT`.
+
+### What each query status proves
+
+| Status | What bbrain found |
+|---|---|
+| `ALREADY_BUILT` | A done card, a merged commit or a document that describes the behavior. For a ticket alone, its done card |
+| `CODE_FOUND` | Code of a merged commit that names the ticket, but no record that the ticket is done |
+| `SYMBOLS_FOUND` | A function or type with this name. Nothing says what works |
+| `IN_FLIGHT` | An open card |
+| `PARTIAL`, `GAP` | Only a part, only a mention, or nothing |
+
+The reverted, removed, replaced and refused states stay as they were. For more than one clause, the weakest one decides.
+
+### Reading query results
 
 A bug report such as `scanner crashes on multiline attributes` can match an existing feature. In that case, the answer is `PARTIAL`. The affected clause has state `partial`, and the first warning has kind `verify_fix`. Follow the original file and line citations in `already_built` or `related` to check whether the fix is present. A question such as `what happens when the scanner crashes?` still checks the existing behavior. No index rebuild is needed for this change.
 
@@ -64,6 +100,41 @@ Each part of the question gets its own answer, and every hit names a todo, a com
 
 **Indexed:** names, signatures, full multi-line doc comments/docstrings, top-level `const`/`type` declarations (including tuple-unpacked constants and numeric unit aliases), and generic CLI flags/env vars/enum literals/qualified calls/dotfiles from Python, Blood, TypeScript, JavaScript, C, C++, Rust, Go, shell scripts, and extensionless shebang commands; repository Markdown documentation (`README.md`, `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `PLAN.md`, `STATUS.md`, `BENCHMARKS.md`, `SKILL.md`, `docs/**/*.md`) split into paragraph/bullet sub-chunks with sentence-level negation/polarity analysis and limitation-section tagging; synthetic `repo_profile` manifests (including nested manifests & shebang scripts) & language breakdown; `.toml`/`.yaml` policy stanzas (tagging `[[tests]]` separately from production rules); every Git commit (subject, body, and `--name-status` touched/deleted files); opt-in feature flags (with opt-out kill switches such as `*_OFF` / `*_NO_*` / `NO_*` correctly marked `shipped & ON`); and todos, decisions, vetoes and memory records that you name with a flag. **Not indexed:** arbitrary prose inside function bodies, files over 1 MiB, secret files, hidden and dependency directories. Use `grep` for those.
 
+## Investigate before you change it
+
+```sh
+bbrain investigate T42                 # or a topic: "retry backoff"
+bbrain impact parse_header             # who calls it, and which tests reach it
+bbrain trace parse_header --exceptions # what it calls, what can fail, who handles that
+bbrain verify T42 --diff               # how much is proven, and what your change leaves untested
+```
+
+Each command answers in one text of at most about 4 KB: symbols and files, callers and callees, failure paths, similar code, tests, documents, contradictions and what is missing. `--json` gives the same as data. The highest tier is the claim, and it never says more than the evidence:
+
+| Tier | Evidence |
+|---|---|
+| `SYMBOLS_FOUND` | Matching code exists |
+| `IMPLEMENTED` | The records confirm the behavior too |
+| `TESTED` | A test reaches the code by static calls. bbrain does not run tests |
+| `VERIFIED` | A person recorded a verification in `bbrain web`, and those function bodies have not changed since |
+
+The call graph comes from the current files, not from a compiler. It matches calls by name, so dynamic calls are missing and equal names can mix. Very common method names are left out. The scan stops at 8,000 files or 48 MiB, and the brief then says so.
+
+## The local page
+
+`bbrain web` opens the index in a browser: live search, the briefs above, a call graph, the history of each file with before and after, a button that copies the compact brief, and notes. Notes hold your corrections and verifications. They live in `INDEX.db.notes.db` beside the index, so a rebuild keeps them.
+
+The server listens on `127.0.0.1` only, refuses requests from other sites, and loads nothing from another host. Every program and user on the same machine can open the port. `--readonly` turns off notes and all writes. `--port N` fixes the port.
+
+```sh
+bbrain export-site --out site                 # the current repository
+bbrain export-site --db all.db --out site     # every repository in that index
+```
+
+`export-site` writes a static, searchable copy for any web host. It holds symbols, calls, failure sites, commits and document sections of the committed files at HEAD. Files with uncommitted changes, cards, decisions, vetoes, memory records and notes stay out. The site holds no diffs. Each repository has its own call graph.
+
+The web diff endpoint returns HTTP 403 for files under `.ssh`, `.aws`, `.gnupg` and `.kube` at any depth. Both slash styles work. The export omits these paths and skips commits with no publishable files. A mixed commit lists only its public files. Diffs and exports mask known secret formats, including `aws_secret_access_key`, `api_key` and `secret_key` assignments with spaces or tabs around `=` or `:`. Exports also mask home directories and email addresses. Review the exported data before publishing.
+
 ## Refresh and query a workspace
 
 ```sh
@@ -74,6 +145,7 @@ bbrain query --db brain.db "retry queue" --repo-filter service --json
 
 ```toml
 jsonl = ["notes.jsonl"]
+todos_dirs = ["~/notes/todo-docs"]
 [[repos]]
 path = "packages/api"
 name = "service"
@@ -81,7 +153,7 @@ name = "service"
 path = "packages/worker"
 ```
 
-JSON accepts the same fields, for example `{"repos":[{"path":"packages/api","name":"service"},{"path":"packages/worker"}],"jsonl":["notes.jsonl"]}`. Relative paths start at the config directory. Leading `~/` uses the current home directory. The TOML reader accepts one assignment per line, double-quoted paths and a single-line JSONL array. A repo name defaults to its directory name.
+JSON accepts the same fields, for example `{"repos":[{"path":"packages/api","name":"service"},{"path":"packages/worker"}],"todos_dirs":["~/notes/todo-docs"],"jsonl":["notes.jsonl"]}`. Relative paths start at the config directory. Leading `~/` uses the current home directory. The TOML reader accepts one assignment per line, double-quoted paths and single-line arrays for `jsonl` and `todos_dirs`. A repo name defaults to its directory name.
 
 A clean, attached Git checkout records its source SHA separately from the commit cursor in the database. A repeat index skips the walk at the same SHA. A fast-forward refresh reads the changed paths and new commits and retires deleted symbols. Dirty, detached and rewritten trees fall back to a walk. Use `--full` to reparse all sources and rebuild history for the selected repos. With a nonzero `--max-commits`, a changed history window is rebuilt. Index JSON reports `incremental` and `files_reindexed` for source files. JSONL inputs are upserted separately.
 
@@ -116,12 +188,12 @@ Tested offline on an Apple Silicon Mac (release binary, zero network, zero GPU) 
 
 A historical commit with no matching live symbol returns `REMOVED` when its code files are gone, when a newer retirement commit (`drop`/`retire`/`remove`) supersedes an earlier add commit, or when some files are gone and none of the others defines the queried name. The clause records `deleted from HEAD` or `retired / removed` and the former commit. If files are gone but it is unproven which one held the feature (a plain-language query, or the name is still mentioned somewhere), the status is `PARTIAL_REMOVED`. Features explicitly refused in limitation docs or refusal helpers return `EXCLUDED`, and universal claims (`100%`, `without any ... fallback`) contradicted by fallback/scoping cues return `CONTRADICTED` with a warning. Explicit reverts retain `REVERTED`.
 
-Run `blood check`, `blood lint` and `blood test` (43 tests). Build the release and run `./bbrain torture-check --all` (44 checks). See [STATUS.md](STATUS.md) for coverage and query timings.
+Run `blood check`, `blood lint` and `blood test` (59 tests). Build the release and run `./bbrain torture-check --all` (69 checks). See [STATUS.md](STATUS.md) for coverage and query timings.
 
 ## Build
 
 ```sh
-blood check && blood lint && blood test   # needs Blood 0.0.26
+blood check && blood lint && blood test   # needs Blood 0.0.28
 blood build --release -o bbrain           # makes one native binary
 ```
 
@@ -144,7 +216,7 @@ Exit `0` is an answer, also when the answer is `GAP`. Exit `1` means that the ou
 
 ## Local telemetry
 
-`btelemetry` 0.1.0 appends a local JSON line with the tool, a known command
+`btelemetry` 0.4.0 appends a local JSON line with the tool, a known command
 name, project directory name, elapsed time, peak RSS, stdout bytes written
 by the CLI, estimated tokens and exit status. It records no arguments or
 output content and sends nothing over the network.

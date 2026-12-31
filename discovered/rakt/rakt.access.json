@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":[],"window":false}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["ntdll"],"runs":[],"packages":["winhost","d3d12","waveout","dxcook"],"window":false}

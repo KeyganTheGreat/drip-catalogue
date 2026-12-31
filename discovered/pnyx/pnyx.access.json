@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["vulkan","drm","gbm","seat","input","udev","xkbcommon"],"runs":[],"packages":["abi","bgpu_vk","bnaga","bwl","color","gpu","image","jsonrpc","math","mcp","mcp.stdio","motion","psychoscript","regex","svg","toml","ui.tokens"],"window":false}

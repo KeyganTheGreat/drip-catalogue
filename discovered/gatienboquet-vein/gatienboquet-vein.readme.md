@@ -99,13 +99,18 @@ The [manual](docs/MANUAL.md) explains all of it.
 
 ## How fast is it?
 
-| | Vein | Codex | Claude Code | pi | OpenCode |
-|---|---|---|---|---|---|
-| Ready to type | **3.5 ms** | 20 ms | 145 ms | 264 ms | 3265 ms |
-| 100 tool calls | **92 ms** | 2061 ms | 1363 ms | 1005 ms | 5843 ms |
-| Memory | **11 MB** | 162 MB | 143 MB | 124 MB | 556 MB |
+Beside [pi](https://github.com/earendil-works/pi), whose design Vein follows:
 
-This is the agent alone, with a stand-in for the model, on a small Linux machine (Vein 0.2.0, December 2026; the full table has two more agents, one of them quicker than Vein at `--help`). In real work most of the wait is the model: over a whole app, Vein was on a par with pi, and lighter. [All results, and how they were measured](bench/README.md).
+| | Vein | pi |
+|---|---|---|
+| Ready to type | **4.6 ms** | 439 ms |
+| Edit a file | **4.4 ms** | 466 ms |
+| 100 tool calls | **152 ms** | 1347 ms |
+| Open a chat of 2,000 messages | **8.9 ms** | 596 ms |
+| A script with 300 tool calls | **9.4 ms** | 1012 ms |
+| Memory of 10 open sessions | **17 MB** | 688 MB |
+
+This is the agent alone, with a stand-in for the model, on a small Linux machine (Vein 0.4.3 and pi 1.12.0, December 2026). In real work most of the wait is the model, so expect a lighter agent, not one that is a hundred times quicker. [All measurements, also of Codex, Claude Code and OpenCode](bench/README.md).
 
 ## Before you rely on it
 
@@ -118,7 +123,7 @@ Something does not work? [Open an issue](https://github.com/GatienBoquet/vein/is
 
 ## Build it yourself
 
-With [Blood](https://github.com/anomalyco/blood) 0.0.22:
+With [Blood](https://github.com/anomalyco/blood) 0.0.28:
 
 ```sh
 blood pkg fetch

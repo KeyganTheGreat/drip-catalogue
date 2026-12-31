@@ -1,0 +1,11 @@
+id = "pgclot"
+name = "pgclot"
+summary = "Local PostgreSQL EXPLAIN plan analyzer for CLI, TUI, offline HTML, and AI agents"
+repo = "https://github.com/kovriyich/pgclot"
+commit = "f5895d7a246638247f0422a59c8a45fd580e4607"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

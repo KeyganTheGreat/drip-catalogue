@@ -1,0 +1,11 @@
+id = "tla-blood"
+name = "tla-blood"
+summary = "Native TLA+ model checker written in Blood with two-tier bit-packed BFS and TLC-compatible CLI"
+repo = "https://github.com/jidohyun/tla-blood"
+commit = "2e8b7401341f1b1aa7748009626a2ac6cdbe1c4f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

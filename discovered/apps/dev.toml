@@ -1,0 +1,11 @@
+id = "dev"
+name = "dev"
+summary = "One command to set up, build, test, check and release any repository"
+repo = "https://github.com/convesoft/dev"
+commit = "a86d424a699eee5a9c739046e3a96e527a2fc81e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["developer-tools"]
+listed_by = "community"

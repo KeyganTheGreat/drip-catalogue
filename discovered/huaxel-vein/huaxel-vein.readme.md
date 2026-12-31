@@ -15,16 +15,17 @@ and kill criteria stay in `ai-inference-bench`. Open work is tracked in
 
 | File | Purpose |
 |---|---|
-| `workspace.blood` | Blood workspace members: root CLI, `shared/`, and `gufo_host/host/` |
-| `shared/gguf.blood` | Bounded pure-Blood GGUF header/tensor-table parser and active-weight roofline geometry |
-| `shared/q4k.blood` | Pure reference math: f16 decode, ggml Q4_K dequant, deterministic routes compacted into 64-row expert tiles |
-| `shared/tokenizer.blood` + `shared/unicode_flags.blood` | Blood port of llama.cpp's Qwen4/Qwen35 byte-level BPE tokenizer (pre-tokenizer split, merges, special-token partition, byte map) |
-| `shared/tokenizer_gguf.blood` | Reads the GGUF tokenizer metadata (`tokenizer.ggml.*`) and builds the tokenizer handle |
-| `shared/chat_template.blood` | Blood renderer for Qwen4's Jinja chat template and shared OpenAI request parsing |
+| `workspace.blood` | Blood workspace members: root CLI, `libs/*`, `shared/`, and `gufo_host/host/` |
+| `libs/` | Pure `caps: []` libraries with colocated tests: `gguf_quant`, `bpe_gguf`, `unicode_flags`, `ledger`, `pack_policy`, `chat_template` |
+| `libs/gguf_quant/` + `shared/gguf.blood` | Bounded pure-Blood GGUF header/tensor-table parser, active-weight roofline geometry, f16/Q4_K/Q5_K/Q6_K/Q8_0 decode and row dots, an independent ggml oracle, and expert-tile routing; `shared/gguf.blood` is the filesystem adapter |
+| `libs/unicode_flags/` + `shared/tokenizer.blood` | Blood port of llama.cpp's Qwen4/Qwen35 byte-level BPE tokenizer (pre-tokenizer split, merges, special-token partition, byte map) |
+| `libs/bpe_gguf/` + `shared/tokenizer_gguf.blood` | Pure GGUF tokenizer metadata reader (`tokenizer.ggml.*`) plus C-ABI tokenizer state adapters |
+| `libs/chat_template/` | Pure renderer for Qwen4/Gemma4 Jinja chat templates and shared OpenAI/Anthropic request translation |
+| `libs/api_core/` | Pure OpenAI/Anthropic SSE protocol, tool-call parsing, CORS/HTTP head, stop and cached-prefix helpers shared by Mac servers and the Linux host |
 | `shared/sampler_llama.blood` | Blood port of llama.cpp's CPU samplers (greedy/top-k/top-p/min-p/temp/dist), MT19937 and uniform draws |
 | `shared/libm.blood`, `shared/lookup.blood`, `shared/passes.blood`, `shared/args.blood` | Shared math, lookup, pass, and argument helpers for the root CLI and host |
-| `logs.blood` | Parsers for llama-bench, Vulkan perf trace, memcpy/read probes, and test-backend-ops GEMV rows |
-| `prefix.blood`, `probe.blood`, `jsonout.blood` | Recorded agentic-bench prefix arithmetic, probe JSON codec, and deterministic JSON/float serialization |
+| `libs/ledger/` + `logs.blood`, `prefix.blood` | Parsers for llama-bench, Vulkan perf trace, memcpy/read probes, and test-backend-ops GEMV rows, deterministic JSON/float helpers, and recorded agentic-bench prefix arithmetic (`logs.blood`/`prefix.blood` are filesystem adapters) |
+| `probe.blood` | Probe JSON codec |
 | `prefix_probe.blood`, `vulkan_probe.blood`, `coopmat_probe.blood` | Prefix-cache concurrency probe, Vulkan copy bandwidth probe, and cooperative-matrix ceiling probe |
 | `vkctx.blood` | Shared Vulkan compute context: device features, mapped UMA buffers, N-binding pipelines with push constants, timed dispatch |
 | `routed_probe.blood` + `shaders/routed_q4k.comp` | Routed MoE Q4_K GEMM (v1, correctness first) on real GGUF expert weights, timed and checked against the reference |
@@ -34,7 +35,7 @@ and kill criteria stay in `ai-inference-bench`. Open work is tracked in
 | `qwen.blood` + `shaders/mac/qwen.metal` | Qwen3.6-35B-A3B hybrid Gated Delta Net + full-attention Metal decode/prefill/MTP engine |
 | `serve_common.blood` | Shared Mac HTTP server helpers: request guards, CORS/preflight, Anthropic stream/tool helpers, `/props`, `/slots`, `/tokenize` |
 | `shaders/` | GLSL compute kernels and checked-in SPIR-V; `shaders/build.sh` rebuilds and verifies them |
-| `main.blood` | Root CLI: ledger/analysis build plus `tokenize`, `detokenize`, `chat-format`, `geom`, `tensors`, `q4k-check`, `prefill-geom`, `gen-logits`, `sampler-bench`, `topk-bench`, `vk-probe`, `coop-probe`, `routed-probe`, `dense-probe`, `read-bw`, `prefix-probe`, the Metal `metal-probe` / `gemma4` / `qwen` groups on macOS, and `blood-*` kernel probes |
+| `main.blood` | Root CLI: ledger/analysis build plus `tokenize`, `detokenize`, `chat-format`, `geom`, `tensors`, `q4k-check`, `prefill-geom`, `roofline`, `gen-logits`, `sampler-bench`, `topk-bench`, `vk-probe`, `coop-probe`, `routed-probe`, `dense-probe`, `read-bw`, `prefix-probe`, the Metal `metal-probe` / `gemma4` / `qwen` groups on macOS, and `blood-*` kernel probes |
 | `gufo_host/host/` | Host binary (`hostentry.main`): `model`, `decode-gen`, `batch-gen`, `batch-spec-gen`, `batch-dflash-gen`, `spec-gen`, `dflash-gen`, `packed-prefill`, `serve`, and related checks |
 | `gufo_host/build.sh` | Builds pinned Gufo kernels, C++ shim/controls, and the Blood host with cached native objects |
 | `blood_gpu/build.sh` | Builds SPIR-V and gfx1151 kernels from `blood_gpu/kernels.manifest` with validation and spill gate |
@@ -43,13 +44,15 @@ and kill criteria stay in `ai-inference-bench`. Open work is tracked in
 | `improvement_tests.blood` | Additional root VM regression tests for argument helpers, prefill passes, and related edges |
 | `plans/` | Implementation plans and status (`plans/README.md`, `plans/006-100-improvements.md`) |
 | `hub/` | Draft Hugging Face Kernel Hub source repos (`vein-gdn-rocm/`, `vein-q4-gemv/`) with README/CARD files |
-| `tools/` | Python helpers and unit tests, llama.cpp reference/dump C++ tools |
+| `tools/` | Python helpers and unit tests (including the standalone `quant_oracle.py` ggml reference), llama.cpp reference/dump C++ tools |
 | `controls/` | Gufo Rust sampler control bench (`gufo-sampler-bench`) |
-| `docs/mac.md`, `docs/server-api.md`, `docs/cli.md`, `docs/nanoattention-muse-glimmer.md`, `BACKLOG.md`, `VISION.md`, `upstream/` | macOS engine notes/measurements, server endpoint matrix and loopback/CORS policy, CLI reference, M5 comparison with nanoattention/Splash, open engineering items, vision, upstream Blood issue/PR drafts |
+| `docs/roofline.md`, `docs/mac.md`, `docs/server-api.md`, `docs/cli.md`, `docs/nanoattention-muse-glimmer.md`, `docs/backend-benchmark.md`, `BACKLOG.md`, `VISION.md`, `upstream/` | First-principles roofline analysis and task inventory across all workloads/models, macOS engine notes/measurements, server endpoint matrix and loopback/CORS policy, CLI reference, M5 comparison with nanoattention/Splash, compiler backend benchmark, open engineering items, vision, upstream Blood issue/PR drafts |
 
 Server endpoint capabilities and the canonical loopback/CORS policy are in
 [`docs/server-api.md`](docs/server-api.md#loopback-and-cors-policy). CLI
 commands, defaults, and ranges are in [`docs/cli.md`](docs/cli.md).
+First-principles workload rooflines and the prioritized task inventory are in
+[`docs/roofline.md`](docs/roofline.md).
 
 ## License
 
@@ -77,8 +80,9 @@ export LIBRARY_PATH="$loader" LD_LIBRARY_PATH="$loader"
 resolves LLVM, SPIR-V tools, and the ROCm toolchain in one Nix call, with
 `BLOOD_GPU_ROCM` available as a bin-directory override.
 
-The root CLI, `shared/`, and `gufo_host/host/` are Blood workspace members
-(`workspace.blood`). `shared/` holds the modules both programs compile against;
+The root CLI, `libs/*`, `shared/`, and `gufo_host/host/` are Blood workspace
+members (`workspace.blood`). `libs/` holds the pure `caps: []` libraries and
+`shared/` holds the modules and host adapters both programs compile against;
 the root package depends on `shared`, which depends on Blood's `gguf` package.
 The workspace lock is `package.lock`, with member locks beside each package;
 `blood pkg lock` refreshes them and `blood check` fetches missing packages
@@ -347,12 +351,13 @@ loopback port; it never touches the live `halo-box` service on `:8000`.
 
 ## Tokenizer and sampling
 
-`shared/tokenizer.blood` / `shared/unicode_flags.blood` port llama.cpp's Qwen4/Qwen35 BPE
+`shared/tokenizer.blood` / `libs/unicode_flags/` port llama.cpp's Qwen4/Qwen35 BPE
 path (the `llama_vocab_regex_split` pre-tokenizer, byte encoding, merge heap,
 text→id lookups) from the `blood-sampler` branch of umallama
 (`e69f5f739`, MIT-derived). `shared/tokenizer_gguf.blood` builds it from the GGUF
 metadata (`tokenizer.ggml.{model,pre,tokens,merges,token_type,eos_token_id,
-add_bos_token,add_eos_token}`, the string-array reader is in `shared/gguf.blood`).
+add_bos_token,add_eos_token}`) using the pure `libs/bpe_gguf/` reader and the
+string-array reader in `libs/gguf_quant/`.
 Special tokens (token_type 2/3/4) are matched longest-first as llama.cpp's
 special-token cache does, and `add_special` follows the model's BOS/EOS flags.
 
@@ -381,7 +386,7 @@ on the real Qwen4 vocabulary:
 
 ## Chat template
 
-`shared/chat_template.blood` renders Qwen4 prompts in Blood from the same rules as the
+`libs/chat_template/` renders Qwen4 and Gemma4 prompts in Blood from the same rules as the
 `tokenizer.chat_template` Jinja template stored in the model's GGUF metadata
 (llama.cpp's minja renderer): `enable_thinking` / `reasoning_effort` /
 `preserve_thinking` validation and effort resolution, the system header,
@@ -398,7 +403,8 @@ conflicting thinking settings).
 ## Tests
 
 ```sh
-just ci                    # GPU-free gate: checks, VM + native tests, syntax, whitespace, Metal shader check on macOS
+just check                 # GPU-free gate: checks, quant oracle + host VM tests, Python/shell syntax, whitespace
+just ci                    # full gate: checks, VM + native tests, syntax, whitespace, Metal shader check on macOS (needs Clang)
 just ci-fast               # fast GPU-free subset: check + VM tests (no native/kernels/shaders)
 just check-metal           # macOS: compile every Metal shader and check grouped MoE kernels vs CPU reference
 just test-native           # native tokenizer and sampler tests (CAlloc + host linker)

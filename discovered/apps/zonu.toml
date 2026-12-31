@@ -1,0 +1,11 @@
+id = "zonu"
+name = "zonu"
+summary = "A to-do list for the Mac that rings when you're done. Written in Blood."
+repo = "https://github.com/weleo/zonu"
+commit = "312bfd66bc7214e64b6b745314035454c107e38a"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

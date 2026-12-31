@@ -1,0 +1,11 @@
+id = "scarlet"
+name = "Scarlet"
+summary = "No description on GitHub yet"
+repo = "https://github.com/parthchilwerwar/Scarlet"
+commit = "552acec25f9d1a1425a39e1f59484ff18238c3fa"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

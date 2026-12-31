@@ -2,15 +2,15 @@
 
 # Bloodcast
 
-A small launcher for macOS and Linux, written in [Blood](https://github.com/anomalyco/blood), with Liquid Glass. It opens apps, answers what you type, keeps your clipboard history, finds files and screenshots, moves windows, and runs your own commands.
+A small launcher for macOS and Linux, written in [Blood](https://github.com/anomalyco/blood), with Liquid Glass. It opens apps, answers what you type, keeps your clipboard history, finds files and screenshots, moves windows, and runs your own commands and [extensions](https://github.com/ChloeVPin/Bloodcast-extensions).
 
-**What you copy stays in memory, on your computer.** Bloodcast never writes it to disk and never sends it anywhere.
+**What you copy stays in memory, on your computer.** Bloodcast never sends it anywhere, and writes it to disk only if you turn that on, encrypted.
 
 ## Install
 
 ### macOS
 
-Download the zip for your Mac from [Releases](https://github.com/ChloeVPin/Bloodcast/releases/latest), open it and move Bloodcast to Applications. `apple-silicon` is for a Mac with an M1 or later, `intel` for one with an Intel processor: About This Mac, in the Apple menu, says which you have. It needs macOS 15 or later, and macOS 26 for Liquid Glass.
+Download the zip for your Mac from [Releases](https://github.com/ChloeVPin/Bloodcast/releases/latest), open it and move Bloodcast to Applications. `apple-silicon` is for a Mac with an M1 or later, `intel` for one with an Intel processor: About This Mac, in the Apple menu, says which you have. It runs on macOS 15 and later. The Liquid Glass is Apple's own, which macOS has since version 26; before that the window looks plainer.
 
 Or use [Homebrew](https://brew.sh), which picks the right one:
 
@@ -37,7 +37,13 @@ open /Applications/Bloodcast.app
 
 ### Linux
 
-The Linux version is new. [Releases](https://github.com/ChloeVPin/Bloodcast/releases/latest) has a `.deb`, an `.rpm` and a `.tar.gz` for Intel and ARM. Install the first with `sudo apt install ./bloodcast-*.deb` and the second with `sudo dnf install ./bloodcast-*.rpm`. The third goes into your home folder with its `install.sh`. What differs from the Mac is in the [guide](docs/guide.md#on-linux).
+```sh
+curl -fsSL https://raw.githubusercontent.com/ChloeVPin/Bloodcast/main/scripts/install-linux.sh | sh
+```
+
+It installs the package for your system, or puts Bloodcast into your home folder where there is none. Run it again to update.
+
+To do it by hand, take a file from [Releases](https://github.com/ChloeVPin/Bloodcast/releases/latest) and run `sudo apt install ./bloodcast-*.deb`, `sudo dnf install ./bloodcast-*.rpm`, or the `install.sh` in the `.tar.gz`. If Ubuntu's App Center answers a double click on the `.deb` with "Something went wrong", any of these still works. What differs from the Mac is in the [guide](docs/guide.md#on-linux).
 
 ## Usage
 
@@ -49,7 +55,7 @@ It speaks 50 languages besides English, such as Chinese, Spanish and Arabic, and
 
 ## Documentation
 
-[Guide](docs/guide.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Guide](docs/guide.md) · [Extensions](docs/extensions.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## License
 

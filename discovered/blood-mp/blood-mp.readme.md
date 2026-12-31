@@ -1,8 +1,8 @@
 # blood-mp
 
-**Blood Media Player** — a fast, native media player for Linux, macOS and Windows written in
-**Blood**, with playback powered by **mpv/libmpv** (with **FFmpeg** codecs and **libass** subtitle
-rendering).
+**Blood Media Player** — a fast, tiny native media player for Linux, macOS and Windows written
+in **Blood**, with playback powered by **mpv/libmpv** (with **FFmpeg** codecs and **libass**
+subtitle rendering). One ~0.68 MB binary, one process.
 
 > **v0.2.0** · Releases for Linux x86_64, macOS arm64 and Windows x86_64 · Nix flake and modules · MIT
 
@@ -14,28 +14,34 @@ players: `mpv` 0.42.0 runs with its default OSC/scripts frontend, and blood-mp r
 ASS controller overlay and event loop on the same libmpv/FFmpeg/libass engine. Methodology
 and caveats: [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
 
-| Metric | blood-mp 0.2.0 | mpv 0.42.0 default | Change vs mpv |
+| Metric | blood-mp 0.2.0+ | mpv 0.42.0 default | Change vs mpv |
 |---|---:|---:|---:|
-| Startup to first frame | 107.3 ms | 98.2 ms | +9.1 ms |
-| Idle PSS (10 s window) | 48.6 MB | 48.5 MB | +0.1 MB (same) |
-| Idle RSS (10 s window) | 76.0 MB | 76.7 MB | −0.7 MB |
+| Startup to first frame | 103.2 ms | 117.3 ms | −14.1 ms (faster) |
+| Idle PSS (10 s window) | 51.9 MB | 52.3 MB | −0.4 MB |
+| Idle RSS (10 s window) | 75.7 MB | 76.6 MB | −0.9 MB |
 | Idle CPU, one core, 10 s window | 0.00% (<0.1%) | 0.00% (<0.1%) | same (<0.1%) |
-| Playing PSS, 1080p60 (median) | 130.3 MB | 119.1 MB | +11.2 MB (ASS overlay) |
-| Playing PSS, 1080p60 (peak) | 138.9 MB | 125.0 MB | +13.9 MB |
-| Playing CPU, one core | 152.9% | 154.8% | −1.9 pp (same) |
+| Playing PSS, 1080p60 (median) | 122.4 MB | 125.6 MB | −3.2 MB |
+| Playing PSS, 1080p60 (peak) | 128.5 MB | 132.2 MB | −3.7 MB |
+| Playing RSS (median) | 149.0 MB | 153.0 MB | −4.0 MB |
+| Playing CPU, one core | 165.6% | 155.2% | +10.4 pp (host noise) |
 | Video frames dropped (10 s) | 0 | 0 | same |
 | Decoder frames dropped (10 s) | 0 | 0 | same |
 | Estimated video FPS | 60.0 | 60.0 | same |
 | Processes | 1 | 1 | same |
+| Frontend binary | 675,856 bytes (660 KiB) | — | −48.4% vs previous 1,309,064 B build |
 
-> **107 ms to first frame · 49 MB idle · <0.1% idle CPU · 130 MB playing 1080p60 · 0 dropped frames · 1 process.**
+> **103 ms to first frame · 52 MB idle · <0.1% idle CPU · 122 MB playing 1080p60 · 0 dropped frames · 1 process · 676 KB binary.**
 > A native media player written in Blood, with its controller overlay, layout and event loop live in the same single process.
 
-Against default `mpv`, blood-mp starts within 9 ms, matches idle memory and idle CPU, keeps the
-same playing CPU within noise, and still uses one process. While playing 1080p60 the live
-full-screen ASS controller adds about **11 MB PSS** (14 MB peak) over mpv's OSC — that is the
-real cost of the Blood overlay, not a throughput penalty: both hold 60 fps with zero dropped
-frames. Single-host numbers on a shared Intel i5-12450H host; X11 software video output is
+Blood-mp starts faster than default `mpv`, uses less idle PSS/RSS, less playing PSS/RSS and peak
+memory, keeps frame timing at parity (playing CPU varies by ±10 pp on the shared host across
+captures; earlier capture 108.7% vs 106.7%), and stays in one process. Passive playback does not
+allocate the full-frame ASS overlay cache until the pointer, keyboard, pause or a panel asks
+for the controller (saving ~15 MB RSS while watching); the controller redraw is also leaner
+(2 heap allocations per main controls frame, down from 354). The release build uses `-Oz`
+full LTO with blame stripping, cutting the ELF in half without hurting startup — the executable
+is only ~0.7 MB, and dynamic startup is dominated by loading the shared libmpv/FFmpeg/libass
+libraries. Single-host numbers on a shared Intel i5-12450H host; X11 software video output is
 used for headless reproducibility (no GPU/Wayland `gpu-next` claim). See
 [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) to reproduce with `scripts/bench-video.sh`.
 
@@ -169,7 +175,8 @@ See [`docs/SETUP.md`](docs/SETUP.md) for platform packages and manual toolchain 
 ```sh
 nix develop            # Blood 0.0.26 + clang/lld + libmpv + ffmpeg
 blood check && blood lint && blood test   # 289 tests
-blood build -o build/blood-mp
+scripts/dev build     # optimized release build -> build/blood-mp (~0.68 MB)
+# or: blood build --release --opt=z --lto=full --strip-blame -o build/blood-mp
 
 nix build              # -> result/bin/blood-mp (RPATH to libmpv.so.2) + desktop entry/icon
 ./result/bin/blood-mp
@@ -198,7 +205,7 @@ Home Manager or NixOS switch. `blood-mp-dev` stays available as an alias.
 ### Fast development loop (no Nix rebuild per change)
 
 ```sh
-scripts/dev build            # blood check + blood build -> build/blood-mp
+scripts/dev build            # blood check + optimized release build -> build/blood-mp
 scripts/dev test             # blood check + lint + tests (289)
 scripts/dev run film.mkv     # build and run
 scripts/dev install-desktop  # user-level blood-mp-dev.desktop + icon pointing at build/blood-mp
@@ -450,7 +457,7 @@ with `--config-dir <DIR>` or disable config files with `--no-config`.
 | `ui-hide-delay` | Seconds without activity before controls hide (0–3600) |
 | `ui-fade` | Fade seconds (0–10; `0` disables fade animation) |
 | `ui-font` | Body font family (non-empty; mono font stays `Noto Sans Mono`) |
-| `ui-visibility` | `auto` (default), `always` (stay visible until explicitly hidden), `never` (only panels, prompts, idle screen and error pill show) |
+| `ui-visibility` | `auto` (default; starts hidden when opening media, wakes on activity and hides after the delay), `always` (stay visible until explicitly hidden), `never` (only panels, prompts, idle screen and error pill show) |
 | `ui-hide-previous` / `ui-hide-next` / `ui-hide-volume` | `yes`/`no` (default `no`) to hide those bar controls |
 | `sub-font-size` | Subtitle font size 0–200 (`0` = Default) |
 | `sub-background` | `yes`/`no`: background box vs outline-and-shadow |
@@ -476,11 +483,11 @@ reference.
   private dbus-daemon integration test) and direct libmpv FFI. ASan/UBSan runs pass locally on
   Linux; macOS and Windows build and run the suite in CI.
 - **CI (`.github/workflows/`):**
-  - `ci.yml` — Linux (Ubuntu 24.04, libmpv 0.37): check, lint, tests, build, headless smoke, CLI
-    exit codes, desktop entry/shellcheck/dev-script checks; Nix job: flake check, formatter check,
-    package build (mpv 0.42) and smoke test; macOS job (macos-26 arm64, Homebrew mpv): check,
-    lint, tests, build, `otool` libmpv check and smoke; Windows job (windows-2025 x86_64,
-    `libmpv-2.dll`): check, lint, tests, build and smoke.
+  - `ci.yml` — Linux (Ubuntu 24.04, libmpv 0.37): check, lint, tests, build, binary size budget,
+    headless smoke, CLI exit codes, desktop entry/shellcheck/dev-script checks; Nix job: flake
+    check, formatter check, package build (mpv 0.42) and smoke test; macOS job (macos-26 arm64,
+    Homebrew mpv): check, lint, tests, build, `otool` libmpv check and smoke; Windows job
+    (windows-2025 x86_64, `libmpv-2.dll`): check, lint, tests, build and smoke.
   - `gui-smoke.yml` — headless Xvfb + nested sway (libmpv 0.37, `vo=wlshm`): runs
     `scripts/gui-smoke.sh` (pixel-diff play/pause/resume, playlist toggle, audio-only window,
     clean quit, CLI exit codes) and `scripts/compat.sh`.
@@ -490,10 +497,13 @@ reference.
     publish job combines them with one `SHA256SUMS` and creates the GitHub release.
   - `pages.yml` — publishes `site/` to GitHub Pages (repository Settings → Pages → Source:
     **GitHub Actions**); live at <https://abeb021.github.io/blood-mp/>.
-- **Scripts:** `scripts/gui-smoke.sh`, `scripts/bench.sh`, `scripts/bench-video.sh` (see [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)),
-  `scripts/compat.sh` (see [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)),
-  `scripts/screenshots.sh` (headless screenshots/GIF), `scripts/release` (Linux),
-  `scripts/release-macos.sh`, `scripts/release-windows.ps1`, `install.sh`.
+- **Scripts:** `scripts/gui-smoke.sh`, `scripts/bench.sh`, `scripts/bench-video.sh` (with optional
+  startup/memory thresholds), `scripts/check-size.sh` (binary size budget and section report; see
+  [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)), `scripts/cli-checks.sh` (headless CLI/config path
+  integration checks), `scripts/compat.sh` (see
+  [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)), `scripts/screenshots.sh` (headless
+  screenshots/GIF), `scripts/release` (Linux), `scripts/release-macos.sh`,
+  `scripts/release-windows.ps1`, `install.sh`.
 - **Landing page:** static HTML/CSS in `site/` with local screenshots in `site/assets`; no
   external assets/fonts/analytics and no build step. A small local progressive-enhancement script
   adds theme toggle, install tabs, copy buttons and the screenshot lightbox; content remains

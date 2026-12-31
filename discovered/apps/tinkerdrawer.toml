@@ -1,0 +1,11 @@
+id = "tinkerdrawer"
+name = "tinkerdrawer"
+summary = "A drawer full of small tools, written in Blood"
+repo = "https://github.com/Mr-OpenR/tinkerdrawer"
+commit = "cef943fb454a7ac06a90355ebcc9e41eef1c1df7"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "leaner-public"
+name = "leaner-public"
+summary = "A Lean 4 proof checker written in Blood"
+repo = "https://github.com/CarterT27/leaner-public"
+commit = "7b656ced26a41915cd0eadff3c23afc8c1c6c947"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

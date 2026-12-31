@@ -1,11 +1,11 @@
 id = "blood-runner"
 name = "blood-runner"
-summary = "Runs Qwen language models on Macs with Apple Silicon, up to Qwen4 35B in 24 GB. Written in Blood and Metal."
+summary = "Runs language models on your Mac. A local LLM runner for Apple Silicon with chat, image input, tool calls, JSON schem..."
 repo = "https://github.com/ogabrielluiz/blood-runner"
-commit = "ecf1b984e7888c8d40531b7e7bfa7fe30d0d7d89"
+commit = "3687f9f1d87f37faedb93fff3f47e67c414e7679"
 entry = ""
 kind = "terminal"
 platforms = ["macos-arm64"]
 licence = "MIT"
-categories = ["developer-tools"]
+categories = ["ai"]
 listed_by = "community"

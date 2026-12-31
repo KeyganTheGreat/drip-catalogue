@@ -1,0 +1,11 @@
+id = "flicklance-app"
+name = "flicklance-app"
+summary = "Flicklance - keyboard launcher for Windows"
+repo = "https://github.com/0xmefju/flicklance-app"
+commit = "de84c2a3c9da9301b9deb413af97e535f83dabf8"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

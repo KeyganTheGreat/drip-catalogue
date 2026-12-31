@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["sodium","hidapi-hidraw","xcb","hidapi","cfgmgr32","bcrypt","comctl32","comdlg32","dwmapi","uxtheme","uuid"],"runs":[],"packages":["ui","image","motion","ui.tokens","ui.app"],"window":true}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["sodium","hidapi-hidraw","xcb","dbus-1","hidapi","cfgmgr32","bcrypt","comctl32","comdlg32","dwmapi","uxtheme","uuid"],"runs":[],"packages":["ui","image","motion","ui.tokens","ui.app"],"window":true}

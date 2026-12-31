@@ -1,1 +1,0 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["winmm","dwmapi"],"runs":[],"packages":["ui","ui.app","http","http.tls","sql","sql.sqlite","image","color","motion"],"window":true}

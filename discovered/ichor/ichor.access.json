@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["diff","ansi","fuzzy","git","html","image","jsonrpc","regex","semver","syntax","walk","yaml"],"window":false}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["vt","ui","ui.app","pty","regex","ui.tokens","ui.authority"],"window":true}

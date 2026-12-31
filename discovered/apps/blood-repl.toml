@@ -1,0 +1,11 @@
+id = "blood-repl"
+name = "blood-repl"
+summary = "Experimental Windows JavaScript REPL and MCP server written in Blood. Persistent sessions, partial Node.js compatibil..."
+repo = "https://github.com/leviathofnoesia/blood-repl"
+commit = "6b4f1ad5c8ad507a9784b5c81541612b23a1ddad"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

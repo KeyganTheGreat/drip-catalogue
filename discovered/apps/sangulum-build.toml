@@ -1,0 +1,11 @@
+id = "sangulum-build"
+name = "sangulum.build"
+summary = "A deterministic build system designed for autonomous coding agents. Trace file changes through your dependency graph,..."
+repo = "https://github.com/timfewi/sangulum.build"
+commit = "10498840105e938e0cfd146a377efc6df57b4a08"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

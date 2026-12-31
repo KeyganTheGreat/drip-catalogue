@@ -1,0 +1,1 @@
+{"known":true,"caps":["clock","env","fs","net","process","random","scheduler","stdio"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["crypto","crypto.awslc","http","http.tls","jsonrpc","mcp","mcp.client","mcp.http","mcp.oauth","mcp.process","mcp.stdio","tls","tls.awslc","toml","watch"],"window":false}

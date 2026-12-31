@@ -1,0 +1,11 @@
+id = "blood-dotnet"
+name = "blood-dotnet"
+summary = "Compile Blood to .NET CIL through Blood's native frontend (experimental)"
+repo = "https://github.com/Kukks/blood-dotnet"
+commit = "f7a39af54cda56afb45847d973febe2f24082596"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

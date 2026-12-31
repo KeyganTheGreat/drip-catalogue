@@ -1,0 +1,11 @@
+id = "ontzip"
+name = "ontzip"
+summary = "Lossless compression engine for Oxford Nanopore data — raw signal (POD5/ONTR), FASTQ, BAM, VCF, and Parquet tables ..."
+repo = "https://github.com/Timmy6942025/ontzip"
+commit = "2266bb929d7931cb97cf08970f91297ed98476de"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

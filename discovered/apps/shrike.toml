@@ -1,0 +1,11 @@
+id = "shrike"
+name = "shrike"
+summary = "A one-pane Markdown editor for macOS, written in Blood"
+repo = "https://github.com/pdolega/shrike"
+commit = "a5959a49fc2f097e90ae7283d22e33e99e82dd97"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

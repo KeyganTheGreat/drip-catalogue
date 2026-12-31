@@ -1,0 +1,11 @@
+id = "oxblood"
+name = "Oxblood"
+summary = "No description on GitHub yet"
+repo = "https://github.com/eliottwantz/Oxblood"
+commit = "117255e1155de4dc40f9afb2a3f3cc0b0c1a4805"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

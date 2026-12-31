@@ -1,0 +1,1 @@
+{"known":true,"caps":["fs","env","process","net","clock","random","stdio","scheduler"],"unlimited":false,"c_code":true,"libs":["bcrypt","crypt32","winhttp"],"runs":[],"packages":[],"window":false}

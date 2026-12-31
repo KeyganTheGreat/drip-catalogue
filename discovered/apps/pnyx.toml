@@ -1,0 +1,11 @@
+id = "pnyx"
+name = "pnyx"
+summary = "Scrollable tiling Wayland compositor for Linux, written in Blood on top of bwl, with isolated Agent Worlds and concur..."
+repo = "https://github.com/ribelo/pnyx"
+commit = "0862291a1dcdcfe2d53b5fc9accb4f09459db86a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

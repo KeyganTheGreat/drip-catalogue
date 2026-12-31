@@ -1,11 +1,11 @@
 id = "ichor"
 name = "ichor"
-summary = "A coding agent for the terminal that asks first. Written in Blood."
-repo = "https://github.com/erdinhrmwn/ichor"
-commit = "4acd098f834406bb0f5dbc27873b963e69e30d07"
+summary = "A terminal emulator written in Blood — palettes drawn from real heme chemistry and a cursor that beats at 72 bpm. I..."
+repo = "https://github.com/sendilkumarn/ichor"
+commit = "e8d75f328ed704874f8bbb70d24204977c01e40c"
 entry = ""
-kind = "terminal"
+kind = "desktop"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["ai"]
+categories = ["games"]
 listed_by = "community"

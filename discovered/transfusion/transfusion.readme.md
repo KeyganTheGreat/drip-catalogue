@@ -15,7 +15,7 @@
 
 💜 *A qBittorrent-style BitTorrent client for the terminal, drawn in Blood* 💜
 
-**Version 0.6.0** ▀▄▀▄ *First Draw Edition*
+**Version 0.11.0** ▀▄▀▄ *First Draw Edition*
 
 </div>
 
@@ -25,7 +25,7 @@
 >
 > *It takes and it gives now!*
 >
-> Add a .torrent file, a magnet link or a bare info-hash and Transfusion
+> Add a .torrent file or its URL, a magnet link or a bare info-hash and Transfusion
 > fetches it from the swarm, then seeds it. It asks the router to forward
 > its port (6881, TCP and UDP) by UPnP or NAT-PMP; without either, forward
 > it by hand so peers can reach you.
@@ -96,10 +96,17 @@ Built with 💜 in **Blood**, using **Batatui**.
 
 ### 🗂️ The ward
 - **Sidebar filters** by status, category, tag and tracker, combined as in qBittorrent, with counts
+- **Categories and tags** (`e`): a category has a folder of its own, which the Add dialog fills in when one is chosen (↑↓, or typed new), and which a torrent's files can move to when it changes category; tags are free words, any number each, given and taken away across marked torrents. A category in the sidebar is renamed, given a folder or removed with `e` or its right-click menu; categories are kept in `config.toml`, a torrent's own in `session.txt`
 - **Transfer list** sorted by any column, by key or header click; columns drop as the window narrows, the name never
-- **Blood bag progress**: each torrent fills an IV bag in eighths of a cell; while it downloads, the blood runs dark to arterial red in Transfusion, magenta to cyan in the neon themes. F11 swaps them for plain bars
+- **Blood bag progress**: each torrent fills an IV bag in eighths of a cell; while it downloads, the blood runs dark to arterial red in Transfusion, magenta to cyan in the neon themes. Plain bars by default; F11's Progress row turns the bags on
 - **Donor card** (`b`): everything given and taken since the first run, kept between runs; awards at 1, 10, 50, 100, 500 and 1024 GiB donated, as for blood donors, with a bag filling toward the next; the best speeds as arcade high scores
-- **Columns** shown, hidden and reordered with `v` or a right-click on the header
+- **Triage POST screen** (off until F11's Startup screen row turns it on): Transfusion starts like an old PC, its BIOS named, the plasma (every torrent's data) counted up in 64 MiB steps, then the donors typed one by one with their status; any key or click skips it, and Del opens F11, as SETUP
+- **RSS feeds** (R): RSS 2.0, RSS 1.0 and Atom feeds, each read when added and every half hour after (five minutes after a failure); the dialog lists the feeds on the left and the chosen one's items on the right, with size and date, and Enter on an item opens the Add dialog with its magnet or .torrent link. F5 reads them all again; the addresses are kept as `[rss]` in `config.toml`. The line under the pointer is lit, apart from the chosen one
+- **RSS download rules** (e in the RSS dialog): a feed item whose title a rule takes is added by itself, once (remembered across runs in `rss-taken.txt`), with the rule's category, folder and start-paused box. Must contain and Must not contain are words in any case: spaces mean all of them, `|` means either side, and an empty Must contain takes everything. The dialog shows what each rule takes from the feeds now; at most ten items a read are added, and rules are kept as `[[rss.rules]]`
+- **Phone link** (Alt+Shift+Q): a QR code of a one-time address on the local network, where a phone's browser sends a magnet link or a .torrent file (up to 10 MiB) to the Add dialog, to be confirmed with Enter at the computer; nothing listens until asked, and it stops after one, after five minutes, or when the dialog closes
+- **Columns** shown, hidden and reordered with `v` or a right-click on the header; the line under the pointer lights up
+- **Toolbar** in the title row, after the version: Add, Resume, Pause, Remove, Recheck, Limits, Alt (lit while the alternative limits are on) and RSS, each a click for its key; buttons that act on torrents dim when none is selected. A short window shows icons only, then fewer. F11's Toolbar row shows icons only or hides it (`[ui] toolbar`). The key hints in the status bar, the details tabs and the keys at the foot of each dialog are clickable too (as is each dialog's input field, which a click focuses), and the one under the pointer lights up
+- **Context menus**: a right-click on a transfer (or the Menu key, or Shift+F10) opens its menu: resume, pause, recheck, remove, category and tags, limits, sequential, first and last pieces and super seeding (ticked when on), its queue place, and copying its name, magnet link or info hash (OSC 52, so it works over SSH where the terminal allows it); each entry does what its key does, and the one under the pointer lights up. A marked row keeps the marks, so the menu acts on all of them. A right-click on a sidebar filter chooses it and offers to pause or resume everything it shows; a category's menu edits or removes it, a tag's takes it off its torrents. In the details, a file's menu sets its priority, a tracker's announces to it now or copies its URL, and a peer's blocks it until Transfusion quits (every port of its IP, in every torrent, IP filter or not) or copies its address. **Reannounce now** (row menu, palette, or one tracker's menu) asks the trackers again without waiting out their interval
 - **Marks** with Space or Insert, so pause, resume, recheck and remove act on many at once; Ctrl+A marks all
 - **Find by name** with Ctrl+S or `/`
 
@@ -108,12 +115,12 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **File priorities** from the Content tab: skip, low, normal, high
 
 ### 💉 Dialogs
-- **Add** a magnet, URL, info hash or .torrent file - or just paste a magnet anywhere
+- **Add** a magnet, info hash, .torrent file or a .torrent's http(s) URL (fetched on the worker tasks, up to 10 MiB; one that fails is an error row saying why) - or just paste a magnet or URL anywhere
 - **Remove**, with or without the files
 - **Speed limits** (F9), normal and alternative, switched with `t`, and per torrent (`L`)
-- **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing
-- **Options** (F11): 19 themes, the terminal's own background, blood bags or plain bars, key hints, confirmation before removing and before quitting
-- **Settings kept** in `config.toml` - options, automation, columns, sort and the details panel - in `~/.config/transfusion/` on Linux, `~/Library/Application Support/transfusion/` on macOS, `%APPDATA%\transfusion\` on Windows
+- **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing; the line under the pointer lights up
+- **Options** (F11): 19 themes, the terminal's own background, blood bags or plain bars, square or rounded corners, key hints, the toolbar (with labels, icons only, or off), what the status bar shows (port, DHT, each direction's speed and total, in a checklist of its own), confirmation before removing and before quitting, the IP filter on or off, preallocating files; the row under the pointer lights up, and a click changes it. A dot marks each row changed from its default, which shows under the list; `r` puts the row back, `R` twice puts them all back
+- **Settings kept** in `config.toml` - options, automation, columns, sort and the details panel - in `~/.config/transfusion/` on Linux, `~/Library/Application Support/transfusion/` on macOS, `%APPDATA%\transfusion\` on Windows; written as soon as a change is done (a dialog closed, a sort or column changed), so a crash keeps them
 
 ### 🖱️ Everywhere
 - F-keys, vim keys and the mouse, with the wheel
@@ -122,21 +129,31 @@ Built with 💜 in **Blood**, using **Batatui**.
 
 ### 🧪 The first of the engine
 - **Create Torrent** (Ctrl+N): a .torrent of a file or folder (typed, or picked with Ctrl+O in a browser that shows every file; Space there shares a whole folder), with trackers, web seeds, a comment, the piece size and the private flag; it hashes on a worker with a progress bar (Esc hides the dialog, hashing goes on), is written beside the data unless told otherwise, and seeds at once from where the data is
-- **Open Torrent** (F3 or Ctrl+O): a browser for .torrent files, folders first, with a preview of the one under the cursor (name, size, files, trackers, private or not) and why a broken one will not load; type to filter, Space to mark several, the mouse to click and double-click; it opens where it was left
+- **Open Torrent** (F3 or Ctrl+O): a browser for .torrent files, folders first, with a preview of the one under the cursor (name, size, files, trackers, private or not) and why a broken one will not load; type to filter, Space to mark several, the mouse to click and double-click (the line under the pointer is lit; the cursor and preview stay until a click); it opens where it was left
 - **In the interface**, `a` adds a .torrent file: it is checked against what is already in the save path, then downloaded, with live speeds, peers, pieces, files and trackers in the details; pause, resume, recheck and remove (with or without its files) work on it
 - Torrents are kept next to `config.toml`, in `torrents/`, and come back on the next start, checked again, paused or not as they were
+- **One at a time**: a second Transfusion started for the same settings folder, from any terminal, hands the link or .torrent file it was given to the one running, which opens it in the Add dialog (and rings the terminal's bell), and exits; without one it says one is already running and exits, as two would share its torrents, their files and `config.toml`. It holds a lock on `transfusion.lock` there, which the system lets go of however Transfusion ends, so a crash leaves nothing to clean up (locks on network-mounted home folders may not hold)
 - Announces run on worker tasks, so a dead tracker never freezes the interface, and quitting never waits for one
-- **Donating**: finished torrents keep seeding; peers that come to us (port 6881, or the next free one) are routed to their torrent by its info-hash; every ten seconds the interested peers that give us most (or, seeding, take most) are unchoked, plus one at random every thirty
+- **Donating**: finished torrents keep seeding; peers that come to us (port 6881, or the next free one, over IPv4 and IPv6) are routed to their torrent by its info-hash; every ten seconds the interested peers that give us most (or, seeding, take most) are unchoked, plus one at random every thirty
 - **Speed limits** (F9), normal and alternative, hold both ways, shared between the running torrents; the alternative ones can switch on by themselves on a schedule (hours and days, local time), and a switch by hand holds until the next change. A torrent can have limits of its own (`L`, for the marked torrents or the one under the cursor), kept between runs and shown in the General tab; the global limits still apply on top
 - **Magnet links** with trackers: the info dictionary is fetched from peers (BEP 9 and 10), checked against the info-hash, and kept as a .torrent; Transfusion gives its own to peers that ask
-- **DHT** (BEP 5): peers without trackers, so magnets without them and bare info-hashes work too; on the same port as TCP, its nodes kept between runs, the count in the status bar; not for private torrents
+- **DHT** (BEP 5): peers without trackers, so magnets without them and bare info-hashes work too; on the same port as TCP, its nodes kept between runs, the count in the status bar; not for private torrents. Peers that run a DHT too are told our node's port, and the nodes they name are asked to join the table
+- **Local peers** (BEP 14, Local Service Discovery): running torrents are announced on the local network every five minutes, and peers there that announce the same ones are dialed, no tracker needed; it shares port 6771 with other clients on the machine (not on Windows, where it needs the port to itself); never for private torrents
 - **Encryption** (MSE/PE): connections are encrypted first (RC4 after a Diffie-Hellman handshake), falling back to plain text for peers that hang up on it; peers that come to us may use either; the Peers tab marks encrypted ones with E
+- **Fast Extension** (BEP 6), with peers that have it too: what we have is said in one message (Have All or Have None) when a bitfield is not needed, a request that will not be served is refused out loud rather than left hanging, and each peer is allowed ten pieces it may ask for while we choke it (BEP 6's set for its address, so coming back from the next address over gets it no more), so a new peer gets going before it is unchoked; the same from its side, as long as it lets us
+- **IP filter**: a block list in eMule `.dat` or PeerGuardian `.p2p` form (not compressed): Enter on F11's IP filter row types or browses for it (Ctrl+O) and turns it on or off, ← → switch it, and the row shows its ranges and how many peers it kept away; kept as `[ip_filter]` in `config.toml`. Peers from trackers, the DHT, peer exchange and the local network are left out before they are dialed, peers already connected are let go when it is turned on, and peers that dial in are hung up on before their handshake. IPv4 and IPv6 ranges both work, and an IPv4 address written as IPv6 (`::ffff:1.2.3.4`) is checked against the IPv4 ranges
+- **Tracker scrape** (BEP 48 over HTTP, BEP 15 over UDP): each tracker that takes scrapes is asked for its counts ten seconds after a torrent comes and every half hour after, paused and queued torrents too, so the Trackers tab shows seeds, peers and how many have downloaded it (the new Downloaded column) without announcing; run on the worker tasks, a tracker that does not answer changes nothing shown
 - **Peer exchange** (BEP 11): peers tell each other of more peers once a minute, so a swarm keeps growing between announces; not for private torrents
 - **Port mapping**: the router is asked to forward the port, by NAT-PMP or else UPnP, at start and every twenty minutes; the status bar says whether it is open
 - **Queueing**: only so many torrents download, seed, and run at once (3, 3 and 5, set in F11); the rest wait as Triage, in the order of the `#` column; Ctrl+Up/Down (or K/J) and Ctrl+Home/End move them
 - **Sequential download** and **first and last pieces first**, per torrent, from the command palette (Ctrl+P)
+- **Super seeding** (BEP 16), per torrent, from the command palette: once a torrent is whole, a peer that connects is shown one piece at a time, the rarest, and the next only once it has that one, so a first seed sends each piece out about once and the swarm spreads it; turned off, those peers are told of the rest. Never for a torrent still downloading; kept between runs
+- **Web seeds** (BEP 19): a torrent's `url-list` servers send whole pieces over HTTP or HTTPS alongside peers, by byte ranges of its files (up to four seeds, three pieces at once); checked like any piece, counted in the speed and held to the limits, a seed that fails left longer each time; listed in the Trackers tab as Web, with what each sent or why not
+- **Preallocation** (off until F11's Preallocate files row turns it on): a torrent's files get their full size once it is checked, before their pieces come, skipped files left out; on Linux the space is reserved (`posix_fallocate`), so a full disk is the torrent's error at once, not partway through; elsewhere the files are extended. Kept as `[downloads]` in `config.toml`
 - **File priorities** in the Content tab: skipped files are never fetched and do not count toward size or progress, high ones come first; kept between runs
-- **Automation** (F7): a finished download moves to another folder (a rename, or a copy to another drive), then a command of yours runs, with `%N` its name, `%F` its file or folder, `%D` that folder, `%I` the info-hash and `%Z` the size, passed safely to `sh -c` (or `cmd /c`); and a watched folder's .torrent files are added, then renamed `.torrent.added`. Moves and commands run on the worker tasks, so a slow copy never freezes the interface
+- **Automation** (F7): a finished download moves to another folder (a rename, or a copy to another drive), then a command of yours runs, with `%N` its name, `%F` its file or folder, `%D` that folder, `%I` the info-hash and `%Z` the size, passed safely to `sh -c` (or `cmd /c`); and a watched folder's .torrent files are added, then renamed `.torrent.added`. Moves and commands run on the worker tasks, so a slow copy never freezes the interface. Ctrl+O on either folder browses for it
+- **`transfusion LINK`** or **`transfusion FILE.torrent`** - opens the interface with a magnet link, a .torrent file's address or a .torrent file in the Add dialog (a relative path is taken from the folder it was started in); if Transfusion is running already, the link goes to it instead
+- **`transfusion register`** - makes Transfusion what opens magnet links and .torrent files, from a browser or a file manager, for this user (`unregister` undoes it): on Linux a desktop entry made the default with `xdg-mime`, run in a terminal; on Windows keys under `HKEY_CURRENT_USER`. macOS gives links only to an app, which Transfusion is not yet
 - **`transfusion info FILE.torrent`** - name, info-hash, size and pieces, privacy, trackers by tier, web seeds and files
 - **`transfusion create PATH`** - a new `.torrent` of a file or folder: trackers (`-t`, one tier each; none makes it DHT only), web seeds (`-w`), a comment (`-c`), private (`-p`), the piece size (`-s` KiB, else about 1500 pieces); it is read back and described when written
 - **`transfusion check FILE.torrent DIR`** - the Blood test: which pieces are already in `DIR`, file by file, hashed on every core; exits 0 if all are there, 3 if some are missing
@@ -155,9 +172,10 @@ Built with 💜 in **Blood**, using **Batatui**.
 2. ~~**First donation** - trackers (HTTP and UDP), the peer wire, downloading and seeding a real torrent~~ done
 3. ~~**The ward on the real engine** - this interface, with resume data~~ done
 4. ~~**Magnets and the swarm** - magnet links, peer exchange, DHT, protocol encryption~~ done
-5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler, creating torrents, moving when done, a watch folder, a command when done~~ done
-6. **Synthwave theatrics** - ~~an EKG for vitals, a blood bag for progress, a donor card~~ done
+5. ~~**qBittorrent parity** - queueing, sequential download, port mapping, scheduler, creating torrents, moving when done, a watch folder, a command when done, an IP filter, web seeds, RSS feeds and download rules~~ done
+6. ~~**Synthwave theatrics** - an EKG for vitals, a blood bag for progress, a donor card, a POST screen, a phone link~~ done
 7. **Release** - ~~languages (fm84's 23)~~, binaries for Linux, macOS and Windows
+8. **The rest of the swarm** - ~~IPv6, local peers, super seeding, preallocation, the Fast Extension, DHT ports between peers, tracker scrape~~, uTP, BitTorrent v2
 
 ---
 
@@ -172,6 +190,8 @@ F1 lists them all inside Transfusion.
 | `F2` / `a` / paste | Add a torrent |
 | `F3` / `Ctrl+O` | Open a .torrent file from a folder (also `Ctrl+O` in Add) |
 | `Ctrl+N` | Create a torrent from a file or folder |
+| `Alt+Shift+Q` | Phone link: send a torrent from a phone |
+| `R` | RSS feeds: read them and download from them |
 | `F4` / `p` | Pause (on ice) |
 | `F5` / `s` | Resume |
 | `F6` / `c` | Recheck (blood test) |
@@ -179,8 +199,10 @@ F1 lists them all inside Transfusion.
 | `F7` | Automation: move when done, watch folder, command |
 | `F9` / `t` | Speed limits / alternative limits on or off |
 | `L` / `l` | Speed limits of their own for the selected torrents |
+| `e` / `E` | Category and tags of the selected torrents; on a category in the sidebar (or from its right-click menu), edit or remove it |
 | `F11` | Options |
 | `v` / `V` | Columns |
+| `Menu` / `Shift+F10` / right-click | The selected transfer's menu |
 | `b` | Donor card |
 | `Ctrl+S` / `/` | Find by name |
 | `Space` / `Insert` | Mark rows; `Esc` clears |
@@ -220,21 +242,25 @@ blood lint                                  # check the style
 | `src/model/` | The contract between interface and engine: snapshots in, commands out |
 | `src/engine/` | The engine behind the interface: torrents, rechecks, downloads, tracker workers, kept between runs |
 | `src/demo/` | The demo engine: seven pretend torrents for screenshots and a look around |
-| `src/ui/` | The interface: state, keys, drawing, themes |
+| `src/ui/` | The interface: state, keys, drawing, themes, menus, the toolbar and the status bar |
 | `src/config/` | Settings in `config.toml`, in each platform's folder |
 | `src/i18n/` | Languages: the lookup, plural forms, the locale; `langs.blood` is generated from `lang/` |
 | `lang/` | Translations in fm84's `.lang` format; `sr-cyrl.lang` is made from `sr.lang` by `tools/lang.py` |
 | `src/bencode/` | Bencode: a lenient reader that keeps every value's bytes, a canonical writer |
 | `src/meta/` | .torrent files: pieces, files, trackers, safe names, the info-hash; magnets; making new ones |
-| `src/storage/` | Data on disk: recheck, and writing checked pieces into their files |
-| `src/net/` | Network groundwork: message framing, socket calls with deadlines, sockets for the event loop, addresses, DNS, port mapping |
-| `src/tracker/` | Trackers: HTTP and UDP announces, compact peer lists |
+| `src/storage/` | Data on disk: recheck, writing checked pieces into their files, and preallocating them |
+| `src/net/` | Network groundwork: message framing, socket calls with deadlines, sockets for the event loop, addresses, DNS, port mapping, the IP filter, local peer discovery, the phone link's QR codes and page, handing links to the Transfusion already running |
+| `src/platform/` | The only calls to the libc layer (`std.os`) beyond socket handles, each for what `std.sys` does not offer yet: the address of a peer that dialed in, sharing the local-peers port, and reserving disk space (`posix_fallocate`) |
+| `src/tracker/` | Trackers: HTTP and UDP announces and scrapes, compact peer lists |
+| `src/rss/` | RSS and Atom feeds: a lenient reader of their items and links, and the download rules |
 | `src/peer/` | The peer wire: handshake, messages, bitfields, client names, meeting a peer |
 | `src/dht/` | The DHT: its messages, the routing table, and the node that answers queries and looks up peers |
-| `src/download/` | The swarm: the piece picker, and the session that downloads from and seeds to many peers in one loop |
-| `src/cli.blood` | The command line: `info`, `check`, `get`, `announce`, `peers`, `create`, `--help`, `--version` |
+| `src/download/` | The swarm: the piece picker, the session that downloads from and seeds to many peers in one loop, and web seeds |
+| `src/register.blood` | `register`: making Transfusion what opens magnet links and .torrent files on Linux and Windows |
+| `src/cli.blood` | The command line: a link or .torrent file to open, `info`, `check`, `get`, `announce`, `peers`, `create`, `--help`, `--version` |
 | `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |
-| `vendor/batatui/` | Batatui, vendored with a Windows console fix ([VENDORED.md](vendor/batatui/VENDORED.md)) |
+| `vendor/batatui/` | Batatui, vendored with a Windows console fix, Alt keys and hover ([VENDORED.md](vendor/batatui/VENDORED.md)) |
+| `images/` | The screenshots, and the icon: `icon.svg` and `icon-small.svg`, made into the Windows `transfusion.ico` by `tools/icon.sh` |
 
 ---
 

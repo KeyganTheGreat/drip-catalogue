@@ -45,7 +45,7 @@ No live transcription, no speaker labels and no summaries.
 </picture>
 
 A 55-minute class on an M4 Pro. Every engine runs the same model, [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0).
-See [how it was measured](docs/evidence.md#speed-against-the-closest-opponents-2026-12-24) or [run it again](docs/metal-kernels.md#running-the-comparison-again).
+See [how it was measured](docs/benchmarks.md) or [run it again](docs/benchmarks.md#run-it-again).
 
 **How fast is it on your Mac?** [Run one command and add a line.](CONTRIBUTING.md#everybody-how-fast-is-your-mac)
 
@@ -57,7 +57,7 @@ See [how it was measured](docs/evidence.md#speed-against-the-closest-opponents-2
 </picture>
 
 Word errors in percent, all 91 models of the [Open ASR Leaderboard](https://huggingface.co/spaces/hf-audio/open_asr_leaderboard) on 23 December 2026.
-Vein's model is the most accurate single open one there, and [second of 40 in Korean](docs/evidence.md#accuracy-of-the-model-itself).
+Vein's model is the most accurate single open one there, and [second of 40 in Korean](docs/benchmarks.md#accuracy).
 
 ## Good to know
 

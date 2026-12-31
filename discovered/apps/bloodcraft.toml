@@ -1,0 +1,11 @@
+id = "bloodcraft"
+name = "bloodcraft"
+summary = "A living sandbox of blocks, written in Blood: survival and creative, multiplayer, plugins that load while you play, a..."
+repo = "https://github.com/nearbycoder/bloodcraft"
+commit = "af757ce4e6e7d36888ccf9bb803dec76da149a4e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

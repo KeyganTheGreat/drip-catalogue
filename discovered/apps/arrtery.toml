@@ -1,0 +1,11 @@
+id = "arrtery"
+name = "arrtery"
+summary = "Ask for a film or a show; arrtery finds it, files it and shows who is watching."
+repo = "https://github.com/codythatsme/arrtery"
+commit = "21ae2ad91949893df8b33b44b8609c70f7458e27"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

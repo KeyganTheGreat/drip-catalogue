@@ -15,49 +15,142 @@ safe asynchronous operations and minimal runtime overhead.
   adapters (Gecko shared adapter) with multiple simultaneously connected
   browser instances/profiles, independent snapshots/events/connections/pending
   work/metrics, source-attributed concurrent bridge connections, browser-instance
-  filtering (`b`) and browser ownership badges (`[chr1]`, `[ffx2]`). Initial
+  filtering (`b`) and browser ownership badges (`[chr1]`, `[ffx2]`). A
+  persistent compact browser/filter indicator (with hidden other-browser tab
+  count and offline marker) remains visible at every supported width,
+  including Resource and short-height layouts; `b` is advertised in applicable
+  footers; the normal footer carries a restrained right-side full/compact/badge
+  browser roster with connection (`●`/`○`) and active-filter markers. Tab leaf
+  rows use raw titles without repeated per-tab `[chrN]` prefixes: browser
+  boundaries carry `[chr1]`/`[ffx2]` badges, while window headers and
+  move-picker source/targets are browser-qualified (`WINDOW chr1:10`) when
+  multiple browsers exist. Browser boundaries also use a subtle stable
+  per-instance accent color (distinct slots for same-family profiles) that
+  never replaces text/badge identity, is stable across refreshes and is
+  neutral under `NO_COLOR`/monochrome. Single-browser window labels are
+  explicitly local opaque IDs (`WINDOW 10 (local)`), not ordinals. Initial
   snapshots, live lifecycle events, reconnects, and asynchronous commands are
   confirmed by browser events/snapshots. Disconnected instances keep cached
   state during a bounded configurable grace period (default 30 s), recover on
   exact same-ID reconnect, and are deterministically retired afterwards; the
   TUI bridge enforces configurable live-connection (default 16) and per-peer
   queued-byte (default 2 MiB) bounds with slow/malformed-peer isolation.
-- **Tab operations:** activate/focus window, close, pin/unpin, discard/sleep,
-  wake, move to another window, move to a new window, undo closed tab/window,
-  and physical tab reorder (`J`/`K`).
+- **Tab operations:** activate/focus window, close (scope-labelled confirmation
+  for group/window/browser/domain batches), pin/unpin, discard/sleep,
+  background wake (reloads discarded tab(s) in place without activation or
+  focus change, single or bulk batch), move to another window, move to a new
+  window, move same-window tabs into existing native groups or a new native
+  group from Flat, undo closed tab/bulk/group batches (`u`/footer `u undo`),
+  direct browser-stack fallback restore (`U`), and physical tab reorder
+  (`J`/`K`; automatically switches to Manual sort so movement is visible). `u`
+  uses bounded session history for closes issued through BloodyTabs: restores
+  original window/index/pinned state, preserves group membership where
+  supported, runs in the background without changing the active tab or focused
+  window, keeps browser ownership, survives partial failures with retryable
+  remaining history and reports group/unsupported/disconnected limits
+  explicitly. If a closed window disappeared, tab-shaped restores are
+  relocated into the previously focused existing window instead of leaving an
+  unnecessary new window; whole-window restores keep window semantics.
+  Browser-native restore is implemented on Chromium, Firefox and Zen
+  single-window sessions; Zen refuses multi-window restore honestly because
+  default workspace/window sync can mirror restored tabs across windows and add
+  placeholders (BUG-056). Skipped/unsupported/failed targets are reported and
+  failed selections remain retryable.
 - **Fuzzy search and filters:** title, URL, domain, browser/window metadata and
-  status, with `is:pinned`, `is:active`, `is:discarded`/`is:sleeping`,
+  status, with `is:pinned`, `is:active`, `is:idle`, `is:discarded`/`is:sleeping`,
   `is:audible`, `is:loading`, `is:grouped`, `is:ungrouped`, `group:`, `domain:`
-  and `window:` operators.
-- **Sorting modes:** Manual, Name A-Z/Z-A, Domain, Recent (newest first),
-  Oldest (oldest first), Pinned and Active with deterministic ties and missing
-  values last.
-- **Window sections:** compact one-line per-window headers with stable fallback
-  window labels, visible/total tab counts, pinned count, `continued` markers
-  under global sorts and text `ACTIVE` markers, while preserving global sorting
-  and tab-only navigation.
-- **Move picker:** consistent aligned destination rows for existing windows and
-  `New Window`, active/count/pinned metadata, full keyboard navigation,
-  explicit unavailable-destination warnings, already-destination skip
-  reporting and sequential bulk moves that preserve failed selections.
+  and `window:` operators. `is:idle` requires browser-reported inactive state
+  (`active: false`) that is not discarded, audible or loading; missing/unknown
+  active state is not idle, recently-used inactive tabs remain idle, and
+  disconnected lifecycle does not fabricate idle. Backspace edits the query and
+  exits empty search; first Enter in Search focuses the highlighted TUI result
+  (Flat/Tree/Native, including `ACTIONS`) without activating a browser tab and
+  keeps the filter; a separate second Enter in the normal list explicitly
+  activates/opens it. `Tab` enters distinct `ACTIONS` mode so
+  Space/`v`/`x p s m w` operate on search results without activating them or
+  editing the query; successful actions clear completed selection/marks and
+  return to base mode while retaining the filter. Esc clears active
+  visual/marks before query/view/mode/quit, with priority documented in Help.
+- **Deterministic Escape cascade:** modal/active search editor → active visual
+  range → independent Space marks → persistent search/filter query → current
+  view return → application quit; clearing marks leaves the current view/query
+  intact and cancelling visual/modal never clears unrelated marks.
+- **Sorting modes:** Flat: Manual, Name A-Z/Z-A, Domain, Recent (newest first),
+  Oldest (oldest first), Pinned and Active; Domain Tree adds group tab-count
+  sorting (`count ↓`) and sorts domain groups by the selected mode; Native
+  Groups omits Flat-only domain/tree-only count modes. Switching to a view that
+  does not support the active sort normalizes it immediately to Manual (shared
+  modes are preserved), so the displayed sort always matches actual ordering;
+  returning does not resurrect a normalized-away mode. Deterministic ties and
+  missing values last.
+- **Recent-tab switching:** `Ctrl+Tab` (Kitty/modifyOtherKeys) and `]` move to
+  the next older recently used tab across browser instances; `Ctrl+Shift+Tab`
+  and `[` reverse through the same bounded event-driven ring. Plain Tab in
+  legacy terminals is never treated as Ctrl+Tab; brackets always work.
+- **Window sections:** manual order keeps compact one-line per-window headers
+  with visible/total tab counts, pinned count and text `ACTIVE` markers;
+  non-manual global sorts omit repeated header/separator rows and show an
+  explicit `Win` ownership column at standard widths instead. Labels clarify
+  browser-session-local opaque IDs (`WINDOW <short> (local)` single-browser;
+  `WINDOW <badge>:<short>` multi-browser), preserving global sorting and
+  tab-only navigation.
+- **Move picker:** consistent aligned destination rows for existing windows,
+  same-browser/same-window native groups (`GROUP [badge] title` in multi-browser
+  sessions), `+ New Group`, and one-cell ASCII `+ New Window` (kept last), with
+  active/count/pinned metadata, full keyboard navigation, explicit unavailable-
+  destination warnings, already-destination skip reporting and sequential bulk
+  moves that preserve failed selections. Group destinations are capability- and
+  context-gated: mixed-window/cross-browser selections and ambiguous, pending
+  or metadata-invalid groups are never offered, and cancellation preserves
+  selection and query. No new protocol command was needed (existing
+  `add_tabs_to_group`/`create_tab_group` are reused).
 - **Visual selection and Space marks:** Vim-style `v` range selection with
+  one marked/unmarked marker (`●` when marked, blank when unmarked; no separate
+  mark vs visual glyph, shape visible without color), Help marker legends,
   stable tab-ID tracking across sorting, filtering and tab replacement, plus
-  direct visual actions and bulk close/pin/discard/move/reorder.
+  direct visual actions and bulk close/pin/discard/move/reorder. One visual pass
+  marks the selected range; another pass over an already-marked range unmarks
+  it. Parent group/window/browser rows toggle all descendants on Space and show
+  the same `●` when any descendant is marked.
 - **Domain Tree Mode (`t`):** a separate file-explorer-style view grouping tabs
   by browser-scoped registrable domain, with `localhost`/IP/scheme/unknown
-  handling, expand/collapse, hierarchy navigation, search/filter-aware counts,
-  domain marks and safe group close/pin/unpin/discard/move using the existing
-  operation batch/confirmation system. Flat Mode remains the default and keeps
-  its own selection/marks across mode switches. See
-  [docs/DOMAIN_TREE.md](docs/DOMAIN_TREE.md).
+  handling, indentation-only hierarchy (no connector lines), bold group headers
+  with `-`/`+` expanded/collapsed markers distinct from the `▸` cursor and
+  boundary `[chrN]` browser badges in multi-browser mode, raw leaf titles,
+  hierarchy navigation, search/filter-aware counts and collapsed-parent mark/
+  visual descendant counts right-aligned without shifting labels, Space marks,
+  visual ranges (`v`) over visible tab leaves, one `●`/blank marked language,
+  hierarchical group Space toggle (marks/unmarks all descendant tabs), and safe
+  close/pin/unpin/discard/move/
+  wake/undo operations driven by explicit marks/visual selection (or selected
+  group/leaf when none) through the existing operation batch/confirmation
+  system. Domain groups start collapsed; `l`/`Enter`
+  expand locally and `H`/`L` collapse/expand all branches for the session.
+  Search/filter auto-reveals matching descendants without changing manual
+  expansion preferences and clearing restores the prior state. Composite
+  browser identities prevent duplicate raw IDs from crossing browsers;
+  background wake reloads discarded tabs in place without activating them
+  (single or bulk). Flat Mode remains the default and keeps its own
+  selection/marks across mode switches. See [docs/DOMAIN_TREE.md](docs/DOMAIN_TREE.md).
 - **Native Groups Mode (`T`):** a separate view for browser-native tab groups
-  derived from authoritative group metadata/membership, with Browser → Window →
-  Native group → member tabs plus ungrouped tabs, multi-browser badges, stable
-  selection/search/sort integration, TUI folds separate from browser-native
-  collapsed state, capability-gated create/add/remove-tabs/rename/color/native
-  collapse/remove-group actions, explicit overlays/confirmations, honest
-  metadata-unavailable/membership-only and ambiguous-group states, and removal
-  that always ungroups and keeps tabs open. See
+  derived from authoritative group metadata/membership, with an
+  indentation-only Browser → Window → Native group → member tabs hierarchy
+  (no connector lines, bold/raised parent headers, `-`/`+` TUI fold markers
+  distinct from the `▸` cursor) plus ungrouped tabs, multi-browser badges at
+  the browser boundary only, stable selection/search/sort integration, TUI
+  expansion separate from browser-native collapsed state (all branches start
+  collapsed; `H`/`L` collapse/expand all for the session; filter auto-reveal
+  restores manual preferences), right-aligned descendant mark/visual counts
+  that stay put when marking, capability-gated create/add/remove-tabs/rename/
+  color/native collapse/remove-group actions, explicit overlays/confirmations
+  (close confirms group/window/browser scope; `c`/`a`/`d` footer hints appear
+  only for actionable tab/selection context), honest
+  metadata-unavailable/membership-only and ambiguous-group states,
+  one `●`/blank marked language, hierarchical Browser/Window/Group Space
+  toggles (whole group/window marking and second-pass unmarking) with dedupe
+  and unrelated-mark preservation, plus Help/wide-header `G`/`U`/`?` membership
+  legends, and
+  removal that always ungroups and keeps tabs open. See
   [docs/NATIVE_GROUPS.md](docs/NATIVE_GROUPS.md).
 - **Resource monitor (`r`):** Linux browser-process-tree CPU/memory/process
   count via the native host and `/proc`, process sorting, freshness and explicit
@@ -76,12 +169,24 @@ safe asynchronous operations and minimal runtime overhead.
 | --- | --- |
 | Chromium 159, Linux x86-64 | Supported; verified with real headless Chromium integration tests (including multiple profiles/instances) |
 | Firefox 162.0.2, Linux x86-64 | Supported; verified with real headless Firefox through the shared Gecko adapter |
-| Zen Browser 1.28b, Linux x86-64 | Basic adapter path verified with real Zen; **experimental** for default window-sync/workspace cross-window moves (`docs/ZEN.md`) |
+| Zen Browser 1.28b, Linux x86-64 | Basic adapter path verified with real Zen; **experimental** for default window-sync/workspace cross-window moves (`docs/ZEN.md`); single-window `u` restore supported/verified in background; multi-window restore refused honestly because default window sync can mirror/place restored tabs wrongly (BUG-056) |
 | Chromium other versions/platforms | May work, but not currently verified; native-host installation automation is Linux-focused |
 | Mock adapter | Cross-platform development/testing mode |
 | Domain Tree Mode | Implemented in Milestone 10 (multi-browser aware in Milestone 11) |
 | Native browser tab groups | Implemented in Milestone 12 Phases 1–4 (Chromium/Firefox/Zen + mock, separate Native Groups view `T`); Zen window-sync mirroring remains experimental (BUG-056) |
-| Action-history popup | Planned in Milestone 13 — not implemented yet |
+| Action-history popup | Deferred product feature (originally planned Milestone 13; M20 candidate per `ROADMAP.md`) — not implemented yet |
+
+**Release status:** BloodyTabs is pre-release development software at
+application version `0.1.0`. No release tag or artifact has been published.
+The project is licensed under the MIT License with copyright holder
+`Hamzah Shahbaz Khan` (see [LICENSE](LICENSE)), and third-party attribution and
+license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). M18
+provides installer, diagnostic and deterministic packaging tooling, but **it
+does not make the project release-ready**; see
+[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for installation recovery
+and [docs/VERSIONING.md](docs/VERSIONING.md) for release gates. Verified
+browser/platform support is Linux x86-64 only; macOS and Windows are not
+supported.
 
 ## Installation
 
@@ -89,8 +194,9 @@ safe asynchronous operations and minimal runtime overhead.
 
 - Linux x86-64 (current verified platform)
 - Blood compiler **0.0.23** and Clang 16+ (required by Blood)
-- Chromium for real browser mode; Python 3 standard library for integration
-  harnesses
+- Chromium, Firefox and/or Zen Browser for real browser mode
+- Python 3 standard library for integration harnesses and local release
+  packaging/validation tooling (not a runtime dependency of the Blood binaries)
 
 Install Blood 0.0.23 using the official installer:
 
@@ -132,6 +238,20 @@ overview.
   [docs/ZEN.md](docs/ZEN.md), and native group capability/limitations in
   [docs/NATIVE_GROUPS.md](docs/NATIVE_GROUPS.md); native groups use the separate
   Native Groups view (`T`).
+- Native-host scripts are Linux-only and accept `--help`, `--host PATH`,
+  `--check`/`--status`, and `--uninstall`. Re-running is idempotent; an
+  unrelated file or symlink at the manifest path is never overwritten/removed.
+  Diagnose registration with `./scripts/check-installation.sh --all`, and see
+  [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for missing manifests,
+  permission/socket problems, stale extensions, and safe uninstall/upgrade.
+- Firefox permanent extension installation requires a signed XPI; the shared
+  adapter is loaded temporarily for development. Zen's unsigned-XPI workaround
+  is not the default-safe distribution path. Local deterministic unsigned
+  extension archives can be built with `./scripts/package-extensions.sh`; local
+  release bundles require built binaries, the finalized `LICENSE`, and a
+  non-empty `THIRD_PARTY_NOTICES.md` via `./scripts/package-release.sh`
+  (which still refuses an unresolved placeholder or missing/empty notice
+  file). Neither script tags, publishes, or uploads anything.
 
 ## Usage
 
@@ -154,7 +274,10 @@ Multi-browser bridge mode (`--chromium` remains a legacy alias):
 If the TUI starts before a browser, it shows offline/disconnected state and
 connects when an extension/native host connects. Multiple browser processes/
 profiles can connect concurrently; the header shows `n/m BROWSERS`, summary
-shows `LINK n/m connected`, and `b` cycles the browser-instance filter.
+shows `LINK n/m connected`, and `b` cycles the browser-instance filter. The
+active/all filter indicator (full name at wide widths, compact badge in narrow
+panes, `B:code+N` tiny form) and hidden other-browser tab count stay visible at
+all supported widths; `b` is listed in applicable footers and Help.
 
 ### Keybindings
 
@@ -163,24 +286,26 @@ shows `LINK n/m connected`, and `b` cycles the browser-instance filter.
 | `j`/`k` or arrows | Move selection down/up; in visual mode extend/shrink range |
 | `gg` / `G` | Jump to first/last visible result (Home/End also work) |
 | `PageUp` / `PageDown` | Move one list viewport with overlap; extends visual range |
-| `/` | Search/filter; Enter applies/activates, Esc clears and restores cursor |
-| `Enter` | Activate selected tab and focus its browser window |
-| `x` | Close selected tab(s); confirms multi-selection close |
+| `/` | Search/filter with live syntax hints; Backspace edits and exits empty search; first Enter in Search focuses the highlighted TUI result without browser activation and keeps the filter; explicit second Enter in the normal list activates; Esc clears and restores cursor |
+| `Tab` | In active Search: enter `ACTIONS` result mode (`Space`/`v`/`x p s m w` act on results without activation or query edits); `Tab`/Esc returns to search editing; Enter focuses the selected result without activation |
+| `Enter` | Activate selected tab and focus its browser window (explicit activation; Search Enter only focuses) |
+| `Ctrl+Tab` / `]` | Activate next older recently used tab across browser instances (`Ctrl+Shift+Tab` / `[` reverse); Ctrl+Tab requires Kitty/modifyOtherKeys modified-Tab support, brackets always work; plain Tab is never treated as Ctrl+Tab |
+| `x` | Close selected tab(s); confirms multi-selection close and labels group/window/browser/domain scope when acting on a node |
 | `p` | Pin/unpin selected tab(s) |
 | `s` | Discard/sleep eligible selected tab(s) |
-| `w` | Wake discarded selected tab |
-| `m` | Open move-window picker (existing window or New Window; `j`/`k`/`gg`/`G`/Home/End/PageUp/PageDown navigate, Enter confirms, Esc cancels) |
-| `J`/`K` | Move tab/selection down/up in browser order |
+| `w` | Wake discarded tab(s) in the background without activation/focus change (single or bulk eligible batch) |
+| `m` | Open move picker (existing window, same-browser/same-window native group, `+ New Group`, or `+ New Window`; `j`/`k`/`gg`/`G`/Home/End/PageUp/PageDown navigate, Enter confirms, Esc cancels) |
+| `J`/`K` | Move tab/selection down/up in browser order (switches to Manual sort automatically if needed) |
 | `Space` | Toggle independent multi-selection mark |
-| `v` | Toggle visual selection mode; direct `x p s m u J/K` act on range |
-| `n` | Cycle sort mode (manual/name/domain/recent ↓/oldest ↑/pinned/active) |
+| `v` | Toggle visual selection mode; direct `x p s m w u J/K` act on range |
+| `n` | Cycle view sort mode (Flat: manual/name/domain/recent ↓/oldest ↑/pinned/active; Tree includes count ↓; Native omits domain/count) |
 | `b` | Cycle browser-instance filter (all / each connected/known instance; also in Tree/Resource views) |
-| `u` | Undo last closed tab/window (Chromium `sessions.restore`) |
-| `r` | Toggle resource monitor dashboard (`m`/`c`/`t` sort processes) |
-| `t` | Toggle Domain Tree Mode (tree: `j/k` move, `h/l` collapse/expand or parent/child, `Enter` toggle/open, `gg/G` first/last, `x/p/s/m` group actions, `Space` mark group/leaf, `w` wake leaf, `n` sort, `Esc` clear search or return to flat) |
-| `T` | Toggle Native Groups Mode (native: `j/k` move, `h/l` TUI-only fold, `Enter`, `c` create, `a` add selected tabs, `d` ungroup selected tabs, `R` rename, `C` color, `z` native browser collapse/expand, `X` remove group/ungroup all keeping tabs open, `Space` mark, `v` visual; capability-gated) |
-| `?` | Toggle help overlay (tree-specific help inside Tree Mode) |
-| `Esc` | Cancel overlay/visual/search or clear selection; quit when nothing to cancel |
+| `u` / `U` | `u` undo last close batch from bounded blood history; `U` restore browser's own most-recently-closed entry directly (clears stale tracked history on success); background restore preserves active tab/focus and original placement, with group repair where supported and honest Zen multi-window refusal |
+| `r` | Toggle resource monitor dashboard (`m`/`c`/`t` sort processes; `b` cycles browser-instance filter) |
+| `t` | Toggle Domain Tree Mode (tree: `j/k` move, `h/l` collapse/expand or parent/child, `Enter` toggle/open, `gg/G` first/last, `Space` mark leaf/domain, `v` visual range over tab leaves, `x/p/s/m/w` act on marks/visual (or selected group/leaf; close confirms domain scope; wake runs in background), `u`/`U` restore, `n` cycles tree sort including group count, `Esc` visual→marks→filter→flat) |
+| `T` | Toggle Native Groups Mode (native: `j/k` move, `h/l` TUI-only fold, `Enter`, `c` create, `a` add selected tabs, `d` ungroup selected tabs, `R` rename, `C` color, `z` native browser collapse/expand, `X` remove group/ungroup all keeping tabs open, `Space` mark, `v` visual, `x/p/s/m/w` active-selection actions (close confirms node scope; wake background; `c/a/d` hints follow context), `u`/`U` restore, `n/b` sort/browser filter, `Esc` visual→marks→filter→flat; capability-gated) |
+| `?` | Toggle mode-specific help overlay (`j/k`/`PgUp`/`PgDn`/Home/End scroll, `?`/`Esc` close) |
+| `Esc` | Priority: modal/overlay → visual range → active marks → persistent query/search editor → view return → quit; clears only the top interaction and preserves unrelated state |
 | `q` / `Ctrl-C` | Quit cleanly and restore terminal |
 
 ### Configuration / environment
@@ -195,6 +320,48 @@ shows `LINK n/m connected`, and `b` cycles the browser-instance filter.
 | `BLOODYTABS_MAX_BRIDGE_QUEUED_BYTES=<bytes>` | Hard maximum pending outgoing bytes per bridge connection (default 2 MiB, clamped 4 KiB–64 MiB; overflow disconnects only the slow peer) |
 | `BLOODYTABS_CHROMIUM_PROFILE=<profile>` | Profile directory used by `scripts/install-chromium-host.sh` for manifest placement |
 | `BLOODYTABS_FIREFOX_HOME=<home>` | Optional HOME root used by Firefox/Zen host install script (manifest at `<home>/.mozilla/native-messaging-hosts`) |
+| `NO_COLOR=1` | Standard hint honored by the terminal capability layer: selects monochrome output (no color SGR); `●` marked selection, `●`/`○` roster status and text labels remain distinct |
+
+### Terminal layout
+
+The TUI uses deliberate responsive tiers instead of clipping labels mid-word:
+width tiers (`wide` ≥100, `standard` 60–99, `compact` 40–59, `tiny` <40) and
+height tiers (`full` ≥11 rows, `compact` 6–10, `minimal` 3–5, `too-small`
+0–2). There is no permanent idle search row: active Search and persistent
+filters occupy the bottom search/footer slot and replace normal footer hints
+without overlapping status or modals; ending search/filter restores the normal
+footer immediately. Footer hints are whole priority-ordered key/label pairs;
+lower-priority hints are dropped cleanly with a compact fallback (`? help`,
+`Esc cancel`, etc.) rather than shown as ellipsis fragments. In multi-browser
+sessions the normal footer carries a right-side full/compact/badge roster
+(badges when space is restrained; the header filter/all indicator stays visible
+at tiny sizes/short heights). Below 11 rows summary state (`LINK`, `SEL`,
+active mode/filter) folds into the header; status, pending counts (from 44
+columns) and errors remain visible at short heights. Placeholder Memory/CPU
+columns are hidden when visible rows have no real per-tab metrics and return
+when real values are present. The target
+compact-support floor is 20×5; widths below 20 are best-effort, and modal
+safety down to 0–2 rows follows the short-terminal contract. Selection is shown
+distinctly by shape as well as color: cursor (`▸`), independent `Space` marks
+(`●`), visual ranges also use the same `●` marked state (blank when unmarked),
+and compact `SEL N (H hidden)` summaries; parent rows show `●` when any
+descendant is marked so hierarchy columns stay stable. Pressing Space on a
+whole group/window/browser row marks all descendants, and pressing it again
+unmarks them. Browser boundary labels use restrained per-instance accents while
+retaining `[chrN]` badges/names; `NO_COLOR`/monochrome keeps all shapes/text. Help includes mark/visual/cursor/fold legends and the wide Native
+Groups header shows the `G`/`U`/`?` membership legend (`grouped`/`ungrouped`/
+`membership unknown`). Tree/Native hierarchy is indentation-only (no
+continuous connector lines) with ASCII `-`/`+` fold markers; both views start
+collapsed by default for the session. Manual `h`/`l`/`Enter` changes persist
+across filters within the session, `H`/`L` collapse/expand all branches, and
+filter/search auto-reveal never overwrites manual expansion preferences; no
+collapse preference is persisted to disk yet. UTF-8 terminal/font support with basic
+box/symbol glyphs and a 20×5 minimum layout are recommended; `NO_COLOR=1`
+switches the terminal capability layer to monochrome (no color SGR) and shape/
+text cues remain readable. Production mouse capture is intentionally disabled
+so keyboard-first use and native terminal text selection work unchanged;
+optional broad mouse interaction and selectable themes/ASCII labels are
+deferred to M21/future decisions.
 
 No configuration file or persistent preferences are implemented yet.
 
@@ -219,14 +386,15 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the audit, module
 dependency direction and rationale. Protocol details are in
 [docs/PROTOCOL.md](docs/PROTOCOL.md); domain grouping and tree semantics in
 [docs/DOMAIN_TREE.md](docs/DOMAIN_TREE.md); search/sorting in
-[docs/SEARCH.md](docs/SEARCH.md); browser setup/compatibility in
+[docs/SEARCH.md](docs/SEARCH.md); stabilization decisions and capability
+matrix in [docs/STABILIZATION.md](docs/STABILIZATION.md); browser setup/compatibility in
 [docs/BROWSERS.md](docs/BROWSERS.md), [docs/CHROMIUM.md](docs/CHROMIUM.md),
 [docs/FIREFOX.md](docs/FIREFOX.md), [docs/ZEN.md](docs/ZEN.md); performance
 baseline in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ## Testing
 
-CI-safe checks and local real-Chromium integration tests are documented in
+CI-safe checks and local real-browser integration tests are documented in
 [docs/TESTING.md](docs/TESTING.md). Basic checks:
 
 ```sh
@@ -237,6 +405,7 @@ blood build
 blood build bloodytabs.host.main -o bloodytabs-host
 python3 tests/integration/protocol_compat_smoke.py
 python3 tests/integration/native_host_pipe_smoke.py ./bloodytabs-host
+python3 tests/integration/release_tooling_smoke.py
 python3 tests/integration/transport_resilience_smoke.py
 python3 tests/integration/multi_browser_worker_smoke.py
 python3 tests/integration/startup_reconnect_smoke.py
@@ -245,7 +414,15 @@ python3 tests/integration/tui_domain_tree_mock_pty_smoke.py
 python3 tests/integration/tui_native_groups_mock_pty_smoke.py
 python3 tests/integration/tui_native_groups_bridge_pty_smoke.py
 python3 tests/integration/tui_move_picker_mock_pty_smoke.py
+python3 tests/integration/tui_accessibility_consistency_pty_smoke.py
 ```
+
+`release_tooling_smoke.py` validates shell syntax, manifests/JS metadata,
+isolated installer/check/uninstall/upgrade safety, deterministic extension
+archives, release-bundle reproducibility in a temporary fixture, and local
+documentation links. It needs no browser and never touches personal profiles or
+modifies the repository `LICENSE`/`THIRD_PARTY_NOTICES.md` (fixture-only copies
+exercise refusal and mechanics).
 
 Real Chromium/Firefox/Zen tests use temporary profiles and headless browsers;
 they never touch a personal browser profile. `multi_chromium_profiles_smoke.py`
@@ -265,10 +442,11 @@ reporting is in [SECURITY.md](SECURITY.md).
 
 ## License
 
-BloodyTabs is licensed under the **MIT License**; see [LICENSE](LICENSE).
-
-**Copyright-holder confirmation is still required:** the `LICENSE` file uses
-the placeholder `[COPYRIGHT HOLDER — MAINTAINER CONFIRMATION REQUIRED]` until
-the maintainer supplies the legal name/organization. Dependency licensing,
+BloodyTabs is licensed under the **MIT License**,
+Copyright (c) 2026 Hamzah Shahbaz Khan; see [LICENSE](LICENSE). Commercial and
+private use, modification and redistribution are permitted subject to the MIT
+conditions (retain copyright/license notices; no warranty). Third-party
+components retain their own licenses and attribution; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Dependency licensing,
 redistribution/notice policy and artifact audit findings are documented in
 [docs/LICENSING.md](docs/LICENSING.md).

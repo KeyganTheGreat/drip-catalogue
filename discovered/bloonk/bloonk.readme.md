@@ -51,7 +51,7 @@ pub fn sum_to(n: i64) -> i64
 ## Get started
 
 ```sh
-curl -fsSL https://blood-lang.org/install.sh | sh -s -- --version 0.0.24
+curl -fsSL https://blood-lang.org/install.sh | sh -s -- --version 0.0.28
 export PATH="$HOME/.blood/bin:$PATH"
 
 git clone https://github.com/esshka/bloonk && cd bloonk
@@ -94,6 +94,30 @@ user=> (map older years)
 
 `./bloonk nrepl` does the same for your editor. It is an nREPL server, so tools for Clojure can connect to it. The [guide](GUIDE.md#editors) shows how, for VS Code with Calva.
 
+`./bloonk dev FILE.bloonk` keeps your program alive, and takes each change of your files. From another terminal, `./bloonk eval FILE.bloonk '(older years)'` asks it, and a call answers in 0.02 seconds. A failure shows its place and its values, and the program waits there: you can ask inside of the call, repair the code, and go on. Your tests run by themselves after each save. The [guide](GUIDE.md#a-live-program) has the rest.
+
+## For coding agents
+
+A plugin teaches your agent to write Bloonk with a live program: ask a small question, look at the value, then write the code.
+
+```sh
+# Claude Code
+claude plugin marketplace add esshka/bloonk
+claude plugin install bloonk@bloonk
+
+# Codex
+codex plugin marketplace add esshka/bloonk
+codex plugin add bloonk@bloonk
+```
+
+| Skill | Teaches |
+|---|---|
+| [bloonk-repl-driven-dev](plugin/skills/bloonk-repl-driven-dev/SKILL.md) | the loop with `bloonk dev` and `bloonk eval`, and how to find a mistake with it |
+| [bloonk-language](plugin/skills/bloonk-language/SKILL.md) | the forms, and what to write in place of habits from Clojure that fail |
+| [bloonk-verify](plugin/skills/bloonk-verify/SKILL.md) | the messages, failures, tests with no real files, contracts, properties and models |
+
+The agent needs `bloonk` on your `PATH`. For another agent, copy the folders in `plugin/skills` to the place where it looks for skills.
+
 ## What you get
 
 - **Types when you want them.** `(defn older [user years] ..)` works on plain maps, keywords and EDN, as in Clojure. Add `:- User`, and Blood checks it before the program runs.
@@ -101,6 +125,7 @@ user=> (map older years)
 - **Values never change.** `conj` and `assoc` work in place when nobody else uses the value, and on a copy when somebody does. Bloonk decides, and Blood checks it.
 - **Your own macros.** `defmacro` works as in Clojure. A macro runs while Bloonk compiles, and Blood checks the code that it makes. An error in that code still shows your own line.
 - **No hidden outside world.** A function says that it needs files, a clock or your own service. `provide` decides who gives it: the real thing in the program, and memory in a test.
+- **Bloonk inside Blood.** Write Clojure code in the text of a Blood function, with `@derive(bloonk.Code)`. Blood compiles it during its own build, with no other tool. The [guide](GUIDE.md#bloonk-inside-a-blood-file) shows how.
 - **Blood code is one call away.** `(std.text.trim s)` works with no bindings. Bloonk reads the signature and adds `move`, `.clone()`, `?`, `needs` and `fails`.
 - **Proofs.** `defproperty` tries random values. `defmodel` visits every state of a small model.
 
@@ -118,24 +143,32 @@ A proof is about the model, not about other code. The [guide](GUIDE.md#proofs) e
 
 | Today | Not yet |
 |---|---|
-| functions, `& more`, `{:keys [a] :or {a 1}}`, `[a b :as all]` | lazy sequences |
-| `loop`, `cond`, `case`, `if-let`, `for`, `doseq`, `->`, `some->` | functions with more than one list of parameters |
-| about 160 [functions of Clojure](GUIDE.md#functions-and-macros-of-clojure): `range`, `sort-by`, `group-by`, `update` .. | transducers |
+| functions, more than one list of parameters, `& more`, `{:keys [a] :or {a 1}}`, `[a b :as all]` | |
+| `loop`, `cond`, `case`, `if-let`, `for`, `doseq`, `->`, `some->`, `letfn` | `:while` in `for` |
+| [lazy sequences](GUIDE.md#lazy-sequences): `lazy-seq`, `iterate`, `cycle`, `(range)` | a lazy `for` |
+| [protocols and records](GUIDE.md#protocols-and-records): `defprotocol`, `defrecord`, `extend-type` | `reify` |
+| [methods](GUIDE.md#methods): `defmulti`, `defmethod` | `derive`, methods in other files |
+| about 160 [functions of Clojure](GUIDE.md#functions-and-macros-of-clojure): `range`, `sort-by`, `group-by`, `update`, `format` .. | transducers |
 | `clojure.string`, and patterns such as `#"\s+"` | other libraries |
 | a REPL: `bloonk repl FILE.bloonk` | names and documentation in the editor |
 | a server for editors: `bloonk nrepl` | |
+| a live program that takes each change of the files: `bloonk dev`, `bloonk eval` | |
+| a failure that shows its place and its values, and tests that run after each save | |
+| [a plugin](#for-coding-agents) for Claude Code and Codex | |
 | WebAssembly: `bloonk build FILE.bloonk --target wasm` | |
 | functions as values, `partial`, `comp`, `apply` | |
 | your own macros, also from another file | |
 | `try`, `catch`, `finally`, and failures with types | |
 | services, layers, `provide`, `defer` | |
 | tasks: `pmap`, `pvalues`, `race`, `with-timeout` | |
-| [channels](GUIDE.md#channels), as in `core.async`: `go`, `chan`, `alts!`, `pipeline`, also in WebAssembly | `mult`, `pub` |
+| [channels](GUIDE.md#channels), as in `core.async`: `go`, `chan`, `alts!`, `pipeline`, `mult`, `pub`, also in WebAssembly | `mix` |
 | [transactions](GUIDE.md#transactions): `ref`, `dosync`, `alter` | `agent`, watches |
+| [a sandbox](GUIDE.md#a-sandbox-for-code-that-you-do-not-trust) for code from agents and users, with effects: `perform`, `handle` | `perform` in compiled code |
 | structs, enums, `match`, types with rules | |
 | vectors, maps, sets, keywords, EDN | |
 | `deftest`, contracts, models, properties | |
 | calls to Blood functions, methods and fields | |
+| [Bloonk code inside a Blood file](GUIDE.md#bloonk-inside-a-blood-file) | tasks and your own macros there |
 
 The [guide](GUIDE.md) has every form, and a list of the [differences from Clojure](GUIDE.md#different-from-clojure).
 
@@ -147,6 +180,8 @@ The [guide](GUIDE.md) has every form, and a list of the [differences from Clojur
 | [sum](examples/sum.bloonk) | contracts with `:pre` and `:post` |
 | [numbers](examples/numbers.bloonk) | loops, `cond` and text |
 | [collections](examples/collections.bloonk) | vectors and maps |
+| [lazy](examples/lazy.bloonk) | lists with no end |
+| [records](examples/records.bloonk) | records and protocols |
 | [shapes](examples/shapes.bloonk) | structs, enums, types with rules, JSON |
 | [functions](examples/functions.bloonk) | functions that you store, pass and return |
 | [daily](examples/daily.bloonk) | `{:keys [a]}`, `& more`, `if-let`, `case`, `doseq` |
@@ -160,6 +195,7 @@ The [guide](GUIDE.md) has every form, and a list of the [differences from Clojur
 | [tasks](examples/tasks.bloonk) | work that runs at the same time |
 | [channels](examples/channels.bloonk) | tasks that send values to each other |
 | [refs](examples/refs.bloonk) | money that moves between accounts, all or nothing |
+| [agent](examples/agent.bloonk) | code from an agent, which can only do what the program allows |
 | [lines](examples/lines.bloonk) | files, and calls to Blood code |
 | [airlock](examples/airlock.bloonk) | a model and its proof |
 
@@ -173,16 +209,21 @@ Blood checks each program that Bloonk makes: a mistake in Bloonk cannot break th
 | An editor stops only its own line, also when others send lines at the same time | [a model](verify/stop-line.bloonk) with three editors, in Bloonk itself | **proved**, for all states of the model |
 | A function never hangs on its own channels | [a model](verify/channels.bloonk) with three tasks that do everything in every order, in Bloonk itself | **proved**, for all states of the model |
 | Channels do the same as in `core.async`, also in WebAssembly and in the REPL of the website | [random programs](test/channels.clj) run in both | tested |
+| Code in a sandbox cannot stop, crash or fill the program around it | [attacks](test/attacks.bloonk), and each function with bad values | tested |
 | No text can break the REPL of the website | [thousands of broken lines](test/page_lines.mjs) | tested |
+| Each channel of a `mult` or a `pub` gets each value, and a slow one stops the others only when it must | [a model](verify/mult.bloonk) with three channels, in Bloonk itself | **proved**, for all states of the model |
 | No task sees half of a transaction | [a model](verify/refs.bloonk) with two transactions that can fail at each step, in Bloonk itself | **proved**, for all states of the model |
 | Transactions and atoms do the same as in Clojure | [random transactions and atoms](test/refs.clj) run in both | tested |
 | A REPL session gives the same answers as in Clojure, also after a crash | [random sessions](test/repl.clj) run in both | tested |
 | The REPL of the website gives the same answers as Clojure | [random sessions](test/repl.clj) and [expressions](test/random.clj) run in both | tested |
+| Code in the text of a Blood function gives the same as in Clojure | the same [fixed forms](test/forms.clj) and random [expressions](test/random.clj) run in both | tested |
+| A live program never answers with old code | [files that change](test/dev.sh), also with mistakes in them | tested |
+| The skills for agents say what is true | [each example in them](test/skills.mjs) runs | tested |
 | An editor gets the same answers as from the nREPL server of Clojure | [the same messages](test/nrepl.clj) go to both | tested |
-| A program means the same in Bloonk and in Clojure | more than 500 [fixed forms](test/forms.clj), and random [expressions](test/random.clj) and [whole programs](test/programs.clj) run in both | tested |
+| A program means the same in Bloonk and in Clojure | more than 700 [fixed forms](test/forms.clj), and random [expressions](test/random.clj) and [whole programs](test/programs.clj) run in both | tested |
 | The compiler never crashes, and never makes text with open brackets | [thousands of broken programs](compiler/laws_tests.blood) | tested |
 | Plain data, numbers, atoms and copies follow their laws | [random values](runtime/laws_tests.blood) against simple versions | tested |
-| These checks can find mistakes | [forty-eight breaks on purpose](verify/mutants.blood), and all are found | tested |
+| These checks can find mistakes | [sixty-eight breaks on purpose](verify/mutants.blood), and all are found | tested |
 
 A proof is about the model. The other checks find mistakes, but they cannot show that there are none.
 
@@ -194,9 +235,11 @@ Bloonk is written in Blood.
 - `core/`: the macros, and the functions that call a function of the user, written in Bloonk. After a change there, run `./bloonk macros core/macros.bloonk` or `./bloonk macros core/functions.bloonk`, and then `runtime/embed.sh`.
 - `runtime/`: the code behind plain data. After a change there, run `runtime/embed.sh`.
 - `verify/`: the proofs, and the breaks on purpose. After a change in the core, run `blood run verify/mutants.blood`.
+- `plugin/`: the skills for coding agents. Give `plugin/.claude-plugin/plugin.json` the version of `package.blood` at each release.
+- `package.sh` makes the Blood package for [code inside a Blood file](GUIDE.md#bloonk-inside-a-blood-file). At a release, it becomes the tag `lib-vX.Y.Z`.
 - `examples/`, `test/`, and `docs/` for the website. Its REPL is `docs/play.wasm`: after a change in `compiler/` or `runtime/`, run `docs/build.sh`.
 
-`test/all.sh` runs every check. It also runs thirteen of the examples on real Clojure, which must agree, so it needs `clojure`. For the website and WebAssembly it needs `node` and `wasm-ld`.
+`test/all.sh` runs every check. It also runs fifteen of the examples on real Clojure, which must agree, so it needs `clojure`. For the website and WebAssembly it needs `node` and `wasm-ld`.
 
 ## License
 

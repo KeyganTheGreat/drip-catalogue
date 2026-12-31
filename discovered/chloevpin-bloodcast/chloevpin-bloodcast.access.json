@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["dbus-1","wayland-client","wayland-cursor","xcb","xcb-icccm","xcb-randr","xcb-render","xcb-xfixes","xcb-xinput","xcb-xkb","xcb-xtest","xkbcommon"],"runs":[],"packages":["ui","ui.app"],"window":true}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["AppleArchive","dbus-1","wayland-client","wayland-cursor","xcb","xcb-icccm","xcb-randr","xcb-render","xcb-xfixes","xcb-xinput","xcb-xkb","xcb-xtest","xkbcommon"],"runs":[],"packages":["ui","ui.app"],"window":true}

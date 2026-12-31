@@ -1,105 +1,87 @@
-![Broski, a self-hosted personal assistant written in Blood](assets/banner.png)
+<p align="center">
+  <img src="assets/banner.png" width="100%" alt="Broski, a self-hosted personal assistant written in Blood" />
+</p>
 
-Broski keeps track of work on your machine. If a model stalls on one task,
-you can still check another. If a message might have gone out before a
-crash, Broski holds it for review instead of sending it twice.
+<h1 align="center">Broski</h1>
 
-## Talk to Broski
+<p align="center">
+  A self-hosted personal assistant written in Blood.
+  <br />
+  <a href="#quickstart"><b>Quickstart</b></a> · <a href="docs/opencode.md">Install guide</a> · <a href="docs/lab.md#run-the-lab">Run the tests</a>
+</p>
 
-On Linux, with the build tools below and a running OpenCode 2.6.7 service
-signed in to OpenAI with access to `gpt-6.3-astra`:
+Broski tracks your responsibilities in one existing private OpenCode
+conversation. Choose a task for each project session you want to follow.
+On your next turn after a restart, Broski checks those sessions for new
+user messages and restores the task list in the same conversation.
 
-```sh
-mise trust
-mise install
-mise run talk-build
-./broski talk
+## How it works
+
+```text
+You
+└─ Assistant Model
+ └─ Coordinator Model
+  └─ Worker Model
 ```
 
-Each line sends a message and the current conversation to OpenAI through
-OpenCode. Try `I have 11 mugs. Two broke. How many are left?` and then
-`What if I buy three more?` Use `/new` to clear the conversation or `/quit`
-to exit. Keep sensitive information out of prompts.
+In the [source build](docs/opencode.md#build-the-local-package), results
+and evidence return through the coordinator for the assistant to check
+before replying; a project report is not a verified outcome.
 
-In an interactive chat, Broski can ask permission to use a tool. For
-example, from a running private instance, ask “Investigate the latest
-failed GitHub Actions run in owner/repo.” Review the repository and scope
-before approving. The result stays on your machine. [Terminal details](docs/cli.md)
+## Quickstart
 
-With `broski daemon --live` running in that instance, you can also ask
-“Keep an eye on GitHub Actions in owner/repo and tell me what fails.”
-Review the recurring permission first. You can close chat and come back
-for updates. [How to monitor and stop](docs/cli.md#ongoing-responsibilities-linux)
+[Install Broski](docs/opencode.md) for one local OpenCode 2.7.0 service.
+On macOS, Gatekeeper can reject direct downloads because the CLI lacks
+an Apple Developer ID signature and notarization.
 
-## Save an investigation on Linux
-
-With the same build and OpenCode login, start a private instance:
+With [mise](https://mise.jdx.dev/) activated:
 
 ```sh
-mkdir -m 700 pilot
-cd pilot
-../broski init
-../broski daemon --live
+mise use -g github:altaywtf/broski@0.1.0
+broski --version
 ```
 
-In another terminal, from `pilot`:
+Or [install with Homebrew](docs/opencode.md#install-a-release).
+You can [verify the signed downloads](docs/opencode.md#verify-a-download)
+with the GitHub CLI.
+
+In OpenCode, use **Copy session ID** in each conversation. Replace
+`ses_home` with the private conversation ID and `ses_project` with the
+project ID. Run these commands in a terminal:
 
 ```sh
-echo '[run-17 / test] Expected 8 rows, got 7. What failed?' | ../broski chat 7 101 --think
-../broski recent
-../broski inspect 7
+broski setup
+broski adopt ses_home
+broski track ses_project "Follow up on the failed build"
 ```
 
-Use synthetic examples. `--think` sends the supplied text through OpenCode
-to OpenAI. Each request stands alone. The daemon saves your question and
-returns a receipt while it works. You can read a saved answer after restarting
-with plain `../broski daemon`. If a reply was lost, check `inspect` before
-asking again. The provider may still be working.
+Restart OpenCode to load the plugin. Return to the private conversation
+and ask **“What are you responsible for and what changed?”**
 
-## Try it offline
+Broski checks up to eight projects on each turn. It runs no background
+checks. `broski brief` shows the last saved result without refreshing it.
 
-Start in a checkout with [mise](https://mise.jdx.dev/), Clang, `ar`,
-`curl` and `unzip`. The build needs libcurl 7.80 or later with HTTPS
-and development headers. On macOS, install the Xcode Command Line Tools.
-On Ubuntu 24.04, install `libcurl4-openssl-dev`.
-The [first build](docs/lab.md#run-the-lab) downloads dependencies. You can
-disconnect after setup.
+The [source build](docs/opencode.md#build-the-local-package) adds
+[handoffs and reports](docs/opencode.md#handoffs-and-reports), coordinator
+mode and model choices after v0.1.0. Project leads can flag decisions and
+serious failures in the private conversation. Milestones wait for its next
+model step.
 
-```sh
-mise trust
-mise install
-mise run setup
-mise exec -- blood build -o broski
+Send `Broski: cancel` as the entire message in a project session to cancel
+its tracked task. Check separately whether any remote work stopped.
+Other new user messages flag the task for review.
 
-mkdir -m 700 offline
-cd offline
-../broski init
-../broski daemon
-```
+[What the model sees and how to revoke access](docs/opencode.md#adopt-and-follow) ·
+[Verify restart recovery](docs/opencode.md#verify-locally)
 
-Leave the daemon running. In a second terminal, start in the same checkout:
+## Standalone terminal and daemon
 
-```sh
-cd offline
-../broski status
-```
+The older [terminal and daemon](docs/cli.md) use a separate build and store.
 
-`Online` means the daemon answered and verified access to the instance.
-The snapshot age tells you how recently it read the database. Press
-Ctrl-C in the first terminal to stop it. Run `../broski daemon` in
-`offline` again to reopen the same instance.
+- <a name="talk-to-broski"></a>[Live chat on Linux](docs/cli.md#live-text-chat-linux)
+- <a name="save-an-investigation-on-linux"></a>[Save an investigation on Linux](docs/cli.md#live-investigations-linux)
+- <a name="try-it-offline"></a>[Run offline on Linux or macOS](docs/cli.md#offline-terminal)
+- <a name="what-survives-a-restart"></a>[Recover a terminal case](docs/cli.md#recover-a-terminal-case)
 
-## What survives a restart?
-
-The [Blood](https://github.com/anomalyco/blood) daemon saves each request
-and its pending work in one SQLite transaction. A repeated request gets
-the original receipt. The [reasoning helper](helper/README.md) runs in a
-separate process, so its exit leaves the daemon available for status and
-cancellation.
-
-The distinction matters when you stop a task. A saved stop prevents new
-work. It takes separate evidence to know whether a remote action finished.
-The [recovery tests](lab/integrated.md) kill processes between those steps.
-
-[Terminal guide](docs/cli.md) · [Run the tests](docs/lab.md#run-the-lab) ·
-[Roadmap](https://github.com/altaywtf/broski/issues/1) · [MIT license](LICENSE)
+[Run the tests](docs/lab.md#run-the-lab) ·
+[Original v1 epic](https://github.com/altaywtf/broski/issues/1) · [MIT license](LICENSE)

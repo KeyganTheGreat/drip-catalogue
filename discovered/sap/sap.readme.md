@@ -1,140 +1,137 @@
 # Sap
 
-[![Creating a worktree for 14,811 files in pulumi/docs: Git takes 5.11 s, Twig 3.41 s and Sap 1.38 s, including the first git status.](docs/demo.gif)](docs/demo.mp4)
+**A language for trees.**
 
-**Git worktrees that share disk space and keep edits separate.** Sap uses APFS copy-on-write on macOS. You can also bring an existing build into the new worktree.
+[Website (saplang.com)](https://saplang.com) · [Examples](#examples) · [Build from source](#build-from-source) · [Specs](docs/features/algebraic-effects-spec.md)
 
-[Watch with sound · 10 seconds](docs/demo.mp4) · [Install](#install) · [Commands](#commands) · [Benchmarks](docs/benchmark.md) · [Development](docs/development.md) · [Changelog](CHANGELOG.md)
+> [!WARNING]
+> **Sap is early pre-alpha with no backward-compatibility promises before 1.0.**
+> Sap is a fork of [Blood](https://blood-lang.org) currently in Phase A cutover: source files still use `.blood` and the compiler CLI is still named `blood`. Cryptography and TLS are unaudited, and frozen continuation bytes match one compiled build. **Do not use Sap in production.**
 
-## Install
+Most languages give you one call stack and one path forward. Sap adds **multi-shot algebraic effects** and **authenticated, portable continuations** to [Blood](https://blood-lang.org), so ordinary imperative loops can branch, backtrack, unwind cleanly, or freeze to bytes without hand-rolled state machines or a garbage collector.
 
-The Homebrew package targets **Apple Silicon Macs running macOS 15 or later**. You'll need Git. Homebrew installs a prebuilt executable, a manual and completions for Bash and Zsh.
+From Blood, Sap inherits LLVM native builds, small freestanding WebAssembly, compile-time ownership with no GC and no lifetime parameters, typed `needs` services, structured concurrency, and fast incremental checks.
 
-```sh
-brew install rtzll/tap/git-sap
-git sap --version
+## What Sap adds
+
+- **Multi-shot delimited continuations (`multishot effect`).** A handler arm receives the paused rest of the computation as a linear continuation `k`. `resume(mut k, val)` clones the paused stack and its owned locals; `resume(move k, val)` consumes the original for the final branch; `abort(move k)` unwinds it in LIFO order, running `errdefer` and `defer` with zero leaks.
+- **Portable, authenticated continuations (`handle closed`).** Return an `OwnedMultiCont<T, R>` in a `linear enum`, store it in a queue, or seal a snapshot with `std.effect.to_bytes(k, key)` (HMAC-SHA256) and restore it with `std.effect.from_bytes` in the same process, on another machine running the same build, or in freestanding WebAssembly (`wasm32`).
+- **Exhaustive schedule & branch search ([`pkg/verify`](pkg/verify/fork.blood)).** Run ordinary imperative models under `verify.fork` (BFS, state folding, bounded beam search, seeded sampling), freeze a failing branch to a capsule, and probe alternate futures without re-running the prefix.
+- **Forkable durable workflows ([`pkg/durable`](pkg/durable/)).** Park a workflow at an external wait in SQLite ([`pkg/bsqlite`](pkg/bsqlite/)), reopen the database across restarts, fork sibling branches from one checkpoint, and promote one winner with monotonic fencing epochs.
+
+## Examples
+
+### Branch an ordinary function
+
+From [`examples/effects/paths.blood`](examples/effects/paths.blood):
+
+```rust
+pub multishot effect Choice {
+    fn flip() -> bool
+}
+
+priv fn build_path() -> str needs { Choice } {
+    let path = "root"
+    if Choice.flip() { path.push("/left") } else { path.push("/right") }
+    if Choice.flip() { path.push("/a") } else { path.push("/b") }
+    path
+}
+
+pub fn all_paths() -> Vec<str> {
+    handle {
+        build_path()
+    } with Choice {
+        return(path) => [path]
+        flip(k) => {
+            let out = resume(mut k, true)
+            for p in resume(move k, false) { out.push(p.clone()) }
+            out
+        }
+    }
+}
 ```
 
-You can also [build from source](#build-on-macos). If you're switching from a manual installation, run `git sap cool` in any repositories you prewarmed first. Check `type -a git-sap` for an older copy on your `PATH`.
+### Freeze and restore a suspended branch
 
-## Try it
+Use `handle closed` to return `k` as an `OwnedMultiCont<bool, Step>` inside a `linear enum`, seal it to authenticated bytes, and resume independent branches from the restored continuation:
 
-In a [trusted local repository](docs/development.md#safety-limits), give a coding agent a clean checkout while you keep working:
+```rust
+priv linear enum Step {
+    Done(str)
+    Flip(OwnedMultiCont<bool, Step>)
+}
 
-```sh
-git sap new -b feature/auth
+priv fn start_path() -> Step {
+    handle closed {
+        build_path()
+    } with Choice {
+        return(path) => Step.Done(path)
+        flip(k) => Step.Flip(move k)
+    }
+}
+
+priv fn freeze_and_fork(key: [u8]) -> (Step, Step)
+    fails { std.effect.ContCodecError } {
+    match start_path() {
+        .Done(path) => (.Done(path.clone()), .Done(path))
+        .Flip(k) => {
+            defer std.effect.abort(move k)
+            let bytes = std.effect.to_bytes(k, key)?
+            let restored = std.effect.from_bytes<bool, Step>(bytes.view_of(), key)?
+            let left = std.effect.resume(mut restored, true)
+            let right = std.effect.resume(move restored, false)
+            (move left, move right)
+        }
+    }
+}
 ```
 
-In a repo called `orchard`, this creates `../orchard-feature-auth` on a new branch at `HEAD`. Your uncommitted changes stay in `orchard`.
+More runnable examples:
 
-To enter a new worktree from a script or shell, capture its absolute path:
+| Example | What it shows |
+|---|---|
+| [`examples/effects/`](examples/effects/) | Multi-shot branching, `abort` unwinding (`defer`/`errdefer`), typed effects, `handle closed`, and `to_bytes`/`from_bytes` |
+| [`examples/verify-fork/`](examples/verify-fork/README.md) | Stale lease race search with fencing tokens, native-to-WASI capsule thawing, card combat solver, and dungeon generator |
+| [`examples/durable-workflow/`](examples/durable-workflow/README.md) | Pause a migration in SQLite, reopen, fork two candidate plans from one checkpoint, and promote the winner |
 
-```sh
-dir=$(git sap new -b fix/ui --print-path) && cd "$dir"
-```
+## Honest limits today
 
-## Fork unfinished work
+- **Not everything can freeze.** Calling `to_bytes` requires a `handle closed` continuation (checked at compile time), and ownership checking rejects live OS handles across a multi-shot split at compile time. Closed handlers holding non-serializable state (borrows, closures, `Box`) can still run in memory, but fail with `ContCodecError.NonPortable` if frozen.
+- **Snapshots match one build.** Frozen bytes carry a compiled schema fingerprint, so they are for bug repros and same-build handoffs rather than cross-deploy workflows.
+- **Integrity, not secrecy.** HMAC-SHA256 detects corruption and tampering using unaudited crypto; it does not encrypt continuation state, and copied bytes are replayable unless fenced (as in `pkg/durable`).
 
-With Sap 0.3.0 or later, you can try three approaches to the same unfinished fix. Pause edits, staging and builds until all three commands finish. Run them from your original worktree:
+## Build from source
 
-```sh
-git sap fork -b try/one
-git sap fork -b try/two
-git sap fork -b try/three
-```
-
-Each command creates one worktree at your current `HEAD`. If you staged part of a file and kept editing, each copy starts with the same `git diff --cached` and `git diff`. You can edit, stage or commit independently. Your original files and index stay in place.
-
-Use `--untracked` to bring along non-ignored untracked files, or `--include target` for an ignored build. Check for secrets first. Choose a new folder outside the original worktree on the same APFS volume. [Fork safety and limitations](docs/development.md#forking-unfinished-work)
-
-## Reuse your existing build
-
-Already built a Rust project? Finish the build, then clone its ignored `target/` directory into a new worktree:
+There is no standalone Sap installer yet. Today, bootstrap Sap using [Blood `v0.0.23`](https://github.com/anomalyco/blood/releases/tag/v0.0.23) (pinned in [`.github/release/seed.json`](.github/release/seed.json)):
 
 ```sh
-git sap new -b fix --include target
+git clone https://github.com/sbking/sap && cd sap
+export BLOOD_STD_STORE=0
+blood load --stage-only .
+blood build --dev blood.drive.main -o /tmp/sap-blood
 ```
 
-On [ripgrep](docs/benchmark.md#reusing-a-rust-build), Cargo compiled **1 crate instead of 43**. Creating a worktree, adding a test and passing all 119 tests took **2.11 s** with Sap and **6.17 s** with Git. These are medians of six offline runs on an M1 Pro with a local build available.
-
-Both worktrees must ignore the directory. Check for secrets, stale dependencies and absolute paths before [including a directory](docs/development.md#including-ignored-directories). Build tools decide which files they can reuse.
-
-## Why it uses less space
-
-Git worktrees already share history. Sap uses APFS copy-on-write clones to share the disk blocks behind unchanged files, too. Edit either file and APFS stores the changed blocks separately.
-
-![Git writes two sets of blocks for the same file. With Sap, main and feature/auth have separate files backed by one set of APFS blocks.](docs/worktrees.svg)
-
-For `new`, Sap checks each clone against the requested commit [in parallel](docs/benchmark.md#spreading-file-work-across-directories). Git supplies any files that differ or are missing from your current worktree.
-
-Here’s what a second worktree cost on [Pulumi’s docs](docs/benchmark.md#pulumi-docs) (14,811 files):
-
-| Tool | Create + first `git status` | Extra disk space |
-| --- | ---: | ---: |
-| Git | 5.11 s | 1,230 MiB |
-| [Twig](https://github.com/leostera/git-twig) | 3.41 s | 2.05 MiB |
-| **Sap** | **1.38 s** | **2.05 MiB** |
-
-Medians of six runs on an M1 Pro with prewarming off. Git can be faster on [small repositories](docs/benchmark.md#time-to-a-clean-worktree).
-
-## Build on macOS
-
-Sap is written in [Blood](https://blood-lang.org/). To build from source, install the Xcode Command Line Tools and [Blood](https://github.com/anomalyco/blood#get-started) on an Apple Silicon Mac running macOS 15 or later. Sap pins Blood 0.0.25. Run these commands from the `sap` directory:
+Then run the multi-shot `verify.fork` and `pkg/durable` tests with the compiler you just built:
 
 ```sh
-blood pkg fetch
-blood build --release -o git-sap
-sh scripts/install.sh "$HOME/.local"
-export PATH=~/.local/bin:$PATH
-git sap -h
+/tmp/sap-blood test pkg/verify/fork_tests.blood pkg/durable/
 ```
 
-With [just](https://github.com/casey/just), `just install` builds and installs the same files. Add `~/.local/bin` to your shell’s `PATH` to use `git-sap` in new terminals. See [shell completions](docs/development.md#shell-completions) or [try a local build](docs/development.md#build-locally).
+See [`examples/verify-fork/README.md`](examples/verify-fork/README.md) and [`examples/durable-workflow/README.md`](examples/durable-workflow/README.md) for running the standalone showcases (including native-to-WASI capsule thawing).
 
-If linking fails with `tapi error: malformed file`, update the Xcode Command Line Tools. If you have the macOS 26 SDK installed, you can also build with that:
+## Repository layout
 
-```sh
-SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk \
-  blood build --release -o git-sap
-sh scripts/install.sh "$HOME/.local"
-```
+| Path | Contents |
+|---|---|
+| [`compiler/`](compiler/) | Self-hosting compiler (extended with one-shot & multi-shot control effects, prefix sharing, and continuation codecs) |
+| [`std/`](std/) | Standard library, including `std.effect` (`OwnedMultiCont`, `to_bytes`, `from_bytes`) |
+| [`pkg/verify/`](pkg/verify/) | Model checking and `verify.fork` multi-shot search engine |
+| [`pkg/durable/`](pkg/durable/) | Forkable durable workflows persisted to SQLite (`pkg/bsqlite`) |
+| [`examples/`](examples/README.md) | Effects, `verify.fork`, durable workflow, and general examples |
+| [`site/sap-fluid/`](site/sap-fluid/) | Source for [saplang.com](https://saplang.com) (WebGL fluid simulation, syntax walkthrough, live `wasm32` kernel) |
+| [`docs/features/algebraic-effects-spec.md`](docs/features/algebraic-effects-spec.md) | Phase 1 & Phase 2 algebraic effects design and soundness specification |
+| [`docs/features/algebraic-effects-phase3-spec.md`](docs/features/algebraic-effects-phase3-spec.md) | Phase 3A & Phase 3B ergonomics, prefix sharing, and portable continuation specification |
 
-## Commands
+## Attribution and license
 
-| Task | Command |
-| --- | --- |
-| Start a branch in a sibling folder | `git sap new -b feature/auth` |
-| Keep staged and unstaged changes on a new branch | `git sap fork -b try/auth` |
-| Copy unfinished work and untracked files without a branch | `git sap fork --detach ../experiment --untracked` |
-| Start from `main` while on another branch | `git sap new -b fix/ui --from main` |
-| Start from `origin/main` in `../ui` | `git sap new -b feature/ui ../ui origin/main` |
-| [Clone an ignored directory](docs/development.md#including-ignored-directories) | `git sap new -b fix/ui --include node_modules` |
-| Choose a folder | `git sap new -b fix/login ../login` |
-| Try an idea without a branch | `git sap new --detach ../experiment` |
-| List worktrees | `git sap list` |
-| Remove a worktree and keep its branch | `git sap remove ../login` |
-| Reopen that branch in a worktree | `git sap new ../login fix/login` |
-| Check Git, APFS and prewarming | `git sap doctor` |
-| Show quick help or the manual | `git sap -h` or `git sap --help` |
-
-`git sap add` is an alias for `new`. Each checkout is an ordinary Git worktree. Git handles `list` and `remove`, including its usual checks for uncommitted changes.
-
-**For file sharing**, let Sap create a new folder on the same APFS volume. `new` can start from `HEAD` (the default), a branch, a tag or a commit ID. Sap [leaves unsupported clean checkouts to Git](docs/development.md#when-sap-uses-git). `fork` always starts at `HEAD` and stops if it cannot carry your changes across.
-
-Set `SAP_TRACE=1` to see how many files Sap cloned or why it fell back to Git.
-
-`--include` always copies from your current worktree, even when starting from another commit. Check for secrets and stale dependencies. Repeat the flag for more directories. If Sap can’t include them all, it stops before registration.
-
-**[Prewarming](docs/development.md#prewarming) is off by default.** With Git 2.54 or later, `git sap warm main` installs a local Git hook to keep one spare checkout of `main` ready. Set `--slots` to the number of agents you expect to start together, e.g. `git sap warm main --slots 8`. Each spare takes time and disk space to prepare. `git sap cool` removes the hook and unused spares.
-
-Sap was inspired by [git-twig](https://github.com/leostera/git-twig).
-
-## Compatibility and updates
-
-Sap is a 0.x CLI. We aim to keep documented commands compatible across patch updates and record changes in the [changelog](CHANGELOG.md). Use `--print-path` for a successful checkout and `git sap list --porcelain -z` for scripts. Diagnostics and trace output may change.
-
-Use `brew upgrade rtzll/tap/git-sap` to update. Before `brew uninstall rtzll/tap/git-sap`, run `git sap cool` once in each repository where you enabled prewarming. Your Git worktrees and branches remain usable with Git.
-
-## License
-
-[MIT](LICENSE) © 2026 Christian Rotzoll. See [third-party notices](THIRD_PARTY_NOTICES.txt).
+Sap is a fork of [Blood](https://blood-lang.org) (`anomalyco/blood`), retaining its compiler, standard library, and first-party packages under the [MIT license](LICENSE).

@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["ui.tokens","fuzzy","terminal","walk","lua","regex","toml","yaml","diff"],"window":false}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["bsqlite","http","proto","proto.gen","yaml","syntax","ui","ui.app","ui.desktop","ui.tokens","image","mcp","mcp.stdio","markup","css","dom","base","layout","fonts","paint","raster","webfaces"],"window":true}

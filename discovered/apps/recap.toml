@@ -1,0 +1,11 @@
+id = "recap"
+name = "recap"
+summary = "Local-first work journal: reconstruct your day from AI agents, IDEs, Git, GitHub/GitLab, and optional LLM recaps"
+repo = "https://github.com/royhananwar/recap"
+commit = "76ecad6873437aa33c0dbf5299948439b1d0e195"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

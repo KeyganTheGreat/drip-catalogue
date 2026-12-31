@@ -1,0 +1,11 @@
+id = "venule-editor-venule"
+name = "venule"
+summary = "No description on GitHub yet"
+repo = "https://github.com/venule-editor/venule"
+commit = "b18069cc3ec4a5ead25848d818bed22af1106e9d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

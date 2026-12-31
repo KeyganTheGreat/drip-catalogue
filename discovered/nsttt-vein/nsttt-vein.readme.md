@@ -36,8 +36,19 @@ docker compose logs console      # the password of admin
 
 **2. Create a network.** Open `http://localhost:9798`, sign in, and give it a name. *Add machine* then shows the invite.
 
-**3. Install Vein on each machine.** The packages for Linux, macOS and Windows are in the [releases](https://github.com/Nsttt/vein/releases), and
-[Install Vein](https://vein.nstlopez.com/docs/start/install/) has the command for each system.
+**3. Install Vein on each machine.** On Linux and macOS:
+
+```sh
+curl -fsSL https://vein.nstlopez.com/install.sh | sudo sh
+```
+
+On Windows, open the installer from [Get Vein](https://vein.nstlopez.com/get/). Or, in a PowerShell that you opened as administrator:
+
+```powershell
+irm https://vein.nstlopez.com/install.ps1 | iex
+```
+
+[Install Vein](https://vein.nstlopez.com/docs/start/install/) says what that does, how to add the app on a Linux desktop, and how to install the packages by hand.
 
 **4. Join.** Click the icon in the menu bar or the tray, then *Join a network…*, and paste the invite. On a server:
 
@@ -73,6 +84,7 @@ It is also on [the site](https://vein.nstlopez.com/docs/), with a search.
 | invite guests, or replace a machine | [Manage members](https://vein.nstlopez.com/docs/network/members/) |
 | be ready for the loss of a controller | [If the controller is lost](https://vein.nstlopez.com/docs/network/lost-controller/) |
 | put a single service on a network | [A container with one setting](https://vein.nstlopez.com/docs/network/service/) |
+| put a NAS with TrueNAS on a network | [An app without a shell](https://vein.nstlopez.com/docs/machine/truenas/) |
 | turn on a machine that sleeps | [Wake a machine](https://vein.nstlopez.com/docs/reach/wake/) |
 | write a page or a program of my own | [A page of your own](https://vein.nstlopez.com/docs/network/own-page/) and [the local API](https://vein.nstlopez.com/docs/reference/api/) |
 
@@ -97,7 +109,7 @@ Two kinds of keys protect everything: those of today, X25519 and Ed25519, and tw
 somebody who records it today, and shows in each session who is there. SLH-DSA signs what a controller says, the lists of hearts, and who takes a network over. Somebody has to break
 both kinds. What stays open to a quantum computer: who talks to whom, and where the machines are on the internet.
 
-Vein is at version 0.1, and nobody outside has audited it yet. The same is true of [Blood](https://github.com/anomalyco/blood), the young
+Vein is young, and nobody outside has audited it yet. The same is true of [Blood](https://github.com/anomalyco/blood), the young
 language that it is written in, and of its cryptography. The ML-KEM and the SLH-DSA are our own code. Weigh that before you trust Vein with something that matters.
 [SECURITY.md](SECURITY.md) says how to report a hole in private.
 

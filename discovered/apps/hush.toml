@@ -1,0 +1,11 @@
+id = "hush"
+name = "hush"
+summary = "Private, local speech-to-text dictation for Windows, macOS, and Linux powered by ggml and transcribe.cpp"
+repo = "https://github.com/asterxsk/hush"
+commit = "59ed8417ad2d1b2f80a1ed42b08b6df3262ca976"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

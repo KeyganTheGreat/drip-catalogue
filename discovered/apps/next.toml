@@ -1,0 +1,11 @@
+id = "next"
+name = "next"
+summary = "Next is a clickable terminal built with Blood. Click paths to navigate, browse and drag files between splits, and edi..."
+repo = "https://github.com/codekarta/next"
+commit = "18e722ae90586a386c87249b69e841b0f761401b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["graphics"]
+listed_by = "community"

@@ -17,9 +17,10 @@
 Pulse is a small in-memory data store that speaks the Redis protocol. It is written in [Blood](https://blood-lang.org), a new systems language from Anomaly.
 
 - **Works with Redis clients.** Pulse speaks RESP2 and RESP3, so `redis-cli`, `redis-benchmark` and ordinary client libraries can connect to it.
-- **Behaves like Redis 8.12.2.** It has [252 of its data commands](#commands), for strings, bitmaps, lists, hashes, sets, sorted sets, streams, arrays, vector sets, places, HyperLogLog and keys, and runs Lua scripts and functions. We send the same bytes to both servers and compare the replies.
+- **Behaves like Redis 8.12.2.** It has [all of its commands](#commands), except that cluster mode is always off. That covers strings, bitmaps, lists, hashes, sets, sorted sets, streams, arrays, vector sets, places, HyperLogLog, Lua scripts and functions. We send the same bytes to both servers and compare the replies.
 - **TLS 1.2 and 1.3 when asked.** `tls-port` beside the plain port, with Redis's `tls-*` settings, certificate verification and client certificates, through the system's OpenSSL 3 loaded only when TLS is configured.
 - **One thread, no locks.** One loop serves every client, through `io_uring` where Linux allows it and epoll where it does not. Each command runs to completion before the next one starts.
+- **Replication.** Pulse can be the master or the replica of Pulse or of Redis 8.12.2.
 - **Survives a restart.** Pulse saves snapshots like Redis does, and reads the `dump.rdb` of a Redis server. `--aof <path>` also writes every change to an append-only file.
 - **Bounded input.** One argument can be up to `proto-max-bulk-len` (512 MiB by default), one client's unparsed input plus `MULTI` queue up to `client-query-buffer-limit` (1 GiB by default), and a request can carry up to 2,147,483,647 arguments. Before a client logs in it may send no more than 10 arguments of 16 KiB each. A malformed request gets an error and that connection closes; a client that overflows its query buffer, or whose input buffer would reach 4 GiB, is closed without a reply.
 - **Any bytes.** Keys and values can hold any byte, including zero bytes and newlines.
@@ -69,7 +70,7 @@ Pulse also starts with a Redis configuration file, with settings as options, or 
 ./pulse /etc/pulse.conf --maxclients 500 --notify-keyspace-events KEA
 ```
 
-It refuses a setting that asks for something it can't do yet, such as `replicaof` or `cluster-enabled yes`. It accepts the others, but [some do nothing yet](docs/redis-8.md#what-differs-from-redis). `bind` takes one or more IPv4 and IPv6 addresses, and `unixsocket` a path. `CONFIG SET` can change `bind`, `port`, `tls-port`, `appendonly` and the other `tls-*` settings Redis allows it to change while Pulse runs.
+It refuses a setting that asks for something it can't do yet, such as `daemonize yes`. It accepts the others, but [some do nothing yet](docs/redis-8.md#what-differs-from-redis). `bind` takes one or more IPv4 and IPv6 addresses, and `unixsocket` a path. `CONFIG SET` can change `bind`, `port`, `tls-port`, `appendonly` and the other `tls-*` settings Redis allows it to change while Pulse runs.
 
 At startup Pulse prints whether it uses `io_uring` or epoll. Older kernels lack parts of `io_uring` that it needs, and some containers block it.
 
@@ -86,42 +87,36 @@ Set `tls-port` to serve TLS beside the plain port on every `bind` address. Pulse
   --tls-ca-cert-file root.pem --tls-auth-clients yes
 ```
 
-Pulse implements the `tls-*` settings that `CONFIG GET tls-*` lists: certificate and key files (including encrypted keys with `tls-key-file-pass`), CA file and directory, client certificates (`tls-auth-clients` `yes`, `no` or `optional`), TLS 1.2 and 1.3 protocol lists, `tls-ciphers` and `tls-ciphersuites`, `tls-groups`, `tls-prefer-server-ciphers`, DH parameters, session caching and its size and timeout, `tls-port` and `max-new-tls-connections-per-cycle`. Client key settings and `tls-expected-peer-name` configure the outgoing TLS client mode used by future replication and `MIGRATE` work, not yet by commands. An outgoing connection always verifies the server's certificate and host name or IP against `tls-ca-cert-file` or `tls-ca-cert-dir`, and refuses to connect when neither is set. `tls-auth-clients-user CN` uses the client certificate's common name as the ACL user when a user of that name exists. `tls-replication` and `tls-cluster` do nothing because replication and clustering are not supported.
+Pulse implements the `tls-*` settings that `CONFIG GET tls-*` lists: certificate and key files (including encrypted keys with `tls-key-file-pass`), CA file and directory, client certificates (`tls-auth-clients` `yes`, `no` or `optional`), TLS 1.2 and 1.3 protocol lists, `tls-ciphers` and `tls-ciphersuites`, `tls-groups`, `tls-prefer-server-ciphers`, DH parameters, session caching and its size and timeout, `tls-port` and `max-new-tls-connections-per-cycle`. Client key settings and `tls-expected-peer-name` configure the outgoing TLS client used by the replica link when `tls-replication` is yes; `MIGRATE` keeps using plain TCP. An outgoing connection always verifies the server's certificate and host name or IP against `tls-ca-cert-file` or `tls-ca-cert-dir`, and refuses to connect when neither is set. `tls-auth-clients-user CN` uses the client certificate's common name as the ACL user when a user of that name exists. `tls-replication` uses TLS for the replication link; `tls-cluster` uses TLS for the cluster bus (see below).
 
 A handshake must finish within 5 seconds. Plain-text or truncated input, bad certificates and renegotiation attempts close only that connection; unfinished handshakes count toward `maxclients`. Handshake input and encrypted output count toward Pulse's normal client memory and output limits.
 
 ## Commands
 
-Pulse aims to match Redis 8.12.2. These groups are complete, with every option, except where the table says so. New commands of Redis 8, such as `INCREX`, `HIMPORT`, `LMOVEM`, `SADDEX` and `ZMOVE`, are included.
+Pulse aims to match Redis 8.12.2. These groups are complete, with every option. New commands of Redis 8, such as `INCREX`, `HIMPORT`, `LMOVEM`, `SADDEX` and `ZMOVE`, are included.
 
 | Group | Commands | Same reply as Redis |
 |---|---:|---:|
-| Strings | 26 | 230 of 230 cases |
+| Strings | 26 | 240 of 240 cases |
 | Bitmaps | 8 | 90 of 90 |
 | Lists, with the blocking ones | 24 | 164 of 164 |
 | Hashes, with expiry per field | 29 | 272 of 272 |
 | Sets, with expiry per member | 29 | 262 of 262 |
-| Sorted sets | 38 | 352 of 352 |
-| Streams, with consumer groups | 20 | 256 of 256 |
-| Arrays | 18 | 164 of 164 |
-| Vector sets | 13 | 112 of 112 |
+| Sorted sets | 38 | 356 of 356 |
+| Streams, with consumer groups | 20 | 262 of 262 |
+| Arrays | 18 | 166 of 166 |
+| Vector sets | 13 | 124 of 124 |
 | Geo | 10 | 126 of 126 |
 | HyperLogLog | 5 | 40 of 40 |
-| Keys and expiry, without `MIGRATE` | 32 | 280 of 282 |
+| Keys and expiry, with `MIGRATE` | 30 | 286 of 286 |
 | Transactions | 5 | 32 of 32 |
 | Pub/sub, with shard channels | 9 | 138 of 138 |
-| Connections, with client-side caching | 6 | 154 of 154 |
-| Scripting, with functions | 23 | 122 of 122 |
+| Connections, with client-side caching | 8 | 158 of 158 |
+| Scripting, with functions | 8 | 122 of 122 |
 
-A case is one request or a short series, in RESP2 and RESP3. The 2 that differ need `MIGRATE`, which Pulse doesn't have yet. We also sent random commands to both servers, and compared the replies and then the data after a restart from the log. [`docs/redis-8.md`](docs/redis-8.md#what-differs-from-redis) lists the differences we know of.
+A case is one request or a short series, in RESP2 and RESP3. `tests/surface.py` compares what both servers say about their 468 commands and subcommands, 235 settings, `INFO` fields and ACL categories. We also sent random commands to both servers with TLS, ACL users, a replica, client tracking, keyspace events and each eviction policy on, and compared the replies, the data, the replica, and the data after a restart. [`docs/redis-8.md`](docs/redis-8.md#what-differs-from-redis) lists the differences we know of.
 
-These work, but we have not compared them with Redis in the same depth yet:
-
-- Keyspace events
-- Server: `COMMAND`, `CONFIG`, `DBSIZE`, `HOTKEYS`, `INFO`, `LATENCY`, `MEMORY`, `MONITOR`, `SLOWLOG`, `TIME`, and part of `DEBUG`
-- Persistence: `SAVE`, `BGSAVE`, `BGREWRITEAOF`, `LASTSAVE`, `SHUTDOWN`
-
-Pulse answers any other Redis command with `ERR Pulse does not support '<name>' yet`.
+The server commands work too, such as `CONFIG`, `INFO`, `ACL`, `LATENCY`, `MEMORY`, `MONITOR`, `SLOWLOG`, `HOTKEYS` and part of `DEBUG`. The `CLUSTER` commands answer as Redis does with cluster mode off.
 
 A key that has expired is removed when a command touches it. A periodic sweep removes the ones nobody asks for.
 
@@ -131,7 +126,7 @@ A key that has expired is removed when a command touches it. A periodic sweep re
 
 Pulse keeps its data in `dump.rdb`, in the format of Redis 8.12.2. It loads the file when it starts, and Redis can load what Pulse saved. By default it saves when 1 key changed in an hour, 100 in 5 minutes or 10,000 in a minute, as Redis does, and when it stops. `--save`, `--dir` and `--dbfilename` change that. `SAVE`, `BGSAVE`, `LASTSAVE` and `SHUTDOWN` work too.
 
-To move from Redis, stop it with `SHUTDOWN SAVE` and start Pulse with `--dir` set to the directory of its `dump.rdb`. Pulse loads all types except functions and hash templates. When a file holds one of those, or is damaged, Pulse says so and doesn't start, so that it never replaces that file with less.
+To move from Redis, stop it with `SHUTDOWN SAVE` and start Pulse with `--dir` set to the directory of its `dump.rdb`. Pulse loads everything except hash templates. When a file holds those, or is damaged, Pulse says so and doesn't start, so that it never replaces that file with less.
 
 A save in the background runs in a child process, and clients only wait while Pulse makes that process. With 1,000,000 keys of about 70 bytes the longest wait we saw was 9 ms, and 13 ms with Redis. The new file gets its name only when it is complete and on disk, so a crash or a full disk leaves the old one as it was. When a save in the background fails, Pulse refuses writes until one succeeds, as Redis does (`stop-writes-on-bgsave-error`).
 
@@ -153,72 +148,77 @@ With `--aof`, Pulse appends each batch of changes to the file before it sends th
 
 Pulse against Redis 8.12.2 with `redis-benchmark` 8.12.2, each limited to one CPU core of the same machine. The client gets three other cores, so that it is not the limit. Pulse uses `io_uring`, and Redis is the default build with jemalloc.
 
-**With 16 commands per round trip, Pulse is faster on every command**, by 1.70 to 3.50 times:
+**With 16 commands per round trip, Pulse is faster on every command**, by 1.50 to 2.83 times:
 
 | Command | Log | Pulse req/s | Redis req/s | Pulse / Redis | Pulse p99 | Redis p99 |
 |---|---|---:|---:|---:|---:|---:|
-| `SET` | off | 1,000k | 470k | 2.13 | 1.35 ms | 2.77 ms |
-| `GET` | off | 1,142k | 571k | 2.00 | 1.18 ms | 2.39 ms |
-| `INCR` | off | 1,142k | 571k | 2.00 | 1.12 ms | 2.28 ms |
-| `LPUSH` | off | 1,142k | 470k | 2.43 | 1.24 ms | 3.23 ms |
-| `RPUSH` | off | 1,332k | 570k | 2.34 | 1.05 ms | 2.49 ms |
-| `LPOP` | off | 1,599k | 571k | 2.80 | 0.93 ms | 2.58 ms |
-| `RPOP` | off | 1,332k | 533k | 2.50 | 0.94 ms | 2.70 ms |
-| `HSET` | off | 799k | 470k | 1.70 | 1.64 ms | 3.01 ms |
-| `SET` | on | 799k | 296k | 2.70 | 1.48 ms | 8.02 ms |
-| `GET` | on | 999k | 571k | 1.75 | 1.19 ms | 2.21 ms |
-| `INCR` | on | 999k | 420k | 2.38 | 1.27 ms | 4.30 ms |
-| `LPUSH` | on | 888k | 347k | 2.56 | 1.47 ms | 5.89 ms |
-| `RPUSH` | on | 999k | 380k | 2.63 | 1.47 ms | 5.70 ms |
-| `LPOP` | on | 1,332k | 380k | 3.50 | 1.03 ms | 5.38 ms |
-| `RPOP` | on | 1,332k | 399k | 3.34 | 1.06 ms | 5.73 ms |
-| `HSET` | on | 666k | 275k | 2.42 | 1.81 ms | 9.25 ms |
+| `SET` | off | 888k | 444k | 2.00 | 1.72 ms | 3.20 ms |
+| `GET` | off | 999k | 499k | 2.00 | 1.39 ms | 2.75 ms |
+| `INCR` | off | 999k | 499k | 2.00 | 1.47 ms | 2.62 ms |
+| `LPUSH` | off | 1,142k | 470k | 2.43 | 1.32 ms | 3.03 ms |
+| `RPUSH` | off | 1,142k | 499k | 2.29 | 1.26 ms | 2.98 ms |
+| `LPOP` | off | 1,332k | 470k | 2.83 | 1.18 ms | 2.94 ms |
+| `RPOP` | off | 1,332k | 499k | 2.67 | 1.14 ms | 2.81 ms |
+| `HSET` | off | 666k | 444k | 1.50 | 2.03 ms | 3.13 ms |
+| `SET` | on | 666k | 266k | 2.50 | 5.35 ms | 9.13 ms |
+| `GET` | on | 999k | 532k | 1.88 | 1.33 ms | 2.80 ms |
+| `INCR` | on | 888k | 380k | 2.33 | 1.45 ms | 4.58 ms |
+| `LPUSH` | on | 798k | 319k | 2.50 | 4.38 ms | 6.10 ms |
+| `RPUSH` | on | 726k | 333k | 2.18 | 4.53 ms | 5.94 ms |
+| `LPOP` | on | 888k | 347k | 2.56 | 4.13 ms | 5.81 ms |
+| `RPOP` | on | 888k | 380k | 2.34 | 4.44 ms | 5.53 ms |
+| `HSET` | on | 499k | 242k | 2.06 | 6.13 ms | 10.34 ms |
 
-**With one command per round trip, Pulse is faster on every command too**, by 1.27 to 1.62 times. Pulse has the lower 99th percentile latency in all 32 rows.
+**With one command per round trip, Pulse is faster on every command too**, by 1.29 to 1.62 times. Pulse has the lower 99th percentile latency in all 32 rows.
 
 <details>
 <summary>Results with one command per round trip</summary>
 
 | Command | Log | Pulse req/s | Redis req/s | Pulse / Redis | Pulse p99 | Redis p99 |
 |---|---|---:|---:|---:|---:|---:|
-| `SET` | off | 123k | 84k | 1.46 | 0.73 ms | 1.04 ms |
-| `GET` | off | 123k | 89k | 1.38 | 0.74 ms | 0.98 ms |
-| `INCR` | off | 133k | 94k | 1.42 | 0.70 ms | 0.94 ms |
-| `LPUSH` | off | 123k | 89k | 1.38 | 0.73 ms | 0.94 ms |
-| `RPUSH` | off | 133k | 94k | 1.42 | 0.71 ms | 0.89 ms |
-| `LPOP` | off | 133k | 94k | 1.42 | 0.67 ms | 0.90 ms |
-| `RPOP` | off | 133k | 94k | 1.42 | 0.69 ms | 0.90 ms |
-| `HSET` | off | 123k | 89k | 1.38 | 0.74 ms | 0.97 ms |
-| `SET` | on | 107k | 67k | 1.60 | 0.87 ms | 1.49 ms |
-| `GET` | on | 114k | 89k | 1.29 | 0.83 ms | 1.01 ms |
-| `INCR` | on | 114k | 84k | 1.36 | 0.80 ms | 1.10 ms |
-| `LPUSH` | on | 123k | 80k | 1.54 | 0.74 ms | 1.09 ms |
-| `RPUSH` | on | 107k | 84k | 1.27 | 0.86 ms | 1.08 ms |
-| `LPOP` | on | 123k | 84k | 1.46 | 0.74 ms | 1.02 ms |
-| `RPOP` | on | 123k | 76k | 1.62 | 0.78 ms | 1.33 ms |
-| `HSET` | on | 114k | 76k | 1.50 | 0.82 ms | 1.19 ms |
+| `SET` | off | 114k | 80k | 1.43 | 0.78 ms | 1.14 ms |
+| `GET` | off | 114k | 80k | 1.43 | 0.81 ms | 1.14 ms |
+| `INCR` | off | 114k | 89k | 1.29 | 0.80 ms | 1.03 ms |
+| `LPUSH` | off | 123k | 76k | 1.62 | 0.76 ms | 1.32 ms |
+| `RPUSH` | off | 123k | 89k | 1.38 | 0.75 ms | 0.99 ms |
+| `LPOP` | off | 123k | 84k | 1.46 | 0.73 ms | 1.18 ms |
+| `RPOP` | off | 123k | 84k | 1.46 | 0.78 ms | 1.06 ms |
+| `HSET` | off | 100k | 76k | 1.31 | 0.91 ms | 1.27 ms |
+| `SET` | on | 107k | 67k | 1.60 | 0.89 ms | 1.42 ms |
+| `GET` | on | 107k | 80k | 1.33 | 0.90 ms | 1.13 ms |
+| `INCR` | on | 107k | 80k | 1.33 | 0.93 ms | 1.17 ms |
+| `LPUSH` | on | 107k | 76k | 1.40 | 1.05 ms | 1.21 ms |
+| `RPUSH` | on | 114k | 76k | 1.50 | 0.83 ms | 1.25 ms |
+| `LPOP` | on | 114k | 80k | 1.43 | 0.78 ms | 1.17 ms |
+| `RPOP` | on | 114k | 80k | 1.43 | 0.85 ms | 1.17 ms |
+| `HSET` | on | 107k | 73k | 1.47 | 0.94 ms | 1.25 ms |
 
 </details>
 
-These are medians of 3 runs on a virtual machine with an Intel Xeon Gold 6152 at 2.10 GHz and Linux 6.8, with 50 clients, 64-byte values and 100,000 possible keys. "Log on" means `--aof` for Pulse and `appendfsync everysec` for Redis. The machine also ran a few idle background services. With several threads, `redis-benchmark` measures time in steps of 0.25 s and the runs took about 1 to 6 s, so treat small differences between rows as noise. Run it yourself with `tests/bench.sh`.
+These are medians of 3 runs on a virtual machine with an Intel Xeon Gold 6152 at 2.10 GHz and Linux 6.8, with 50 clients, 64-byte values and 100,000 possible keys. "Log on" means `--aof` for Pulse and `appendfsync everysec` for Redis. Both rewrite the log by themselves during these runs, which causes most of the p99 of the writes with 16 commands per round trip. Automatic snapshots are off for both. A second round of the whole benchmark gave ratios up to 15% higher or lower, with Pulse again ahead in every row. The machine also ran a few idle background services. With several threads, `redis-benchmark` measures time in steps of 0.25 s and the runs took about 1 to 6 s, so treat small differences between rows as noise. Run it yourself with `tests/bench.sh`.
+
+## Replication and MIGRATE
+
+Pulse can be the master or the replica of another Pulse or Redis 8.12.2 server, including chains, partial resynchronisation after a lost link, `REPLICAOF` switching and promotion, `WAIT`, `WAITAOF`, `FAILOVER` and `MIGRATE` with every option. Replicas hide expired keys, hash fields and set members without deleting them, and the replication stream uses the same deterministic commands as the append-only file; script and function effects and transactions replicate in `MULTI`/`EXEC` groups, and full syncs carry function libraries in the RDB. The journal has one owner with a read position per consumer and only opens whole groups to consumers, `WAIT` uses the client's own last write offset, and `WAITAOF` counts only bytes really fsynced. Replicas sharing an offset use one snapshot; streamed commands are applied whole or force a full resync, and a hostile master cannot block a replica or change its replication settings. With `tls-replication yes`, the link to the master uses TLS and checks the server certificate and host name; a replica announces `replica-announce-port` when set, else its `tls-port` when TLS replication is on and that port is nonzero, else its plain port. Redis 8's dual-channel RDB transfer is not implemented: Pulse offers the classic single-channel sync, and a Redis 8 replica falls back to it. `repl-diskless-sync-delay` and `repl-diskless-sync-max-replicas` are accepted but do not delay or batch the snapshot yet, and the master's "diskless" snapshot is written to a temporary file in `dir` before it is streamed.
 
 ## Known limitations
 
-- Lua's interactive debugger, replication and clustering are not supported yet. Lua scripts, functions and the cjson, cmsgpack, struct and bit libraries work; [docs/redis-8.md](docs/redis-8.md#what-differs-from-redis) lists the small differences.
-- TLS needs OpenSSL 3 shared libraries on the machine, and Linux/Unix. The outgoing TLS client is implemented and unit-tested but no command uses it yet; TLS 1.0 and 1.1 are refused by OpenSSL's default security level.
+- Lua's interactive debugger is not supported yet. Lua scripts, functions and the cjson, cmsgpack, struct and bit libraries work; [docs/redis-8.md](docs/redis-8.md#what-differs-from-redis) lists the small differences.
+- Cluster mode has slots, redirects, `CLUSTER` commands, automatic failover, replica migration, classic slot migration (`SETSLOT` with `MIGRATE`; `redis-cli --cluster reshard` only with a `redis-cli` older than 8.4), sharded pub/sub routing, a persistent `nodes.conf`, a full-mesh cluster bus with membership, gossip, failure detection, replication and TLS, and cross-node publish and sharded publish; cluster details are in [docs/redis-8.md](docs/redis-8.md#what-differs-from-redis). Like Redis 8.12.2, `cluster-enabled yes` refuses to start unless `cluster-bus-port-protected-mode no` or `tls-cluster yes` is set.
+- TLS needs OpenSSL 3 shared libraries on the machine, and Linux/Unix. TLS 1.0 and 1.1 are refused by OpenSSL's default security level. `tls-replication yes` makes the replica link use TLS with certificate and host-name checks; `MIGRATE` keeps using plain TCP as Redis 8.12.2 does even when `tls-replication` is on.
 - Users made with `ACL SETUSER` are gone after a restart, unless you save them with `ACL SAVE` (with an `aclfile`) or `CONFIG REWRITE`.
-- `CONFIG SET` accepts every Redis setting, but most of them do nothing yet.
+- `CONFIG SET` accepts every Redis setting, but [some do nothing yet](docs/redis-8.md#what-differs-from-redis).
 - If syncing the append-only file fails, Pulse stops.
 - The key table shrinks only when three quarters of it are empty, or a quarter when memory is short under `maxmemory`.
 - Without `maxmemory` Pulse keeps accepting keys until the machine runs out of memory. With it, Pulse evicts keys or refuses writes, as `maxmemory-policy` says. It goes by its own total of what keys and client buffers take, which was 1% to 33% below what the system counted in our tests.
-- Collections take more memory than in Redis. Measured by `used_memory` after loading 50,000 collections of three short elements each, small lists took 13 MB instead of 4 MB, hashes 8 MB instead of 5 MB, sets 7 MB instead of 4 MB and sorted sets 7 MB instead of 4 MB. Strings of 100 bytes took 12 MB instead of 8 MB, and 200,000 fields in one hash took 20 MB instead of 9 MB.
+- Collections take more memory than in Redis. Measured by `used_memory` after loading 50,000 collections of three short elements each, small lists took 14 MB instead of 4 MB, hashes 7 MB instead of 4 MB, sets 7 MB instead of 4 MB and sorted sets 9 MB instead of 4 MB. 50,000 strings of 100 bytes took 12 MB instead of 8 MB, and 200,000 short fields in one hash took 27 MB instead of 10 MB.
 - Pulse serves up to 10,000 clients at once, and fewer if your open file limit (`ulimit -n`) is lower.
 - A client that sends commands without reading the replies can buffer commands up to `client-query-buffer-limit` (1 GiB by default); Pulse then stops reading from it until it catches up. A large SET reserves the room its declared value needs, and only the pages its bytes fill take memory; the buffer is given back after the request runs. A large SET value is received straight into its stored blob, and a large GET value is sent in pieces from a snapshot of the value, so another client can change or delete the key while it is sent. Snapshots, log rewrites and backups stream large strings without copying them in the parent, and a forked writer does not copy large request buffers into its private memory.
 - The bytes of a `MULTI` queue count toward `client-query-buffer-limit`, as do bytes of a request still arriving, and a client over the limit is closed without a reply.
 - A subscriber that falls more than 32 MiB behind, or more than 8 MiB for a minute, is disconnected, as `client-output-buffer-limit` says. So is a client with `MONITOR` after 32 MiB.
 - `LRANGE` and `HGETALL` build the whole reply in memory before sending it.
 - Everything runs on one thread. A slow command, or a slow `fsync`, delays every client.
-- Pulse reads only its own append-only files, not Redis's.
+- Pulse reads only its own append-only files, not Redis's. It refuses to start next to those of Redis; let Redis `SAVE` and start Pulse with another `appenddirname`.
 - A client that sends more commands after `QUIT` or after a malformed request can lose the last replies, because the connection closes with input unread. Redis 8.12.2 did the same in our test.
 
 ## Development
@@ -229,6 +229,7 @@ python3 tests/integration.py --pulse ./pulse --network io_uring
 python3 tests/integration.py --pulse ./pulse --network epoll
 python3 tests/lua_diff.py
 python3 tests/scripting_diff.py --pulse ./pulse --calls 20000
+python3 tests/surface.py --pulse ./pulse
 ```
 
 The integration tests need Python 3, `openssl` and a C compiler, and `redis-server` and `redis-cli` 8.12.2. They send the same commands to Pulse and to real Redis and compare the replies byte by byte. They also cover split and malformed requests, 100 concurrent clients, restarts, crashes during a save, files that go from Redis to Pulse and back, shutdown, and TLS over both networks with certificates made at test time. Run `python3 tests/integration.py --reference` to check the shared tests against real Redis alone. [`tests/compat`](tests/compat/README.md) holds the larger comparison behind the table under [Commands](#commands).
@@ -246,7 +247,7 @@ This is a proof for small cases only: one client that sends four inline `INCR` c
 | [`src/resp.blood`](src/resp.blood) | RESP parser and reply encoders |
 | [`src/db.blood`](src/db.blood) | Keyspace, data types and expiry |
 | [`src/deque.blood`](src/deque.blood) | The items of a list, packed in blocks |
-| [`src/fold.blood`](src/fold.blood) | Small hashes, sets and sorted sets that nobody uses, kept in the block of their key |
+| [`src/fold.blood`](src/fold.blood) | Small lists, hashes, sets and sorted sets that nobody uses, kept in the block of their key |
 | [`src/cmd.blood`](src/cmd.blood), `src/cmd_*.blood` | Command checks and dispatch, and one file per command group |
 | [`src/table.blood`](src/table.blood) | Every Redis 8.12.2 command, generated by `tools/gen_table.py` |
 | [`src/vector.blood`](src/vector.blood), `src/vfilter.blood` | HNSW vector sets, quantization, projection and the FILTER expression language |
@@ -259,6 +260,7 @@ This is a proof for small cases only: one client that sends four inline `INCR` c
 | [`src/ossl.blood`](src/ossl.blood) | Runtime OpenSSL 3 binding for TLS, the only file with unsafe FFI calls |
 | [`src/tls.blood`](src/tls.blood) | TLS contexts, listeners' connections and the outgoing TLS client |
 | [`src/track.blood`](src/track.blood) | `CLIENT TRACKING`: who read which key, and telling them when it changes |
+| [`examples/client`](examples/client/src/main.blood) | A program that uses Pulse through Blood's own Redis client |
 | [`tests/`](tests/) | Integration tests, the comparison with Redis 8 and the benchmark script |
 | [`docs/redis-8.md`](docs/redis-8.md) | Design for Redis 8 compatibility, and what differs |
 | [`NOTES.md`](NOTES.md) | What we learned about Blood: patterns that compile, limits and workarounds |

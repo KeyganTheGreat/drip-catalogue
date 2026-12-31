@@ -1,0 +1,11 @@
+id = "enclave-messages"
+name = "enclave-messages"
+summary = "Native Blood + Rust Liquid Glass iMessage desktop client & daemon for Linux (Apple Silicon M1-M6 SEP BAA + PQ3)"
+repo = "https://github.com/AxxzyWasTaken/enclave-messages"
+commit = "856d6a4ad0870ee7d519322150463e213e235b46"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

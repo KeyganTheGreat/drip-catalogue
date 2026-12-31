@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["ui.terminal","ui","ui.desktop","ui.tokens","vt","pty","ui.app"],"window":true}
+{"known":true,"caps":["clock","env","fs","net","process","random","scheduler","stdio","tty"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["dashboard","cel","http","http.tls","tls","sql","sql.sqlite","mcp"],"window":false}

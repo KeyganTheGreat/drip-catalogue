@@ -1,0 +1,11 @@
+id = "sideglide"
+name = "sideglide"
+summary = "Share one keyboard and mouse across Linux computers. Native Blood app."
+repo = "https://github.com/Johnnycarriere215/sideglide"
+commit = "3e02bf57205b3e8b0f71731c04d1c34d519ccaab"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,298 +1,568 @@
-# ![Blood Moon](assets/banner.png)
+<p align="center">
+  <img src="assets/bloodmoon.png" alt="Blood Moon — Lua 5.5 VM in Blood" width="180" />
+</p>
 
-**[Blood Moon Astro](https://bloodmoonastro.com/)** · [v0.4.15 preview](https://github.com/mfellner/bloodmoon/releases/tag/v0.4.15) · [Open the editor](https://bloodmoonastro.com/app/) · [Web guide](https://bloodmoonastro.com/docs/) · [Install on Mac](#install-on-macos)
+<h1 align="center">Blood Moon</h1>
 
-Blood Moon is an astrophotography editor for the web and Apple silicon Macs. Combine exposures, reveal faint detail in a FITS image and export a picture to share. Your images stay on your device.
+**Blood Moon** combines five traits that rarely exist together in a scripting engine: **Lua 5.5 semantics**, **deterministic zero-GC arenas (`mem.scope` / auto-`<close>`)**, **structured concurrency (`task.scope` with `s:spawn` & isolated `{ kind = "compute" }` workers)**, **pre-execution bytecode capability auditing (`caps`) + sandboxing**, and **native + zero-import browser Wasm** from one memory-safe [Blood](https://github.com/anomalyco/blood) codebase. That unlocks several strong real-world use cases:
 
-**100% of the application logic is written in [Blood](https://blood-lang.org/).** That includes the Mac app, CLI, web editor and all three page generators. The same image engine runs natively on your Mac and as WebAssembly in the browser. Tune a stretch on your phone, save the recipe and [apply it to a folder of exposures](docs/command-line.md#apply-one-recipe-to-a-folder) on your Mac.
+---
 
-The [homepage](https://bloodmoonastro.com/#blood) works without JavaScript. The published site loads Cloudflare Web Analytics to measure visits and page performance. [Blood Web generates the HTML](landing/builder/) and CSS handles the Orion magnifier. Opening the editor loads two Blood modules and a [reusable JavaScript adapter](browser-host/) for events, files, workers and the canvas.
+## Use Cases
 
-[Install](#install-on-macos) · [Try the Orion Nebula](#your-first-image) · [Stack exposures](#stack-exposures) · [Export](#choose-what-to-export) · [Command line](docs/command-line.md) · [Design system](docs/design-system.md)
+- **Game Engines & Real-Time Interactive Apps**: wrap per-frame updates in `mem.scope(...)` with `<close>` and compiler loop-local auto-`<close>` so per-tick temporary tables, sprite batches, draw descriptors, and transient texture/GPU handles are released deterministically in O(1) inside tight 60–120 FPS game loops—eliminating GC stutter and VRAM/handle lag.
+- **Safe Plugin & Extension Systems**: audit untrusted plugins before execution with `caps` / `verify_capabilities`, restrict APIs with `StdlibConfig.sandbox()` or `StdlibConfig.embedded()`, and expose typed host functions via `ToLua` / `FromLua`.
+- **Browser-Side Scripting & Edge Workers**: deploy `bloodmoon.wasm` (~571 KB, zero JS host imports) directly via `WebAssembly.instantiate` for client-side playgrounds, rule builders, and edge transforms.
+- **Multi-Tenant Rules, Webhooks & Automation**: run untrusted user compute inside isolated `s:spawn({ kind = "compute" }, ...)` worker VMs (heap dropped wholesale on exit) and orchestrate cooperative I/O with `s:spawn` and `task.race`.
+- **Dynamic / REPL-Driven UI & Live Configuration**: iterate on UI layouts, shaders, or app configs at runtime using ~3 ms startup, interactive `repl`, and dynamic host bindings.
+- **Memory-Safe Scripting for Blood Applications**: native Blood-first Lua 5.5 scripting without C FFI impedance mismatch or raw-pointer UB.
 
-![The Develop workspace with the Orion Nebula, edit history, RGB histogram and light controls](assets/studio.png)
+---
 
-## Try it in your browser
+## Highlights
 
-Once **Open** and **Stack** become available you can start immediately, even while Orion is loading. Choosing a local file or entering Stack stops the initial sample. A load you started yourself still has a **Cancel** button. If the engine or worker fails to start, retry **Open** or **Stack** without reloading the tab. No photo is sent to the server.
+- **Full Lua 5.5 ISA & Compiler**: all 85 opcodes, `ivABC` table hints, `global` / `global *` / `global<const>` declarations (`OP_ERRNNIL`), named varargs `...args` (`OP_GETVARG`), `<close>` variables, `goto` / `::label::`, stackful coroutines, weak tables, `__gc` finalizers, `debug.sethook`, and binary chunks (`string.dump` / `load`, including upstream `luac 5.5` LEB128 format).
+- **Two-Tier Zero-GC Memory Model (`mem.*`)**: deterministic O(1) scoped arenas + compiler loop-local auto-`<close>`, backed by an incremental generational suspect tracer only for escaping cyclic graphs.
+- **Structured Concurrency (`task.*`)**: `task.scope` with explicit `s:spawn` (cooperative coroutines) and `s:spawn({ kind = "compute" }, ...)` (isolated sandboxed worker VMs on other threads).
+- **Pre-Execution Static Auditing (`caps`)**: statically inspect every reachable prototype and nested closure in compiled bytecode to see which globals, libraries, and methods a script touches *before* running a single instruction.
+- **Type-Safe Blood Host Bindings (`ToLua` / `FromLua`)**: expose Blood functions and pinned module tables directly to Lua via `vm.register_fn`, `vm.register_module_fn`, `vm.arg<T>`, and `vm.ret` — no manual C-style stack push/pop boilerplate.
+- **Native + Zero-Import Browser Wasm**: single Blood codebase targeting macOS/Linux native (`--opt 3`) and freestanding `wasm32` (`--emit cdylib --opt z`, ~571 KB, zero JS host imports).
 
-1. Visit [bloodmoonastro.com](https://bloodmoonastro.com/) and select **Open editor** to work on the Orion Nebula. On a phone, pinch around a star to zoom. Scroll the tools below the photo in portrait or beside it in landscape. Choose **Open** for a local image, or drop multiple exposures to review a stack.
-2. Try **Auto tone** and adjust **Exposure**. Use **Original** or **B** to compare. Press again to return to the previous view. For linear FITS, **Preview stretch** reveals faint signal without changing your edits. Look for **Preview only** in the caption.
-3. Choose **Export**. For a photo, choose **Edited image**. For a scientific master, choose **Processed master** and FITS. Read the source, format and range beside **Download** before saving. [Compare all sources](#choose-what-to-export).
+---
 
-During processing, use **Cancel** in the footer to stop and return to the last result. The web editor asks before replacing edits or a new stack. **Keep current** preserves your undo history. Save important files before leaving the tab.
+## Quick Start
 
-Use **Process → Crop** to preview a rectangle in pixels. Open **Edit history** to revisit an earlier version. **Save history** stores up to 64 undo and redo states in a portable `.bmedits` file. Reopen the original pixels and choose **Restore history** on Mac or web. Save the original master separately. History files exclude external-file operations and have a 256 KiB limit. For crash recovery, enable **Auto-save edits** in History for the open image. Reopen the same pixels in a fresh editor and choose **Recover last**. There is one local slot per Mac account or browser profile. Editing another image with auto-save enabled can replace it. Keep separate history files for projects you want to revisit.
+### Build & Run (Native)
 
-Tap a detail at **Fit** to zoom toward it. Drag to pan. On a narrow screen, open **Zoom** for the scale controls and choose **Done** to return. The multiplier is relative to Fit. **1:1** keeps one image pixel per CSS pixel through rotation. The viewer keeps the same point centered until it reaches the edge. In a short landscape window, look under the image for the selected exposure, its inclusion state and the reference number. **Add frames** replaces **Open** in Stack. The frame type and **Undo exclusion** can also appear in the header on short screens.
+```bash
+# Type-check & run all 95 Blood unit/e2e tests
+blood check
+blood test
 
-On a portrait phone, drag the divider below the image or tap **Expand photo**, **Expand tools** and **Restore layout** in the footer to cycle through sizes. Open **Help** for the guide and Mac installation instructions.
+# Build optimized native binary
+blood build --opt 3 -o bloodmoon
 
-To inspect a star, choose **Measure** and tap the image or enter pixel coordinates. Use the magnifier and arrows to center the star without changing your zoom. Keep the dashed sky ring inside the frame. The readings use processed samples before Light adjustments. Changing a Process step clears them.
-
-For a sequence, choose **Stack → Add frames**. Preview each exposure, exclude poor shots and pin an alignment reference. When a frame row has focus, use the arrows to browse and Space to switch between Include and Exclude. The caption shows the file, inclusion, reference and preview stretch. **Lock stretch** keeps brightness comparable. **Frames → Session & folder import → Clear list** removes the rows and leaves the files on disk. Stack checks the dimensions and channels before enabling integration. **Develop** returns to the current image without losing the list. [Review and combine frames](https://bloodmoonastro.com/docs/#stack).
-
-For a [full night in the browser](docs/web.md#large-fits-stacks), add up to 512 FITS files of up to 12 megapixels each. Choose a reference and alignment method, then Mean, Median, Maximum, Sigma clipping, Trimmed mean, Noise weighted or Rejection map. Choose **No alignment** for registered data or a detector master. Include matching calibration frames if needed. The editor checks that the files still match your review, then reads them in small batches. Cancel leaves your choices in place.
-
-**Allow time to reopen a long night.** In a [210-file test](tracking/independent-nights.md#build-62-release-repeat), the first review took almost four minutes. After reloading in reverse order, the browser was still checking files at the four-minute test deadline. Save the `.bmoon` list after all checks finish. You can [verify and stack the list from Terminal](docs/command-line.md#replay-a-saved-observing-session) with every original, including excluded files.
-
-For a larger **mono FITS** file, the [overview](docs/web.md#limits) shows the whole frame. Review and stack up to 64 megapixels and 256 MiB per file using **No alignment** and an unweighted method. Quality measurements and float32 FITS downloads use the original resolution. Use Mac for registration, pixel inspection or edits above 12 megapixels.
-
-The web app needs JavaScript and WebAssembly. Mixed formats and other methods take up to 32 files, 24 megapixels combined and 160 MiB of input. Use the Mac app or CLI for larger exposures, restartable integrations, SER captures or batch exports. Select the version and eight-character revision at the bottom of the editor to see the exact source commit. See the [web guide](https://bloodmoonastro.com/docs/) or [build the site locally](landing/README.md).
-
-## Install on macOS
-
-**Requirements** · Apple silicon (M-series) · macOS 15 or later · Xcode Command Line Tools 16.3 or later
-
-[Blood Moon 0.4.15](https://github.com/mfellner/bloodmoon/releases/tag/v0.4.15) (build 64) is a source preview. See the [verified build, source checksums and known limits](tracking/verification.md#published-0415-build-64). Your Mac signs the app locally. Developer ID signing and notarization are still pending. Save any work and quit earlier versions before installing. You'll use Terminal for setup, then you can launch the app from Finder or the Dock.
-
-### 1. Prepare your Mac
-
-If you don't already have Apple's command line tools, open **Terminal**, run `xcode-select --install` and finish the installer before continuing. If macOS says the tools are installed, you can move on.
-
-### 2. Install Blood
-
-Blood is the language the app is written in. Skip this step if you already have [Blood 0.0.27](https://github.com/anomalyco/blood/releases/tag/v0.0.27). Otherwise, run the [official installer](https://github.com/anomalyco/blood/blob/v0.0.27/tools/install/install.sh) for the version Blood Moon uses.
-
-```sh
-installer=$(mktemp)
-curl -fsSL https://raw.githubusercontent.com/anomalyco/blood/v0.0.27/tools/install/install.sh -o "$installer" &&
-  sh "$installer" --version 0.0.27
+# Run a script, inline code, or interactive REPL
+./bloodmoon run examples/showcase.lua
+./bloodmoon -e 'print("hello from Blood Moon", _VERSION)'
+./bloodmoon repl
 ```
 
-### 3. Download and open Blood Moon
+### Embedded in Blood
 
-[Download the v0.4.15 source ZIP](https://github.com/mfellner/bloodmoon/archive/refs/tags/v0.4.15.zip) and double-click it to unpack it in **Downloads**.
-
-Run the following in Terminal. If you saved the folder elsewhere, change the first line to its location.
-
-```sh
-export PATH="$HOME/.blood/bin:$HOME/.local/bin:$PATH"
-cd "$HOME/Downloads/bloodmoon-0.4.15" &&
-  blood pkg fetch &&
-  make install &&
-  open "$HOME/Applications/Blood Moon.app"
+```blood
+pub fn main() fails { bloodmoon.vm.VmError, bloodmoon.compiler.CompileError } {
+    let vm = bloodmoon.vm.Vm.new(bloodmoon.vm.StdlibConfig.embedded())?
+    let pid = bloodmoon.compiler.compile_chunk(mut vm, "print('Hello, World!')", "hello")?
+    let _ = vm.run_proto(pid)?
+}
 ```
 
-The first build downloads dependencies, creates the app and opens **Library**. Check **Blood Moon → About Blood Moon** or run `~/.local/bin/bloodmoon --version` to confirm your installation. To launch it again, press **⇧⌘G** in Finder, enter `~/Applications` and double-click **Blood Moon**.
+### Build Browser WebAssembly (Zero JS Imports)
 
-<details>
-<summary>Updating, troubleshooting and removing the app</summary>
-
-- **To update**, save your work, quit Blood Moon and repeat step 3 with the [newest release](https://github.com/mfellner/bloodmoon/releases) and its matching folder name. If you use Git, pull the changes in your checkout and run the same fetch and install commands there.
-- **If Terminal can't find Blood**, run the `export PATH` line again and check `blood --version`. It should report `0.0.27`.
-- **If a dependency is missing**, run `blood pkg fetch` from the directory containing `package.blood`, then retry `make install`.
-- **To uninstall**, quit the app and move `~/Applications/Blood Moon.app` and its shortcut `~/.local/bin/bloodmoon` to the Trash. To remove preferences and recent paths too, delete `~/Library/Preferences/at.mfellner.bloodmoon.settings` and its optional `.recovery` file. Your images and saved recipes are separate.
-
-</details>
-
-## Your first image
-
-You can try the editor without a telescope or a folder of exposures.
-
-1. In **Library**, click **Explore sample** to open the Orion Nebula. To use your own image, press **⌘O**.
-2. In **Light**, click the number beside **Exposure**, enter `0.3` and click **Set**. Try a little more **Saturation**. Double-click a slider to reset it.
-3. Choose **Compare → Split view** and drag the dividing line across the nebula to compare the darker dust lanes. Try **Side by side** or press **B** for **Original**. The original uses its opening tone. Press **⌘Z** to undo an edit.
-4. Press **⌘S** to open **Export**. Choose **Share**, type a name such as `Orion-first-light`, then click **Export as…** to pick a folder.
-
-In **Develop**, point at a star and scroll to zoom around it. The Mac preview also supports a trackpad pinch over the photo. Drag to pan, click **1:1** for one image pixel per backing pixel or **Fit** for the whole field. Choose **View** for night view, full screen and the filmstrip when recent images are available. A pinch uses a quick preview until you lift your fingers. Zoom leaves edits and exported pixels unchanged.
-
-**Does your FITS image look almost black?** Try **Preview stretch** to see faint stars without changing the saved data. When you want that look in the finished image, choose **Screen** as the export source. Use **Light → Auto tone** to start an editable stretch.
-
-In **Develop → Process**, select a rotation angle or flip an axis. Expand a tool group to try an adjustment. Uncheck an adjustment to compare its effect, or click its name to edit, reorder or remove it. Choosing a different angle updates the same rotation.
-
-For an unknown wide field, try **Measure → Identify sky from index…**. On the web, expand **Identify field & catalog photometry** first. Choose a [local star index](docs/command-line.md#identify-an-unknown-wide-field). Review the center coordinates and check stars, then confirm the result against a separate catalog position. Save a FITS master to keep the coordinates. Undo removes the solution. This is experimental and [one TESS detector disagrees with its archive coordinates](tracking/sky-index.md).
-
-Use **Measure → Identify field from CSV** for a small field with 5–24 bright stars of known RA and Dec. Put the brightest first in a [local catalog](docs/command-line.md#sky-coordinates-and-reference-color). The fit tries both image orientations and reports the number of matches and the RMS error. Check a star you left out before trusting the coordinates.
-
-For a solved linear RGB image, open **Measure → Calibrate color from CSV**. Provide [expected R/G and B/G ratios](docs/command-line.md#sky-coordinates-and-reference-color) for 3–32 isolated standards. Check the accepted count and channel gains before applying a stretch. Use Undo or toggle **Catalog color** in Process to compare.
-
-Measure also reports sky coordinates on a supported TAN or TAN-SIP image. Use **Process → Fit sky coordinates** on the web or **Process → Advanced** on Mac with [known catalog stars](docs/command-line.md#sky-coordinates-and-reference-color). Crop, sensor trim, flips and quarter turns [update supported coordinates](tracking/sky-geometry.md) with the pixels. Export the processed FITS image with metadata to keep the transformed solution. The original master retains its original coordinates.
-
-If stars near the edges still miss their catalog positions, use **Measure → Fit distortion from CSV** with [16–64 measured stars](docs/command-line.md#fit-field-distortion). Keep your measured precision when entering the 64 stars. [Omega Centauri](tracking/omega-centauri.md) shows a real fit and separate validation stars. Every fourth row checks the fit. Compare the pixel errors under **Check RMS** before saving. This changes sky coordinates and preserves every image sample.
-
-In **Process → Calibration & optics**, use **Hot & cold pixels** on individual exposures. Start at 6 sigma. Enter `6,cfa` on a raw Bayer mosaic before Debayer. Compare at 100% because unresolved stars can resemble defects. For mapped defects choose **Bad pixel map**. Supply a CSV with the header `x,y` or `cfa_x,cfa_y` for a raw Bayer frame and one zero-based column,row pair per line from the top left. The recipe stores the coordinates. Use **Lens distortion** after Debayer and before sky fitting, with coefficients calibrated for your lens.
-
-On a nonnegative frame, choose **Deconvolution → Estimate from stars** to fit the blur width from three or more isolated stellar profiles. Enter the number of iterations, then `,auto`, or supply a width in pixels such as `3,2.5`. Start with few iterations and check for halos.
-
-Start **Multiscale denoise** at 0.5 and compare the result at 100%. The filter now smooths small differences between nearby pixels while preserving sharp changes. Earlier recipes still open, but denoising can look different. Keep an unfiltered linear master for measurements.
-
-Use **Stars & masks** on Mac or select a tool in **Process** online. **Star brightness** changes the estimated stellar layer without changing the background layer. **Star mask** and **Range mask** produce grayscale images. Undo or bypass the step to return to the image. These estimates can include compact nebular detail and leave star light in the background. For complementary layers, apply **Stars only** and **Reduce stars** separately to the same input at strength 1. Save each as a linear FITS master. Check the recombined image before making further edits.
-
-Both editors can import [eleven Siril geometry and pixel math commands](docs/command-line.md#siril-recipe-import) through **Load recipe**. The importer rejects unsupported scripts as a whole.
-
-**Use a calibrated linear master for photometry.** Sharpening or removing stars changes the light inside a small aperture. In one [62-star check](tracking/feder.md#check-aperture-flux), three deconvolution iterations raised the median measured flux inside a six-pixel radius by 27%. Measure warns when an enabled adjustment can affect flux. Display stretch and Light controls leave these readings alone.
-
-For an isolated star, **Measure** shows the local sky variation, estimated flux error from the sky and a sky-only signal-to-noise ratio. These estimates omit source shot noise. Use [the CLI](docs/command-line.md#background-noise-and-apertures) for per-plane measurements.
-
-With a solved FITS image open, **Measure → Identify field & catalog photometry → Measure catalog CSV** on the web or **Measure catalog CSV** on Mac reads a [local list of reference and target stars](docs/command-line.md#catalog-photometry) and saves a calibrated CSV report. The web viewer also annotates the first 24 sources. Labels stay out of exported pixels.
-
-## Open a compressed observatory image
-
-Choose **Open** or **Add frames** for a supported `.fits.fz`. Blood Moon reads one Rice image with a full row per tile. Supported types include 8-, 16- and 32-bit integers and [selected quantized float32 images](tracking/NOTES.md#compressed-fits). Quantization during acquisition or compression already discarded some precision. Keep the original file. The editor stops if a 32-bit detector count would lose integer precision. **Preview stretch** helps reveal the field. To preserve the sensor values, save the input as float32 FITS. Choose a new name ending in `.fits`. The output is uncompressed.
-
-For a [Sinistro central 2 × 2 readout](docs/command-line.md#read-compressed-fits), **Open** joins the four amplifiers into one 1024 × 1024 image. The border samples are left out. Detector counts are still uncalibrated. Keep the originals and save individual linear FITS copies before stacking. A missing or failed detector checksum stops the import.
-
-For an observation with **SCI, CAT, BPM and ERR** extensions, choose **File → Extract FITS Image** on Mac or **Measure → Extract or measure FITS** on the web. Choose science values, a bad pixel mask or uncertainties. Each save makes a separate [float32 FITS image](docs/command-line.md#extract-one-image-from-an-observation). Your current edit stays open. Keep the original with its catalogue and matching images. If you see a checksum warning, verify the original against an independent archive receipt before measuring stars.
-
-To measure the original observation with its mask and error map, set **Radius** in Measure to 3–32 pixels. On Mac choose **Measure FITS observation…**, the file, a [star list](docs/command-line.md#measure-an-observation-with-its-mask-and-errors) and a new CSV name. On the web select the file under **Extract or measure FITS** and choose **Measure stars from CSV…**. Include at least three consistent comparison stars in the same filter. Use `?` for targets. Review excluded references, scatter and all three checksum columns before interpreting a magnitude. This experimental report leaves the open edit alone.
-
-Use the Mac app or CLI to **edit** images above the web limit of 12 megapixels. The [NGC 1365 night](tracking/lco-night.md) includes H-alpha lights and calibrations from opposite sides of UTC midnight. Inspect each detector border before trimming. Never apply the example crop blindly to a different camera.
-
-Use the same [detector window](tracking/detector-window.md) for all lights, bias, darks and flats. If calibration reports a mismatch, check binning and repeat the same crop and orientation from the originals. A shift of two columns can keep the Bayer pattern unchanged while moving every hot pixel.
-
-When saving a raw master, choose **No alignment**. Use one ISO throughout each set. Blood Moon keeps the ISO when every input reports the same value. If only some of the files report ISO or the settings conflict, rebuild the master from matching files before using it as a dark or bias. Keep the FITS header with the file.
-
-Use darks at the **same ISO** as your lights. A flat can use a different ISO if its own bias matches and the lights have matching raw darks. If one bias corrects both, use the same ISO throughout. After scanning, select a frame to check its ISO. If two settings conflict, the warning shows the indicated frame’s ISO first. If another file is selected, choose **Review frame** to inspect the conflict. Replace or exclude it before retrying. If `ISOSPEED` is missing, verify the camera setting in your acquisition log. [How the check works](tracking/m17.md#iso-safety-baseline-and-decision).
-
-For [cameras that sum several reads](tracking/independent-nights.md), check the read count beside the exposure time after scanning. Match darks to the **total** exposure. Include bias frames when lights and darks use different read counts. A 300 s light made from five reads needs four more bias levels removed than a single-read 300 s dark supplies. Blood Moon applies that correction when stacking. Keep the raw masters and use the same camera mode and detector window throughout.
-
-To [reuse a dark](tracking/detector-window.md#reuse-a-saved-dark), choose Median with No alignment, save the raw FITS and assign it as a dark in a shared stack. Date and Night need the timed originals. Mixed windows and resampled products cannot serve as raw detector masters.
-
-## Keep Bayer color through calibration
-
-For a single Bayer FITS, choose **Process → Debayer → Use file pattern**. Blood Moon reads the sensor pattern, offsets and row direction. A manual choice describes the first two rows as stored. Crop, Mirror, Flip and quarter turns update the pattern for you. If two cards disagree, check the camera settings before choosing a pattern.
-
-To build a raw master dark or flat, combine matching FITS with **No alignment** and choose Mean or Median. **Save master** keeps the pattern so the file reopens as a mosaic. Alignment and drizzle convert each calibrated light to RGB before shifting or resizing it. Registered FITS files keep the reference light’s valid `ROWORDER` value. Check orientation when opening the master in an editor that assumes bottom-up rows. Start a **fresh checkpoint** for aligned jobs from earlier builds. The [Whirlpool example](tracking/bayer.md) explains how to check the output.
-
-For a rotating Bayer sequence, select **Rotation + scale**. Blood Moon measures the star positions on the usual green preview, then estimates missing colors from nearby sites of the same color. Inspect bright stars at 100%. The filter can produce negative values around sharp peaks. Save a floating-point FITS to retain them. [See the detector checks](tracking/registered-color.md).
-
-## Open a digital negative
-
-Open a full-resolution Canon CR2 v2.0 Bayer file to see the raw detector plane. A dark border is normal. Use `trimsec` on the CLI to keep the camera’s active rectangle. To calibrate a set, crop the lights and all matching calibration files the same way. Leave the mosaic intact through calibration. Select **Process → Debayer → Use file pattern** for color. The [M17 example](tracking/m17.md) compares 5D Mark II images with LibRaw, NumPy and Siril.
-
-Support covers the tested 12- and 14-bit lossless layouts. Small or medium RAW, CR3 and other Canon layouts need separate conversion. The camera’s local timestamp is kept as `DATE-LOC`. Supply a verified UTC clock before using Night matching. The 12 MP per-frame web limit includes the detector border. Open larger files on the Mac.
-
-For [Sony ARW](tracking/arw.md), use a supported **uncompressed 14-bit** ILCE file. The reader keeps the full RGGB sensor, including borders, with original counts and black and white levels. It ignores the embedded JPEG. On the tested α7 III, `trimsec` takes the camera's 6000 × 4000 default crop from the 6048 × 4024 grid. The camera clock stays local. Use Mac or the CLI for calibration and color. The [web overview](docs/web.md#limits) can save the entire linear mosaic as FITS. Convert compressed Sony files separately.
-
-Blood Moon reads a limited subset of DNG files. The sensor image must use 10-, 12-, 14- or 16-bit strips or tiles and a standard 2 × 2 Bayer pattern. Uncompressed and [some lossless JPEG camera files](tracking/release-plan.md#dng-input-check) work. A camera linearization table, when present, expands the stored codes to linear counts. Opening one image preserves the mosaic. Choose **Process → Debayer → Use file pattern** to see color. Aligning DNG lights converts each to RGB after calibration and before registration. Use matching darks and flats. The reader skips the embedded preview and applies no camera color profile, white balance or black-level correction. For other RAW formats use an external converter.
-
-## Drop images from Finder
-
-Drop a local image on the Mac window to open it. For several exposures, a folder or a SER sequence, drop them together to add them to **Stack**. When the current photo has edits, a zoomed view or an unsaved master, the new file goes to **Stack** and the photo stays in **Develop**. You can also use **⌘O** or the [frame list](docs/editing.md#review-a-stack).
-
-## Stack exposures
-
-For sky coordinates in the final FITS, choose a solved light as the reference and register on fixed stars. The [master inherits its reference grid](tracking/sky-geometry.md#registered-masters), including the matching scale for 2× drizzle. Check known stars on the reopened master. No alignment and moving-target stacks leave the sky solution unset.
-
-After integration, choose **Save master** for a 32-bit FITS copy before edits, **Develop result** to adjust the image, or **Review frames** to revisit the same selection. Saving a master on Mac writes the original integrated FITS with its existing header. It bypasses crop, binning, channel and format preferences. Use **Export** for a derivative with your chosen settings. In the web editor, check the suggested filename and confirm the download.
-
-Use **Frames** to choose lights and calibration frames. On Mac choose **Include all** or **Exclude all** for the whole list. **Clear list** removes all rows and leaves the files on disk. **Quality** compares exposures and filters the list. **Setup** controls alignment, residuals and integration. You can move between them without leaving the selected frame. If every included light has a valid EXPTIME, the footer totals the exposure time. Calibration and excluded frames never contribute.
-
-For a comet or asteroid, put the lights in time order and choose **Setup → Moving target**. With equal spacing, use **Per light**. To account for a pause, skipped light or unequal exposure times, choose **Per min (UTC)** on Mac or **Min (UTC)** on the web. This uses the midpoint of each FITS exposure. Each unit keeps its own rate while you switch. For long rates, the X and Y summary rounds the display. The field, calculation and saved list keep the full rate.
-
-Mark the object on the first and last included lights. Check the positions in between. The search recenters a compact peak within 12 pixels of the prediction. UTC tracking can follow a broader peak in noisy images. It fits the shape of the peak when there is enough detail. Start a fresh checkpoint for a marked UTC target after upgrading. It may stop on a streak, a flat top or two similar peaks. Check the indicated light before retrying. Clear the first position for constant drift. A shift of `2,-1` means two pixels right and one up per light or minute. The first included light fixes the grid even if you have pinned another reference. Check the rate and first mark after changing the list. [Try the four-frame exercise](tracking/moving-target.md) or see [UTC requirements](docs/command-line.md#track-a-moving-object).
-
-Use **Motion report** to check how each light will shift before stacking. With calibration frames, compare **Raw motion report** and **Calibrated motion**. The first light stays fixed. Look for large differences between the predicted and measured positions, then inspect those lights. On the web, choose **Review frame** to inspect a failed measurement. **Retry report** runs the same report again. If you change the list or settings, choose the report again before stacking. Constant drift has no measured position. [Read the CSV](docs/command-line.md#motion-report).
-
-For FITS sequences, Blood Moon checks the acquisition type in the header before falling back to filename hints. Confirm every role in **Frames**. **Scan** on Mac measures quality one file at a time. On Mac, use **↑** and **↓** to browse while a preview loads. **Space** includes or excludes the selected row even if its image is still loading. Changing rows interrupts the previous FITS preview. **Pause** keeps completed measurements. Choose **Scan** to continue. Large files can take a moment to appear, especially on slower drives. If a file fails, select it again to retry or remove the row. The web app checks files as they load. Select a light and choose **Match** or **Match group** to replace the current inclusion list with exposures sharing its target, date, filter, exposure and camera settings. Review matches before stacking. Matching keeps a compatible pinned reference. Choose **Undo match** in Quality to restore the previous checks, filter exclusions and reference before making another selection change. Browsing frames keeps this option available. Save a session to keep the current choices across restarts. **Best reference** favors sharp, round stars and more detections. You can override it.
-
-**Match across nights** requires a target and date and ignores only the calendar date when comparing lights. Inspect the suggested calibration frames before integrating. Select a flat to check the corner-to-center brightness ratio and count of nonpositive samples. Ratios use the mono or green plane. Confirm that the sensor response is linear and unsaturated.
-
-When you include bias, dark or flat frames, choose how to build each master. **Median** is the default. [Faster median processing](tracking/median-masters.md) applies automatically to groups of up to 64 calibration frames. **Mean** keeps every sample. **MAD** averages values within three robust standard deviations of the median and needs at least three frames of that type. Save a session to keep these choices.
-
-To keep just one exposure length, scan the list or wait for browser checks, then select an included light. In **Quality** choose **Keep 60 s lights** for a 60-second example. The button follows the selected light. On Mac use **⌘K**. The filter only removes checked lights of other lengths. It preserves earlier exclusions and calibration frames. **Undo match** restores the choices and reference. Check the target, filters and master compatibility separately. [Example with 353 lights across midnight](tracking/holomon.md#filter-lights-by-duration).
-
-For multiple nights, scan in **Quality** on Mac, then open **Frames → Calibration groups**. On the web use **Setup → Group by**. Choose **Shared** to pool all included calibration frames, **Date** to separate sets at midnight UTC or **Night** to separate them at noon UTC. Night keeps 23:00 and 01:00 together and requires a UTC timestamp in `DATE-OBS` or a date plus `TIME-OBS` for every frame. For Date or Night matching, select a light with a target and a valid date. A missing target leaves your selection intact. Pick a boundary outside your observing hours.
-
-If Date or Night blocks a run, read the frame number, group date and the setting to check. **Review frame** selects the original row, including when you have excluded other files or pinned a later light. Check the header or supply the missing calibration frames. Exclude an incompatible file only if you still have a complete set. On Mac, **Retry report…** opens the calibrated report dialog again. On a short phone screen, scroll the settings for the exposure totals.
-
-**Match group** follows the selected boundary. [Check the result](tracking/night-selection.md) for missing bias, darks or flats. If candidate files exist but none fit the selected light, check the filter, UTC grouping and detector settings. Use **Undo match** to return to the previous selection and pin. Use **Match across nights** to include compatible lights from several dates. Date and Night keep only calibration frames from groups with a matching light. Night skips frames without a UTC clock. Shared can draw compatible calibration frames from other dates. Each group needs the same calibration roles and enough frames for each master method. Check the target, sensor, gain, exposure, filter and temperature tags. Blood Moon corrects each light with its group’s masters, then combines all lights in order.
-
-For restartable stacks on Mac, use FITS inputs. In **Setup** choose the alignment for your lights. Translation, field correlation, moving targets and rotation with scale all work with calibration frames. Choose a supported method such as Sigma clipping, then **Restartable stack → New…**. Choose a new `.bmresume` file and stack. To recover after quitting, restore the same selection, roles, master settings, order, reference and method, choose **Resume…** and stack again. Keep the `.tile.*` files beside the checkpoint. When a calibrated checkpoint already has all its tiles, Blood Moon verifies the inputs and restores the pixels without measuring flats, building masters or aligning the calibrated lights again. A missing tile triggers the work needed to fill that gap. If a tile is damaged, choose a new checkpoint. They contain processed pixels. Save your master before deleting them. After a successful restore, the status line shows the percentage of output samples read from the checkpoint. Reopen **Stack** for the exact count.
-
-Keep a separate checkpoint for each running stack. If the checkpoint disappears, changes or gains a `.changed` warning while you work, Blood Moon stops. Keep the warning and tiles together. Check the original files and choose **New…** with another name.
-
-**Upgrading from 0.4.3 or earlier** — start a new checkpoint. The old format cannot verify the exposures. Blood Moon now reads every source before restoring tiles and rechecks the files before showing the result. Both checks can be paused or cancelled. If it reports a mismatch, check the source files, reference and settings. If any file changed during the stack, leave the checkpoint and its companions together and use **New…** with a different name. The last good image stays open.
-
-Keep input files unchanged until a stack finishes. The CLI checks [tiled FITS inputs](tracking/stream-output.md#input-changes-during-direct-cli-output) again before saving. On Mac, **Checking source** and **Rechecking source** also run for tiled FITS stacks without a checkpoint. If you pause during the final check, it starts again when you resume. If a file changed, wait for the capture or transfer to finish, review the frames and restart. An earlier export remains available.
-
-For long sequences, **Mean** can read one light at a time. FITS lights without calibration use tiles for mean, median, min, max, sum, trim, sigma, weighted and rejection with all alignment modes. FITS calibration uses the same tiled methods. Flat normalization reads the flats and bias twice. Integer shift, subpixel and rotation + scale keep the reference star list between lights. Correlation and solved-field registration still need the reference image. Noise weighted measures one calibrated light at a time before combining tiles. When aligning or weighting calibrated frames, allow memory for one dark or bias and one normalized flat per group. Other methods can require the entire set in memory. Browser limits still apply.
-
-On Mac, press **P** to pause or resume a stack and **Escape** to cancel. You can also use **Pause**, **Resume** and **Cancel** while Blood Moon reads, registers or calibrates your lights. For a long registered FITS sequence, **Combining pixels** advances within each tile. You can pause while the app gathers samples or combines them. Pause keeps the partial stack in memory until you quit. Cancel keeps your previous image, selection and reference. You can start again immediately. If a read or calculation is still finishing in the background, the new stack waits for it before writing to the same checkpoint. Before showing the result, Blood Moon prepares a preview and checks that the original files still match.
-
-Use **Alignment report** to check the lights before stacking. With calibration frames included, choose **Raw alignment report** to inspect the originals or **Calibrated report** to measure the stars after applying the selected masters. The calibrated CSV uses the same detector correction and registration as the stack. Both list the reference first, then the remaining included lights. On Mac, choose a filename and use **P** to pause or resume and **Escape** to cancel. The Mac checks the source files again before saving. Keep the originals unchanged while it works. The existing report stays in place until the new report is ready. If another save changes the file, choose a fresh name and retry. Look for weak matches, high residuals or an unexpected rotation. [How to read the report](docs/command-line.md#alignment-report).
-
-In **Stack → Setup** choose **SHO**, **HOO** or **RGB** to combine calibrated monochrome lights. Use **No alignment** for registered masters. Open **Frames** and check the filter for each image. On Mac, scan in **Quality** to read all FITS headers. Choose a filter manually when a label is missing. **SHO** assigns sulfur, hydrogen and oxygen to red, green and blue. **HOO** assigns hydrogen to red and oxygen to both green and blue. Matching exposures are averaged in each channel. Save a session to keep your assignments. [Try a narrowband example](tracking/narrowband.md).
-
-For a run of overlapping pointings, try **Stack → Setup → Alignment → Joint stars**. Use at least three lights. Pin the reference and keep nearby exposures together. Each link needs 32 or more shared stars. On Mac, you can pause **Mean** or **Noise weighted** while Blood Moon combines the lights. Resume to continue from the same point. **Show pair residuals** checks one light against the reference. The [joint report](docs/command-line.md#link-overlapping-star-fields) shows whether an intermediate light connects them. The `optical-` prefix in the report means the lights shared one camera distortion model. Check independent stars near the edges. On [six reserved exposures](tracking/joint-sequences.md#local-97--reserved-visit-outcome), three had higher corner errors than a linear fit despite lower overall errors. Start a fresh checkpoint if you change alignment methods or upgrade from an earlier Joint stars build.
-
-For star-rich exposures without a plate solution, choose **Star patterns** in **Stack → Setup**. Pin a sharp light, select another and choose **Show residuals**. Look for at least 32 shared stars spread across the field. Try **Mean** first. If alignment stops, choose **Review frame** and check the overlap with the reference. [Compare raw and calibrated alignment](docs/command-line.md#check-distortion-without-sky-coordinates) before exporting.
-
-For exposures with accurate TAN or TAN-SIP sky coordinates, choose **Solved field** and select a reference. Inspect **Show residuals** on another light. At least 32 matching stars are required. The model uses a quadratic correction only when it predicts withheld stars more accurately. Start with **Mean**. See [field checks](docs/command-line.md#check-distortion-between-solved-exposures) for the diagnostic CSV and limits.
-
-For a faint field where individual stars are difficult to identify, try **Field correlation**. It follows brightness patterns for translations up to 64 pixels per axis. [Try the five-exposure M13 example](tracking/m13.md).
-
-To inspect raw alignment, select an included light other than the reference and choose **Show residuals**. Compare the calibrated CSV when using darks, flats or bias frames. Mint rings identify matched stars. Coral strokes show the direction and relative size of the remaining error. Check how many stars were matched before trusting a low RMS. These guides stay out of exports.
-
-For a night that crosses a meridian flip, choose **Rotation + scale**. Translation and Subpixel stop when the matched stars show a half turn or too much variation for a shift. On Mac choose **View** with the indicated frame number. In the browser choose **Review frame**. Check the image before changing alignment or excluding a failed exposure with **Space**. The first failure leaves your selection, pinned reference and previous result intact.
-
-If different stars stand out from one exposure to the next, **Rotation + scale** can also use fainter stars spread across the frame. Check for consistent residuals near the corners. A tight group in the center can hide a rotation error at the edges. Repeating patterns can give two plausible orientations. Choose a reference with distinct stars across the field and retry.
-
-For small shifts with at least three well-separated stars, try **Subpixel**. **Noise weighted** matches each channel’s median sky to the reference and gives quieter frames more weight. With **No alignment**, set a reference to keep its sky level. Without a pin, the first included light sets the level. With a moving target, the first light always anchors the stack. **Rejection map** produces counts of rejected samples instead of a photograph. **Drizzle 2×** supports dithered translations and **Rotation + scale** with inputs up to 3 MP. Use at least three well-separated stars for rotating fields.
-
-To remove poor exposures from the current selection, choose a metric and enter a minimum star count or maximum sky, FWHM or eccentricity. On the web open **Filter included lights**. Choose **Apply** after scanning. Unknown shape measurements stay included. **Undo filters** restores the filtered lights. Calibration rows and manual exclusions stay unchanged.
-
-Select an exposure to see its star count, median sky, estimated major-axis FWHM and eccentricity. These measurements use the mono plane or the green channel of RGB. The display stretch has no effect on the scores. A dash means insufficient signal. On Mac, click **Stars ›** beside the filmstrip to cycle through measurements for five neighboring frames. In the web editor, use **Compare frames** and select a bar to inspect its image.
-
-Check each role before stacking. Filenames with separate **dark**, **flat** or **bias** tokens get suggested roles. Combine matching raw darks with your lights. A dark already includes bias. When no dark is included, the bias is subtracted from the lights instead. Flats are bias-corrected if possible and normalized per channel. Leave already calibrated exposures as lights and omit calibration files.
-
-In the web editor, **Cancel** pauses frame checks. **Resume checks** continues from the paused frame. You can also select another frame to preview it and continue checking the list. Finish the checks before saving a session, including for files you excluded.
-
-On Mac or the web, open **Stack** and add files or a folder. On the web choose **Frames → Session & folder import → Save**. On Mac choose **Frames → Session → Save…**. This creates a small `.bmoon` file with the list order, selection, exclusions, reference, integration settings, zoom, position and any locked preview stretch. Older sessions open at Fit. In the web editor, change **Preview stretch** in **Session & folder import** to release the lock and switch between automatic and linear previews. To resume, add the same exposures and choose **Restore**. New sessions verify file contents as well as filename, size, modification time and frame index. Include the excluded files too. If an older session opens by name and date, check the originals and save again. On Mac you can pause or cancel the file checks. Keep the originals and save developed images and recipes separately.
-
-For large mono FITS with overscan, see [detector sections in Stack](docs/web.md#large-fits-stacks). Choose **No alignment** and an unweighted method. If all checked files share a camera `TRIMSEC`, the web editor can crop that section before calibration. The crop is off by default. Check the output size and save the session to replay it on Mac or with `bloodmoon session stack`. Keep the unmodified originals.
-
-For a large night, use the [headless FITS workflow](docs/command-line.md#save-a-large-linear-stack). The CLI writes finished tiles to disk as it works and checks the file before publishing the master. Allow space for a complete new FITS file and any checkpoints.
-
-For a headless run, [verify and replay the session](docs/command-line.md#replay-a-saved-observing-session) with `bloodmoon session verify Night.bmoon incoming/*.fit` and `bloodmoon session stack Night.bmoon result.fit incoming/*.fit`. Supply every original once. A browser that reports whole seconds can relink only when the file match is unique and the full digest agrees.
-
-1. Press **⌘2** and choose **Add frames…**. Select matching shots of the same target or a [SER capture](docs/command-line.md#ser-captures). If you already opened a file, **Use open file** adds its original exposures.
-2. Click a filename to preview it. Use **↑** and **↓** to browse, **Space** to exclude or include a shot and **Set reference** or **⌘R** to pin a sharp guide frame for alignment. For an excluded light the button reads **Include & set reference**. Pinning it includes it again. **Remove** takes the selected frame out of the list and keeps the file on disk.
-3. Choose **Translation** for small shifts, **Rotation + scale** for a rotating star field or **No alignment** for registered frames. Start with **Mean** to reduce noise. Click **Stack** with the included light count. Calibration files are separate.
-
-To compare the same stars in successive shots, wait for a preview and press **⌘L** to lock its display stretch. Press **⌘4** for a 4× crop. **Shift** and an arrow move half a crop in that direction. Use **↑** and **↓** alone to compare the same area across frames. Press **⌘0** to fit the image and **⌘L** again to unlock. Tracking and residual views have their own overlays. Switch back to a normal preview to use the crop.
-
-The result opens in **Develop**. Return to **Stack** to refine the selection during this session. **Export the stack before opening another image.** Choose **Archive** to save a floating-point FITS master. To apply darks, flats or a Bayer pattern to each frame before stacking, follow the [calibration example](docs/command-line.md#calibrate-and-integrate-lights).
-
-## Choose what to export
-
-| What you want | Source | Format |
-| --- | --- | --- |
-| A finished image with your edits | Edited image | JPEG or 16-bit PNG. For float on the web choose **Edited image · float**. |
-| Enabled Process steps before Light | Processed master | 32-bit float FITS or TIFF |
-| The input before processing | Input samples | 32-bit float FITS or TIFF |
-| An automatic stretch in place of Light | Preview stretch | PNG or JPEG |
-
-**Preview stretch** in the viewer only changes how you see the photo. Selecting it as the export source applies an automatic stretch on the web even when you turned it off in the viewer. On Mac, turning it off gives **Edited image** instead. The summary beside the final command identifies the actual output.
-
-For a full master on Mac, choose **Archive**, keep **All** channels, **Full size** and an empty crop, then check **Include FITS headers**. Float output preserves the range at the selected step. Prior processing may already have changed it. Tone and integer output limit values to 0–1. Comparison views, clipping warnings and measurement rings stay out of exports. For a new stack, **Input samples** refers to the integrated frame. Keep the individual exposures separately.
-
-Use a new name for each export. A Mac session or alignment report can replace a file you chose in the save dialog if the file is unchanged and available. After a disk error, free space or choose another folder and retry. If a save was interrupted, verify the result before deleting any working files. [Storage checks and limits](tracking/release-plan.md#alignment-reports-and-storage).
-
-**To keep working later**, save a recipe with **File → Save Recipe…**. History lasts for the current session. A recipe stores the steps and settings, so keep the source image, any stacked master and referenced calibration files. Reopen the image and choose **File → Load Recipe…** to replay it.
-
-[Editing, measurements and export options](docs/editing.md) · [Supported formats and limits](tracking/NOTES.md) · [Reproduce the benchmarks](tracking/corpus-v1.md)
-
-## Use Terminal
-
-The app includes `bloodmoon` in `~/.local/bin`. Run these commands from any folder to inspect the sample and save a half-size PNG to your home folder.
-
-```sh
-export PATH="$HOME/.local/bin:$PATH"
-sample="$HOME/Applications/Blood Moon.app/Contents/Resources/orion.jpg"
-bloodmoon info "$sample"
-bloodmoon process "$sample" "$HOME/orion-preview.png" bin=2 saturation=1.15
+```bash
+blood build bloodmoon.wasm --target wasm32 --emit cdylib --opt z -o bloodmoon.wasm
 ```
 
-If two exports use the same new image name, only the first to finish can save there. Choose a new name to retry. The Mac app also checks whether an existing destination points to an open exposure. The CLI protects existing outputs by default. Run `bloodmoon --help` or see the [command-line guide](docs/command-line.md) for batch exports, calibration, SER sequences and photometry.
+Open `web/index.html` via any static HTTP server to run and disassemble Lua 5.5 directly in the browser.
 
-## About the project
+---
 
-[Blood Moon](https://github.com/mfellner/bloodmoon) is an independent project by [mfellner](https://github.com/mfellner), written in [Blood](https://blood-lang.org/). The Mac app and CLI use the 32-bit floating-point engine directly. The [landing page](https://bloodmoonastro.com/) is generated in Blood with [blood-web](https://github.com/anomalyco/blood-web). The [web editor](landing/editor/) runs the controls and edit history in one Blood WebAssembly module and processes images in a separate worker. The project aims to cover the workflows photographers use in [Siril](https://gitlab.com/free-astro/siril/). Keep your current tools for other camera RAW formats, blind plate solving, automated distortion estimation and general Siril scripts. See the [validation plan and measured limits](tracking/release-plan.md).
+## Zero-GC Memory Management (`mem`)
 
-[Compatibility](docs/compatibility.md) · [Roadmap](tracking/roadmap.md) · [Release process](docs/releasing.md) · [Release history and test results](tracking/README.md) · [Report an issue](https://github.com/mfellner/bloodmoon/issues)
+Blood Moon avoids global stop-the-world pauses by splitting heap objects into **two tiers** backed by generational, ABA-safe arena handles (`Handle { index, gen }`):
 
-The code and documentation are available under the [MIT License](LICENSE).
+### Tier 0 — Deterministic Zero-GC (`mem.scope`, `<close>`, Auto-`<close>`)
 
-The bundled [Orion Nebula image](https://esahubble.org/images/heic0601a/) is credited to NASA, ESA, M. Robberto (STScI/ESA) and the Hubble Space Telescope Orion Treasury Project Team under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep the credit and identify your changes when sharing an edit of the sample.
+Objects allocated in Tier 0 live in the `Scoped` tier, **never enter the tracer**, and are reclaimed deterministically with zero GC overhead:
+
+1. **Scoped Arenas (`mem.scope`)**:
+   ```lua
+   local sum = mem.scope(function()
+       local a = { 10, 20, 30 }
+       local b = { x = a[1] + a[2], y = a[3] }
+       return b.x + b.y -- primitive survives; `a` and `b` are freed on exit
+   end)
+   ```
+   When `mem.scope` exits, the VM rolls back every `Scoped` allocation created inside that scope without scanning the heap. Numbers, strings and booleans can leave the scope. A table, function or array made inside is gone afterwards, also if it is returned or thrown with `error`. `tests/scopes.lua` tests this.
+
+2. **Loop-Local Auto-`<close>` Escape Analysis**:
+   At compile time (`src/compiler/ast.blood` + `codegen.blood`), the compiler analyzes local variables declared inside loops. If a loop-local table or closure does not escape the iteration, the compiler automatically attaches deterministic close/release semantics so temporary per-iteration tables are freed immediately on each iteration without ever waking the tracer.
+
+3. **Explicit `<close>` Variables**:
+   Standard Lua 5.4/5.5 `<close>` variables run `__close` metamethods in strict LIFO order on scope exit or error unwind, and immediately release `Scoped` handles.
+
+### Tier 1 — Incremental Generational Suspect Tracer
+
+Only objects that escape Tier 0 (e.g., long-lived globals, closures captured across scopes, or cyclic OOP tables like `Dog.__index = Dog`) enter Tier 1 (`YoungSuspect` → `Old`):
+
+- **Deduplicated Write Barrier**: container mutations (`SETTABLE`, `SETFIELD`, `SETI`, `SETTABUP`, `SETUPVAL`) record `Old`/`Pinned`/`Scoped` → `YoungSuspect` edges into a deduplicated `remembered_set`. Reads, moves, and calls have zero barrier cost.
+- **Adaptive Minor Threshold**: starts at 512 young suspects and doubles dynamically (up to 65,536) when survival rate is high, keeping table-heavy workloads linear.
+- **Explicit Control & Telemetry**:
+  ```lua
+  local freed = mem.collect()     -- run major cycle (YoungSuspect + Old; skips Scoped/Pinned)
+  local st = mem.stats()          -- { minor_cycles, major_cycles, total_reclaimed, ... }
+  ```
+
+---
+
+## Arrays and Matrices (`simd`)
+
+`simd` calculates with whole arrays of numbers in one call, using the processor's SIMD instructions. Results go into arrays that exist already, so nothing is left for the collector:
+
+```lua
+local x, vx = simd.f32(10000), simd.f32(10000, 1.5)   -- size, start value
+x:add_scaled(vx, dt):clamp(0, width)                  -- changes x and returns it
+
+local points = simd.f32 { 1, 2, 3, 1,  4, 5, 6, 1 }   -- x, y, z, w of two points
+local camera = simd.mat4():perspective(1, 16 / 9, 0.1, 100):translate(0, 0, -20)
+points:transform(camera)
+print(#points, points[1], points:sum())
+```
+
+One `add_scaled` call, compared with the same loop over a table (Blood Moon on an x86-64 server):
+
+| Numbers | Lua loop | `simd.f32` | `simd.f64` |
+| ---: | ---: | ---: | ---: |
+| 10 | 0.5 µs | 0.1 µs | 0.1 µs |
+| 100 | 4.6 µs | 0.15 µs | 0.2 µs |
+| 1,000 | 47 µs | 0.56 µs | 1.0 µs |
+| 10,000 | 420 µs | 4.4 µs | 8.4 µs |
+
+| | |
+| :--- | :--- |
+| Create | `simd.f32(...)`, `simd.f64(...)`: a size with a start value, a table, or an array to copy |
+| Change with an array or a number `b` | `add(b)`, `sub(b)`, `mul(b)`, `div(b)`, `min(b)`, `max(b)`, `add_scaled(b, k)`, `lerp(b, t)` |
+| Change | `clamp(low, high)`, `neg()`, `abs()`, `sqrt()`, `floor()`, `fill(number)`, `copy(array)`, `transform(matrix)` |
+| Read | `sum()`, `dot(array)`, `lowest()`, `highest()`, `#a`, `a[i]`, `ipairs(a)`, `to_table()` |
+| Matrix, `simd.mat4(...)` | `identity()`, `mul(b)`, `mul(a, b)`, `translate(x, y, z)`, `rotate(angle, x, y, z)`, `scale(x, y, z)`, `invert()`, `perspective(angle, aspect, near, far)`, `ortho(left, right, bottom, top, near, far)`, `look_at(eye x, y, z, target x, y, z, up x, y, z)`, `copy(m)`, `m[i]` |
+
+- Array functions take a last argument that limits them to the first numbers: `x:add(y, alive)`.
+- Both arrays need the same type, and the same size unless there is a limit. Reading outside an array gives `nil`, writing there is an error.
+- `f32` is faster and smaller but rounds: 0.1 reads back as 0.10000000149. `f64` is as exact as Lua's numbers.
+- `sum` and `dot` add in a fixed order of their own, so their last digits can differ from a Lua loop.
+- Reading or writing a single `a[i]` is slower than in a table. Use `simd` where one call does the work of a loop.
+- Matrices are for column vectors and stored column after column: `m[13]`, `m[14]` and `m[15]` are the movement. `rotate` and the others apply before what `m` already does. Depth goes from -1 to 1, as in OpenGL. `invert` returns `nil` if there is no inverse.
+- `mem.scope` frees arrays made inside it, `<close>` one array, and the collector the rest. Compute tasks get copies.
+- C Lua doesn't have this library.
+
+[`examples/particles.lua`](examples/particles.lua) moves 20,000 particles. `tests/simd.lua` compares every function with a plain loop.
+
+---
+
+## Structured Concurrency & Memory Isolation (`task`)
+
+Blood Moon exposes structured concurrency via `task.scope`, separating **cooperative I/O** from **isolated parallel compute** so users control memory and isolation overhead explicitly:
+
+```lua
+local result = task.scope(function(s)
+    -- Cooperative stackful coroutine on the same VM heap (lightweight, shared state)
+    local io_job = s:spawn(function()
+        task.yield()
+        return "fetched"
+    end)
+
+    -- Isolated sandboxed worker VM on another thread (nothing shared; values are copied)
+    local cpu_job = s:spawn({ kind = "compute" }, function(n)
+        local sum = 0
+        for i = 1, n do sum = sum + i end
+        return sum
+    end, 100000)
+
+    return io_job:await(), cpu_job:await()
+end)
+```
+
+| Primitive | Execution Model | Memory & GC Behavior |
+| :--- | :--- | :--- |
+| `s:spawn(fn, ...)` / `s:spawn({ kind = "io" }, fn, ...)` | Cooperative stackful coroutine on the parent VM | Zero VM spawn overhead; shares parent heap and `mem` arenas |
+| `s:spawn({ kind = "compute" }, fn, ...)` | Fresh sandboxed worker `Vm` (`StdlibConfig.sandbox()`) on another thread | Complete memory isolation; worker heap is dropped wholesale on completion (zero cross-thread GC coordination) |
+| `h:await()` / `h:cancel()` | Await result or cancel a spawned task | Guaranteed cleanup when `task.scope` exits (LIFO cancellation on error or early return) |
+| `task.race({f1, f2, ...})` | Returns the results of the first function that ends | The others are closed, and their `<close>` variables with them |
+
+Cooperative tasks start when something in their scope awaits, or at the end of the scope. A task that waits for a [host call](#3-calling-c-now-or-later) lets the others go on.
+
+**Compute tasks** start at once and run in parallel. On 4 cores, four tasks of 0.4 s each take about 0.5 s together.
+
+- A task gets copies: of its arguments, and of the local variables and functions that it uses from outside. Tables may be nested or lead back to themselves. Changes don't show outside, so return what you need.
+- Coroutines, files, tables with a metatable and functions that aren't written in Lua can't be copied. The error names the value. Built-in functions such as `math.floor` can, if the task's libraries have them. Other globals of your program don't exist in the task.
+- `h:cancel()`, an error in the scope and `os.exit` also stop an endless task. Only a single long built-in call has to end first.
+- Starting a task and waiting for it takes about 50 µs, and copying large tables takes time too. Use them for work that takes longer than that.
+- A scope can start 4 of them (`--workers`). There are never more threads for them than cores.
+- In a browser, and in your own Blood program [without workers](#4-threads-for-compute-tasks), a task runs at once where it is started.
+
+`tests/workers/run.py --bloodmoon ./bloodmoon` tests this.
+
+---
+
+## Exposing Blood Functions & Modules to Lua
+
+Blood Moon provides direct, type-safe host bindings via `vm.register_fn`, `vm.register_module_fn`, and the `ToLua` / `FromLua` traits (`src/vm/convert.blood`) — no C-style manual stack push/pop boilerplate required:
+
+### 1. Register Global Functions & Modules from Blood
+
+```blood
+priv fn lua_greet(mut vm: bloodmoon.vm.Vm, args: Vec<bloodmoon.runtime.Value>) -> Result<Vec<bloodmoon.runtime.Value>, bloodmoon.vm.VmError> {
+    let who: str = try vm.arg<str>(args, 0) catch { e => return .Err(e) }
+    vm.ret("hello, $who!")
+}
+
+priv fn lua_add_vec(mut vm: bloodmoon.vm.Vm, args: Vec<bloodmoon.runtime.Value>) -> Result<Vec<bloodmoon.runtime.Value>, bloodmoon.vm.VmError> {
+    let x: f64 = try vm.arg<f64>(args, 0) catch { e => return .Err(e) }
+    let y: f64 = try vm.arg<f64>(args, 1) catch { e => return .Err(e) }
+    vm.ret(x + y)
+}
+
+pub fn run_embedded() fails { bloodmoon.vm.VmError, bloodmoon.compiler.CompileError } {
+    let vm = bloodmoon.vm.Vm.new(bloodmoon.vm.StdlibConfig.embedded())?
+
+    // Expose as a global Lua function: `greet("world")`
+    vm.register_fn("greet", lua_greet)?
+
+    // Expose inside a Lua module table: `engine.add(1.5, 2.5)`
+    // (automatically creates the pinned `engine` table in `_ENV` on first registration)
+    vm.register_module_fn("engine", "add", lua_add_vec)?
+
+    // Optionally expose pure-Lua modules for `require("utils")`
+    vm.add_module_source("utils.lua", "return { double = function(n) return n * 2 end }")
+
+    let pid = bloodmoon.compiler.compile_chunk(mut vm, """
+        local utils = require("utils")
+        print(greet("Blood Moon"))
+        return utils.double(engine.add(10, 11))
+    """, "host_demo")?
+    let res = vm.run_proto(pid)?
+}
+```
+
+### 2. Supported Conversions (`ToLua` / `FromLua`)
+
+Built-in trait implementations cover `i64`, `f64`, `bool`, `str`, `Option<T>` (`None` ↔ `nil`), and raw `Value` (`vm.to_lua(x)?`, `vm.from_lua<T>(v)?`, `vm.arg<T>(args, idx)?`, `vm.ret(x)`). You can implement `ToLua` / `FromLua` for your own Blood structs to marshal custom host types directly across the Lua boundary.
+
+### 3. Calling C, now or later
+
+A function added with `register_fn` runs inside the VM, and the VM has no access to the machine, so it can't call C. A **host call** can: Lua waits, your program does the work and gives the answer, at once or many frames later.
+
+```lua
+engine.draw("player", x, y)            -- answered at once
+local map = engine.load("map")         -- answered some frames later
+```
+
+```blood
+vm.register_host_call("engine", "draw")?
+vm.register_host_call("engine", "load")?
+let job = vm.start_job(main_fn, [])?   // or start_main_job for a whole script
+
+// In each frame:
+for call in vm.run_jobs()? {
+    match call.name {
+        "engine.draw" => {
+            Engine.draw(vm.arg<i64>(call.args, 1)?, vm.arg<i64>(call.args, 2)?) // your C function
+            let _ = vm.answer(call.id, [])
+        }
+        _ => start_loading(call)       // for example on a thread. Call `vm.answer` when it is done
+    }
+}
+```
+
+- `run_jobs` runs each job until it ends, waits or yields, and returns the new calls. It never waits itself. After an answer, call it again to let Lua go on, in the same frame if you like.
+- `answer_error` raises an error in Lua, which `pcall` catches. `job_result` tells how a job ended, and `cancel_job` ends it early.
+- Only the job that called waits. In a `task.scope`, only the task does. Host calls also work inside `pcall`, metamethods, iterators and the script's own coroutines.
+- They raise an error where Lua can't wait: outside a job, and in a `table.sort` comparison, a `string.gsub` function, a `__gc` method or a debug hook.
+- Lua itself stays on one thread. A host call that is answered at once takes about 0.4 µs.
+
+[`examples/host_calls`](examples/host_calls) is a complete program with a C file of its own. It loads two files and calculates on threads while a player keeps moving at 120 frames a second:
+
+```bash
+blood build game.main -o game
+./game examples/host_calls/game.lua
+```
+
+There is no `lua.h` API: modules written in C for C Lua can't be loaded.
+
+### 4. Threads for compute tasks
+
+`run`, `-e` and `repl` have threads for `s:spawn({ kind = "compute" }, ...)`. In your own program you provide them, as the VM can't start any:
+
+```blood
+let tasks: std.sync.Channel<bloodmoon.vm.WorkerTask> = std.sync.Channel.new(0)
+let results: std.sync.Channel<bloodmoon.vm.WorkerResult> = std.sync.Channel.new(0)
+let done = results.sink()
+vm.connect_workers(tasks.sink(), move results)
+scope {
+    let worker = fork { bloodmoon.vm.run_worker(tasks, done) }   // as many as you like
+    // ... run Lua here ...
+    vm.disconnect_workers()                                      // stops what still runs
+    std.sync.Channel.close(tasks)
+    std.tasks.Task.join_ok(move worker)
+}
+bloodmoon.vm.drop_tasks(move tasks)
+std.sync.Sink.release(move done)
+```
+
+In a job, a task that isn't ready doesn't hold up your program: `run_jobs` returns, and a later call goes on with the result. If all jobs only wait for compute tasks, `vm.wait_for_worker()` waits until one ends. Outside a job, `await` waits itself. [`examples/host_calls`](examples/host_calls) shows this too.
+
+---
+
+## Lua 5.5 Conformance Test Suite
+
+Blood Moon ships with two layers of automated verification:
+
+1. **Blood Unit & End-to-End Suite (`blood test` — 95 tests)**:
+   Verifies ISA encoding/decoding, binary chunk serialization, generational handle ABA safety, Tier 0 rollback, Tier 1 cycle collection, write barriers, `StdlibConfig` sandboxing, static capability auditing, coroutines, `task.scope`, and `ToLua`/`FromLua` host bindings.
+2. **Lua 5.5 Conformance Suite ([`tests/lua55_conformance.lua`](tests/lua55_conformance.lua) — 175 checks)**:
+   Exercises end-to-end Lua 5.5 semantics across the entire language and standard library:
+   - Lua 5.5 `global`, `global *`, `global<const>`, named varargs (`...args`), `table.create`
+   - Numeric/generic `for`, `goto`/`::label::`, `<close>` LIFO unwinding, closures & upvalues
+   - Metamethods (`__index`, `__newindex`, `__call`, `__len`, `__eq`, `__lt`, `__concat`, `__tostring`, `__close`, `__gc`, weak `__mode`)
+   - Coroutines (`create`, `resume`, `yield`, `wrap`, `isyieldable`, `close`, cross-coroutine upvalues)
+   - Full pattern engine (`%bxy`, `%f[set]`, captures, `gsub`/`gmatch`), `string.format`, `string.pack`/`unpack`/`packsize`, `string.dump` / `load`
+   - `math.*`, `table.*`, `utf8.*`, `os.*`, `io.*`, `package.*`/`require`, `debug.*` (`getinfo`, `getlocal`, upvalues, `traceback`, hooks)
+
+Known differences from C Lua 5.5:
+
+- `io`, `loadfile` and `dofile` work on files in memory. A program gets files of the disk only from folders that you name (see [Files on the disk](#files-on-the-disk)).
+- `string.dump` has a format of its own. `load` reads chunks of C Lua, but C Lua doesn't read these.
+- A `__close` handler can't yield while an error is on its way.
+
+Output, typed or piped input and processor time (`os.clock`) work as in C Lua. The VM itself still has no access to the machine: `run`, `-e` and `repl` answer what it asks for from a thread of their own, so one `os.clock` call takes about 10 µs. `io.flush`, and `io.write` after `setvbuf("no")`, wait until the output is written and return `nil`, a message and a number if that fails. A failed `print` ends the program with status 1. A VM that you create in Blood collects its output in `Vm.output`, unless you call `Vm.connect_console`. `tests/io/run.py` tests this with C Lua 5.5.
+
+Run the full conformance suite:
+
+```bash
+./bloodmoon run tests/lua55_conformance.lua
+# ALL LUA 5.5 CONFORMANCE CHECKS PASSED: 175
+```
+
+---
+
+## Auditing Lua Code with Blood Moon
+
+Before executing untrusted or plugin Lua scripts, Blood Moon lets you **statically audit compiled bytecode** and **enforce capability sandboxes**:
+
+### 1. CLI Capability Inspection (`caps`)
+
+```bash
+./bloodmoon caps untrusted_plugin.lua
+```
+
+`caps` compiles the script into Lua 5.5 bytecode **without executing it**, then walks **every prototype** (top-level chunk + every nested closure and callback) via `inspect_capabilities` (`src/isa/verify.blood`):
+
+- Reports every `_ENV` global symbol read or written (`OP_GETTABUP` / `OP_SETTABUP`) — even when hidden inside deeply nested helper functions or callbacks.
+- Reports every method name invoked (`OP_SELF`).
+- Flags **`uses_dynamic_env`** if the script touches `_G`, `_ENV`, or `load` (which could construct dynamic lookups at runtime).
+
+### 2. Disassembly Inspection (`disasm`)
+
+```bash
+./bloodmoon disasm untrusted_plugin.lua
+```
+
+Prints the full Lua 5.5 instruction listing, constants, and upvalue table for every prototype.
+
+### Finding Suspicious Code in C Lua Bytecode (`check`)
+
+`check` reads a bytecode file for **C Lua 5.5** and follows its values to find code that a program you don't trust should not have, also when it is disguised:
+
+```lua
+local function d(s) return (s:gsub(".", function(c) return string.char(c:byte() - 1) end)) end
+_G[d("pt")][d("fyfdvuf")]("rm -rf /")
+```
+
+```bash
+./bloodmoon check plugin.luac
+```
+
+```text
+  line 2: uses os.execute("rm -rf /"), with a hidden name
+```
+
+It reports:
+
+- `os`, `io`, `debug`, `package`, `require`, `load`, `loadfile` and `dofile`. `--allow os,io.write` takes libraries and single functions out of this. A program that may use `load`, `require`, `package` or `debug` can get at everything else.
+- Globals whose name is only known while the program runs, and places where the table of globals can no longer be followed.
+- Changes to Lua's own functions and libraries, and to the metatable of all texts.
+- Loops that nothing can stop, and very large texts and tables.
+- Broken bytecode, which can crash C Lua or worse.
+
+The program does not run. The exit status is 0 if nothing is found, 2 if something is, and 1 for an error. **Nothing found does not mean that a program is safe:** loops that only end late, and what the globals of the host can do, are not found. Untrusted programs still need a host that gives them only safe functions and stops them after a while.
+
+`tests/lift/run.py` tests it with C Lua 5.5.
+
+### Less Garbage in Lua Source (`lint`)
+
+`lint` reads **Lua source** and suggests changes, line by line, for tables and functions that are created again and again in loops and in the functions that run every frame:
+
+```bash
+./bloodmoon lint game.lua --frame update,draw        # shows the changes
+./bloodmoon lint game.lua --frame update,draw --fix  # makes them
+./bloodmoon lint game.lua --frame update,draw --fix --in-place  # also the risky ones, see below
+```
+
+```text
+game.lua:49: a table is created in the loop at line 48, in draw, which runs every frame
+  use local variables for x and y
+  @@ line 49 @@
+  -    local corner = { x = e.pos.x - 8, y = e.pos.y - 8 }
+  +    local corner_x, corner_y = e.pos.x - 8, e.pos.y - 8
+```
+
+- **What it fixes:** a table that only its own function uses becomes local variables. A table that is always the same, or a function that needs nothing from inside, is created once, in a new line above the loop or function.
+- **Small functions** such as `Vec.add(a, b)` that create a table on every call are copied to where they are called, if that saves tables. They need to have only `local` lines and a `return`, to be in the same file, and to never change. If the file returns `Vec`, other files are trusted not to replace its functions. Methods (`a:add(b)`) and operators are left alone, because it is not certain which function runs.
+- **Changes in place, only with `--in-place`:** `self.pos = { x = a.x + 1, y = a.y }` becomes `a.x, a.y = a.x + 1, a.y`, which creates no table. This is wrong if other code still has the old `self.pos`, or if its table is shared or has other fields. It is only offered if nothing in the file shows that, but other files cannot be checked.
+- **What it only reports:** joined texts, and what other code may keep, with the reason.
+- `--fix` changes only the lines shown and leaves all others as they are. One fix can make another possible, so it goes on until nothing is left to fix.
+- It assumes that library functions such as `ipairs` are the original ones, unless the file itself changes them. Files that use `_ENV` are refused.
+- Different after a fix can be: line numbers and variable names in error messages, and what a program sees that looks at itself with `debug`.
+- The exit status is 0 if there is nothing to fix, 2 if there is, and 1 for an error. Changes in place only count with `--in-place`.
+
+`tests/lint/run.py` tests it with C Lua 5.5: programs must print the same before and after. For ordinary mistakes, such as unused variables, use [luacheck](https://github.com/lunarmodules/luacheck).
+
+### 3. Pre-Execution Policy Verification & Runtime / Sandbox Controls
+
+You have fine-grained control over **which libraries**, **whether `s:spawn({ kind = "compute" }, ...)` worker VMs are allowed**, **how many workers a scope may spawn**, and **what libraries those workers receive** — both from the CLI and from Blood host code:
+
+#### CLI Runtime Controls
+
+```bash
+# Preset-based sandboxing (no os, io, debug, load, mem, or compute worker VMs)
+./bloodmoon run --sandbox untrusted_plugin.lua
+./bloodmoon repl --preset embedded --workers 2
+
+# Fine-grained library allow / deny on top of any preset
+./bloodmoon run --deny os,io,debug --workers 2 script.lua
+./bloodmoon run --sandbox --allow mem,console plugin.lua
+
+# Strict whitelist: enable ONLY the listed libraries
+./bloodmoon run --libs base,math,string,table,task --workers 1 rule.lua
+
+# Control compute worker count and worker library policy (sandbox | embedded | inherit)
+./bloodmoon run --workers 0 script.lua                      # disable compute workers
+./bloodmoon run --workers 4 --worker-libs embedded job.lua  # allow up to 4 embedded workers
+```
+
+#### Files on the disk
+
+A program can't touch the disk unless you name a folder, in front of the program's name:
+
+```bash
+./bloodmoon run --read assets script.lua                 # read the files in assets
+./bloodmoon run --read assets --write saves script.lua   # and also change those in saves
+```
+
+The VM itself has no access to the disk. The folder is loaded before the program starts, and changes are saved when it ends, also after an error or `os.exit`. This means:
+
+- If the program is killed, for example with Ctrl-C, its changes are lost.
+- The program doesn't see what others change meanwhile. A file that another program changed isn't overwritten: Blood Moon reports it and ends with status 1.
+- A folder can have up to 20,000 files and 256 MB.
+- Everything outside gives `Permission denied`. Symbolic links inside the folder can't be used.
+- `--sandbox`, `repl` and `-e` don't take these options, and compute workers don't get the files.
+
+#### Blood Host API (`StdlibConfig`)
+
+```blood
+let cfg = bloodmoon.vm.StdlibConfig.sandbox()
+cfg.set_lib("mem", true)        // selectively enable Zero-GC arenas
+cfg.set_lib("compute", true)    // allow s:spawn({ kind = "compute" }, ...)
+cfg.max_workers = 2             // cap compute workers per task.scope (0 = disabled)
+cfg.worker_preset = 0           // 0 = sandbox, 1 = embedded, 2 = inherit parent
+
+let vm = bloodmoon.vm.Vm.new(cfg)?
+```
+
+#### Preset Comparison (`full` vs. `embedded` vs. `sandbox`)
+
+| Capability | `full` | `embedded` | `sandbox` |
+| :--- | :---: | :---: | :---: |
+| **Core** (`base`, `math`, `string`, `table`, `utf8`, `coroutine`, `package`, `simd`, `task` I/O) | Yes | Yes | Yes |
+| **Metatables & raw ops** (`meta`: `setmetatable`, `rawget`, `rawset`) | Yes | Yes | **No** |
+| **Dynamic code loading** (`load`, `loadfile`, `dofile`) | Yes | Yes | **No** |
+| **Zero-GC Arena API** (`mem.scope`, `mem.collect`, `mem.stats`) | Yes | Yes | **No** |
+| **Console output** (`console`: `print`) | Yes | Yes | **No** |
+| **Compute workers** (`s:spawn({ kind = "compute" }, ...)`) | Yes (`max_workers = 4`) | Yes (`max_workers = 2`) | **No** (`max_workers = 0`) |
+| **Host OS / Filesystem / Debug** (`os`, `io`, `debug`) | Yes | **No** | **No** |
+| **Native C shared libs** (`package.loadlib`) | **No** *(opt-in)* | **No** | **No** |
+
+- **`full`**: Standalone CLI scripting, local developer tools, and conformance tests where scripts are trusted and need `io`, `os`, and `debug`.
+- **`embedded`**: Scripting inside a host app or game engine — keeps full Lua power (`meta`, `load`, `mem.scope`, `print`, up to 2 compute workers) while blocking direct host filesystem, OS, and debug access.
+- **`sandbox`**: Untrusted user plugins, multi-tenant rules, and spawned compute workers — strips `io`, `os`, `debug`, `load`, `meta`, `mem`, `print`, and compute workers, leaving pure deterministic computation and cooperative `s:spawn` tasks.
+
+#### Customizing Presets for Your Use Case
+
+Every preset is just a starting point—you can start from `full`, `embedded`, `sandbox`, or `none` (`--libs`) and mix-and-match individual libraries, worker limits, and worker library policies to match your exact threat model:
+
+- **Game engine per-frame scripts** (Zero-GC arenas + metatables + `print`, no OS/IO, up to 2 compute workers):
+  ```bash
+  ./bloodmoon run --preset embedded --deny load --workers 2 game_loop.lua
+  ```
+- **Multi-tenant SaaS rules engine** (strict whitelist, 1 sandboxed worker, no dynamic `load` or `meta`):
+  ```bash
+  ./bloodmoon run --libs base,math,string,table,task --workers 1 --worker-libs sandbox rule.lua
+  ```
+- **Untrusted plugin with Zero-GC arenas & logging** (start from `sandbox`, opt in `mem` and `console`):
+  ```blood
+  let cfg = bloodmoon.vm.StdlibConfig.sandbox()
+  cfg.set_lib("mem", true)        // allow deterministic mem.scope(...)
+  cfg.set_lib("console", true)    // capture print() into vm.output
+  cfg.max_workers = 0             // keep compute workers disabled
+  let vm = bloodmoon.vm.Vm.new(cfg)?
+  ```
+- **Trusted internal ETL / batch jobs** (full stdlib, 8 workers that inherit parent libraries):
+  ```bash
+  ./bloodmoon run --preset full --workers 8 --worker-libs inherit pipeline.lua
+  ```
+
+Disabled libraries are never registered into `_ENV` at all, so even dynamic `_G["os"]` lookups resolve to `nil`, and spawned compute workers always have nested compute spawns disabled to prevent fork bombs.
+
+---
+
+## Project Layout
+
+```text
+bloodmoon/
+├── package.blood              # Package manifest & Wasm FFI exports
+├── main.blood                 # CLI entry point (run, disasm, caps, -e, repl)
+├── assets/
+│   └── bloodmoon.png         # Project emblem
+├── src/
+│   ├── isa/                   # 85 opcodes, ivABC codec, disasm, binary chunks, verifier
+│   ├── mem/                   # Generational arena & Tier 1 suspect tracer
+│   ├── runtime/               # Value, Table, Closure, StringPool, UserData
+│   ├── compiler/              # Lexer, AST (auto-<close>), Parser, Codegen
+│   ├── vm/                    # Dispatch loop, coroutines, host calls, task, stdlib, convert
+│   ├── lift/                  # Analysis of C Lua 5.5 bytecode: checks, SSA form, data flow, suspicious code
+│   ├── lint/                  # Suggests and makes changes to Lua source that create less garbage
+│   ├── cli/                   # REPL & script runner
+│   └── wasm.blood             # Freestanding browser Wasm entry points
+├── tests/
+│   ├── disk/                  # Tests of `--read` and `--write`
+│   ├── lift/                  # Tests of `check`, with C Lua 5.5
+│   ├── lint/                  # Tests of `lint`, with C Lua 5.5
+│   ├── pulse/                 # Tests of Pulse: the same output natively, in Blood Moon and in C Lua 5.5
+│   ├── workers/               # Tests of compute tasks: what is copied, how they run, wait and stop
+│   ├── builtin_calls.lua      # Built-in functions with all sorts of arguments, called in every way
+│   ├── operators.lua          # Every operator with all sorts of operands, as variables and constants
+│   ├── tables.lua             # Table reads and writes, metatables, methods and results, checked against a slow way
+│   └── lua55_conformance.lua  # 175-check Lua 5.5 conformance suite
+├── tools/
+│   └── pulse/                 # Pulse: translates a part of Blood to Lua
+├── examples/
+│   ├── host_calls/            # A Blood program whose Lua code calls C, at once and in the background
+│   └── showcase.lua           # Feature showcase
+└── web/
+    └── index.html             # Browser Wasm demo
+```
+
+---
+
+## Performance
+
+Blood Moon achieves **~1.6x–4.5x of official PUC-Rio C Lua 5.5.0 (`-O2`)** across table allocation, loops, and recursion while maintaining 100% memory safety and zero-GC scoped arenas.
+
+Read the full benchmark methodology, optimization breakdown, and C Lua 5.5.0 / LuaJIT comparisons in **[PERFORMANCE.md](PERFORMANCE.md)**.
+
+---
+
+## License
+
+MIT, see [LICENSE](LICENSE). The files in `blood-vm-perf-patches/` have [their own notice](blood-vm-perf-patches/LICENSE), because the compiler patches there modify Blood.

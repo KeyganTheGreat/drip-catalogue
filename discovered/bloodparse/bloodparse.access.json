@@ -1,1 +1,1 @@
-{"known":true,"caps":["clock","env","fs","net","process","random","scheduler","stdio"],"unlimited":false,"c_code":true,"libs":["pdfium","resvg","tesseract","leptonica","stdc++","c++"],"runs":[],"packages":["http","image","pdf"],"window":false}
+{"known":true,"caps":["clock","env","fs","net","process","random","scheduler","stdio"],"unlimited":false,"c_code":true,"libs":["pdfium","resvg","tesseract","leptonica","stdc++","c++"],"runs":[],"packages":["http","image","pdf","tls"],"window":false}

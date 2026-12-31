@@ -1,0 +1,1 @@
+{"known":true,"caps":["stdio","fs","random"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["bloodstack_template","bloodstack_auth","bloodstack_i18n","bloodstack_queue","blood_security","bloodstack_otel","bloodstack_orm"],"window":false}

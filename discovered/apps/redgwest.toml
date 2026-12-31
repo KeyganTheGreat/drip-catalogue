@@ -1,0 +1,11 @@
+id = "redgwest"
+name = "redgwest"
+summary = "gest, the issue tracker, ported from Rust to Blood"
+repo = "https://github.com/rahuldave/redgwest"
+commit = "ba667a2a29f7b1e0286570c2601e65cd36f5461c"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

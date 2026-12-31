@@ -1,0 +1,11 @@
+id = "riesbri-dsh-blood"
+name = "dsh-blood"
+summary = "A native terminal UI for DeepSeek Harness, written in Blood"
+repo = "https://github.com/riesbri/dsh-blood"
+commit = "046d0f0e55168f046d04fda0efa308b52a0dd288"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bloodspace"
+name = "bloodspace"
+summary = "Local-first storage analyzer and safe cleanup manager written in Blood"
+repo = "https://github.com/NachoOsella/bloodspace"
+commit = "257564be30d3594dacbd083b8201d917c4772ef3"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

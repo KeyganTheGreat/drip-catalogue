@@ -1,11 +1,11 @@
 id = "venule"
 name = "venule"
-summary = "No description on GitHub yet"
-repo = "https://github.com/venule-editor/venule"
-commit = "b18069cc3ec4a5ead25848d818bed22af1106e9d"
+summary = "A fast native API client written in Blood: HTTP, WebSocket, gRPC, scripts, mocks and a CLI runner"
+repo = "https://github.com/ssraavi/venule"
+commit = "05692c48fd87303f887a6dbe9b0a5f44fa319355"
 entry = ""
-kind = "terminal"
+kind = "desktop"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["utilities"]
+categories = ["network"]
 listed_by = "community"

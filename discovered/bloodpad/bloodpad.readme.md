@@ -26,7 +26,7 @@
 
 ## Why BloodPad?
 
-BloodPad pairs instant-open, power-user editing ergonomics with a modern hardware-accelerated GPU desktop UI and a formally verified pure-Blood core (`0.0.26`, plus a thin `src/native/macos_menu.c` AppKit menu shim):
+BloodPad pairs instant-open, power-user editing ergonomics with a modern hardware-accelerated GPU desktop UI and a formally verified pure-Blood core (`0.0.28`, plus a thin `src/native/macos_menu.c` AppKit menu shim):
 
 - **Piece Table + Lazy 64 KiB Paged Large-File Engine:** O(1) edits with typing coalescing (`37 ns/op`) and full undo/redo. Files over `4 MiB` open lazily with a bounded `2 MiB` LRU page cache (`pread`), sparse newline checkpoints, streaming `pkg/regex` search, and streaming atomic save — keeping **100 MiB** files at a flat **`27.6 MiB`** physical memory footprint.
 - **13 Curated Themes (6 Matte + 7 Real-Time GPU Animated):** Matte themes (`Obsidian Dark`, `GitHub Black`, `Blood Crimson`, `Classic Light`, `Monokai Pro`, `Solarized Dark`) hit 0% idle wakeups; GPU themes (`Boreal Aurora`, `Plastic Blood`, `Bioluminescent Abyss`, `Volcanic Forge`, `Sakura Twilight`, `Synthwave Horizon`, `Solar Silk`) run smooth 120 Hz+ Gouraud meshes & feathered lighting.
@@ -37,7 +37,7 @@ BloodPad pairs instant-open, power-user editing ergonomics with a modern hardwar
 
 ## Install
 
-Prebuilt archives, `latest.json`, and `SHA256SUMS.txt` are on [GitHub Releases](https://github.com/niklasfp/bloodpad/releases) (current pre-release: **`v0.1.0-alpha.1`**). See [Releases & Prebuilt Installation](docs/releasing.md) for what each platform gets, or [build from source](#build-from-source) below.
+Prebuilt archives, `latest.json`, and `SHA256SUMS.txt` are on [GitHub Releases](https://github.com/niklasfp/bloodpad/releases) (current pre-release: **`v0.1.0-alpha.2`**). See [Releases & Prebuilt Installation](docs/releasing.md) for what each platform gets, or [build from source](#build-from-source) below.
 
 ### macOS (Apple Silicon, macOS 15+)
 
@@ -50,7 +50,7 @@ curl -fsSL https://raw.githubusercontent.com/niklasfp/bloodpad/main/packaging/ma
 A prerelease is not GitHub's latest release. This selects one:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/niklasfp/bloodpad/main/packaging/macos/install.sh | BLOODPAD_VERSION=v0.1.0-alpha.1 sh
+curl -fsSL https://raw.githubusercontent.com/niklasfp/bloodpad/main/packaging/macos/install.sh | BLOODPAD_VERSION=v0.1.0-alpha.2 sh
 ```
 
 A copy downloaded in a browser is quarantined and macOS 15+ refuses to open it (`Right-click → Open` no longer bypasses Gatekeeper on macOS 15+). After moving `BloodPad.app` to `/Applications`, clear the flag once (or open it, dismiss the warning, and choose **Open Anyway** in **System Settings → Privacy & Security**):
@@ -67,12 +67,12 @@ open -n -a BloodPad --args /path/to/file.blood
 
 ### Linux (`x86_64`)
 
-Download `bloodpad-v0.1.0-alpha.1-x86_64-unknown-linux-gnu.tar.gz` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/niklasfp/bloodpad/releases), verify the checksum, and run `--install-linux` to install to `~/.local/lib/bloodpad`, symlink `~/.local/bin/bloodpad`, register the XDG desktop entry & icons, and enable atomic `.tar.zst` in-app self-updates:
+Download `bloodpad-v0.1.0-alpha.2-x86_64-unknown-linux-gnu.tar.gz` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/niklasfp/bloodpad/releases), verify the checksum, and run `--install-linux` to install to `~/.local/lib/bloodpad`, symlink `~/.local/bin/bloodpad`, register the XDG desktop entry & icons, and enable atomic `.tar.zst` in-app self-updates:
 
 ```sh
 sha256sum -c --ignore-missing SHA256SUMS.txt
-tar -xzf bloodpad-v0.1.0-alpha.1-x86_64-unknown-linux-gnu.tar.gz
-./bloodpad-v0.1.0-alpha.1-x86_64-unknown-linux-gnu/bloodpad --install-linux
+tar -xzf bloodpad-v0.1.0-alpha.2-x86_64-unknown-linux-gnu.tar.gz
+./bloodpad-v0.1.0-alpha.2-x86_64-unknown-linux-gnu/bloodpad --install-linux
 ```
 
 Remove cleanly anytime with `bloodpad --uninstall-linux`.
@@ -210,20 +210,20 @@ See [docs/getting-started.md](docs/getting-started.md) for the complete CLI flag
 
 ## Benchmarks & Build Telemetry
 
-Measured on **Apple M2 Pro** (`macos:apple-m2-pro:12c:32gb`, 12 cores, 32 GiB RAM, `blood 0.0.26`) via `--perf-report perf-report.html` (see [perf-report.html](perf-report.html) & hardware-isolated [perf-history.json](perf-history.json)):
+Measured on **Apple M2 Pro** (`macos:apple-m2-pro:12c:32gb`, 12 cores, 32 GiB RAM, `blood 0.0.28`) via `--perf-report perf-report.html` (see [perf-report.html](perf-report.html) & hardware-isolated [perf-history.json](perf-history.json)):
 
 | Metric / Command | Measured Value |
 |---|---|
-| `blood check` / `blood lint` (warm) | **`0.05 s`** · **`0.04 s`** (**`0` lint findings**) |
-| `blood build --release` (incl. pure-Blood `pkg/lua` VM) | **`1.66 s`** · **`5.69 MiB`** (`5,968,621 bytes`) |
-| **Time to First Render (Cold Startup → 1st Retina 2× GPU Frame)** | **`79.52 ms`** (`17.01 ms` warm window) |
-| Idle startup baseline (pre-GPU) | **`1.68 MiB`** physical footprint (`4.82 MiB` RSS) |
-| Large-file scaling (`10 MiB` → `50 MiB` → **`100 MiB`** / `810,298` lines) | **`12.10 MiB` → `12.50 MiB` → `12.51 MiB`** physical footprint |
-| Retina 2× Metal GPU frame (`Obsidian Dark`, `2760×1720 px`) | **`2.77 ms`** avg (**360 FPS**, `120 Hz+`) |
-| Retina 2× Metal GPU frame (`Boreal Aurora` / `Plastic Blood` GPU FX) | **`4.92 ms`** (**203 FPS**) / **`4.80 ms`** (**208 FPS**) |
-| 60-frame **50 MiB Paged Scroll** (Retina 2× Metal GPU) | **`3.36 ms`** avg (**297 FPS**, `6.60 ms` max) |
-| Syntax highlighter throughput (Blood + TS + Log) | **`339,814 lines/s`** · **`11.76 MiB/s`** |
-| Piece-Table sequential typing / undo+redo | **`35 ns/op`** · **`2,219 ns/op`** undo/redo |
+| `blood check` / `blood lint` (warm) | **`0.09 s`** · **`0.08 s`** (**`0` lint findings**) |
+| `blood build --release` (incl. Lua, Diff, Git, Walk, Watch, MD/SVG/Image) | **`2.27 s`** · **`8.64 MiB`** (`9,068,381 bytes`) |
+| **Time to First Render (Cold Startup → 1st Retina 2× GPU Frame)** | **`76.76 ms`** (`14.48 ms` warm window) |
+| Idle startup baseline (pre-GPU) | **`1.70 MiB`** physical footprint (`4.84 MiB` RSS) |
+| Large-file scaling (`10 MiB` → `50 MiB` → **`100 MiB`** / `810,298` lines) | **`15.35 MiB` → `16.51 MiB` → `16.56 MiB`** physical footprint |
+| Retina 2× Metal GPU frame (`Obsidian Dark`, `2760×1720 px`) | **`3.10 ms`** avg (**322 FPS**, `120 Hz+`) |
+| Retina 2× Metal GPU frame (`Boreal Aurora` / `Plastic Blood` GPU FX) | **`4.87 ms`** (**205 FPS**) / **`4.82 ms`** (**207 FPS**) |
+| 60-frame **50 MiB Paged Scroll** (Retina 2× Metal GPU) | **`3.27 ms`** avg (**305 FPS**, `4.11 ms` max) |
+| Syntax highlighter throughput (Blood + TS + Log) | **`345,703 lines/s`** · **`11.96 MiB/s`** |
+| Piece-Table sequential typing / undo+redo | **`37 ns/op`** · **`2,259 ns/op`** undo/redo |
 
 Regenerate a fresh single-page HTML performance report in ~2 seconds:
 

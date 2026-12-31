@@ -42,6 +42,8 @@ irm https://raw.githubusercontent.com/Effizienzal/agent-search/main/install.ps1 
 
 Ensure `~/.local/bin` (macOS/Linux) or `%LOCALAPPDATA%\Programs\agent-search\bin` (Windows) is on your `PATH`. Intel macOS is cross-compile only in Blood `0.0.25`, and Windows arm64 is not published yet.
 
+Both installers copy the bundled `skills/ags/SKILL.md` into detected harness skill directories by default (real directories, no symlinks; disable with `--no-install-skill` / `-NoInstallSkill`). On interactive terminals they also prompt `[Y/n]` before adding a compact, idempotent `ags` guidance block to `AGENTS.md` (non-interactive shells skip it unless `--update-agents-md` / `-UpdateAgentsMd` is passed; `--no-agents-md` / `-NoAgentsMd` suppresses prompting). See [INSTRUCTIONS.md](INSTRUCTIONS.md) and [docs/harnesses.md](docs/harnesses.md).
+
 ## Quick start
 
 ```sh
@@ -50,17 +52,20 @@ Ensure `~/.local/bin` (macOS/Linux) or `%LOCALAPPDATA%\Programs\agent-search\bin
 ags grep "validateSession"
 ags grep -E "fn\s+parse" --type rust --snippet
 ags grep -E "function\s+validate" --type ts --snippet
+ags grep -e "fn parse_args" -e "fn walk_tree" src/ --type rust --snippet
 
 # Fast file discovery
 ags glob "**/*.ts" --depth ..3
-ags glob --tree-summary
+ags glob --tree-summary --tokens
 
 # Context-aware source reading (with line ranges, symbols, or batching)
 # Note: --complete-unit and --around require a path:LINE anchor and are mutually exclusive.
 ags read src/main.ts:10-40
 ags read src/main.ts:15 --complete-unit
 ags read src/main.ts:15 --around 2
+ags read src/main.ts --outline
 ags read --stdin < paths.txt
+ags read --stdin --trace < paths.txt
 
 # Adaptive discovery [provisional] (natural-language words + predicates)
 ags find session expiry --type ts
@@ -88,7 +93,8 @@ Tier-1 support covers TypeScript/JavaScript (including TSX/JSX), Python, Go, and
 
 - `--format text` (default on TTY): compact `grammar` rendering (`@path:line`, `=snippet`, `#done ...`). `--render` is locked to `grammar`. When `--metadata` is passed, `;meta=...` is appended to records.
 - `--format tsv` (default when piped): tab-separated rows with `# meta: {...}` on `stderr`, followed by `# cliffs: ...` on `stderr` when non-null (never suppressed by `--quiet`).
-- `--format jsonl`: deterministic JSON lines (`v:1`); `schema:"1.0.2"` appears on the trailing `{"v":1,"type":"meta",...}` record.
+- `--format jsonl`: deterministic JSON lines (`v:1`); `schema:"1.0.3"` appears on the trailing `{"v":1,"type":"meta",...}` record.
+- `skipped_counts` reports `minified`, `non_utf8`, and `parse_error` skip reasons alongside the existing counters; truncated runs may report `spill_path` and `spill_bytes` when spill is enabled (`--spill auto|off`, default `auto`).
 
 Run `ags --help` for the full flag list.
 
@@ -112,7 +118,7 @@ Run `ags --help` for the full flag list.
 
 - Not an LLM or semantic embeddings database (no cloud indexing, no vector store, no hidden ranking).
 - Not a full compiler/LSP replacement. Structural CodeGraph is best-effort and `[optional]`, and it reports unresolved edges (`# cliffs:`).
-- Not an auto-editor. `ags` is read-only over your repository (except optional cache/graph index files outside the repo).
+- Not an auto-editor. `ags` is read-only over your repository (except optional cache/graph index files outside the repo and spill files written outside the repo on truncated runs with `--spill auto|off`).
 
 ## Security and privacy
 

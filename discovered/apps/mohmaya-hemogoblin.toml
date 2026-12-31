@@ -1,0 +1,11 @@
+id = "mohmaya-hemogoblin"
+name = "hemogoblin"
+summary = "Hemogoblin — Hungry for context. Not RAM. A lightweight single-binary MCP gateway written in Blood."
+repo = "https://github.com/MohMaya/hemogoblin"
+commit = "dd15561e799b210c59aa2f86891d74389b22f873"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

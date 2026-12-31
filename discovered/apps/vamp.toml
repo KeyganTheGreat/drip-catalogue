@@ -1,11 +1,11 @@
 id = "vamp"
 name = "vamp"
-summary = "The terminal emulator with a bite, written in Blood."
-repo = "https://github.com/DonQuinleone/vamp"
-commit = "fbd8161e2d7e11a3613020a86dc46df7c0178461"
+summary = "No description on GitHub yet"
+repo = "https://github.com/upamune/vamp"
+commit = "a7a49380d363342f5086ab76b0c692b360f23922"
 entry = ""
-kind = "desktop"
+kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["games"]
+categories = ["utilities"]
 listed_by = "community"

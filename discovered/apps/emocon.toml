@@ -1,0 +1,11 @@
+id = "emocon"
+name = "Emocon"
+summary = "A fast, lightweight emoji, kaomoji, and symbol picker for Linux that types directly into your active app without stea..."
+repo = "https://github.com/Reneromero08/Emocon"
+commit = "11f4de705d667acff86df5599d5782109095c3af"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

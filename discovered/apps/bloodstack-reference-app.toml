@@ -1,0 +1,11 @@
+id = "bloodstack-reference-app"
+name = "bloodstack-reference-app"
+summary = "🩸 Reference application for Blood Lang — end-to-end composition"
+repo = "https://github.com/0xLulzSec/bloodstack-reference-app"
+commit = "6e23d9b372917ea18849e057d099de721fc0eedd"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

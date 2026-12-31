@@ -1,8 +1,8 @@
 id = "bloodwall"
 name = "bloodwall"
-summary = "The firewall between your coding agent and the model. Secret redaction, credential guard, MCP scan, cost guard — on..."
+summary = "Agent security firewall written in Blood (anomalyco/blood): secret redaction hook for Claude Code, Codex and OpenCode..."
 repo = "https://github.com/yanstd888/bloodwall"
-commit = "3512520dfe721978509757e0b8b7fcc3802c380d"
+commit = "e5d775b168604bc1851e7e9a0942eaacb1703923"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]

@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["bsafe","tls.io","tls","btelemetry"],"window":false}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["bsafe","tls.io","tls","tls.awslc","btelemetry"],"window":false}

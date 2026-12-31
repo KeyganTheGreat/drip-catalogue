@@ -1,0 +1,11 @@
+id = "pact"
+name = "pact"
+summary = "Portable local trust rules and delegation for AI agents"
+repo = "https://github.com/patleeman/pact"
+commit = "3ccf94a226f442806b137141cddbd8d6e0f2c63e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

@@ -1,8 +1,8 @@
 id = "cyclops"
 name = "cyclops"
-summary = "A headless browser for agents, written from scratch in Blood. V8 runs the scripts, everything else is our own. No Chr..."
+summary = "A headless browser for AI agents, built in Blood with V8. Run multi-step workflows, verify results and save screensho..."
 repo = "https://github.com/jimnguyendev/cyclops"
-commit = "cc7d11b738fe7f4c701b777ed8bbf5b1660845ad"
+commit = "5fd187e9ff23af1f69880e17a15e465b0f3c7d44"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]

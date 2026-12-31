@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./BloodyGlyphantom-Logo-Kit/BloodyGlyphantom-Dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./BloodyGlyphantom-Logo-Kit/BloodyGlyphantom.svg">
+    <img alt="BloodyGlyphantom" src="./BloodyGlyphantom-Logo-Kit/BloodyGlyphantom.svg" width="640">
+  </picture>
+</p>
+
 # BloodyGlyphantom (`bglyph`)
 
 [日本語の説明書はこちら (README.ja.md)](./README.ja.md) | [Story & ARG Web Embedding Manual (docs/STORY_EMBEDDING_GUIDE.md)](./docs/STORY_EMBEDDING_GUIDE.md) | [AI Agent Proposal Guide (docs/AGENT_GUIDE.md)](./docs/AGENT_GUIDE.md) | [Architecture & Profiling Log (docs/DESIGN.md)](./docs/DESIGN.md)
@@ -185,16 +193,171 @@ cd archive
 
 ### B. Via Desktop GUI (Instant Non-Blocking Live Preview)
 
-Launch `./build/bglyph gui` (or open `build/BloodyGlyphantom.app`):
+Launch `./build/bglyph gui` (or open `build/BloodyGlyphantom.app`) and follow the four steps across the top. You can click any step at any time (`Cmd+1`–`Cmd+4`).
 
-1. **Top bar:** Create a **New Sample**, **Open...** an existing `project.json`, **Save** (`Cmd+S`), **Save As...** (`Cmd+Shift+S`), **Undo/Redo** (`Cmd+Z` / `Cmd+Shift+Z`), **Validate**, **Export TTF + WOFF2** (`Cmd+E`, executed asynchronously in the background without blocking ongoing edits), or switch UI language between **English** and **日本語**.
-2. **Left pane:** Search and scroll virtualized rule lists smoothly even at 1,000+ rules, add (`Cmd+N`), duplicate, enable/disable, or delete rules, and see `O(1)` warning/error badges at a glance.
-3. **Center pane:** Edit the literal trigger and rule output (`text`, `url`, `image` with file picker & binarization threshold slider `0..255`, or `qr` with payload & ECC `L`/`M`/`Q`/`H`), inspect & selectively trial-build/apply `*.proposal.json` items, and click any diagnostic card to jump straight to the affected rule.
-4. **Right pane:** Test your font live via background compilation and real font shaping (zero WOFF2 compression during live preview; single-slot latest-wins coalescing during rapid typing or slider drags). Switch between **Try Phrase** and **Paste Manuscript**, toggle `liga` on/off, adjust pixel size (`18..256 px`), switch light/dark background, or compare side-by-side against the unmodified base font.
+1. **Base Font:** Choose the `.ttf` to build on and name your font. **New Project...** and **Save As...** (`Cmd+Shift+S`) are here too.
+2. **Words:** Pick or add a word on the left (`Cmd+N`), choose what it turns into in the middle (**Text**, **URL**, **Image** or **QR**), and watch the result on the right as you edit. A line under the word tells you if it will not react in some environments. **More settings** holds the rule ID, QR error correction and proposal import; **Try other inputs** holds passages, similar words, the `liga` switch, custom backgrounds and the comparison with the original font.
+3. **Hidden Files (optional):** Put any files inside the font, with or without a passphrase.
+4. **Export:** Check the list, use **Fix →** to jump to anything that needs attention, then export (`Cmd+E`). You can keep editing while it runs.
+
+The top bar has **Undo / Redo** (`Cmd+Z` / `Cmd+Shift+Z`), **Open...**, **Save** (`Cmd+S`), **Extract Files** (take files out of a finished font), the light/dark theme and the **EN / 日本語** switch. If you quit, open or create a project with unsaved changes, the app asks whether to save them first. In windows narrower than 1020 pt, **Edit** and **Preview** become tabs.
+
+The preview compiles the real font in the background (zero WOFF2 compression; only the latest request is kept while you type or drag), and lists of 1,000+ words stay smooth.
+
 
 ### C. Browser Verification (Pure CSS + Local WOFF2, JavaScript Disabled)
 
 Copy `dist/ArchiveSeven.woff2` into `examples/browser-test/ArchiveSeven.woff2` and open `examples/browser-test/index.html` in Safari or Chromium/Chrome—even with JavaScript completely disabled, both static paragraphs and the editable `<textarea>` react purely through `@font-face` OpenType shaping.
+
+---
+
+## Outputs × Drawing Modes (4 × 4 = 16 Combinations, Schema v3 / v4)
+
+**What appears** (text, URL, image, QR code) and **how it is drawn** (as is, split, overlay, hidden in text) are separate choices. All 16 combinations work with the font alone: no JavaScript, network access, or external images.
+
+![All 16 combinations. Rows: text, URL, image, QR code. Columns: as is, split, overlay, hidden in text](./docs/images/output-modes.png)
+
+| | As is (nothing to set) | Split (`slices`) | Overlay (`overlay`) | Hidden in text (`reveal`) |
+|---|---|---|---|---|
+| **Text (`text`)** | v1 | v4 | v4 | v4 |
+| **URL (`url`)** | v1 | v4 | v4 | v4 |
+| **Image (`image`)** | v1 | v3 | v3 (v4 with `algorithm`) | v3 |
+| **QR code (`qr`)** | v1 | v4 | v4 | v4 |
+
+v1 to v4 is the `schemaVersion` a combination needs. It is only raised when needed, so existing projects are read and saved in their own version. [`examples/06-all-sixteen.json`](./examples/06-all-sixteen.json) has all 16 in one font.
+
+**Two ways to share a drawing out between the overlay layers (`algorithm`)**
+
+- **Dots (`halftone`):** the default for text, URLs, and images. Each layer alone is an even 50% pattern; together the difference in darkness shows the drawing.
+- **Pieces (`partition`):** every dark cell goes to exactly one of the two layers. Together they are the original drawing. **QR codes always use this** and take no `polarity`, because a code made of dots cannot be read. Text, URLs, and images can use it too.
+
+![An overlaid QR code. From left: 旧市庁舎 alone, B2 alone, 旧市庁舎B2, 旧市庁舎B3](./docs/images/qr-layers.png)
+
+From left: `旧市庁舎` alone, `B2` alone, `旧市庁舎B2`, and `旧市庁舎B3`. Only `旧市庁舎B2` can be read.
+
+```json
+{
+  "id": "qr-overlay",
+  "enabled": true,
+  "input": "旧市庁舎B2",
+  "output": {
+    "type": "qr",
+    "value": "https://example.com/archive/7",
+    "ecc": "M",
+    "composition": { "mode": "overlay", "algorithm": "partition", "segments": ["旧市庁舎", "B2"], "seed": 217015, "widthEm": 1.0 }
+  }
+}
+```
+
+**Checking that codes can be read:** `verify` draws the finished TTF and WOFF2 at 64, 128, 256, 512, and 1024 px, both typed in one go and with each part drawn separately, and decodes the QR code from those pictures. It also tries each part alone, the parts in reverse, with a space between them, and with a similar word. If one overlay layer can be read alone, it suggests a `seed` that avoids that.
+
+```sh
+./build/bglyph build examples/06-all-sixteen.json --format ttf,woff2 --out dist/sixteen --json
+./build/bglyph verify examples/06-all-sixteen.json --out dist/sixteen --json
+python3 scripts/check_output_modes.py ./build/bglyph --pictures dist/pictures   # builds and verifies the 16 one by one
+```
+
+### Reacting Part by Part
+
+Standard OpenType ligatures only fire when the entire trigger stays inside a single text-shaping run. When a browser or OS text editor splits runs at Kanji/Kana boundaries (`最後の通報` → `最後 | の | 通報`), CJK/Latin boundaries (`旧市庁舎B2` → `旧市庁舎 | B2`), or symbol/Latin boundaries (`■REC` → `■ | REC`), BloodyGlyphantom offers **four drawing modes**, compiled into standard static `.ttf` and `.woff2` fonts with **zero JavaScript or custom runtime**. The details below use an image as the example; text, URLs, and QR codes work the same way:
+
+| GUI Label (Japanese / English) | `composition.mode` | Single Segment Alone | All Segments Together |
+|---|---|---|---|
+| **そのまま / As is** | *(omitted — default)* | Original base-font characters | Replaces the full trigger within one shaping run |
+| **分割 / Split** | `"slices"` | Displays that segment's image slice | Adjacent slices join seamlessly into one image |
+| **重ねる / Overlay** | `"overlay"` | Displays a 50%-coverage dot plane (`halftone`) or scattered pieces (`partition`) | Contrast reveals the drawing, or the pieces complete it |
+| **文字に隠す / Hidden in text** | `"reveal"` | Preserves original glyph shape on target background (optional advance tweak) | Final segment projects a background-colored `COLR` v0 stencil onto an earlier glyph's dark stroke |
+
+Sample projects for every mode are included in [`examples/`](./examples/):
+- [`examples/01-slices.json`](./examples/01-slices.json) — `最後の通報` (`["最後", "の", "通報"]`, `weights: [34, 32, 34]`, cassette `assets/tape.png`)
+- [`examples/02-overlay.json`](./examples/02-overlay.json) — `旧市庁舎B2` (`["旧市庁舎", "B2"]`, `seed: 217015`, `polarity: "light-on-dark"`, `widthEm: 1.875`, digits `assets/031.png`)
+- [`examples/03-reveal.json`](./examples/03-reveal.json) — `最後の通報` (`["最後", "の", "通報"]`, `advanceAdjustEm: [-0.0625, -0.0625, 0]`, `centerEm: [0.9453125, 0.431640625]`, `widthEm: 0.046875`, `inkColor: "#FFFFFF"`)
+- [`examples/04-etch.json`](./examples/04-etch.json) — `■REC` (`["■", "REC"]`, `advanceAdjustEm: [0, 0]`, zero-kerning large cassette etched inside `■`)
+- [`examples/05-custom-keyhole.json`](./examples/05-custom-keyhole.json) — Custom user-asset project (`assets/keyhole.png`) combining `slices`, `overlay`, `reveal`, and a scannable `qr` rule in a single font.
+- [`examples/06-all-sixteen.json`](./examples/06-all-sixteen.json) — All 16 combinations in one font (`schemaVersion: 4`).
+
+### 1. Configuration Examples
+
+Projects without `output.composition` remain `schemaVersion: 1` (or `2` when using attachment passphrase protection). Adding `output.composition` to an image upgrades `project.json` to `schemaVersion: 3`; adding it to text, a URL, or a QR code, or naming an `algorithm`, upgrades it to `schemaVersion: 4` (retaining all v2 attachment protection rules while preventing older v1/v2 tools from silently ignoring composition fields):
+
+```json
+{
+  "schemaVersion": 3,
+  "font": { "family": "Composition Reveal", "base": "assets/BIZUDGothic-Regular.ttf" },
+  "rules": [
+    {
+      "id": "03-reveal",
+      "enabled": true,
+      "input": "最後の通報",
+      "output": {
+        "type": "image",
+        "path": "assets/tape.png",
+        "threshold": 144,
+        "composition": {
+          "mode": "reveal",
+          "segments": ["最後", "の", "通報"],
+          "advanceAdjustEm": [-0.0625, -0.0625, 0],
+          "centerEm": [0.9453125, 0.431640625],
+          "widthEm": 0.046875,
+          "inkColor": "#FFFFFF"
+        }
+      }
+    }
+  ],
+  "attachments": []
+}
+```
+
+- **① `slices`:** `{"mode": "slices", "segments": ["最後", "の", "通報"], "weights": [34, 32, 34]}` (`2+` segments; omit `weights` for equal weights).
+- **② `overlay`:** `{"mode": "overlay", "segments": ["旧市庁舎", "B2"], "seed": 217015, "polarity": "light-on-dark", "widthEm": 1.875}` (`2` segments; `"light-on-dark"` or `"dark-on-light"`).
+
+### 2. Authoring in the Desktop GUI (`bglyph gui`)
+
+1. In **2. Words**, choose what **It turns into** (**Text**, **URL**, **Image** or **QR code**) and **How it appears** (**As is**, **Split**, **Overlay** or **Hidden in text**). Switching one keeps the other, and brings back what you entered before. For an image, the preview uses a sample picture until you pick a file; exporting needs your own image.
+   - For a **QR code**, the editor works out from which size it can be read, and says how to fix it when it cannot.
+2. **Where to split the word:** Click between characters to add or remove a split, or click **Suggest** to see a split based on script boundaries. Nothing changes until you click **Use This**.
+3. **Adjust it:**
+   - **Split (`slices`):** Set the width of each part, or click **Make Equal**.
+   - **Overlay (`overlay`):** Choose how it is shared out (**Dots** or **Pieces**; QR codes always use pieces), change the pattern number (`seed`) or click **Try Another Pattern**, set the tone (`light-on-dark` / `dark-on-light`, dots only) and the width (`widthEm`).
+   - **Hidden in text (`reveal`):** Click **Place Automatically**, or drag inside the magnifier on the right. Fine-tune left/right and down/up (`centerEm`), size (`widthEm`), picture color (`inkColor`) and letter spacing (`advanceAdjustEm`). **Reset to 0** leaves ordinary text spacing untouched. Letter spacing uses `liga`-only alternate glyphs, so turning `liga` off restores the original shapes and widths.
+4. **Check it in the preview (no TTF rebuild):**
+   - Under **Try other inputs**, compare **Whole**, **In parts** (each part shaped separately, as browsers that split the word do), **One part** and **Similar** (near-miss words, or your own `|`-separated test).
+   - Switch the background with the color chips, or type any `#RRGGBB` under **Try other inputs**. This never changes the `inkColor` stored in the font.
+
+### 3. CLI & AI Agent Commands
+
+```sh
+./build/bglyph validate examples/03-reveal.json --json
+./build/bglyph inspect examples/03-reveal.json --json
+./build/bglyph build examples/03-reveal.json --format ttf,woff2 --out dist/reveal --json
+
+# Natural shaping vs explicit independent segment shaping:
+./build/bglyph preview examples/03-reveal.json --text '最後の通報' --run-mode natural --size 128 --bg light --out natural.png --json
+./build/bglyph preview examples/03-reveal.json --text '最後の通報' --segments-json '["最後","の","通報"]' --size 128 --bg light --out split.png --json
+
+# High-DPI bounded vector zoom crop (up to 2560 px/em) on target vs near-miss control:
+./build/bglyph preview examples/03-reveal.json --text '最後の通報' --segments-json '["最後","の","通報"]' --zoom-rule 03-reveal --zoom-em-px 2560 --bg '#FFFFFF' --out reveal-zoom.png --json
+./build/bglyph preview examples/03-reveal.json --text '最後を通報' --segments-json '["最後","を","通報"]' --zoom-rule 03-reveal --zoom-em-px 2560 --bg '#FFFFFF' --out control-zoom.png --json
+
+# Post-build verification across TTF & WOFF2 (isolated ink preservation, advance deltas, COLR v0 stencil diff):
+./build/bglyph verify examples/03-reveal.json --out dist/reveal --json
+```
+
+For pure-CSS browser comparison (zero `<script>` tags—natural text, explicit `display: inline-block` split `<span>` boxes, near-misses, CSS background switches, `liga` off toggle, and `1600px` vector zoom viewports), build the example WOFF2 files and open [`examples/composition-browser/index.html`](./examples/composition-browser/index.html).
+
+### 4. Operational Boundaries & Caveats of Multi-Segment Composition
+
+- **No cross-run full-phrase match guarantee:** Each segment substitutes locally inside its own shaping run. Independent runs cannot verify whether neighboring runs match the rest of the trigger.
+- **Single-character & common-word side effects:** Assigning a slice (`①`) or dot plane (`②`) to a high-frequency character like `"の"` replaces `"の"` everywhere in prose (e.g. `"私の名前"`). Mode `③ reveal` preserves the base glyph outline on preceding segments, though non-zero `advanceAdjustEm` alters spacing immediately after `"の"` when `liga` is enabled (use `advanceAdjustEm: [0, ...]` as in `examples/04-etch.json` for zero spacing impact).
+- **Partial matches & false positives:** In `③ reveal`, the final segment (`"通報"` or `"REC"`) always emits its zero-advance background-colored stencil at a fixed negative offset. If another dark stroke happens to occupy that offset—for example, inserting a halfwidth space (`"最後 の通報"`, shifting the stencil onto `"後"`) or placing `"●"` before `"REC"` (`"●REC"`, unlike hollow `"□REC"`)—the stencil becomes partially or fully visible.
+- **Background color, `letter-spacing`, line breaks, font fallback, paint order, clipping, and `COLR` v0 support:**
+  - `③ reveal` uses an opaque `COLR` v0 + `CPAL` v0 color (`inkColor`, e.g. `#FFFFFF`), **not** alpha erasure. On non-matching backgrounds (`#FAF7F2`, `#888888`, `#181A1F`), the stencil is visible even on standalone `"通報"` or near-misses; conversely, if foreground text is also `#FFFFFF` on dark mode, white-on-white hides the stencil.
+  - Non-zero CSS `letter-spacing` / tracking, line wraps between segments, font fallback across segments, `overflow: hidden` containers clipping negative left overhangs, non-standard paint order, or renderers without `COLR` v0 support will offset or hide the effect. (On non-`COLR` viewers, `bglyph` emits an empty base `glyf` contour for the stencil glyph so base characters remain clean rather than drawing a black rectangle.)
+- **Splitting, overlaying, or hiding text and URLs:** Characters are set one by one with the outlines and advance widths of the base font. GPOS kerning and scripts that join or reorder characters are not applied. A long line gets coarse in an overlay (`OVERLAY_TEXT_TOO_FINE`): shorten it or use **Split**. A drawing too complex for one glyph is an error (`DRAWING_TOO_COMPLEX`, `DRAWING_TOO_LARGE`), never cut short.
+- **Size of a dotted overlay:** when the dots get finer than the pixels of the screen, the two layers no longer line up and it looks like static. For small text or low-resolution screens, make the text larger, raise `widthEm`, or set `algorithm` to `partition`.
+- **Seams in a split drawing:** at some zoom levels a hairline can show where a drawing is cut. It comes from edge smoothing on the screen; nothing is missing.
+- **When a QR code can be read:** Show it dark on a light background. On a dark background it is inverted, which many readers do not accept. A hidden code needs a wide black character such as `■`; `□` or thin strokes are not enough. The checks use the built-in reader (`quirc`), so try a real phone before publishing.
+- **Visual typography only:** Never rely on multi-segment glyph composition to hide confidential data or gate attachment unlocking (use `BGAT` v2 passphrase protection for cryptographic confidentiality).
 
 ---
 
@@ -267,7 +430,7 @@ cat << 'EOF' | ./build/bglyph verify project.json --out dist --passphrases-stdin
 EOF
 ```
 
-In `bglyph gui`, open **Attachments / 添付ファイル**, toggle **Protect with passphrase / パスフレーズで保護** (separate from **Linked rules**; enabling protection on a newly auto-named item suggests neutral IDs like `item-01` without renaming custom IDs), and click **Export TTF + WOFF2**—an **Export Passphrases** dialog prompts for `New` + `Confirm` per protected ID with live mismatch/limit indicators, builds `BGAT` once across `.ttf` and `.woff2`, reloads both files from disk, and decrypts newly encrypted items to verify exact byte/SHA-256 roundtrip before finishing.
+In `bglyph gui`, open **3. Hidden Files**, add a file and turn on **Lock with a passphrase**. This is separate from the word that shows the image. For a newly auto-named item, the app suggests a neutral public ID such as `item-01`; it never renames an ID you chose. At **4. Export**, click **Set Passphrases and Export**: a dialog asks for each passphrase twice and shows whether they match. The export builds `BGAT` once for both `.ttf` and `.woff2`, reloads both files from disk, and decrypts the new items to check them byte for byte before finishing.
 
 #### Option B: Add, protect, re-key, unprotect, replace, or remove attachments on a standalone `.ttf` or `.woff2`
 
@@ -291,7 +454,7 @@ In `bglyph gui`, open **Attachments / 添付ファイル**, toggle **Protect wit
 ./build/bglyph attachments remove relocked.ttf --id item-02 --out trimmed.ttf
 ```
 
-In the desktop GUI, open **Attachments → Open Font Directly** on any `.ttf` or `.woff2`: protected items open immediately in **Locked** state without upfront prompts, and you can run **Set Passphrase**, **Change Passphrase**, **Remove Protection** (with an explicit plaintext-output warning prior to saving), **Replace**, **Remove**, and **Save Modified Font As...** without re-entering passphrases for untouched locked siblings.
+In the desktop GUI, click **Extract Files** in the top bar and choose any `.ttf` or `.woff2`. Protected items open as **Locked** with no prompt up front. For the selected file you can use **Set Passphrase...**, **Change Passphrase...**, **Remove Passphrase...** (which warns that the new font will contain the file unencrypted), **Replace File...** and **Remove**, then **Save Modified Font As...**. Locked files you did not touch are kept as they are, without asking for their passphrases.
 
 ### 2. Shortest Guide for Recipients (Font File Only)
 
@@ -318,8 +481,8 @@ When extracting multiple IDs or `--all`, `bglyph` authenticates every selected i
 #### Via Native Desktop GUI (no terminal required)
 
 1. Launch `BloodyGlyphantom.app` (or `./bglyph gui ArchiveSeven.ttf` / `./bglyph gui ArchiveSeven.woff2`).
-2. Protected items appear immediately as **Locked** (showing only public ID, protection mode, and ciphertext size—never fake filenames or hashes), alongside **Unprotected**, **Verified**, and **Error** badges.
-3. Select only the item(s) you want (e.g. `item-03` requires no passphrase; selecting `item-01` prompts only for `item-01` in a masked, Japanese-IME-compatible passphrase modal with show/hide toggle), review the destination folder, and confirm extraction. One-off authentication applies strictly to the active operation and is wiped immediately afterward (a **Verified** badge never bypasses passphrase entry on subsequent actions).
+2. Protected items appear immediately as **Locked** (showing only public ID, protection mode, and ciphertext size—never fake filenames or hashes), alongside **No passphrase** and **Checked** badges.
+3. Select only the item(s) you want (e.g. `item-03` requires no passphrase; selecting `item-01` prompts only for `item-01` in a masked, Japanese-IME-compatible passphrase modal with show/hide toggle), review the destination folder, and confirm extraction. One-off authentication applies strictly to the active operation and is wiped immediately afterward (a **Checked** badge never bypasses passphrase entry on subsequent actions).
 
 #### Via Web Browser Only — No App Installation ([`docs/STORY_EMBEDDING_GUIDE.md`](./docs/STORY_EMBEDDING_GUIDE.md) / [`examples/browser-unlocker/`](./examples/browser-unlocker/README.md))
 
@@ -358,10 +521,17 @@ When `--json` is passed, `stdout` contains **only** valid JSON (`ok`, `command`,
 
 ## Known Limitations
 
-1. **Script run boundaries (CJK + Latin, and Kanji + Kana in Chromium/Blink):**
-   - Triggers mixing CJK and ASCII/spaces (e.g. `管理番号A-031`) fire when shaped as a single run, but browsers and rich-text editors split CJK and Latin scripts into separate runs. `bglyph validate` warns (`MIXED_SCRIPT_RUN_WARNING`) and suggests single-script alternatives (e.g. `管理番号Ａー０３１`).
-   - Triggers mixing Kanji and Kana (e.g. `あなたは誰ですか`) shape as a single Japanese run in macOS Core Text, Safari/WebKit, and single-run HarfBuzz, whereas Chromium/Blink's `RunSegmenter` (`UScriptCode`) splits Han (`誰`) and Hiragana (`あなたは`, `ですか`) into separate runs. `bglyph validate` emits `KANJI_KANA_BLINK_RUN_HINT` so authors using pure CSS `@font-face` in Chromium web browsers can prefer all-Kanji (`旧市庁舎`, `第七倉庫`) or all-Kana (`あなたはだれですか`) triggers.
-   - **Web / ARG unified single-run solution:** On web pages, including the zero-dependency [`examples/browser-unlocker/bglyph-shaper.js`](./examples/browser-unlocker/bglyph-shaper.js) helper (documented in [`docs/STORY_EMBEDDING_GUIDE.md`](./docs/STORY_EMBEDDING_GUIDE.md) Recipe E) evaluates `cmap`, `GSUB`, and `glyf` directly from the `.woff2` / `.ttf` binary as a single unified run per line and renders matched spans as baseline-aligned inline `<svg>`, firing both mixed CJK + ASCII (`管理番号A-031`) and Kanji + Kana (`あなたは誰ですか`) triggers identically across Chrome, Edge, Safari, and Firefox without hardcoding triggers in HTML or JavaScript.
+1. **Script run boundaries across browsers and Windows / Linux desktop text editors:**
+
+   | Trigger Pattern | macOS Standalone (TextEdit / Pages / Safari) | Chrome / Edge Standalone (Pure CSS `@font-face`) | Windows / Linux Editors Standalone (Notepad / Word / GNOME / Kate / VS Code) | Web + `bglyph-shaper.js` |
+   |---|---|---|---|---|
+   | **Single-script** (`旧市庁舎` / `あなたはだれですか` / `アーカイブ` / `warehouse` / `room-404`) | **OK (Fires)** | **OK (Fires)** | **OK (Fires)** | **OK (Fires)** |
+   | **Kanji + Kana mix** (`あなたは誰ですか`) | **OK (Fires)** | **Fails** (split by Blink) | **Fails** (split by DirectWrite / Pango / Qt) | **OK (Fires)** |
+   | **CJK + Latin / space mix** (`管理番号A-031` / `管理番号Ａー０３１`) | **Fails** (split at script/space boundary) | **Fails** (split at script/space boundary) | **Fails** (split at script/space boundary) | **OK (Fires)** |
+
+   - **Why Windows and Linux desktop text editors also split mixed triggers:** Windows DirectWrite / Uniscribe (Notepad, WordPad, Word), Linux GTK/Pango and Qt layout engines (GNOME Text Editor, gedit, LibreOffice, Kate—even though they invoke HarfBuzz underneath), and Electron editors (VS Code, Obsidian) segment text by Unicode Script property (`Han`, `Hiragana`, `Katakana`, `Latin`) *before* `GSUB` shaping. Note that fullwidth Latin letters (`Ａ–Ｚ`) also carry the Unicode `Latin` script tag and therefore split against CJK, whereas `Common` characters like `ー` (`U+30FC`), fullwidth digits `０–９`, or `-` inherit the surrounding run. When distributing a `.ttf` for players to type directly inside desktop text editors across Windows, Linux, and macOS, choose single-script triggers: all-Kanji (`旧市庁舎`, `管理番号零三一`), all-Hiragana (`あなたはだれですか`), all-Katakana (`アーカイブ`), or all-Latin (`warehouse`, `room-404`). Both the desktop GUI and `bglyph validate` (`KANJI_KANA_BLINK_RUN_HINT` / `MIXED_SCRIPT_RUN_WARNING`) display per-rule environment badges automatically.
+   - **Web / ARG unified single-run solution:** On web pages, including the zero-dependency [`examples/browser-unlocker/bglyph-shaper.js`](./examples/browser-unlocker/bglyph-shaper.js) helper (documented in [`docs/STORY_EMBEDDING_GUIDE.md`](./docs/STORY_EMBEDDING_GUIDE.md) Recipe E) evaluates `cmap`, `GSUB`, `glyf`, and `COLR` v0 / `CPAL` v0 directly from the `.woff2` / `.ttf` binary as a single unified run per line and renders matched spans as baseline-aligned inline `<svg>`, firing both mixed CJK + ASCII (`管理番号A-031`) and Kanji + Kana (`あなたは誰ですか`) triggers identically across Chrome, Edge, Safari, and Firefox on every OS without hardcoding triggers in HTML or JavaScript.
+   - **Font-only multi-run composition alternative (zero JS):** When you need pure font-only rendering across split runs (`最後 | の | 通報`, `旧市庁舎 | B2`, `■ | REC`) without any JavaScript helper, use the **Split, Overlay, or Hidden in text** modes (`slices`, `overlay`, `reveal`, for text, URLs, images, and QR codes; see section above and [`examples/composition-browser/index.html`](./examples/composition-browser/index.html)), keeping in mind its per-segment local substitution trade-offs.
 2. **Large-size CJK CSS wrapping:** When displaying multi-character CJK QR or image triggers at very large CSS sizes (e.g. `140px`–`256px`) inside narrow containers, apply `white-space: nowrap` (as shown in `examples/browser-test/index.html`) so CJK line-breaking does not split the trigger across two lines prior to `GSUB` shaping.
-3. **QR minimum display size:** High-density QR payloads require enough rendered pixels per module. `bglyph verify` tests every QR rule from the actual generated font at `64`, `128`, `256`, and `512 px` with `quirc` on black-on-white rendering and reports the measured minimum recommended pixel size (typically `>= 128 px` for URL payloads at ECC `M`).
+3. **QR minimum display size:** High-density QR payloads require enough rendered pixels per module. `bglyph verify` tests every QR rule from the actual generated font at `64`, `128`, `256`, `512`, and `1024 px` with `quirc` on black-on-white rendering and reports the measured minimum recommended pixel size (typically `>= 128 px` for URL payloads at ECC `M`).
 4. **Normalization & case:** Triggers match literal codepoint/glyph sequences; case (`warehouse` vs `Warehouse`), width, kana script, and NFC/NFD forms are never conflated implicitly. Add explicit separate rules when multiple spellings should react.

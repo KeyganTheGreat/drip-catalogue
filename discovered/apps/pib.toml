@@ -1,0 +1,11 @@
+id = "pib"
+name = "pib"
+summary = "The coding agent for delusional engineers: swarms of agents in your terminal. pi, rewritten in Blood"
+repo = "https://github.com/Gyblos/pib"
+commit = "9ab5e5edb6bf4f8bd72fc4bbe1dc4b6a23366ff7"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

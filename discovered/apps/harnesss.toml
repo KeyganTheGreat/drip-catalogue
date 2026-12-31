@@ -1,0 +1,11 @@
+id = "harnesss"
+name = "HarneSSS"
+summary = "No description on GitHub yet"
+repo = "https://github.com/urbanbreach/HarneSSS"
+commit = "7557579f1a02302d61b73ba58e04dd4f620917ed"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

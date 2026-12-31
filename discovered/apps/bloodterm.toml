@@ -1,11 +1,11 @@
 id = "bloodterm"
 name = "bloodterm"
-summary = "Fast, native GPU terminal emulator written in Blood. No GC, no runtime, LLVM-compiled."
-repo = "https://github.com/aikhe/bloodterm"
-commit = "f0d5507b47a5dce50f50fef8cfd15ac1ab95fb3b"
+summary = "GPU-rendered Linux terminal written in Blood"
+repo = "https://github.com/iwanro/bloodterm"
+commit = "8ba395c5556672a8f0693ddddf0818589fbcfb13"
 entry = ""
 kind = "desktop"
-platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+platforms = ["linux-x64"]
 licence = "MIT"
-categories = ["games"]
+categories = ["graphics"]
 listed_by = "community"

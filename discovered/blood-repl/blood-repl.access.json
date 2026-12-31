@@ -1,0 +1,1 @@
+{"known":true,"caps":["stdio","env","clock","fs","scheduler"],"unlimited":false,"c_code":true,"libs":["winsqlite3","libvcruntime","libcmt","winhttp","icu","bcrypt","ncrypt","secur32","crypt32","ntdll","iphlpapi","userenv","dbghelp"],"runs":[],"packages":["psychoscript"],"window":false}

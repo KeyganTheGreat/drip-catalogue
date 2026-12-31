@@ -1,11 +1,11 @@
 id = "bloodlog"
-name = "BloodLog"
-summary = "Local streaming log analysis, in-process VRL, indexed Sigma detection, temporal correlation, process trees & BloodDB ..."
-repo = "https://github.com/0xkernveil/BloodLog"
-commit = "a9730a25a8eba47a2b7add0a8daeba73b35ed389"
+name = "bloodlog"
+summary = "No description on GitHub yet"
+repo = "https://github.com/jesses-code-adventures/bloodlog"
+commit = "9cc2cf98fbb4ee50eed79ab19ad4aee424aee5c4"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["text"]
+categories = ["utilities"]
 listed_by = "community"

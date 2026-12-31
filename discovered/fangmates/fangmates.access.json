@@ -1,1 +1,0 @@
-{"known":true,"caps":["clock","fs","stdio","net","process","random","scheduler","env"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["vamp_live","vamp_hemocortex","vamp_public","vamp_web","vamp_server","http","html","sql","sql.pg","sql.sqlite"],"window":false}

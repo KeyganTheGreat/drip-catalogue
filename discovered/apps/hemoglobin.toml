@@ -1,0 +1,11 @@
+id = "hemoglobin"
+name = "hemoglobin"
+summary = "A native game engine and editor written in Blood, with its own DirectX 12 renderer (Windows)"
+repo = "https://github.com/RaveStartsNow/hemoglobin"
+commit = "11ddc6aacf41ab8fde154d95533db8279b04a1e4"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

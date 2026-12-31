@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":false,"libs":[],"runs":[],"packages":["image","engine","cart","configure","web","http","sql","sql.pg","pdf","xml","pg"],"window":false}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["image","engine","cart","configure","web","http","sql","sql.pg","xml","pg","crypto","crypto.awslc","tls","tls.awslc"],"window":false}

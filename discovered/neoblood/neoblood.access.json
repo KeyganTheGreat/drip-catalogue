@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["terminal","ui.tokens","ui.doc","syntax","render.blood","regex"],"window":false}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["terminal","ui.tokens","ui.doc","syntax","render.blood","md","image","svg","xml","bsqlite","regex"],"window":false}

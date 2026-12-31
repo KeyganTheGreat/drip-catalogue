@@ -1,8 +1,8 @@
 id = "vlad"
 name = "vlad"
-summary = "Everything you copy, in a glass island. Clipboard history for macOS, written in Blood."
+summary = "Everything you need, in a glass island. Clipboard history for macOS, written in Blood."
 repo = "https://github.com/chrx3/vlad"
-commit = "421895dc6eeb25b81536e384643708a04ef8c635"
+commit = "3c21acbc6be991e96b06d0007e134a76b46ee499"
 entry = ""
 kind = "desktop"
 platforms = ["macos-arm64"]

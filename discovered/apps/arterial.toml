@@ -1,0 +1,11 @@
+id = "arterial"
+name = "arterial"
+summary = "Native x86-64 Common Lisp compiler built in Blood"
+repo = "https://github.com/rahulrajaram/arterial"
+commit = "6f75d984714b1c6556db4bf4a93b31c17d5aa1fe"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

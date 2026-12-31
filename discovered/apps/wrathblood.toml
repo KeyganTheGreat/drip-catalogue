@@ -1,0 +1,11 @@
+id = "wrathblood"
+name = "wrathblood"
+summary = "A World of Warcraft 3.3.5a client in Blood that runs very many clients on one machine. Ported from WrathPlus."
+repo = "https://github.com/Shard/wrathblood"
+commit = "0c8288c2a69ed5bd04f3a30129e7bd95adc33df5"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

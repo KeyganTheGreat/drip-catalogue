@@ -71,10 +71,10 @@ Then put `"tlaplus.java.home": "/home/you/stla-java"` into your settings, with t
 
 **The compiler for specifications** turns the actions, invariants and constraints of a specification into machine code while the model checker runs, for x86-64 and for ARM. What it can't do goes to TLC's evaluator, so messages, traces and counts are TLC's. It is on by default, and `./stla -Dstla.compile=false tlc MySpec` turns it off. `-Dstla.compile.deopt=true` says where TLC's evaluator still has to do something, and why.
 
-- **One worker:** 1,336 models take TLC 18,420 seconds and version 1.15.0 457. None of these is slower than with TLC. 77 long models are 82 % of TLC's time; the model in the middle is 37 times as fast as with TLC, and one in ten is less than 13 times as fast.
-- **Eight workers:** 187 models that take TLC more than 5 seconds each with one worker take it 3,576 seconds with eight, and version 1.15.0 302, 11.8 times as fast. Three of them are slower than with TLC, one of these only a little and the worst 3.4 times; [BENCHMARKS.md](BENCHMARKS.md) names them. With SYMMETRY and with temporal properties only one worker searches, so more of them do not help there yet.
+- **One worker:** 1,336 models take TLC 18,256 seconds and version 1.34.0 368, 49.6 times as fast. None of these is slower than with TLC. 76 long models are 82 % of TLC's time; the model in the middle is 33 times as fast as with TLC, and one in ten is less than 13 times as fast.
+- **Eight workers:** 187 models that take TLC more than 5 seconds each with one worker take it 3,494 seconds with eight, and version 1.34.0 112, 31.3 times as fast. None of them is slower than with TLC. With temporal properties several workers search together since version 1.36.0; before that it was only one. With SYMMETRY they do since version 1.32.0, up to about eight.
 - **Without the compiler** the 1,336 models took 23,148 seconds with version 1.14.0, 1.26 times as long as with TLC in Java. Those that take TLC less than 5 seconds are almost four times as fast also then, because no Java has to start. The 201 others take 1.31 times as long, because Java's compiler is good at them.
-- **Very large specifications,** such as those that [tla-ts](https://github.com/aidenybai/tla-ts) makes from TypeScript, have no code, because it would take longer to make than it saves. 764 of them that people wrote for their own projects take TLC 26,241 seconds and version 1.29.0 2,784; tla-ts's own engine takes 1,798. Another 319 were not done after two minutes, with TLC neither, and that engine has done 311 of them.
+- **Very large specifications,** such as those that [tla-ts](https://github.com/aidenybai/tla-ts) makes from TypeScript, have no code, because it would take longer to make than it saves. 764 of them that people wrote for their own projects take TLC 26,241 seconds and version 1.29.0 2,784; tla-ts's own engine takes 1,798. Of 319 larger ones, TLC does none in two minutes, version 1.30.0 267, and that engine 311.
 
 [BENCHMARKS.md](BENCHMARKS.md) has the times of each project, and the [page of 1.0.0](https://github.com/vjeux/stlaplus/releases/tag/v1.0.0) lists the models. All of this ran on one machine with nothing else to do: TLC with Java 21 and `-XX:+UseParallelGC`, the fastest of six settings, 4 GB, 8 models at a time (with eight workers one at a time).
 
@@ -145,7 +145,7 @@ blood build --lto=thin --pgo use=stla.profdata -o stla
 
 A program that shall run on another machine with an older system needs `BLOOD_NO_RELR=1` in front of that.
 
-`stla.profdata` says how often each part of the program runs, so that Clang can arrange the code for it. It changes nothing but the speed. It comes from 7,306 runs for the versions before, and 1,651 for this one, which count three times as much: 946 found cases in `tests/spec/found`, 465 models of public projects, and 240 random ones. An older Clang can't read the file; then leave `--pgo use=stla.profdata` out. Clang warns that many functions have no profile: those are the ones that none of the runs needed.
+`stla.profdata` says how often each part of the program runs, so that Clang can arrange the code for it. It changes nothing but the speed. It comes from 10,740 runs for the versions up to 1.20.0, and 1,706 for this one, which count three times as much: the found cases in `tests/spec/found`, models of public projects, random ones, and models made from TypeScript. An older Clang can't read the file; then leave `--pgo use=stla.profdata` out. Clang warns that many functions have no profile: those are the ones that none of the runs needed.
 
 Without `--lto=thin` you do not need LLD, and the program needs about 40% more time (25.2 s instead of 18.1 s for nine models, both without the profile). Blood also leaves this step out, without a message, when it finds no `ld.lld`. `readelf -p .comment stla` names LLD if it was done.
 
@@ -162,7 +162,7 @@ curl -L https://github.com/vjeux/stlaplus/releases/latest/download/tlapm-macos-a
 
 The others are `tlapm-macos-x86_64.tar.gz`, `tlapm-linux-x86_64.tar.gz` and `tlapm-linux-arm64.tar.gz`. They are laid out like tlapm's own archives, with the language server for VS Code in `tlapm/bin/tlapm_lsp`. [Their page](ocaml/README.md#a-proof-manager-with-all-of-its-provers) says how they were checked. There is none for Windows, and tlapm has none either.
 
-Each is a program of its own, translated from its original sources in the same way:
+Each was translated from its original sources in the same way. tlapm has all of its provers in it and starts no other program for them ([more](ocaml/README.md#the-provers-are-parts-of-the-program)); each can also be built as a program of its own:
 
 - [`ocaml/`](ocaml/README.md): tlapm, its translator for temporal logic, and Zenon.
 - [`cpp/`](cpp/README.md): Z3 and LS4, and the older Z3 that Apalache calls.

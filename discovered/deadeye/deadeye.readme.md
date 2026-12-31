@@ -61,6 +61,8 @@ Keep the resulting bundle private unless you have redistribution rights for thos
 
 Press **⌘/** for shortcuts. [Import and recovery](docs/import.md) and [local storage](docs/storage.md) cover duplicates, moved files, cache rebuilding and backups.
 
+If a [bookmark save fails](docs/guide.md#if-a-save-fails), keep the editor open while you retry. Run `./deadeye --check-library` to [check an existing library](docs/storage.md#check-a-library) without upgrading or repairing it.
+
 ## Develop and verify
 
 ```sh
@@ -70,6 +72,8 @@ blood lint
 blood build --opt 3 --lto thin -o ./deadeye
 ./deadeye --help
 ```
+
+Run `just recovery "$demo"` to exercise interrupted writes, upgrades and restores with a local recording. Use `just soak "$demo"` to check repeated replay in one window. The [full foundations check](TESTING.md#foundations-checks) adds storage controls and a comparison against a reference release.
 
 [Testing](TESTING.md) includes real recordings, screenshots, offline verification, interruption tests and measurements. [Architecture](ARCHITECTURE.md) explains the worker, SQLite library, replay clock and Metal renderer.
 

@@ -1,0 +1,11 @@
+id = "rtzll-sap"
+name = "sap"
+summary = "lightweight git worktrees macOS. written in Blood, with copy-on-write file sharing on APFS."
+repo = "https://github.com/rtzll/sap"
+commit = "3e2caaa6bcfe19b073f14c4839f543693f7c35f7"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

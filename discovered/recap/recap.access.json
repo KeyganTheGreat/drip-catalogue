@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["bsqlite","sql","sql.sqlite","toml","time","regex","http","crypto.awslc","tls.awslc"],"window":false}

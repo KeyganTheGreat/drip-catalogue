@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["harfbuzz","fontconfig","freetype","wayland-client","xcb","dwmapi"],"runs":[],"packages":["http","jsonrpc","timeline","ui","ui.app","ui.desktop","image","ui.tokens"],"window":true}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["harfbuzz","fontconfig","freetype","wayland-client","xcb","dwmapi"],"runs":[],"packages":["http","tls","tls.awslc","jsonrpc","timeline","audio","audio.sfx","ui","ui.app","ui.desktop","image","color","motion","ui.tokens"],"window":true}

@@ -1,0 +1,11 @@
+id = "bj"
+name = "bj"
+summary = "A 10x faster drop-in replacement for jq"
+repo = "https://github.com/wvvb/bj"
+commit = "4bfa817b8351b37edc1bcec2c1d93aa4000c9432"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

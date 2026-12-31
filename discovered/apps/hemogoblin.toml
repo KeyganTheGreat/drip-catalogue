@@ -1,0 +1,11 @@
+id = "hemogoblin"
+name = "hemogoblin"
+summary = "A local model server written from the ground up in Blood. Runs GGUF models on CPU or NVIDIA GPU, and includes a manag..."
+repo = "https://github.com/jesposito/hemogoblin"
+commit = "af2e957d07cc75cd6e00a43d633b02c557ab6344"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

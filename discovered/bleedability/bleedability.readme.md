@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.26"><img alt="Blood 0.0.26" src="https://img.shields.io/badge/Blood-0.0.26-c52b30?style=flat-square"></a>
+  <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.28"><img alt="Blood 0.0.28" src="https://img.shields.io/badge/Blood-0.0.28-c52b30?style=flat-square"></a>
   <a href="https://github.com/v2nt/bleedability/actions/workflows/ci.yml"><img alt="CI status on main" src="https://img.shields.io/github/actions/workflow/status/v2nt/bleedability/ci.yml?branch=main&amp;style=flat-square&amp;label=CI&amp;color=4e5359"></a>
   <a href="https://github.com/v2nt/bleedability/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/v2nt/bleedability?style=flat-square&amp;color=4e5359"></a>
 </p>
@@ -56,7 +56,7 @@ Each installer verifies the downloaded archive against `SHA256SUMS.txt`. [Instal
 <details>
 <summary>Build from source</summary>
 
-From a checkout with [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26) and Clang, build and try the included Wikipedia page.
+From a checkout with [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28) and Clang, build and try the included Wikipedia page.
 
 ```sh
 blood pkg fetch
@@ -91,11 +91,11 @@ Default mode also reads [declarative shadow DOM](docs/cli.md#two-modes). Wrap th
 
 One process per tool, reading **130 Mozilla fixtures** (25.7 MB) in one stream and writing article HTML to stdout. Windows 11, i7-11800H, 32 GiB RAM, Node 26.15.1. [Reproduce the comparison](tests/bench/compare.md) · [Startup, batch time and memory](docs/benchmarks.md)
 
-**How much text survives?** In `--compat` mode, text and simplified HTML structure matched [Mozilla Readability](https://github.com/mozilla/readability) on [all 130 fixtures](tests/oracle/report.json). Default mode keeps more content, including footnotes and formulas. On [511 held-out pages](docs/benchmarks.md#held-out-pages), it scored 0.8736 word F1 against 0.8281 for `--compat`, with more clutter.
+**How much text survives?** In `--compat` mode, text and simplified HTML structure matched [Mozilla Readability](https://github.com/mozilla/readability) on [all 130 fixtures](tests/oracle/report.json). Default mode keeps more content, including footnotes and formulas. On [511 held-out pages](docs/benchmarks.md#held-out-pages), it scored 0.8778 word F1 against 0.8281 for `--compat`, with more clutter.
 
 ## Known gaps
 
-Default mode can lose sections or include unrelated cards. Its largest fixture difference is `wikipedia-3` (0.865 token F1), where formulas become text. In `--compat`, three [mutation cases](docs/benchmarks.md#parity-with-readability) differ in HTML escaping or whitespace. [All limitations](docs/limits.md) · [Upstream issues](docs/upstream-status.md)
+Default mode can lose sections or include unrelated cards. Its largest fixture difference is `wikipedia-3` (0.865 token F1), where formulas become text. In `--compat`, one [mutation case](docs/benchmarks.md#parity-with-readability) differs, in how `<iframe>` contents are escaped. [All limitations](docs/limits.md) · [Upstream issues](docs/upstream-status.md)
 
 <details>
 <summary>Default-mode differences on the 130 reference pages</summary>

@@ -1,0 +1,11 @@
+id = "screamshot"
+name = "screamshot"
+summary = "macOS screenshot & annotation tool written in Blood"
+repo = "https://github.com/nyatinte/screamshot"
+commit = "9fea8e93c2a98c7254f08aadd9c5045136ec1868"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

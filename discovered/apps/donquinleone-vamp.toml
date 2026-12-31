@@ -1,0 +1,11 @@
+id = "donquinleone-vamp"
+name = "vamp"
+summary = "The terminal emulator with a bite, written in Blood."
+repo = "https://github.com/DonQuinleone/vamp"
+commit = "fbd8161e2d7e11a3613020a86dc46df7c0178461"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

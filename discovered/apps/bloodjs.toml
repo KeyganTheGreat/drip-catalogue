@@ -1,0 +1,11 @@
+id = "bloodjs"
+name = "bloodjs"
+summary = "Pure-Blood zero-JIT sandboxed JavaScript runtime, AOT SIMD compiler, and self-contained Wasm target for App Store, co..."
+repo = "https://github.com/bona-sh/bloodjs"
+commit = "1956c3ae73395fb969f45a393cf1a7508739982f"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

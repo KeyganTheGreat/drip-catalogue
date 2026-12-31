@@ -1,0 +1,11 @@
+id = "boha"
+name = "Boha"
+summary = "A fast HTTP load tester written in Blood. HTTP/1.1, HTTP/2, TLS 1.2 and 1.3. 10 million requests in under 5 MB of mem..."
+repo = "https://github.com/SaddexRnx/Boha"
+commit = "3b900d4efdce979ec7c756c1f8fa714cf910e8d3"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

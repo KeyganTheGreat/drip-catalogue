@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["fuzzy","metrics","bsqlite","yaml","schedule"],"window":false}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["z"],"runs":[],"packages":["fuzzy","metrics","bsqlite","yaml","schedule"],"window":false}
