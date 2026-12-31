@@ -20,8 +20,11 @@ drip-cat index discovered/apps --out discovered --serial "$(date +%s)" --base-ur
 # Archives uploaded after the first release filled up live in found-builds-<platform>.
 gh release view found-builds --json assets --jq '.assets[].name' > "$RUNNER_TEMP/old-assets.txt" 2>/dev/null || : > "$RUNNER_TEMP/old-assets.txt"
 python3 "$here/found.py" urls discovered/index.json "$RUNNER_TEMP/old-assets.txt" "https://github.com/$repo/releases/download"
+python3 "$here/found.py" readme-urls discovered/index.json "https://github.com/$repo/releases/download/found-readmes"
 cp discovered/index.json "$rel/discovered.json"
 cp discovered/discovered-icons.tar.gz "$rel"/ 2>/dev/null || true
-cp discovered/*/*.readme.md "$rel"/ 2>/dev/null || true
+# READMEs of found apps (about 800) live in their own release, and only changed ones are
+# uploaded: replacing hundreds of files every run hit GitHub's file limit and HTTP 500s.
+bash "$here/found-readmes.sh" discovered
 key="$RUNNER_TEMP/k"; umask 077; printf '%s\n' "$DRIP_SIGNING_KEY" > "$key"; umask 022
 drip-cat sign "$rel/discovered.json" --key "$key"; rm -f "$key"

@@ -34,6 +34,17 @@ def urls(index_path, old_assets_path, base):
     print(f"{moved} builds in per-system releases")
 
 
+def readme_urls(index_path, base):
+    """Points found apps' READMEs at the found-readmes release."""
+    ix = load(index_path, {"apps": []})
+    for app in ix.get("apps", []):
+        r = app.get("readme") or {}
+        if r.get("file"):
+            r["url"] = f"{base}/{r['file']}"
+    with open(index_path, "w") as f:
+        json.dump(ix, f)
+
+
 def load(path, default):
     try:
         with open(path) as f:
@@ -136,4 +147,4 @@ def results(builds, apps_dir, out):
 
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
-    {"plan": plan, "record": record, "merge": merge, "results": results, "urls": urls}[cmd](*args)
+    {"plan": plan, "record": record, "merge": merge, "results": results, "urls": urls, "readme-urls": readme_urls}[cmd](*args)
