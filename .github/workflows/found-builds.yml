@@ -11,6 +11,9 @@ on:
     types: [completed]
   schedule:
     - cron: "40 * * * *"
+    # Dedicated macOS slot: GitHub delays or drops hourly runs, so the hour check alone
+    # rarely lands (no macOS build ran for a day after the split).
+    - cron: "5 1,7,13,19 * * *"
   workflow_dispatch:
     inputs:
       batch:
@@ -54,6 +57,7 @@ jobs:
           # macOS only at 01, 07, 13 and 19 UTC (and on manual runs).
           hour=$(date -u +%H)
           mac=false; case "$hour" in 01|07|13|19) mac=true;; esac
+          [ "${{ github.event.schedule }}" = "5 1,7,13,19 * * *" ] && mac=true
           [ "${{ inputs.mac }}" = true ] && mac=true
           for p in linux-x64 windows-x64 macos-arm64; do
             if [ "$p" = macos-arm64 ] && [ "$mac" = false ]; then : > "plan/$p.txt"; echo "$p: not this hour"; continue; fi
