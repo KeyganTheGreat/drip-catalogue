@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["bcrypt","iphlpapi","dwmapi","powrprof","psapi","windowscodecs","version","pathcch","shlwapi","uxtheme","d2d1","dwrite","wayland-client","xcb"],"runs":[],"packages":["ui","ui.app","ui.tokens","fuzzy","motion"],"window":true}

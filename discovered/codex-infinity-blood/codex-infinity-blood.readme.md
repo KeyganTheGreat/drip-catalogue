@@ -30,7 +30,7 @@ header cases, telemetry labels, 19 plugin configurations, 38 copy argument cases
 and fixture clients, not live model servers. These checks do not certify the
 full agent or replace the workspace completion gate.
 
-To regenerate the libraries, use [rust2blood 8e32396](https://github.com/lee101/rust2blood/commit/8e32396298a7eb3d39df860d75b03348e38694fb)
+To regenerate the libraries, use [rust2blood eb105ea](https://github.com/lee101/rust2blood/commit/eb105eac18d35746a5ccfe125723be0c6f073975)
 or a later version containing it. Build it with `cargo build --release --locked`
 in the rust2blood checkout. The generated libraries use Blood services:
 `PluginFiles` reads a resolved plugin path, and `ProviderSetup` connects to
@@ -40,6 +40,181 @@ translating the orchestration code does not translate its network clients.
 The standalone response diagnostics library embeds its generated HTTP
 header types. The CLI shares the HTTP client's types instead. Generation
 checks the two implementations for an exact match before sharing them.
+
+## Feature flags
+
+The [feature library](crates/codex_features/) has 266 flags and ten legacy
+aliases. It stores enabled flags in five 64-bit words. Use
+`Features.with_defaults()` for Linux defaults (no bundled Statsig key),
+not `Features.default()`, which starts empty. `Features.from_sources`
+applies the base config, profile and explicit overrides in that order,
+then normalizes dependencies such as code-mode-only requiring code mode.
+
+Decode a feature table's JSON representation into `FeaturesToml`; this
+library validates the structured settings, not raw TOML syntax. Check
+`legacy_feature_usages()` for migration notices or use
+`unstable_features_warning_event` for the typed protocol warning.
+`make features-parity` compares the catalog, individual toggles, mixed
+layers, warnings and invalid input against the Rust package.
+
+## Provider configuration
+
+Use [`codex_model_provider_info`](crates/codex_model_provider_info/) for
+the nine built-in providers (including OpenPaths), custom provider settings,
+gateway credential delivery and transport defaults. Decode configuration
+with `ModelProviderInfo.decode(json)?`, then call `provider.validate()?`
+before building a client. The decoder resolves command working directories;
+it never runs the command. Host-only capabilities cannot be enabled in JSON.
+
+Use `merge_configured_model_providers` to apply the built-in override rules.
+Hosts can share a `ManagedResidency` handle and pass its current requirement
+to `to_api_provider`. Close each handle after use. This keeps policies scoped
+to the host rather than a process-global variable.
+
+`make provider-info-parity` compares configuration, validation errors, merge
+rules, header routing, retry limits and environment overrides against Rust
+using synthetic values, with no live credentials or API requests.
+
+## Local processes and terminals
+
+The [process library](crates/codex_utils_pty/) targets x86-64 and AArch64
+GNU/Linux with glibc 2.36 or later and Linux 5.11+ for explicit descriptor
+isolation. Only grant `allow_ffi` and provide `codex_utils_pty.Linux` to a
+trusted host. Running a command **does not** sandbox it.
+
+* `Command` starts with an empty environment. Configure the child PATH,
+  working directory, process group and descriptor policy explicitly. File
+  descriptors are borrowed until spawn returns. Use `preserve_fds` for
+  inheritable files or `inherit_fds` for explicit CLOEXEC attachments.
+* Consume a linear child with `Child.communicate` for bounded stdout/stderr,
+  a timeout and automatic cleanup. For interactive use, call
+  `spawn_pipe_process` or `spawn_pty_process`, run `p.drive()` on a scoped
+  worker, then call `SpawnedProcess.close(move p)` after joining. Consume
+  or close both receivers. A full output queue does not block termination.
+* The optional self-exec path requires calling `init_spawn_helper` at
+  startup and returning its exit code when present. Only then use
+  `Command.spawn_with_helper`. The control socket carries the environment
+  separately from argv. See the [consumer](tools/pty_exchange.blood.in).
+
+`make pty-parity` compares 22 command launches with the Rust crate and
+exercises two real terminal paths. The regular tests cover pipe pressure,
+signals, descriptor inheritance, resize, cancellation deadlines and cleanup.
+
+## Voice host control on Linux
+
+[codex_realtime_webrtc](crates/codex_realtime_webrtc/) speaks the bounded
+same-build voice protocol. It does **not** bundle the native WebRTC helper
+or GStreamer, open microphones itself, or require a live call for tests.
+The install must contain `codex-resources/voice/bin/codex-voice-host` and
+`codex-resources/voice/lib/libgstreamer-1.0.so.0`. The host rejects symlinked
+helpers and passes only selected audio, network and OS settings.
+
+* For discovery, use `VoiceHost.connect` and `list_devices`, then consume
+  the host with `VoiceHost.close` (or `release` if negotiation failed).
+* Keep a `VoiceCall` across attempts. Pass a fresh `Abort` per session to
+  `RealtimeWebrtcSession.start_in` with the installed package and build
+  commit. Run `s.driver.drive()` on a scoped worker before submitting the
+  SDP answer. Read peaks and any classified error through `s.handle`.
+  Close the handle, join the worker, then release the session, call and
+  abort token. See [the driver](tools/voice_exchange.blood.in).
+* `make voice-parity` runs the Blood driver against both a local scripted
+  peer and the Rust integration-test helper. It checks call lock takeover,
+  device discovery, startup, control ordering, meters, error handling,
+  cancellation and child reaping. This tests signaling, not audio quality.
+
+## Plugin IPC on Linux
+
+[codex_plugin_host](crates/codex_plugin_host/) includes typed JSON packets,
+little-endian framing (1 MiB limit) and a process-group owner. Use
+`PluginProcess.spawn` with a **trusted absolute executable** and a
+`Stop.new(timeout_ms)` token (zero disables the timeout). Immediately
+register `defer PluginProcess.release(move p)`. Use `send` and `recv` for
+request/reply, or `queue_frame`, `step` and `try_recv` to drive both pipes;
+keep polling during long operations so diagnostics drain. Call `close` to
+obtain the stable exit report. Never print the raw stderr or script errors
+without sanitizing them. This is IPC, not a JS engine or sandbox.
+
+`make plugin-host-parity` runs [one Blood consumer](tools/plugin_exchange.blood.in)
+against the Blood and Rust fixtures: startup and runtime failures, bounded
+stderr, cancellation, descendant cleanup, full-size binary frames and a
+stalled startup deadline. It also checks malformed handshakes.
+
+## Linux sandbox launcher
+
+`make bwrap-parity` builds the [Blood launcher](bindings/codex_bwrap/lib.blood)
+and Rust launcher against the same vendored bubblewrap C code. It checks
+argument bytes (including non-UTF-8), the trailing NULL pointer, exit status,
+help, version and option errors. It does **not** run a shell or certify sandbox
+isolation. The launcher does not replace the higher-level Linux sandbox policy.
+
+On 64-bit Linux the link audit requires libcap headers (`libcap-dev` on
+Debian/Ubuntu), GNU sha256sum and the pinned Codex vendor directory. The
+upstream [bubblewrap implementation](https://github.com/lee101/codex-infinity/tree/d4f8414efa2653d7976e0537cb85b5cf4fedd408/codex-rs/vendor/bubblewrap)
+retains its own LGPL-2.0-or-later license. No vendored C code or prebuilt
+sandbox binary is copied into this repository.
+
+## Fuzzy file search on Linux
+
+The [file search package](crates/codex_file_search/) provides a one-shot
+`run`, incremental `create_session` and scoped `serve` worker. The CLI below
+is its own native Blood executable; it does not shell out to Rust or `rg`.
+
+```sh
+make file-search-parity
+../rust2blood/target/release/rust2blood build "$CODEX_RS" codex-file-search ./search --release --no-tls
+./search --json --compute-indices -C crates -e '*tests.blood' 'ws cli'
+```
+
+One-shot ranking keeps a bounded batch, the best K paths and one exact
+directory candidate. Sessions retain the walked paths to rescore queries.
+Call `update_query` then `step` with a visit budget or `finish` to drain;
+close the session to release the shared cancellation flag. For an interactive
+search, run `serve` in a scoped task with query and event channels. Closing
+the query channel drains the final query. A cancelled scope stops the worker.
+
+`make file-search-parity` uses the pinned Rust CLI and matcher data. It
+compares scores, JSON rows, grapheme expansion to scalar indices, truncation,
+git and explicit excludes, symlinks and mixed Unicode names. Tied results
+can follow different filesystem traversal orders. Ignore files must be
+regular, UTF-8 and at most 8 MiB; nested brace expansion and Git config
+includes are not supported. These limits are not a sandbox.
+
+## Git attribution
+
+The [attribution extension](crates/codex_git_attribution/) contributes
+instructions when a workspace's commit and pull-request preference changes.
+It does not edit commits or pull requests. Register the lifecycle and prompt
+hooks with `install`. The runtime must scope credentials to the current
+thread, bind the captured account's network policy before building a client,
+and enforce the resolver's single five-second deadline across all I/O.
+
+Thread startup can prefetch the preference. The first turn or thread shutdown
+takes exclusive ownership of that task. Ordinary failures disable attribution
+for one turn. A timeout disables it for 30 seconds, without replacing a
+resolved preference for the same account generation. Use an atomic compare
+and exchange for the thread cache and a separate store for each turn.
+
+`make attribution-parity` tests the pinned Rust renderer, legacy markers
+and cache replacement rules against Blood. Lifecycle tests use an offline
+runtime, not a live account or settings server.
+
+## Agent message-board host
+
+The [Blood board host](crates/codex_agent_message_board_host/) selects the
+backend, checks agent membership and path ownership, and routes notifications
+without starting a turn. A connected agent must match both the board ID and
+the canonical database path captured when the connection opened. Remote
+notices have a 1,024-byte limit including author and recipient paths.
+
+Bind `BoardRegistry` to the configured namespace and manager. Bind
+`BoardRuntime` per operation, keeping the existing thread alive from lookup
+through delivery. Lookup must never start or restore a thread. The runtime
+still supplies the clock, storage cleanup and actual message delivery.
+
+`make board-host-parity` compares 128 configurations, 16 connection
+membership cases, five formatted previews and 160 delivery decisions with
+the pinned Rust code. The fixtures record dispatch without sending messages
+or opening live boards.
 
 ## Copying between environments
 
@@ -57,6 +232,87 @@ yet provide a live multi-environment executor.
 
 ## Native protocol and WebSocket helpers
 
+The native [protocol library](crates/codex_protocol/) includes the typed
+request, response, event, model, permission and configuration records. For a
+plain response item, use `std.json.decode<codex_protocol.ResponseItem>(json)`.
+For a saved session or an event stream, use the filesystem-aware decoders:
+
+```blood
+let event = codex_protocol.Event.decode(line)?
+let output = event.encode_checked()?
+```
+
+The caller provides `std.sys.Fs` and handles `std.json.Bad`. Use
+`TurnContextItem.decode` and `SessionConfiguredEvent.decode` when upgrading
+legacy sandbox policies: materializing writable roots can require reading
+Git metadata. Pure JSON decoding rejects that case rather than guessing.
+`ModelProviderAuthInfo.decode` also resolves a missing working directory
+and can return `std.sys.IoError`. Use `encode_checked` at event and permission
+boundaries to reject internal messages and unrepresentable paths.
+
+`make protocol-wire-parity` compiles two external consumers and compares
+typed JSON output and rejection behavior using the [same inputs](tools/fixtures/protocol_wire.jsonl)
+across 459 types. It uses the pinned Rust checkout offline. This is wire
+coverage, **not** evidence that every protocol operation or the agent loop
+is equivalent. The standalone audit also links `codex-protocol` and its
+dependencies, verifies each checked-in module against the pinned translation,
+and rejects a changed upstream source tree, including embedded prompts.
+
+For example, `ResponseItem.from_input(move item)` projects typed request
+items into the conversation history, including MCP tool results.
+`ModelPreset.from_info(move info)` produces picker metadata. Retain individual
+prompts across catalog refreshes with `ModelMessages.cached_prompt(kind,pool)`
+and close each shared handle after use. `FinalOutput.render_local()` formats
+the usage summary with the caller's environment; use `render(fmt)` to
+supply a specific locale instead.
+
+`make protocol-behavior-parity` compares the [Rust reference](tools/protocol_behavior_oracle.rs)
+with a [Blood consumer](tools/protocol_behavior_consumer.blood.in) on the
+same inputs. It covers environment filtering, model and approval settings,
+session and agent messages, token accounting, MCP conversion and tool-call
+budgets. The budget cases compare the actual serialized calls and byte
+counts, including how truncating one call affects other items in its cell.
+It also checks hook prompt XML, typed error categories and UI messages,
+and projects turn items to legacy begin/end events with the original IDs.
+Integer formatting is compared in fresh processes with different locale
+settings. Byte-decoding cases include common Windows code pages, CJK
+multibyte input, UTF-16 byte-order marks and malformed command output.
+
+* Use `format_with_separators(n)` to follow the process environment, or
+  reuse `NumberFormat.for_locale("en-IN")` for repeated formatting with
+  an explicit locale. The [integer profiles](crates/codex_protocol/decimal_data.blood)
+  include script-specific digits and minimum grouping lengths.
+* `StreamOutput<Vec<u8>>.from_utf8_lossy()` preserves the truncation marker.
+  Valid UTF-8 takes the direct path. For other input the native detector
+  ranks encodings without a domain hint, as the Rust shell decoder does.
+  This is a best-effort display conversion, not a lossless binary codec.
+
+* For executor-reported paths use `FileSystemSandboxPolicy.read_path_matcher(context)`
+  and check each URI with `can_read_path` on the returned matcher. Unlike
+  `resolve_access`, the matcher also enforces deny globs. Validate managed
+  restrictions with `validate_managed_deny_read` before using a selected
+  profile. The policy helpers evaluate rules; they do not install an OS sandbox.
+* Use `resolve_for_enforcement(cwd, projection)` to build local root plans,
+  or `resolve_for_linux_mounts` to also collect unassigned reads. The
+  [host comparison](tools/protocol_behavior_parity.py) creates temporary
+  worktrees, gitdir pointers, dangling links and cycles; it checks the
+  resulting plans, legacy fallbacks and effective profile intersections.
+  A failed or unsupported intersection is not permission to use either
+  input unchanged. These tests run on Linux, not on macOS Seatbelt.
+* Use `CallToolResult.as_function_call_output_payload(.PreserveBoth)` for
+  structured and unstructured output together. Encrypted text blocks take
+  precedence; raw authentication challenges are not for model input.
+* Use `ResponseItem.media_slots()` and `audio_at(index)` to inspect audio
+  without copying inline data. Use `file_audio_ids()` for file references.
+* Consume channel-bearing requests with `TurnInputRequest.release(move request)`
+  and queued operations with `Op.release(move op)` when discarding them.
+  Replacing the start options with `TurnInputRequest.on_start` releases the
+  previous fallback channel.
+* Use `CodexErr.kind()` for payload-free telemetry, not the diagnostic
+  string. Error events use UTC by default. For local usage-limit reset
+  times, `to_error_event_at` takes a timestamp and the UTC offsets in
+  seconds at reset and now; these can differ across daylight saving.
+
 [`codex_protocol`](crates/codex_protocol/) implements compensated rollout
 budget sums, request country normalization and tool name ordering and display.
 Check `is_omitted()` before emitting a country field: omitted and explicitly
@@ -67,7 +323,13 @@ Use `join` for one agent name and `resolve` for a relative or absolute reference
 `ThreadId.from_string` reads hyphenated, simple, braced and UUID URN forms;
 new IDs use UUIDv7. Use `ThreadId.as_uuid()` with the graph store and
 `ThreadId.from_u128(hi,lo)` for a split 128-bit value.
-`make protocol-identity-parity` checks both consumers against the upstream
+`SessionId.from_thread` and `SessionId.to_thread` preserve the UUID bits.
+`ContextWindowId` preserves the original rollout text or generated allocation
+when decoding. Call `validated()` before restoring it: only UUIDv7 strings
+and allocations with the `window` salt pass. This keeps the ordinal intact
+even when the displayed ID omits it.
+
+`make protocol-identity-parity` checks all three consumers against the upstream
 Rust modules. These helpers do not implement the full protocol.
 
 `ResponseItemId` accepts legacy strings and preserves generator allocations
@@ -93,9 +355,49 @@ upstream Rust library with cached Cargo dependencies, memfd and /proc/self/fd.
 The standalone OpenSSL probe also exercises both accepted and rejected
 capability tokens. Neither check certifies every JWT input or server integration.
 
+## File notifications and staged test helpers
+
+The [file watcher](crates/codex_file_watcher/) uses the Linux kernel
+notification queue. Subscribers have independent exclusions and get sorted,
+deduplicated batches. Register missing paths before they exist, and keep
+the returned registration open. A receiver can poll, wait until a monotonic
+deadline, throttle or debounce. Filesystem events are drained on demand;
+there is no background Tokio task.
+
+The [sandbox test guard](crates/codex_windows_sandbox_test_support/) locks
+the same file as the Rust test runner and installs changed helper binaries
+by staging and renaming them. Both Windows source modules are checked even
+when translating on Linux. The portable lock and copy code is tested on
+Linux, not yet on a Windows runner.
+
+`make filesystem_consumer` tests both libraries in a fresh temporary directory
+with real kernel events, symlinks and two competing processes.
+
+## WebSocket client
+
+The Linux [WebSocket library](crates/codex_websocket_client/) connects
+directly, through HTTP or HTTPS CONNECT, or through SOCKS5. It validates
+the upgrade, handles fragmented messages and ping/pong, and checks network
+policy while dialing and during reads and writes. The direct loopback API
+requires both a loopback URI and a loopback address. It never dials the
+non-loopback addresses in a mixed DNS response.
+
+See the [standalone consumer](tools/websocket_exchange.blood.in) for a
+complete example. Supply a host lookup and proxy resolver, set deadlines
+in nanoseconds, and release the connection and connector. The API uses an
+owned connection with `send` and `next`, not Rust's split sink and stream.
+The public Blood TLS implementation is pre-alpha, TLS 1.3 only. This
+library is not a switch of the production transport.
+
+- `make websocket_consumer` exercises local connections, nested TLS, proxy
+  authentication, revocation during a blocked read, and cookie refresh
+  after a rejected handshake. It generates temporary test certificates.
+- `make websocket-parity` also builds the original client from `CODEX_RS`
+  with offline Cargo and runs the common scenarios against both clients.
+
 ## Client and streaming
 
-The [Blood client](crates/codex_client/client.blood) builds provider requests,
+The [Blood client](crates/codex_client/lib.blood) builds provider requests,
 converts HTTP endpoints to WebSocket URLs and implements the retry loop.
 The CLI now uses its SSE decoder. It handles a split UTF-8 byte-order mark,
 CRLF across reads and multiple data lines without buffering the full stream.
@@ -129,15 +431,19 @@ applies to unstructured fallback text, not the structured message.
 
 `make client-parity` compiles the upstream Rust provider, retry, SSE and
 telemetry modules against an offline HTTP fixture. It checks seven endpoint
-cases, 432 retry decisions and ten event streams against a separate Blood
-consumer. It requires cached Cargo dependencies from the reference checkout.
-The Rust HTTP re-exports are not yet fully available, so `codex-client`
-remains pending in the workspace audit.
+cases, 432 retry decisions, ten event streams and 52 byte streams against
+a separate Blood consumer. It requires cached Cargo dependencies from the
+reference checkout. The Linux translation links the same HTTP types in
+both packages. The separate `ProtocolRetry` adapter remains a partial
+binding to the larger Codex protocol.
 
 Provider requests go directly to the [Blood HTTP transport](crates/codex_http_client/transport.blood).
 `make client_consumer` tests this path on loopback: the server returns 429
 with `Retry-After: 0`, then checks that a fresh GET reaches the same path
-with the new attempt header. No API key or external server is required.
+with the new attempt header. The same test runs `execute_with_retry`,
+checks dispatch and request telemetry, and consumes UTF-8 events with
+`SseStream`. Heartbeats alone must not keep a stream alive. No API key
+or external server is required.
 
 Supply a `RetryDriver` that creates a new request per attempt, provides a
 jitter factor in `[0.9, 1.1)` and reads `now_ns` from the same monotonic
@@ -189,7 +495,12 @@ A quoted prompt such as `cib -m MODEL "Explain this"` runs once like
 For interactive coding, use `cib --file PATH` without a prompt. Start a
 persistent chat with `cib --session DIR` in a terminal, then run
 `cib resume DIR` to continue it. Resume requires an existing private
-Blood transcript, not a Rust session ID.
+Blood transcript, not a Rust session ID. To branch it, run
+`./cib fork DIR --session NEW_DIR`. The destination must not exist. Blood
+validates the source under its session lock and saves an independent copy
+before the first turn, preserving the model unless you pass `-m MODEL`.
+The original is not updated. Rust session IDs and the Rust session picker
+still require `cib agent fork`.
 
 `cib tui` accepts `chat` options, uses the alternate screen on
 supported terminals and shows the model and mode. You can open it
@@ -1077,7 +1388,7 @@ the 30 continuation prompts.
 
 ```sh
 git clone https://github.com/lee101/rust2blood.git ../rust2blood
-git -C ../rust2blood checkout --detach 8e32396298a7eb3d39df860d75b03348e38694fb
+git -C ../rust2blood checkout --detach eb105eac18d35746a5ccfe125723be0c6f073975
 git clone --filter=blob:none https://github.com/lee101/codex-infinity.git ../codex-infinity
 git -C ../codex-infinity checkout --detach d4f8414efa2653d7976e0537cb85b5cf4fedd408
 export RUSTUP_TOOLCHAIN=nightly-2026-11-08
@@ -1368,12 +1679,34 @@ the same name, sorting, nested guards and underflow.
 
 ### Reuse the HTTP modules
 
-The HTTP library provides 17 generated modules in `crates/codex_http_client`.
+The [HTTP client](crates/codex_http_client/) now has a Linux package
+translation, including its CA probe binary. The generated root API and
+24 component files use Blood's pinned `http`, `tls` and `tls.io` packages.
 They cover endpoint checks, headers, cookies, request preparation, proxy
 selection, TLS fallback, custom trust, redirects, errors, retry timing and
-network policy. The package depends on Blood's `http` library for cookie
-storage. Run `python3 tools/http_consumer.py blood` to build and execute
-a separate consumer with just this Codex dependency.
+network policy. Run `make http_consumer live_transport http-probe-parity`
+to build separate consumers, including real loopback HTTP, TLS and CONNECT
+tests. The last target needs the PEM fixtures in `CODEX_RS`.
+Set `RUST_HTTP_PROBE` to the upstream `custom_ca_probe` executable to
+check the same fixtures against Rust. The loopback server requires TLS 1.3;
+only the Blood probe sets the client-side TLS 1.3 minimum flag because the
+upstream Linux native-tls builder rejects that flag.
+
+For native requests, provide `transport.SingleHop` over an unwrapped
+`http.Client`. Use `ReqwestTransport.execute` for a buffered body or
+`stream_with_deadline` to bound setup without cancelling a successful
+stream. Set `response_body_limit_bytes` to bound buffered or streaming
+reads. Close a `LiveStream` on every exit, including early cancellation.
+`transport.Using` supplies the `HttpTransport` service. For builder-style
+requests, `transport.request` followed by `transport.send` returns the
+response even for non-2xx statuses. See the [runnable example](tools/live_transport.blood.in).
+
+The name `ReqwestTransport` preserves the upstream API; no Rust reqwest
+library is linked. The supplied driver supports direct HTTP/1.1 only and
+rejects unsupported routes. Hosts can provide their own `Driver` to bind
+proxy selection, TLS fallback, logging and socket I/O. The CA probe uses
+TLS 1.3 and also supports an explicit HTTP CONNECT proxy. **Blood TLS is
+pre-alpha and unaudited.** The production CLI still uses libcurl.
 
 `route_pool.Pool` caches up to 16 transport handles per pool. It resolves
 each non-forced route before lookup, separates proxy bypass rules, checks
@@ -1464,11 +1797,11 @@ Release the caller's atomic and close the transport options and pool
 independently; a shared pool retains its own observer handle.
 
 `make generate` calls `rust2blood http-library CODEX_RS codex_http_client`
-once for all 22 modules. The workspace audit compares every generated file
-and the manifest with the checkout. The process reader enforces permit checks and response limits.
+for the component files. The workspace audit compares every generated file
+and the manifest with the checkout, then checks the combined translation.
+The process reader enforces permit checks and response limits.
 Buffered and streaming CLI requests use the same byte budget. The native
-transfer driver and its adapter still live in the CLI. This partial library is excluded from the
-completed Cargo package count.
+transfer driver and its adapter still live in the CLI.
 
 The `response` module keeps a route's network permit with its final response,
 including during waits for new frames. It preserves trailer headers separately
@@ -1507,8 +1840,7 @@ and opening deadline through header receipt.
 
 HTTP status, body-read and route-aware request errors now expose
 `.status()` for protocol callers. A revoked permit or ordinary body
-failure does not inherit a response code. This does not supply the
-missing HTTP transport.
+failure does not inherit a response code.
 
 ### Linux OTEL trace bridge
 
@@ -1530,7 +1862,7 @@ the worker without draining pending batches.
 `make trace-bridge-parity` requires Python websockets 15+ and cached Cargo
 dependencies. It compares live Rust and Blood listeners, including binary
 fanout, chunked uploads, rejected upgrades, port conflicts and rebinding.
-This does not port the code-mode host or the general-purpose HTTP client.
+This does not port the code-mode host.
 
 ### Linux Git-root discovery
 
@@ -1552,7 +1884,7 @@ children. This differs from Rust's detached threads and Tokio notifications.
 filesystem lookups including repository changes and checks the Blood
 worker limit and cancellation using blocked child processes.
 
-### Message history on 64-bit GNU/Linux
+### Message history on 64-bit macOS and GNU/Linux
 
 [`codex_message_history`](crates/codex_message_history/) appends JSON lines
 to `history.jsonl` with owner-only permissions and advisory locking on the
@@ -1562,7 +1894,8 @@ rows as empty entries at their original offsets. Batches return the newest
 rows first, up to 128 rows or 64 KiB, with an oversized newest row returned
 alone. Only unchanged, uncapped histories reuse byte offsets.
 
-`make message-history-parity` compiles the upstream Rust history modules
+`make message-history-parity` compares 140 cases on Apple Silicon using
+the same generated Blood library as GNU/Linux. It compiles the upstream Rust history modules
 and the original history config declarations in isolation. It checks on-disk
 results, lock contention, metadata, individual reads and pagination in
 temporary directories. The Blood calls are synchronous; callers must arrange
@@ -1728,22 +2061,12 @@ or full runtime parity.
 `make workspace` uses Cargo metadata and the host release settings to
 translate supported Cargo packages into a separate check package. See
 `.migration/packages.tsv` for reasons a package was skipped. On the
-reference checkout, [70 of 182 packages](PORTS.md) pass the standalone audit, including the fuzzy matcher
-with a generated character table and the TLS provider with the OpenSSL adapter.
-The 69 local libraries include codex-message-history (64-bit GNU/Linux), codex-keyring-store (GNU/Linux), codex-ollama (GNU/Linux), codex-plugin (Linux), codex-lmstudio (GNU/Linux), codex-user-input (Linux), codex-otel-trace-websocket (Linux), codex-utils-git-discovery (Linux), codex-user-verification (Linux), codex-agent-graph-store (Unix), codex-mermaid, codex-multi-env-copy-file, codex-utils-image, codex-websocket-auth (Linux/macOS), codex-response-debug-context,
-codex-connectors-extension, codex-utils-oss,
-codex-home, codex-execpolicy-rules (Unix target),
-codex-http-headers-helper (Unix target),
-codex-experimental-api-macros,
-codex-utils-cargo-bin (Unix target),
-codex-utils-plugins, codex-uds (Unix target), codex-context-fragments,
-codex-utils-output-truncation, codex-utils-approval-presets,
-codex-turn-milestones, codex-thread-context-ids,
-codex-thread-context-ids-test-support, codex-protocol-test-support and the following packages:
-codex-ansi-escape, codex-core-plugin-common, codex-terminal-detection, codex-async-utils, codex-attachment-store, codex-backend-openapi-models, codex-build-info, codex-diagnostics, codex-direct-tool-timing, codex-environment-id, codex-extension-items, codex-install-context, codex-network-policy-types, codex-app-server-protocol-noop-macros, codex-tool-call-id, codex-utils-absolute-path, codex-utils-cache, codex-utils-cached-str, codex-utils-critical-path, codex-utils-elapsed, codex-utils-fuzzy-match, codex-utils-head-tail-buffer, codex-utils-home-dir, codex-utils-json-equality, codex-utils-json-to-toml, codex-utils-model-facing-id, codex-utils-path, codex-utils-path-uri, codex-utils-process, codex-utils-redacted-string, codex-utils-stream-parser, codex-utils-string, codex-utils-template and codex-collaboration-mode-templates
-under `crates/`. The generated `codex-utils-rustls-provider` in
-`bindings/` runs in the linked workspace probe. This count excludes
-partial ports and treats development-only targets separately.
+reference checkout, [85 of 182 packages](PORTS.md) pass the standalone
+audit. The inventory links every translated package to its checked-in
+Blood implementation and records why each remaining package was rejected.
+Libraries live under `crates/`. Native adapters under `bindings/` include
+the TLS provider and Linux sandbox launcher. This count excludes partial
+ports and treats development-only targets separately.
 The main agent still requires Rust.
 
 `make execpolicy-parity` compares 835 cases against the original Rust
@@ -1812,8 +2135,8 @@ surrounding text and the model's tokenizer.
 `make openapi-parity` compares the 45 generated records and two enums
 against the Rust Serde crate. The 809 cases exercise constructors, defaults,
 missing and null fields, unknown variants, duplicate keys, sorted maps and
-nested objects. These checks cover the model library. The HTTP client and
-the rest of the agent still require separate migration work.
+nested objects. These checks cover the model library, not the HTTP client
+or the rest of the agent.
 
 `make critical-path-parity` compares 4,132 duration breakdowns with the
 original Rust timing library. Cases include a branch tie, overlapping
@@ -1995,8 +2318,7 @@ remain unsupported, generated libraries are missing, or main.blood references
 CIB_CODEX. It enumerates the codex-cli executables in Cargo metadata
 and checks both the default `codex` and explicit `--bin logs_client` targets.
 Each must build with the Unicode table and the default standalone TLS backend,
-then with the pinned rustls library. Both reach the unresolved HTTP client
-dependencies. The strict check also requires the standalone and embedded
+then with the pinned rustls library. The strict check also requires the standalone and embedded
 workspace probes to agree on every translated package. The check runs each successful
 build with `--help` and checks `--version` on the primary CLI. It verifies the
 log viewer's own help text to detect accidental selection of the main CLI.

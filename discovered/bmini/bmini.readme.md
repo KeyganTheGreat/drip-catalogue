@@ -43,7 +43,7 @@ available; set `BMINI_NO_UPDATE_CHECK=1` to turn that check off. To uninstall,
 delete the `bmini` binary (and `bmini.exe` on Windows) and the line that ends with
 `# bmini` from your shell's start-up file.
 
-Build and install from source with [Blood](https://github.com/anomalyco/blood) (`v0.0.28`, Clang 16+, LLD on Linux):
+Build and install from source with [Blood](https://github.com/anomalyco/blood) (`v0.0.30`, Clang 18+ (Apple Clang 17+) on non-Windows AArch64, Clang 16+ elsewhere, LLD on Linux):
 
     curl -fsSL https://github.com/morler/bmini/releases/latest/download/install.sh | BMINI_FROM_SOURCE=1 sh
 
@@ -67,7 +67,7 @@ with `$env:BMINI_FROM_SOURCE = '1'`.
 
 ## Build & Test
 
-Requires [Blood](https://github.com/anomalyco/blood) (`v0.0.28`), Clang 16+,
+Requires [Blood](https://github.com/anomalyco/blood) (`v0.0.30`), Clang 18+ (Apple Clang 17+) on non-Windows AArch64, Clang 16+ elsewhere,
 and LLD (on Linux). Sources and tests live in `src/`. `package.blood` declares
 first-party Blood `http`, `regex`, and `tls`
 dependencies pinned in `package.lock`.
@@ -85,6 +85,7 @@ dependencies pinned in `package.lock`.
 
     bmini                    interactive session
     bmini -p "prompt"        one-shot: run the agent until it finishes, then exit
+    bmini --confirm         ask before each non-read-only model tool call
     bmini update [version]   update bmini to the latest (or given) release
     bmini <tool> [args...]   run one tool directly and print its result
 
@@ -101,9 +102,16 @@ is the prompt; `-r` with `-p` or piped input is an error (exit status 2).
 
 For one-shot runs, add `--jsonl` to stream JSON lines on stdout. Events are
 `text_delta` (`delta`), `tool_start` and `tool_end` (`id` and `name`), and `usage`
-(`input`, `cached`, `output` and `steps`). Tool arguments, tool results, and model
-reasoning are not included. Diagnostics still go to stderr. This does not
-change session exports.
+(`input`, `cached`, `output` and `steps` describe the main loop and keep
+their existing meanings). The same `usage` event includes `first_input`
+(null if the first main response did not report input), `elapsed_ms`, and
+`main`, `subagent`, `summary`, and `total` breakdowns. Each breakdown reports
+input, cached and output tokens, model HTTP attempts (including retries), and
+how many requests reported input or cache usage (`input_reported`, `cache_reported`).
+`known_uncached_input` counts only the uncached part of inputs with a known cache
+count. A missing cache count is not a cache miss; compare coverage before
+comparing costs. Tool arguments, tool results, and model reasoning are not
+included. Diagnostics still go to stderr. This does not change session exports.
 
 ## Configuration
 
@@ -194,8 +202,25 @@ and drops those flag overrides.
 | `glob` | `pattern*`, `[path]` | find files matching a glob pattern (uses `bgrep`, then `rg`, then pure Blood) |
 | `search` | `query*` | web search (DuckDuckGo) |
 | `fetch` | `url*` | fetch a URL as readable text |
-| `agent` | `prompt*`, `[read_only]` | run an isolated single-turn subagent and return its final answer |
+| `agent` | `prompt*`, `[read_only]`, `[independent]` | run an isolated single-turn subagent and return its final answer |
 | `code` | `script*`, `[timeout]` | run a bash script (codemode) |
+
+Start an interactive session with `--confirm` to require one-time approval for
+model calls to `bash`, `write`, `edit`, `code`, `agent`, and all MCP tools.
+Type the displayed code and press Enter to approve only the shown call, press
+Enter without the code to deny, or press Ctrl-C or Esc to cancel the turn.
+Read-only tools do not prompt. Sequential subagents still need approval for
+non-read-only calls they propose. An approved `code` or `bash` call authorizes
+its entire script, not just the first command. This is not a sandbox: direct
+user commands are unchanged, as is the existing MCP startup behavior.
+Confirmation requires a terminal (not `-p`, piped input, or `--jsonl`),
+disables parallel subagents, and never expands `/goal` permissions.
+
+A batch of two or more `agent` calls can run up to three subagents at once
+when every call sets both `read_only: true` and `independent: true`. Only
+mark tasks independent if none needs another task’s result. Results are
+returned in call order. Mixed batches, writable subagents, and providers
+that can refresh OAuth credentials (including ClinePass) stay serial.
 
 The built-in `search` and `fetch` tools use `http_proxy`/`HTTP_PROXY` or
 `https_proxy`/`HTTPS_PROXY` for the matching URL scheme, falling back to
@@ -208,15 +233,31 @@ hostnames and enforces its own network policy. Requests without a
 proxy or bypassed by `NO_PROXY` keep using the built-in HTTP client. This
 does not change model or update requests.
 
-Additional tools can be loaded from stdio MCP servers configured in
+Additional tools can be loaded from stdio or Streamable HTTP MCP servers configured in
 `~/.config/bmini/mcp.json` (falling back to the legacy `~/.config/mini/mcp.json`)
 or (for trusted folders) `.bmini/mcp.json` or the legacy `.mini/mcp.json`:
 
     {
       "mcpServers": {
-        "name": { "command": "npx", "args": ["-y", "server-pkg"], "env": {} }
+        "local": { "command": "npx", "args": ["-y", "server-pkg"], "env": {} },
+        "remote": {
+          "url": "https://mcp.example.com/mcp",
+          "headers": { "Authorization": "Bearer YOUR_TOKEN" },
+          "timeoutMs": 30000
+        }
       }
     }
+
+A remote entry uses `url` instead of `command`, and the endpoint must use HTTPS
+with a public address. `headers` and `timeoutMs` are optional; the timeout
+applies per request (default 10 seconds for setup and discovery, 60 seconds
+for tool calls). The client accepts JSON and SSE responses to POST requests.
+It does not follow redirects or replay tool calls after a disconnect. If a
+request returns HTTP 404 with a session ID, the session is marked expired and
+the next explicit tool call starts a new session before sending its request.
+Invalid entries in `mcp.json` are skipped with a warning so other entries
+still load. Stdio entries ignore `headers` and `timeoutMs`. Keep any config
+file containing credentials private.
 
 In prompts, `@path` attaches files, directories or images (PNG, JPEG, GIF, WebP)
 directly to your message, `@clipboard` attaches a clipboard screenshot, and Tab
@@ -246,8 +287,9 @@ working directory is shown relative to it (`lib/tags.py`), a path elsewhere
 under your home starts with `~/`, and a leading `cd <working directory> && ` of
 a `bash` or `code` script is left out. The preview of an `edit` is a line diff:
 only the changed lines, removed ones in red with `-`, added ones in green with
-`+`, and one line of dim context around them. The footer sums up steps, tokens,
-cached tokens, context usage percentage (`ctx XX%`, warning near auto-compact) and time.
+`+`, and one line of dim context around them. The footer shows main-loop steps,
+combined tokens (including subagents and automatic summaries), cached tokens,
+main context usage (`ctx XX%`, warning near auto-compact), and time.
 
 ## Keys (interactive editor)
 

@@ -1,0 +1,11 @@
+id = "serumcore"
+name = "SerumCore"
+summary = "Lean, hardened fork of anomalyco/blood (MIT License) for fast local CLI utilities, systems experiments, and AI-agent ..."
+repo = "https://github.com/Swatikantamishra8/SerumCore"
+commit = "5d2af50068f07da5efcc3fff3481ce8c4241939b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

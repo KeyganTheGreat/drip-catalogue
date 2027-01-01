@@ -1,0 +1,11 @@
+id = "blooddrive"
+name = "BloodDrive"
+summary = "BloodDrive: DeskDive (lymvista/deskdive) fully ported to the Blood language — native desktop-control agent: vision,..."
+repo = "https://github.com/MooseisHD/BloodDrive"
+commit = "8960110c9f1052a1dfc09d9188476a19b418e4fc"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

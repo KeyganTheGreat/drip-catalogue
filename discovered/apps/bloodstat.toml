@@ -1,0 +1,11 @@
+id = "bloodstat"
+name = "bloodstat"
+summary = "The PostHog alternative that is one program and a 2 MB download. Keep your PostHog SDK, change 2 lines. Written in Bl..."
+repo = "https://github.com/ogentoai/bloodstat"
+commit = "9969612440be981e2b2908a9f07a0eb8cbc02c76"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

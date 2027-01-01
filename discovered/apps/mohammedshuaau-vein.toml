@@ -1,0 +1,11 @@
+id = "mohammedshuaau-vein"
+name = "vein"
+summary = "A launcher for Mac, Windows and Linux, written in Blood"
+repo = "https://github.com/mohammedshuaau/vein"
+commit = "f23fb203415f7f2a81fc19ee4ed981c2c9f72600"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

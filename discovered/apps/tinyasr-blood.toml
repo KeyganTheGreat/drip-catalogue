@@ -1,0 +1,11 @@
+id = "tinyasr-blood"
+name = "tinyasr-blood"
+summary = "A minimal real-time speech-to-text overlay for Wayland based on TinyASR and Blood language. It works in every input i..."
+repo = "https://github.com/grigio/tinyasr-blood"
+commit = "dd7cf417766530c6d02bed7de2ae4889613bb288"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

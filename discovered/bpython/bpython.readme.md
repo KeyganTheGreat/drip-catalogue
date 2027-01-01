@@ -22,18 +22,15 @@ threads with no GIL.
 - Fast on Linux x86-64, correct on Linux AArch64.
 - Run CPython's standard library unmodified.
 
-## Non-goals
-
-- The CPython C API and third-party C extension modules.
-- `ctypes`.
-- Matching CPython's object layout or internal bytecode offsets.
+Everything in Python 3.12 is in scope. What is still missing, such as most of
+the C API, is on the [roadmap](doc/roadmap.md).
 
 ## Quick start
 
 Install the Blood toolchain pinned in `package.blood`, then build:
 
 ```sh
-blood toolchain install 0.0.28
+blood toolchain install 0.0.29
 blood build --release -o bpython
 ./bpython script.py
 ./bpython -c "import re; print(re.findall(r'\w+', 'hello bpython'))"
@@ -48,44 +45,51 @@ See [doc/user-guide.md](doc/user-guide.md) for the command line,
 
 ## Conformance
 
-Measured on Linux x86-64, Blood `0.0.28` (CPython suite measured on
-`0.0.25`), release build, Python 3.12.3.
-Run `python3.12 tools/run_cpython_tests.py` and
-`python3.12 tools/difftest.py` to reproduce.
+[Linux CI at `0afc2bd`][ci] used Blood `0.0.29`. Both architectures
+passed lint and reported zero regressions against the differential
+test floor.
 
-| Check | Result |
-|-------|--------|
-| `blood lint` | clean (exit 0, gated in CI) |
-| `blood test` | 452 / 452 |
-| Stdlib compile (`tools/check_stdlib_compile.py`) | 755 / 755 modules |
-| Differential (`tools/difftest.py`, `.pyc` and `--no-pyc`) | 1,331 / 1,410 and 1,330 / 1,409, 0 regressions |
-| CPython `Lib/test/` (`tools/run_cpython_tests.py`) | 34,687 passing cases, 406 suites |
+[ci]: https://github.com/jgarzik/bpython/actions/runs/53102201190
 
-The CPython run has one real failure (`test_builtin` pty test), six
-`_testcapi` import errors in `test_sqlite3`, and one environment-only
-crash (`test_ioctl`, no `/dev/tty`). Thirteen audited `_testcapi`
-methods are skipped transparently. See
-[doc/roadmap.md](doc/roadmap.md) for what is left.
+| Check | x86-64 | AArch64 |
+|-------|-------:|--------:|
+| Blood unit tests | 458 / 458 | 458 / 458 |
+| Stdlib modules compiled | 755 / 755 | 755 / 755 |
+| Differential, default | 1,423 / 1,471 | 1,423 / 1,471 |
+| Differential, `--no-pyc` | 1,423 / 1,471 | 1,421 / 1,469 |
+
+The local Ubuntu 26.04 x86-64 run of `python3.12 tools/run_cpython_tests.py`
+covered 413 suites. It recorded 36,002 passes, 2,217 skips, 13 failures
+and 10 errors. See the [roadmap](doc/roadmap.md#1-conformance-burn-down)
+for outstanding cases and host dependencies.
 
 ## Performance
 
-End-to-end timings including `import site` startup, median of 7 runs
-(commit `9bdee13`); `>1.0x` means bpython is faster. Full methodology
-in [doc/experiments.md](doc/experiments.md).
+At `0afc2bd`, the seven compute workloads averaged **1.17x CPython**
+in plain release and **1.19x** with profile-guided optimization (PGO).
+Each speedup divides CPython 3.12.3 time by bpython time. Values above
+1.00x favor bpython.
 
-| Workload | Speedup |
-|----------|---------|
-| `startup_pyc` | 1.10x |
-| `compile_100fn` | 1.04x |
-| `mt_4threads` | 1.09x |
-| `int_loop` | 1.33x |
-| `dict_list` | 0.94x |
-| `gen_itertools` | 0.97x |
-| `str_fmt` | 0.83x |
-| `float_math` | 0.89x |
-| `oop_dispatch` | 0.72x |
-| `fib_rec` | 0.61x |
-| **Compute geomean** | **0.88x** |
+| Workload | Plain release | PGO |
+|----------|--------------:|----:|
+| `startup_pyc` | 1.03x | 1.11x |
+| `compile_100fn` | 1.04x | 1.14x |
+| `mt_4threads` | 1.16x | 1.20x |
+| `int_loop` | 1.75x | 1.70x |
+| `dict_list` | 1.13x | 1.17x |
+| `gen_itertools` | 1.09x | 1.15x |
+| `str_fmt` | 1.20x | 1.30x |
+| `float_math` | 1.26x | 1.25x |
+| `oop_dispatch` | 1.00x | 0.99x |
+| `fib_rec` | 0.92x | 0.94x |
+| **Compute geometric mean** | **1.17x** | **1.19x** |
+
+`tools/bench.py --rounds 21` measures median whole-process time, including
+startup and `import site`. All processes shared one CPU core, including
+the four threads in `mt_4threads`. The compute mean excludes startup,
+compilation and threading. See the [measurement protocol][protocol].
+
+[protocol]: doc/experiments.md#interpreter-specialization-and-standard-codecs
 
 ## Documentation
 

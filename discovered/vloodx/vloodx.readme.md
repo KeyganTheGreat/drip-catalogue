@@ -27,15 +27,31 @@ Vloodx is a reusable physical-pixel engine written in [Blood](https://github.com
 
 Vloodx is an **agent-first engine SDK**, with native CLI, MCP and verified skills included in the distribution. Matter Lab is an optional developer testing interface, not part of the product runtime.
 
-Download the versioned [v0.8.1 pre-alpha distribution](https://github.com/EnzoVezzaro/vloodx/releases/tag/v0.8.1) for Linux x64 or [v0.8.0 for macOS ARM64](https://github.com/EnzoVezzaro/vloodx/releases/tag/v0.8.0), or see [all releases](https://github.com/EnzoVezzaro/vloodx/releases). Packages contain the native SDK, CLI and MCP; query capabilities rather than assuming an older binary has current source features.
+Download the versioned [v0.8.2 pre-alpha distribution](https://github.com/EnzoVezzaro/vloodx/releases/tag/v0.8.2) for Linux x64 or [v0.8.0 for macOS ARM64](https://github.com/EnzoVezzaro/vloodx/releases/tag/v0.8.0), or see [all releases](https://github.com/EnzoVezzaro/vloodx/releases). Packages contain the native SDK, CLI and MCP; query capabilities rather than assuming an older binary has current source features.
+
+**Linux x64 (v0.8.2):**
 
 ```sh
-curl -fLO https://github.com/EnzoVezzaro/vloodx/releases/download/v0.8.1/install.sh
-VLOODX_VERSION=v0.8.1 bash install.sh
+curl -fLO https://github.com/EnzoVezzaro/vloodx/releases/download/v0.8.2/install.sh
+VLOODX_VERSION=v0.8.2 bash install.sh
+```
+
+**Apple Silicon macOS (v0.8.0):**
+
+```sh
+curl -fLO https://github.com/EnzoVezzaro/vloodx/releases/download/v0.8.0/install.sh
+VLOODX_VERSION=v0.8.0 bash install.sh
+```
+
+Then, on either platform:
+
+```sh
 export PATH="$HOME/.local/bin:$PATH"
 vloodx doctor
 vloodx simulate 48 32 120
 ```
+
+For clients that support MCP bundles, the [v0.8.0 native MCPB](https://github.com/EnzoVezzaro/vloodx/releases/download/v0.8.0/vloodx-v0.8.0-native.mcpb) is available with its [SHA-256 checksum](https://github.com/EnzoVezzaro/vloodx/releases/download/v0.8.0/SHA256SUMS.mcpb.txt).
 
 ### Agent-first
 
@@ -47,13 +63,21 @@ vloodx-agent setup codex # opt-in: register MCP + integration skill
 
 For headless native 3D automation, pipe a bounded JSON world batch into `vloodx world`; see [CLI world workflow](docs/HEADLESS-WORLD-CLI.md).
 
-Agents can call the bundled native MCP tools `vloodx_simulate` and `vloodx_world` to create, edit, step and inspect isolated state. Development source declares 17 native tools (93 declared operations in the owning `vloodx_world` tool; actual operations depend on the current authority), including `vloodx_stream` for bounded empty regions, isolated sleeping-stone pages and strictly inactive cold-liquid paging, and `vloodx_regionized` for bounded native cold regional ownership, actual intra-tile fluid support, guarded ranked pre-contact union with actual v3 compression histories only when final native rows remain exact, and checkpoint restart (not arbitrary coupled halos). The new `vloodx_seeded` tool exposes a native seed-generated sparse world, real cell edits, player operations, bounded diagnostic frames and exact picking and bounded caller-owned region/checkpoint transport. Consult capability discovery rather than assuming the published pre-alpha package has these additions. Always query `vloodx_capabilities` for the actual version and supported world operations. See the [agent-first integration guide](docs/INTEGRATE.md) and [MCP contract](agent/mcp/README.md). Registration is explicit; the installer does not change your agent settings. Use `vloodx-agent teardown codex|claude` to remove only a registration created by the helper and left unchanged.
+Agents can call the bundled native MCP tools `vloodx_simulate` and `vloodx_world` to create, edit, step and inspect isolated state. Development source declares 17 native tools (93 declared operations in the owning `vloodx_world` tool; actual operations depend on the current authority), including `vloodx_stream` for bounded empty regions, isolated sleeping-stone pages and strictly inactive cold-liquid paging, and `vloodx_regionized` for bounded native cold regional ownership, actual intra-tile fluid support, guarded ranked pre-contact union with actual v3 compression histories only when final native rows remain exact, and checkpoint restart (not arbitrary coupled halos). The new `vloodx_seeded` tool exposes a native seed-generated sparse world, real cell edits, player operations, bounded diagnostic frames and exact picking and bounded caller-owned region/checkpoint transport. These seeded operations are included in the v0.8.2 Linux package; older builds expose fewer capabilities. Always query `vloodx_capabilities` for the actual version and supported world operations. See the [agent-first integration guide](docs/INTEGRATE.md) and [MCP contract](agent/mcp/README.md). Registration is explicit; the installer does not change your agent settings. Use `vloodx-agent teardown codex|claude` to remove only a registration created by the helper and left unchanged.
 
 ### Embed Vloodx in your application
 
 Link the experimental native ABI 1 via the generated `include/vloodx-sdk.h` and `lib/libvloodx` shared library. The [actual C consumer](examples/sdk/native_consumer.c) proves create, put/erase, fixed-step, stable identity, material-buffer transfer and handle teardown. Other languages can wrap this ABI; stable bindings and package registries are future work. Vloodx can supply the native RGB and owner framebuffer; your application owns presentation, game logic and input. The SDK and local MCP use the same core, not the developer showcase.
 
 [Read the integration and build guide →](docs/INTEGRATE.md)
+
+## Tidefall: a native game built with Vloodx
+
+Tidefall uses the engine for terrain, player contacts, material state, water, and physical fragments. The current source includes persistent seeded regions and bounded physical interactions for soil, vegetation, rain, and dry bonded wood. It is a game preview, not a claim that all matter shares one universal solver.
+
+![Tidefall native gameplay: actual fractured material and world rendering](docs/screenshots/tidefall/native-angular-tree-bending.png)
+
+[Gameplay evidence, limitations and reproducible tests](docs/TIDEFALL-LIVING-MATTER.md) · [Open-world architecture](docs/TIDEFALL-OPEN-WORLD.md)
 
 ## Optional developer playground: Matter Lab
 
@@ -105,7 +129,7 @@ These are different workloads, not a global engine speedup, delivered game FPS, 
 
 [![Vloodx Faultline — watch the 22-second Bloodshot presentation](docs/media/vloodx-faultline-poster.png)](https://enzovezzaro.github.io/vloodx/media/vloodx-presentation.mp4)
 
-Original 22-second presentation, rendered in Bloodshot (commit `c6153d6`), 1920×1080 at 60 FPS. Real native engine captures from earlier source and clearly labeled conceptual sections illustrate the engine's direction; this film is not a v0.8.0 performance benchmark or a gameplay claim. [Film verification](docs/evidence/VLOODX-FAULTLINE-VERIFICATION.json). [Download the MP4 from the v0.8.0 release](https://github.com/EnzoVezzaro/vloodx/releases/download/v0.8.0/vloodx-presentation.mp4) when available.
+Original 22-second presentation, rendered in Bloodshot (commit `c6153d6`), 1920×1080 at 60 FPS. Real native engine captures from earlier source and clearly labeled conceptual sections illustrate the engine's direction; this film is not a v0.8.0 performance benchmark or a gameplay claim. [Film verification](docs/evidence/VLOODX-FAULTLINE-VERIFICATION.json). [Download the MP4 from the v0.8.0 release](https://github.com/EnzoVezzaro/vloodx/releases/download/v0.8.0/vloodx-presentation.mp4).
 
 ## Physics
 

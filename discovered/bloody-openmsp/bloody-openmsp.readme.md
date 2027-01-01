@@ -2,12 +2,14 @@
 
 OpenMSP is a service management workspace for providers and enterprise teams. Request help, triage incidents, route approvals and verify changes from the same local Blood application. The [greenfield decision](docs/adr/0002-greenfield.md) describes its direction as a modern alternative to ServiceNow. This project is experimental. Use synthetic data.
 
-- **See what changed.** Read the [changelog](CHANGELOG.md) for features, fixes, security changes and breaking changes since the first commit.
-- **Explore the product.** Start with the [product guide](PRODUCT.md), [company overview](docs/overview.md) and [glossary](GLOSSARY.md). [Review an accepted service](docs/service-decisions.md) with a customer, compare a change or renewal, rehearse an exit and check an outcome fee.
-- **Run a workspace.** [Choose a process](docs/runtime.md), [identify what to back up or reconnect](docs/dependencies.md) and [monitor a company](docs/operations-metrics.md).
-- **Make a change.** Read [AGENTS.md](AGENTS.md) before changing or reviewing the repository. [Follow a transaction](docs/architecture.md) and [make your first contribution](CONTRIBUTING.md) from a new worktree through Blood checks and review.
+- **See what changed.** Read the [changelog](CHANGELOG.md) for features, fixes, security changes and breaking changes since the first commit. [Identify your build and rehearse a patch](docs/release-continuity.md).
+- **Explore the product.** Start with the [company overview](docs/overview.md), [service scenarios](docs/service-platform.md) and [glossary](GLOSSARY.md). [Review an accepted service](docs/service-decisions.md) with a customer, compare a change or renewal, rehearse an exit and check an outcome fee.
+- **Run a workspace.** [Choose a process](docs/runtime.md), [identify what to back up or reconnect](docs/dependencies.md) and [monitor a company](docs/operations-metrics.md). See [which duties stay with the MSP](docs/adr/0007-support-boundary.md) when evaluating advisory support.
+- **Make a change.** [Propose work without repository access](CONTRIBUTING.md#propose-a-change-without-repository-access), [follow a transaction](docs/architecture.md) or [start a contributor branch](CONTRIBUTING.md#start-a-change).
 
 ## Build
+
+Reviewing an external change? [Inspect it and isolate checks](CONTRIBUTING.md#review-external-changes-safely) before setup or commands.
 
 Start with the [Linux, macOS and Windows contributor guide](docs/development.md). Install [Blood](https://github.com/anomalyco/blood) 0.0.23, Clang 16 or newer and a threaded OpenSSL 3.5+ build in the 3.x series with development libraries and CLI. The [manifest](package.blood) and [lockfile](package.lock) pin the language and Blood packages. On Linux install the [libpq development files and private toolchain](docs/toolchain.md) before building. The host provides OpenSSL for [post-quantum connections](docs/transport.md).
 
@@ -34,13 +36,13 @@ Open [127.0.0.1:3000](http://127.0.0.1:3000/) and try the [four sample accounts]
 
 To check a build before selecting a store, run the [disposable runtime check](docs/deployment/verify-runtime.md). You can [stage a Linux release](docs/deployment/native.md) for a host without a compiler, [build a disconnected container](docs/deployment/oci.md) and [check it on Kubernetes](docs/deployment/kubernetes.md).
 
-To keep a workspace across restarts on Linux, [set up a private store, exchange a ticket and restore a separate copy](docs/private-install.md).
+On Linux, [keep a private workspace across restarts](docs/private-install.md) or [time a single-server installation, compatible upgrade and rollback](docs/deployment/single-server.md) with two staged builds.
 
 In Bash, start in the checkout root with a fresh shell. On Windows, follow the [same exercise in PowerShell](docs/development.md#try-a-private-store-in-powershell). Both examples create a disposable encrypted database for Acme and submit the same ticket twice. For a guide that needs an empty tenant, stop after `CreateTenant`.
 
 **Existing installation?** Use the [matching build](docs/store-formats.md#check-an-existing-installation) with the original absolute `OPENMSP_DB` filename and `OPENMSP_SECRET`. If the file is missing, check the mount and path before resuming traffic. Never initialize a replacement to clear a failed check.
 
-This build uses **v25**. There is no migration from v24. Keep the v24 database and executable together and protect its key separately. To try v25, use a new path and key as shown below.
+This build uses **v25** with [indexed execution traces](docs/architecture.md#execution-trace-records). There is no migration from v24 or from earlier v25 layouts. Keep the original database and matching executable together and protect the key separately. To try this build, use a new path and key as shown below.
 
 ```sh
 set -e
@@ -71,7 +73,7 @@ export OPENMSP_KEYS="{\"$TOKEN\":{\"actor\":\"ada\",\"role\":\"admin\",\"tenant\
 
 Run `./openmsp serve 3000` in the same terminal. Enter the key in the [local sign-in form](http://127.0.0.1:3000/) and find `INC-1`. API clients can POST `{}` to `/rpc/ListWorkItems` with `Authorization: Bearer <token>`. Use the exact loopback address shown by the server. [Check sign-in and browser settings](docs/workspace.md#retry-a-private-sign-in) if the page returns to sign-in. Stop the server with Ctrl+C. Closing the shell clears its variables and leaves the disposable database on disk.
 
-Read the [work lifecycle guide](docs/work.md) for status changes, holds and reopening, or [process an order](docs/orders.md). [Reconcile usage](docs/usage.md) for a current or closed UTC month. [Find a command by task](docs/reference.md) or [inspect the registry](docs/commands.md) with `./openmsp methods --json`. To make a change, [trace the ticket and its retry](docs/commands.md#trace-a-request) from the route to the database, then run the focused tests. See [verification](docs/verification.md) for state models, full checks and counterexamples.
+Read the [work lifecycle guide](docs/work.md) for status changes, holds and reopening, [record an operational decision](docs/operational-reviews.md) or [process an order](docs/orders.md). [Reconcile usage](docs/usage.md) for a current or closed UTC month. [Find a command by task](docs/reference.md) or [inspect the registry](docs/commands.md) with `./openmsp methods --json`. To make a change, [trace the ticket and its retry](docs/commands.md#trace-a-request) from the route to the database, then run the focused tests. See [verification](docs/verification.md) for state models, full checks and counterexamples.
 
 ## Run background work
 

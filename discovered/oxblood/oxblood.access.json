@@ -1,1 +1,1 @@
-{"known":true,"caps":["fs","process","env","stdio","clock","scheduler"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["ui","ui.app","ui.tokens","syntax","svg","image","updater","updater_ui","toast"],"window":true}
+{"known":true,"caps":["fs","process","env","stdio","clock","scheduler"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["ui","ui.app","ui.tokens","syntax","svg","image","updater","updater_ui","kin","toast"],"window":true}

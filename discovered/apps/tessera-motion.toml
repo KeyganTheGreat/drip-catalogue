@@ -1,0 +1,11 @@
+id = "tessera-motion"
+name = "tessera-motion"
+summary = "2D and 3D motion design in Blood. Offline editor, native renderer, WebAssembly and WebGL 2."
+repo = "https://github.com/2Leo1/tessera-motion"
+commit = "2aa8c4a0767e0431fe05163f291261b2a1292394"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

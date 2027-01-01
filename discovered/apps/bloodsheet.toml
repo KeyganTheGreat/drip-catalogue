@@ -1,11 +1,11 @@
 id = "bloodsheet"
 name = "bloodsheet"
-summary = "A small, fast XLSX and CSV editor for macOS, written in Blood, with MCP for agents"
-repo = "https://github.com/affantaufiqur/bloodsheet"
-commit = "3f9ae2490e2b1db81a8f3f66f88a5a964597f039"
+summary = "An engine for Excel workbooks, written in Blood"
+repo = "https://github.com/33b3ziz/bloodsheet"
+commit = "023aa13d23e0ddd7e2a86c721560159a3299ebee"
 entry = ""
 kind = "terminal"
-platforms = ["macos-arm64"]
-licence = "MIT"
-categories = ["ai"]
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
 listed_by = "community"

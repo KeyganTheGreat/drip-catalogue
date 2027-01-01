@@ -15,11 +15,13 @@ Built in <a href="https://blood-lang.org/">Blood</a> with V8. Runs without Chrom
   <a href="LICENSE"><img src="https://img.shields.io/github/license/jimnguyendev/cyclops" alt="MIT license"></a>
 </p>
 
-**Track an order and save the proof.** In a local benchmark, Cyclops 0.12.0 verified the shipment, captured a screenshot and printed a searchable PDF in **86.5 ms**. Chrome took 636.6 ms. [See the seven-run comparison](#benchmarks).
+**[Cyclops v0.19.0](https://github.com/jimnguyendev/cyclops/releases/tag/v0.19.0) renders dashboards and exports multi-page PDFs.** Capture a full-page PNG and a searchable PDF from the same tab. [Vector printing](docs/integrations.md#selectable-text-and-complex-dashboards) keeps text sharp and lets you set the resolution of rasterized regions. The [report SDK](docs/integrations.md#smaller-pdfs-and-repeated-exports) can reuse a warm dashboard and verify the data revision before and after printing.
+
+This release also adds [local WebDriver commands](docs/integrations.md#local-webdriver), native Temporal support and VP8 decoding. [See the rendering limits](#what-does-not-work) and [compare the three-page dashboard benchmark with Chromium](docs/trials/dashboard-native.md).
 
 [Compare task costs](https://jimnguyendev.github.io/cyclops/#cost) · [Try the demo without installing](https://jimnguyendev.github.io/cyclops/#demo)
 
-- **Repeat a verified workflow.** Reuse a plan with a different order number and check the result before you save it.
+- **Repeat a verified workflow.** Reuse a plan with a different input and check the result before you save it.
 - **It paints.** Real screenshots and PDFs, with fonts, images, gradients and shadows, and no Chrome installed.
 - **Speaks to agents.** `cyclops mcp` gives Claude Code, Codex, Cursor and others a browser with nine tools.
 - **Works with what you have.** Puppeteer and Playwright connect to it as they do to Chrome.
@@ -30,11 +32,13 @@ Built in <a href="https://blood-lang.org/">Blood</a> with V8. Runs without Chrom
 
 ## Quick start
 
-[Run a verified workflow](docs/integrations.md) with Node 22+ on supported platforms. Two local order lookups, one reusable plan, a PNG and a searchable PDF.
+Run the [learning dashboard demo](docs/integrations.md#export-a-learning-dashboard) with Node 22+ on Apple silicon or Linux x86-64/arm64. It uses sample data and prints the directory containing `report.html`, `dashboard.png` and `report.pdf`.
 
 ```sh
-npx -y github:jimnguyendev/cyclops#v0.14.1 demo
+npx -y --package=https://github.com/jimnguyendev/cyclops/releases/download/v0.19.0/cyclops-agent.tgz cyclops demo
 ```
+
+From a checkout, run `packaging/agent.sh demo`. Set `CYCLOPS_BIN` to an absolute path to use a [local build](CONTRIBUTING.md#building).
 
 [Three local tasks](docs/agent-cost.md) took 4 model calls with short plans, down from 9 one action at a time. The measurements include a failed first experiment and the assumptions behind the estimated cost.
 
@@ -61,6 +65,7 @@ cyclops fetch https://example.com --eval 'document.title'
 cyclops fetch https://example.com --screenshot page.png   # or .jpg; --full for the whole page
 cyclops fetch https://example.com --screenshot page.png --size 390x844x3
 cyclops fetch https://example.com --pdf page.pdf
+cyclops fetch https://example.com --pdf report.pdf --pdf-options '{"preferCSSPageSize":true}'
 cyclops fetch https://example.com --text --console        # console and script errors on stderr
 ```
 
@@ -91,7 +96,7 @@ For clients that accept JSON, this configuration allows public web pages. Use th
 | `run` | A script, for the rest |
 | `close` | Closes a page |
 
-**Find an answer on a long page.** Ranked reads are available in Cyclops 0.14.1. Pass `query` to MCP `open` or `read`, or use the CLI on a known URL. Cyclops returns visible passages with source line numbers.
+**Find an answer on a long page.** Pass `query` to MCP `open` or `read`, or use the CLI on a known URL. Cyclops returns visible passages with source line numbers.
 
 ```sh
 cyclops fetch https://example.com --query "documentation" --max-bytes 512 --block-private-networks
@@ -99,11 +104,9 @@ cyclops fetch https://example.com --query "documentation" --max-bytes 512 --bloc
 
 [Use it with MCP or the SDK](docs/integrations.md#find-and-quote-a-passage) · [Ten measured pairs](docs/trials/passages/README.md)
 
-**Try an order lookup.** Run `node tools/demo-steps.mjs ./cyclops` with Cyclops 0.13 or newer. The demo opens a local form, fills it, clicks Search, follows the tracking link when it appears and saves a PNG and a searchable PDF. It uses no model or external site.
-
 Add `brief: true` to `open`, `read`, `click` or `type` for a short reply. Expand with `read` or focus on one region with `target`. Use `read` with `delta: true` to check what changed since a complete read. See [examples and agent costs](docs/agent-cost.md).
 
-Links, buttons and fields carry a mark in the Markdown, `[Sign in](/login){e9}`, and `click` takes `e9`. So an agent neither guesses selectors nor needs a picture to find a button. Nor does it wait: every answer comes when the page has come to rest, and the page's clock runs ahead to its next timer. Several agents can share one server, since every call names its page.
+Links, buttons and fields carry a mark in the Markdown, `[Sign in]{e9}`, and `click` takes `e9`. A link to another site also names it, `[Docs](example.org){e10}`, and `as: "links"` gives whole addresses. So an agent neither guesses selectors nor needs a picture to find a button. Nor does it wait: every answer comes when the page has come to rest, and the page's clock runs ahead to its next timer. Several agents can share one server, since every call names its page. A page that nobody has used for five seconds goes to sleep and takes next to no CPU until the next call.
 
 It opens no port. Pages read no files unless `--files DIR` names a folder, and `--profile-dir`, `--block-private-networks` and `--ca-file` work [as with `serve`](#drive-it-with-puppeteer-or-playwright). There is a [skill](skills/cyclops/SKILL.md) that tells an agent when to use which command: copy the folder `skills/cyclops` to where your agent looks for skills, such as `~/.claude/skills`.
 
@@ -177,63 +180,68 @@ Navigation, clicks, typing, locators, frames, `evaluate`, `exposeFunction`, requ
 | `--with-key` | Only who knows the address of the port can connect |
 | `--files ./uploads` | Files for pages come only from `./uploads` |
 | `--proxy http://name:password@host:3128` | Reaches the web through a proxy, `socks5://` works too. `--no-proxy .company.com,10.0.0.5` names what is reached without |
-| `--ca-file company.pem` | Also trusts the certificates in this file |
+| `--ca-file company.pem` | Supplies the trust bundle for explicit report transports. Adds trust in normal sessions. |
+| `--http3`, `--client-cert FILE --client-key FILE` | [Native HTTPS report reads](docs/integrations.md#native-fetch) with QUIC or mutual TLS, or both |
 
 ## Benchmarks
 
-### From an order number to a searchable PDF
+### Which browser finished the job first?
 
-| Scripted workflow | Cyclops 0.12.0 | Chrome | Time saved |
-|---|---:|---:|---:|
-| Verify a shipment, save a PNG and print a searchable PDF | 86.5 ms | 636.6 ms | 86% |
-| Look up ten orders in separate tabs | 57.3 ms | 829.6 ms | 93% |
+Seven rounds on an Apple M1 Max, 1 Jan 2027, with the newest release of every browser. A script ran the same local tasks in each, without a model, and checked every answer. Times are medians for the whole batch, or for one lookup with its PNG and searchable PDF from the same tab.
 
-Medians of seven rounds on an Apple M1 Max. The script checked the result of every lookup. [See the output checks](docs/tasks.md).
+<!-- tasks -->
+| Task | Cyclops 0.15.0 | Blood Browser | Lightpanda | obscura | moli | Chrome headless shell | Chrome |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lookup + PNG + PDF | 75.1 ms | 107.1 ms | Outside scope | No searchable text | 144.7 ms | 239.8 ms | 591.1 ms |
+| 10 orders | 54.2 ms | 109.3 ms | 64.0 ms | 119.4 ms | 77.3 ms | 326.8 ms | 652.0 ms |
+| 25 orders | 92.1 ms | 148.1 ms | 116.1 ms | 260.4 ms | 88.2 ms | 599.0 ms | 1008.5 ms |
+| RAM for 10 orders | 54.5 MB | 334.4 MB | 25.2 MB | 54.5 MB | 56.6 MB | 252.0 MB | 447.5 MB |
+| RAM for 25 orders | 122.7 MB | 572.9 MB | 34.6 MB | 119.5 MB | 124.8 MB | 565.2 MB | 786.6 MB |
+<!-- /tasks -->
+
+Cyclops led on the complete export and at ten orders. **moli led at 25 orders.** Lightpanda used the least memory for both batches. It turns a page into Markdown before it draws, so we left it out of the export. [See individual screenshot and PDF checks, memory and failures](docs/tasks.md).
 
 ### What does an AI agent pay per verified task?
 
-**16.8% less than Chrome** in a three-task trial with DeepSeek V4.1 Flash through the OpenCode CLI. Cyclops 0.13.0 finished 3/3 and Chrome finished 2/3. We counted the failed attempt and priced all inputs as fresh. On the two tasks both finished, Cyclops cost 8.5% less.
+DeepSeek V4.1 Flash got a task and one MCP server, with the tools as that server describes them. Twelve tasks on public practice sites, three rounds, 1 Jan 2027. We wrote them after the last change to Cyclops. Prices are list prices plus browser CPU, and failed attempts are paid for too.
 
-**Starting with a plain-language goal?** [Plan browser actions on main](docs/integrations.md#plan-actions-from-an-instruction). In a small MiniWoB++ trial Cyclops completed 9/12 tasks and our moli agent completed 5/12. Estimated cost per success was 37.26% lower on the five both finished. [See all results and limitations](docs/trials/miniwob/README.md).
+<!-- cost -->
+| Browser | Verified | Calls per task | Input tokens per task | USD per 1,000, no cache | USD per 1,000, cache as observed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cyclops | 36/36 | 4.4 | 12,781 | $2.09 | $0.55 |
+| Playwright MCP, Chrome | 35/36 | 7.0 | 49,592 | $7.92 (3.8×) | $1.09 (2.0×) |
+| obscura | 33/36 | 8.5 | 49,763 | $8.49 (4.1×) | $1.10 (2.0×) |
+| moli, Playwright MCP | 33/36 | 8.8 | 62,626 | $10.57 (5.1×) | $1.23 (2.2×) |
+| Blood Browser | 32/36 | 9.7 | 66,258 | $11.55 (5.5×) | $1.25 (2.3×) |
+| Chrome DevTools MCP | 35/36 | 6.9 | 78,264 | $12.38 (5.9×) | $1.34 (2.4×) |
+| Lightpanda | 33/36 | 9.4 | 127,002 | $21.15 (10.1×) | $1.49 (2.7×) |
+<!-- /cost -->
 
-**Already have the data to fill a form?** On main, [send only field descriptions and key names to the model](docs/integrations.md#fill-a-new-form-from-a-record). Cyclops filled 34 fields on eight new form excerpts with one call per form. [See the comparison and limitations](docs/agent-cost.md#direct-opencode-go-api).
+**Cyclops cost 74% to 90% less without a prompt cache, and 49% to 63% less with the cache as we observed it.** Its list of tools is 5 KB, the others send 13 to 39 KB with every call, and it needs about half the calls. This is one model and one harness on small tasks. Ten of the 15 failures of the others are one vaguely worded question about Wikipedia. Without it Cyclops is still 68% cheaper than the next browser, or 37% with the cache. [Method, the tasks we tuned on, and where the gap closes](docs/agent-cost.md).
 
-[Change the task mix](https://jimnguyendev.github.io/cyclops/#cost) · [Compare all seven browsers](docs/agent-cost.md) · [Plan three tasks in one API call](docs/integrations.md#direct-api-planning)
+**Starting with a plain-language goal?** [Plan browser actions](docs/integrations.md#plan-actions-from-an-instruction). In a small MiniWoB++ trial Cyclops completed 9/12 tasks and our moli agent completed 5/12. Estimated cost per success was 37.26% lower on the five both finished. [See all results and limitations](docs/trials/miniwob/README.md).
 
-<details>
-<summary>All scripted timings and memory measurements</summary>
+**Already have the data to fill a form?** [Send only field descriptions and key names to the model](docs/integrations.md#fill-a-new-form-from-a-record). Cyclops filled 34 fields on eight new form excerpts with one call per form. [See the comparison and limitations](docs/agent-cost.md#direct-opencode-go-api).
 
-<!-- tasks -->
-| Task | Cyclops 0.12.0 | Blood Browser | Lightpanda | obscura | moli | Chrome headless shell | Chrome |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Lookup + PNG + PDF | 86.5 ms | 100.1 ms | Outside scope | No searchable text | 139.4 ms | 249.5 ms | 636.6 ms |
-| 10 orders | 57.3 ms | 114.8 ms | 69.8 ms | 132.9 ms | 74.9 ms | 370.2 ms | 829.6 ms |
-| 25 orders | 100.3 ms | 158.4 ms | 122.7 ms | 291.1 ms | 89.6 ms | 654.2 ms | 1178.9 ms |
-| RAM for 10 orders | 53.5 MB | 340.8 MB | 26.2 MB | 55.6 MB | 56.6 MB | 252.1 MB | 445.4 MB |
-| RAM for 25 orders | 117.4 MB | 576.0 MB | 34.6 MB | 120.6 MB | 123.7 MB | 565.2 MB | 784.4 MB |
-<!-- /tasks -->
-
-[Screenshot and PDF checks, memory and failures](docs/tasks.md)
-
-</details>
+[Inspect all 406 attempts](docs/agent-cost.md) · [Plan three tasks in one API call](docs/integrations.md#direct-api-planning)
 
 <details>
-<summary>Startup, memory and install size (Cyclops 0.13.0)</summary>
+<summary>Startup, memory and install size</summary>
 
-Provisional medians for Cyclops on a busy M1 Max, three rounds on 29 Dec 2026. The other columns come from 28 Dec, with 21 timing rounds and seven ten-page memory samples. The two sessions had different loads. Peak memory covers the largest process only.
+Medians of seven rounds from one session on the same day, and of three for the ten open pages. Peak memory covers the largest process only. Blood Browser starts three times as fast as Cyclops, and Lightpanda holds ten pages in half the memory.
 
 <!-- browser -->
-| Measurement | Cyclops 0.13.0 | Blood Browser | Lightpanda | obscura | moli | Chrome headless shell | Chrome |
+| Measurement | Cyclops 0.15.0 | Blood Browser | Lightpanda | obscura | moli | Chrome headless shell | Chrome |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Start to text | 29.3 ms | 16.1 ms | 42.2 ms | 21.2 ms | 38.3 ms | 238 ms | 559 ms |
-| 5,000 elements | 65.7 ms | 17.8 ms | 43.6 ms | 41.3 ms | 90.8 ms | 361 ms | 652 ms |
-| Large page text | 87.7 ms | 275 ms | 59.8 ms | 41.8 ms | 843 ms | 338 ms | 651 ms |
-| 2,000 rows | 94.1 ms | 74.4 ms | 81.8 ms | 4075 ms | 283 ms | 336 ms | 662 ms |
-| JS computation | 52.0 ms | 65.2 ms | 49.0 ms | 34.0 ms | 49.3 ms | 239 ms | 577 ms |
-| First CDP reply | 46.2 ms | 11.5 ms | 25.0 ms | 19.9 ms | 34.3 ms | 167 ms | 455 ms |
-| Peak RSS, large page | 39.5 MB | 28.0 MB | 30.3 MB | 48.2 MB | 58.6 MB | 117.7 MB | 208.1 MB |
-| 10 open pages | 93.3 MB | 231.8 MB | 37.7 MB | 119.5 MB | 89.1 MB | 501.9 MB | 664.7 MB |
-| Install size | 50.7 MB | 25.7 MB | 92.6 MB | 143.4 MB | 107.0 MB | 216.4 MB | 791.4 MB |
+| Start to text | 23.0 ms | 7.0 ms | 24.7 ms | 16.7 ms | 28.1 ms | 212 ms | 516 ms |
+| 5,000 elements | 37.6 ms | 15.1 ms | 38.5 ms | 38.6 ms | 82.4 ms | 324 ms | 610 ms |
+| Large page text | 71.1 ms | 271 ms | 41.1 ms | 38.0 ms | 809 ms | 322 ms | 617 ms |
+| 2,000 rows | 74.8 ms | 74.5 ms | 72.2 ms | 3978 ms | 202 ms | 313 ms | 615 ms |
+| JS computation | 39.8 ms | 44.6 ms | 40.0 ms | 31.0 ms | 43.3 ms | 227 ms | 516 ms |
+| First CDP reply | 25.8 ms | 10.4 ms | 22.5 ms | 18.8 ms | 30.0 ms | 158 ms | 414 ms |
+| Peak RSS, large page | 40.4 MB | 28.2 MB | 39.1 MB | 46.3 MB | 57.5 MB | 109.9 MB | 196.3 MB |
+| 10 open pages | 95.4 MB | 232.5 MB | 47.2 MB | 118.5 MB | 93.3 MB | 499.7 MB | 674.0 MB |
+| Install size | 52.6 MB | 26.3 MB | 92.6 MB | 143.4 MB | 109.8 MB | 216.4 MB | 791.4 MB |
 <!-- /browser -->
 
 [Method, raw results and earlier comparisons](docs/benchmarks.md)
@@ -242,7 +250,7 @@ Provisional medians for Cyclops on a busy M1 Max, three rounds on 29 Dec 2026. T
 
 ## What works
 
-- **JavaScript and WebAssembly:** [V8](https://v8.dev/) 15.8. 99.3% of the [test262](https://github.com/tc39/test262) tests that were run pass (40,368 of 40,660; 7,335 were skipped, and `tools/test262.mjs` says why).
+- **JavaScript and WebAssembly:** [V8](https://v8.dev/) 15.8. 99.3% of the [test262](https://github.com/tc39/test262) tests that were run pass (44,958 of 45,296, including Temporal. The runner skipped 2,699 tests and `tools/test262.mjs` says why).
 - **Pages:** DOM, events, forms, shadow DOM (also the kind written in HTML), custom elements, workers, `fetch`, streams, WebSocket, cookies, storage, IndexedDB, `caches`, and iframes with a world of their own.
 - **Forms and editors:** signing in, choosing and sending pictures and videos, and writing in Draft.js, Lexical, ProseMirror, Slate and Quill, with undo, bold, lists, pasting and mentions, as in Chrome.
 - **HTML:** 1,875 of 1,973 trees of the [tests that browsers share](https://github.com/web-platform-tests/wpt) come out right.
@@ -254,16 +262,17 @@ Provisional medians for Cyclops on a busy M1 Max, three rounds on 29 Dec 2026. T
 
 ## What does not work
 
-- HTTP/3, and servers that only know ciphers from before AES-GCM.
-- WebGL, audio and video.
-- Animations do not move. An element is shown as it is when its animation is over. `animationend` and `transitionend` come at their time.
-- A picture that no script listens to or asks about is not fetched until a screenshot needs it. If a script first asks for its size after the page has loaded, the answer is a guess, and right a moment later.
-- In screenshots, AVIF images and the text in SVG files. In a PDF, named pages, `:left` and `:right`, and letters as shapes: a sheet is a picture with text to select and search over it.
-- `Temporal`, and WebAssembly that waits for a promise (JSPI).
+- Automatic HTTP/3 negotiation. [Native fetch](docs/integrations.md#native-fetch) supports explicit HTTP/3 and client certificates for same-origin report reads. The [SDK](docs/integrations.md#restricted-report-transports) has separate transport options.
+- Full WebGL conformance, hardware acceleration, audio device output and video container playback. The engine supports software shaders, context restoration, WebGL 2 queries, WAV and FLAC decoding, offline PCM mixing, canvas streams and VP8 key and delta frames.
+- Some of animation: `composite: "add"`, scroll timelines, animated custom properties, `reverse()` and `playbackRate` of a CSS animation, and the values of `::before` and `::after` on the way. The command line, `cyclops api` and MCP show finite animations at their end on purpose; `cyclops serve` shows the moment.
+- A picture that no script listens to or asks about is not fetched until a screenshot or a script needs it. A script that asks for its size after the page has loaded stands still until it is there, for 3 s per page at most. After that it gets a guess at first, and so does a handler that MCP or `--eval` has started.
+- AVIF animation beyond the initial independent frame. Text inside rasterized images, including external SVG files, is not selectable in PDFs. A PDF carries the fonts it uses, but a sheet with emoji, or with an effect such as a filter, is a picture with searchable text under it. `--pdf-options '{"vector":false}'` makes every sheet such a picture.
+- Some Temporal edge cases. V8 now uses its native calendar and zone provider. Test262 runs the Temporal suite, including non-ISO calendars.
 - Text needs the usual fonts on the machine. On Linux install `fonts-liberation`, `fonts-dejavu` and, for emoji, `fonts-noto-color-emoji`; without any, bars stand where the text is.
 - "Sign in with Google" has not been tried to the end. Its script loads.
 - Sites behind a bot check, such as Cloudflare's. You get the check instead of the page. Cyclops names itself in its `User-Agent` and does not hide that it is automated, and will not.
-- Some large sites come out only in part.
+- Very large sites are slow. In three runs on an Apple silicon Mac, cnn.com took 10 seconds to open and 8 to 15 more for the first picture.
+- Some of `dir="rtl"`. Hebrew and Arabic pages are laid out from the right, with mixed lines in the right order and Arabic letters joined. What hangs over the left edge of the page itself cannot be scrolled to, the arrow keys move through the letters as they are typed, and scripts such as Syriac or N'Ko are not joined.
 
 [docs/roadmap.md](docs/roadmap.md) says what comes next. A page that comes out wrong for you moves up: [send its address](https://github.com/jimnguyendev/cyclops/issues/new).
 
@@ -289,4 +298,4 @@ The [roadmap](docs/roadmap.md) tracks the goal of lowering the cost per verified
 
 ## License
 
-[MIT](LICENSE). The programs also contain V8 and its libraries, whose licenses are in [LICENSES-V8](LICENSES-V8). Not affiliated with Marvel or Disney.
+[MIT](LICENSE). The programs also contain V8 and its libraries, whose licenses are in [LICENSES-V8](LICENSES-V8). See [LICENSES-NATIVE](LICENSES-NATIVE) for libvpx and Rust Temporal dependencies and [LICENSES-BLOOD-BROWSER](LICENSES-BLOOD-BROWSER) for adapted Blood Browser code. Not affiliated with Marvel or Disney.

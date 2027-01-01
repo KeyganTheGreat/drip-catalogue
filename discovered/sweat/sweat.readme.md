@@ -19,13 +19,13 @@
 <p align="center">
   <a href="#preview">Preview</a> ·
   <a href="#quick-start">Quick Start</a> ·
-  <a href="#supported-agents-13">13 Supported Agents</a> ·
+  <a href="#supported-agents-14">14 Supported Agents</a> ·
   <a href="#native-mcp-gateway-sweat-serve">MCP Gateway</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#security--privacy">Security</a>
 </p>
 
-**Sweat Hub** is an open-source, local-first, zero-server **Agent Hub** that lets you manage, scope, and synchronize coding-agent instructions, `SKILL.md` skills, plugins, and **Model Context Protocol (MCP)** servers across **13 AI coding agents** — including **Claude Code**, **OpenAI Codex**, **OpenCode**, **Cursor**, **Antigravity**, **Hermes Agent**, **Windsurf**, **GitHub Copilot**, **Gemini CLI**, **Cline**, **Grok CLI**, **ZCode**, and **Sweat Harness** — from a single declarative `sweat.yaml` manifest.
+**Sweat Hub** is an open-source, local-first, zero-server **Agent Hub** that lets you manage, audit, scope, and synchronize coding-agent instructions, `SKILL.md` skills, plugins, and **Model Context Protocol (MCP)** servers across **14 AI coding agents** — including **Claude Code**, **OpenAI Codex**, **OpenCode**, **Cursor**, **Antigravity (`agy`)**, **Hermes Agent**, **Windsurf**, **GitHub Copilot**, **Gemini CLI**, **Cline**, **Grok CLI**, **ZCode**, **Qwen Code**, and **Sweat Harness** — from a single declarative `sweat.yaml` manifest.
 
 No hosted backend. No vendor lock-in. No duplicated configs scattered across `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.claude/`, `.codex/`, `.opencode/`, `.agents/`, `.cursor/`, `.mcp.json`, and per-tool MCP files.
 
@@ -47,8 +47,8 @@ No hosted backend. No vendor lock-in. No duplicated configs scattered across `CL
       <sub><strong>Smart Install &amp; Target Picker</strong> — install globally or per-project and scope any skill, instruction, or MCP to all agents or specific targets.</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/screenshots/hub-sync.png" alt="Sync Targets across 13 AI coding agents" width="100%" /><br />
-      <sub><strong>13-Agent Sync Matrix</strong> — inspect native rules, skills, and MCP paths and sync any target in one click.</sub>
+      <img src="docs/screenshots/hub-sync.png" alt="Sync Targets across 14 AI coding agents" width="100%" /><br />
+      <sub><strong>14-Agent Sync Matrix</strong> — inspect native rules, skills, and MCP paths and sync any target in one click.</sub>
     </td>
   </tr>
 </table>
@@ -61,7 +61,7 @@ Sweat is a modular, zero-server open-source ecosystem of three repositories that
 
 | Repository | Role | Stack & Highlights |
 | :--- | :--- | :--- |
-| **[Sweat Hub (`shorastes/sweat`)](https://github.com/shorastes/sweat)** *(this repo)* | **Agent Hub, Sync Engine & MCP Gateway** | Hybrid **Blood + Rust + Tauri v2** desktop app & CLI. Auto-detects, imports, scopes, and syncs `SKILL.md` skills, instructions, and MCP configs across 13 agents — including first-class **Claude Code** (`CLAUDE.md`, `.claude/skills/`, `.mcp.json`, `~/.claude.json`), **OpenAI Codex** (`AGENTS.md`, `.agents/skills/`, `.codex/config.toml`), **OpenCode** (`opencode.json`), and **Sweat Harness**. |
+| **[Sweat Hub (`shorastes/sweat`)](https://github.com/shorastes/sweat)** *(this repo)* | **Agent Hub, Sync Engine & MCP Gateway** | Hybrid **Blood + Rust + Tauri v2** desktop app & CLI. Auto-detects, imports, scopes, and syncs `SKILL.md` skills, instructions, and MCP configs across 14 agents — including first-class **Claude Code** (`CLAUDE.md`, `.claude/skills/`, `.mcp.json`, `~/.claude.json`), **OpenAI Codex** (`AGENTS.md`, `.agents/skills/`, `.codex/config.toml`), **OpenCode** (`opencode.json`), **Qwen Code**, and **Sweat Harness**. |
 | **[Sweat Harness (`shorastes/sweat-harness`)](https://github.com/shorastes/sweat-harness)** | **Standalone Meta-Harness & Multi-Agent Orchestrator** | Independent **pure-Rust + Tauri v2** 3-pane Studio (EN / PT-BR) & CLI. Orchestrates hybrid workers (`claude`, `codex`, `opencode`, `hermes`, Anthropic/OpenAI routers, local Ollama), parallel `git worktree` Swarms, Auto-Failover with `git diff` handoff, Shadow-Git rollback, AES-256-GCM Key Vault, and local `/v1` OpenAI + Anthropic proxy. |
 | **[Sweat Registry (`shorastes/sweat-registry`)](https://github.com/shorastes/sweat-registry)** | **Community Open Catalog (`registry.json`)** | Zero-server, PR-curated catalog of **481 verified items** (**223 skills**, **193 instructions**, **65 MCP servers**) across **24 categories** — including official Anthropic & MCP entries — fetched via ETag-cached `raw.githubusercontent.com` with zero GitHub REST API rate limits. |
 
@@ -100,20 +100,35 @@ sweat search postgres --kind mcp
 # 3. Add a package from the registry or directly from GitHub
 sweat add github:anomalyco/blood@dev/skills/blood
 
-# 4. Sync to Claude Code, Codex, OpenCode, or every detected agent globally
+# 4. Validate agentskills.io compliance, scan OWASP security risks, run Doctor & preview sync plan
+sweat validate
+sweat audit
+sweat check
+sweat doctor
+sweat lock && sweat verify
+sweat snapshot save pre-sync
+sweat sync claude --dry-run
+
+# 5. Author local skills, switch Workspace Profiles, or share secret-scrubbed Team Bundles
+sweat new my-skill --description "Project workflow"
+sweat profile save backend-stack
+sweat bundle export team.sweat-bundle.json
+sweat bundle import team.sweat-bundle.json
+
+# 6. Sync to Claude Code, Codex, OpenCode, Qwen Code, or every detected agent globally
 sweat sync claude
 sweat sync codex
 sweat sync --global
 
-# 5. Open the local dark-mode Web UI (http://localhost:3333)
+# 7. Open the local dark-mode Web UI (http://localhost:3333) with live SKILL.md editing
 sweat ui
 ```
 
 ---
 
-## Supported Agents (13)
+## Supported Agents (14)
 
-Every modern coding agent expects its own directory structure and config schema. Sweat Hub translates your single `sweat.yaml` / `~/.sweat/global.yaml` into native files for all 13 targets:
+Every modern coding agent expects its own directory structure and config schema. Sweat Hub translates your single `sweat.yaml` / `~/.sweat/global.yaml` into native files for all 14 targets:
 
 | Target | CLI ID | Instructions (Project / Global) | Skills | MCP Servers |
 | :--- | :--- | :--- | :--- | :--- |
@@ -124,12 +139,13 @@ Every modern coding agent expects its own directory structure and config schema.
 | **Antigravity** | `antigravity` | `.agents/rules/sweat.md` (+ `AGENTS.md`) | `.agents/skills/<id>/SKILL.md` | `.gemini/antigravity/mcp_config.json` (`mcpServers`) |
 | **Hermes Agent** | `hermes` | `AGENTS.md` / `~/.hermes/AGENTS.md` | `.hermes/skills/<id>/SKILL.md` | `.hermes/config.yaml` (managed `mcp_servers:`) |
 | **Cursor** | `cursor` | `.cursor/rules/sweat.mdc` (MDC frontmatter) | `.cursor/skills/<id>/SKILL.md` | `.cursor/mcp.json` (`mcpServers`) |
-| **Windsurf** | `windsurf` | `.windsurf/rules/sweat.md` | `.windsurf/skills/<id>/SKILL.md` | `.windsurf/mcp_config.json` (`mcpServers`) |
-| **GitHub Copilot** | `copilot` | `.github/copilot-instructions.md` | `.github/skills/<id>/SKILL.md` | `.vscode/mcp.json` (`servers`) |
+| **Windsurf** | `windsurf` | `.windsurf/rules/sweat.md` / `~/.codeium/windsurf/memories/global_rules.md` | `.windsurf/skills/<id>/SKILL.md` / `~/.codeium/windsurf/skills/` | `.windsurf/mcp_config.json` / `~/.codeium/windsurf/mcp_config.json` |
+| **GitHub Copilot** | `copilot` | `.github/copilot-instructions.md` / `~/.copilot/copilot-instructions.md` | `.github/skills/<id>/SKILL.md` / `~/.copilot/skills/` | `.vscode/mcp.json` / `~/.copilot/mcp-config.json` |
 | **Gemini CLI** | `gemini` | `GEMINI.md` / `~/.gemini/GEMINI.md` | `.gemini/skills/<id>/SKILL.md` | `.gemini/settings.json` (`mcpServers`) |
-| **Cline** | `cline` | `.clinerules/sweat.md` | `.cline/skills/<id>/SKILL.md` | `.cline/mcp.json` (`mcpServers`) |
+| **Cline** | `cline` | `.clinerules/sweat.md` / `~/.cline/rules/sweat.md` | `.cline/skills/<id>/SKILL.md` | `.cline/mcp.json` (`mcpServers`) |
 | **Grok CLI** | `grok` | `AGENTS.md` / `~/.grok/AGENTS.md` | `.grok/skills/<id>/SKILL.md` | `.grok/config.toml` (`[mcp_servers.<id>]`) |
 | **ZCode** | `zcode` | `AGENTS.md` / `~/.zcode/AGENTS.md` | `.zcode/skills/<id>/SKILL.md` | `.zcode/config.json` (`mcp.servers`) |
+| **Qwen Code** | `qwen` | `QWEN.md` / `~/.qwen/QWEN.md` | `.qwen/skills/<id>/SKILL.md` | `.qwen/settings.json` (`mcpServers`) |
 
 Disabled items (`enabled: false`) and items scoped to other targets via `targets: [...]` are cleanly skipped without deleting them from your manifest.
 
@@ -248,9 +264,12 @@ All CLI commands support `--manifest <path>`, `--home <dir>`, `--fetcher <path>`
 - `sweat categories` — List all registry categories with entry counts.
 - `sweat add <source>` — Install by registry ID or direct GitHub source (`github:owner/repo[@ref][/path]`).
 - `sweat list` — Show all declared items with source, ref, targets, and `enabled` status.
-- `sweat detect` — Auto-detect all 13 supported coding agents across project and global roots.
-- `sweat import <agent> [--no-sync]` — Import skills & MCP servers from an existing agent (e.g. `claude-code`, `codex`, `opencode`) into `~/.sweat/global.yaml`.
-- `sweat sync <target>` / `sweat sync --global [target]` — Export enabled, target-matched items to native project or machine-global configs.
+- `sweat detect` — Auto-detect all 14 supported coding agents across project and global roots.
+- `sweat import <agent|all> [--no-sync]` — Import skills & MCP servers from an existing agent (or `all` detected agents) into `~/.sweat/global.yaml`.
+- `sweat validate` / `sweat audit` / `sweat check` — Validate `agentskills.io` frontmatter, scan OWASP Agentic Skills risks, compute Boot Token Budget & detect 14-harness drift.
+- `sweat lock` / `sweat verify` — Generate and verify deterministic SHA-256 content hashes in `sweat.lock` (detects tampering or missing files).
+- `sweat profile list | save <name> | use <name> | delete <name>` — Snapshot and switch Workspace Profiles (`~/.sweat/workspace-profiles/`) in 1 click.
+- `sweat sync <target> [--dry-run]` / `sweat sync --global [target] [--dry-run]` — Preview or export enabled, target-matched items to native project or machine-global configs.
 
 ### MCP Gateway Commands
 - `sweat mcp search [query] [--refresh] [--global]` — Discover & search tools across enabled MCP servers (cached in `mcp_tools_cache`).
@@ -287,7 +306,7 @@ All `/api/*` endpoints return structured JSON envelopes (`{ "ok": true, "data": 
 | `GET /api/categories` | List registry categories with entry counts |
 | `POST /api/add` | Install a registry ID or direct GitHub source with optional `scope`, `targets`, and `sync_now` |
 | `POST /api/sync` / `POST /api/sync/global` | Sync enabled items to project or machine-global agent configs |
-| `GET /api/detect` / `POST /api/import` | Scan all 13 agents and import existing skills/MCPs into `~/.sweat/global.yaml` |
+| `GET /api/detect` / `POST /api/import` | Scan all 14 agents and import existing skills/MCPs into `~/.sweat/global.yaml` |
 | `POST /api/update` | Refresh `registry.json` via ETag and update SQLite |
 | `GET /api/harness/*` / `POST /api/harness/*` | Runs, routers, zero-token probing, execution, profiles, forge, publish-bundle, rollback |
 | `POST /api/images/generate` / `GET /api/images/view` | Multimodal image generation and workspace-confined preview |

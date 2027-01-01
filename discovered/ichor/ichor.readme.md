@@ -1,418 +1,389 @@
-<img src="docs/images/ichor-icon.png" alt="" width="104" align="right">
+<h1><img src="web/logo.svg" width="32" height="32" alt=""> Ichor</h1>
 
-# ichor
+**Run Python on your own GPUs with one decorator and one binary.**
 
-**A native, GPU-accelerated terminal emulator written from scratch in [Blood](https://github.com/anomalyco/blood).**
+Ichor is a self-hosted, Modal-style runtime for the GPU machines you already have. Copy a single 7.7 MB file onto a Linux box, start it, and call Python functions on it from your laptop. It hands out GPUs, queues work, builds containers and serves a dashboard. Got more than one machine? The same file turns them into a cluster.
 
-[![Test Ichor](https://github.com/sendilkumarn/ichor/actions/workflows/ichor.yml/badge.svg)](https://github.com/sendilkumarn/ichor/actions/workflows/ichor.yml)
-[![Lint CI](https://github.com/sendilkumarn/ichor/actions/workflows/lint.yml/badge.svg)](https://github.com/sendilkumarn/ichor/actions/workflows/lint.yml)
-[![Latest release](https://img.shields.io/github/v/release/sendilkumarn/ichor?label=release)](https://github.com/sendilkumarn/ichor/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+No Docker. No Kubernetes. No YAML. No cloud bill with a surprise in it.
 
-Ichor is a whole terminal — VT emulation, splits, tabs, workspaces, shell
-integration, inline images — standing on three Blood packages and nothing else:
-`vt` does the emulation, `pty` runs the child shell, `ui` opens a native GPU
-window. Ichor's own code contains zero `std.Unsafe` and zero raw FFI.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/dashboard-dark.png">
+  <img src="docs/img/dashboard-light.png" alt="The Ichor dashboard showing three nodes and 24 GPUs">
+</picture>
 
-It also looks like nothing else. The palette is a centrifuged blood sample —
-straw plasma over packed-cell maroon, the sixteen ANSI slots named for real heme
-chemistry — and the cursor does not blink on a square wave but beats at 72 bpm
-on a cardiac curve, dicrotic notch included. The reasoning is in
-[DESIGN.md](DESIGN.md).
+```python
+import ichor
 
-![ichor demo](docs/images/ichor-demo.gif)
+app = ichor.App("hello")
 
-*Rendered from the shipped values — the `arterial` serum, Menlo at real cell
-metrics, and the 72 bpm systole cursor curve with its dicrotic notch.*
+@app.function(gpu=1)
+def expensive_math(x):
+    import time
+    time.sleep(1)  # pretend this is deep learning
+    return x * x
 
-![ichor running a shell session](docs/images/ichor-session.png)
+@app.local_entrypoint()
+def main():
+    print(expensive_math.remote(7))
+    print(list(expensive_math.map(range(16))))
+```
 
-| Several veins | A single vein |
-|---|---|
-| ![three veins open](docs/images/ichor-veins.png) | ![one vein](docs/images/ichor-single-vein.png) |
+```bash
+ichor run hello.py
+```
 
-**Contents** — [Quick start](#quick-start) · [Highlights](#highlights) ·
-[Vocabulary](#vocabulary) · [Marrow](#marrow-configuration) ·
-[Keybindings](#keybindings) · [Command line](#command-line) ·
-[Install](#install) · [Building](#building-from-source) ·
-[Security](#security-policy) · [Layout](#project-layout) · [Docs](#documentation)
+Ichor was written in under two hours by a swarm of AI agents, in a pre-alpha language called Blood. Read [how that went](#built-by-a-swarm) and [what can go wrong](#before-you-trust-it).
 
-> **Inspired by [Ghostty](https://github.com/ghostty-org/ghostty)** by
-> [Mitchell Hashimoto](https://github.com/mitchellh). If you want a
-> battle-tested terminal to rely on every day, use Ghostty. Ichor is an
-> independent implementation written from scratch in Blood: it shares **no
-> source code, assets, configuration format, or branding** with Ghostty — only
-> the open terminal standards (ECMA-48 / DEC VT / xterm, Kitty keyboard &
-> graphics, OSC 7 / 8 / 9 / 22 / 52 / 99 / 133 / 777, Sixel) and the MIT license.
+[Quick start](#quick-start) · [Features](#what-you-get) · [Tour](#a-quick-tour) · [Clusters](#more-than-one-machine) · [Benchmarks](#benchmarks) · [How it works](#how-it-works) · [The swarm](#built-by-a-swarm) · [Limits](#before-you-trust-it) · [Reference](docs/REFERENCE.md) · [License](#license)
 
----
+## What you get
+
+- **Plain Python.** Decorate a function and call `.remote()`. Arguments and results can be any picklable object. Exceptions come back with their original type and traceback.
+- **Fair sharing.** Each call gets the GPUs, CPU and memory it asked for. When the machine is full, calls wait in line instead of fighting.
+- **Containers without Docker.** Ichor pulls images from registries, builds them and isolates each workload itself.
+- **Warm workers.** Load a model once and reuse it across calls.
+- **The usual plumbing.** Web endpoints, cron schedules, retries, timeouts, volumes, secrets and live logs.
+- **Clusters.** One command sets up many machines over SSH, even behind a jump host. `nodes=4, gpu=8` starts a 32-GPU training job.
+- **A dashboard** that shows every GPU and every call, live.
+- **Tiny footprint.** The daemon starts in about 7 ms and idles at about 8 MB of memory.
 
 ## Quick start
 
-```sh
-brew install sendilkumarn/tap/ichor   # or grab a release artifact, below
-ichor                                 # opens a window on the arterial serum
+You need an x86-64 Linux machine. NVIDIA GPUs are the point, but you can try everything with simulated ones.
+
+### 1. Get it
+
+```bash
+curl -fsSL https://github.com/luisbebop/ichor/releases/latest/download/ichor-linux-amd64 -o ichor
+sudo install ichor /usr/local/bin/ichor
+
+git clone https://github.com/luisbebop/ichor && cd ichor   # for the examples and the client
 ```
 
-Then, to make it yours:
+The prebuilt binary needs glibc 2.35 or newer, such as Ubuntu 22.04+. To compile it yourself, see [Development](#development).
 
-```sh
-mkdir -p ~/.config/ichor
-printf 'serum = venous\nfont_size = 15\n' > ~/.config/ichor/marrow
+### 2. Start it
+
+```bash
+sudo ichor serve                 # uses your real GPUs
+sudo ichor serve --fake-gpus 4   # or pretend you have four
 ```
 
-Press **`Cmd+Shift+,`** in a running window and the new settings apply without
-interrupting the shells. Nothing else needs configuring: shell integration for
-`zsh`, `bash`, and `fish` is injected automatically, so prompt jumping
-(`Cmd+Up` / `Cmd+Down`), CWD inheritance for new panes, and the `flatline`
-failure cue work on first launch.
+### 3. Use it
 
----
+In another terminal:
 
-## Highlights
+```bash
+export ICHOR_TOKEN=$(sudo cat /var/lib/ichor/token)
 
-**Original Blood stack.** `vt` for terminal emulation, `pty` for child shells,
-`ui` + `ui.app` for native GPU windows. No `std.Unsafe`, no raw FFI in `ichor`
-itself.
+ichor status
+ichor run --gpu 1 -- nvidia-smi
+ichor run examples/hello_world.py --name Ada
+ichor dashboard
+```
 
-**Heme-chemistry serums.** `arterial` (default), `venous`, `plasma`, and
-`oxide`, plus per-pane dynamic `OSC 4/10/11/12` palette overrides and
-`#RRGGBB` config overrides.
+The binary carries the Python SDK inside it, so `ichor run app.py` works right away. To `import ichor` in your own scripts, or to work from a Mac, install the client. It needs Python 3.9+ and has no dependencies.
 
-**Restrained cardiac motion.** `systole` cursor beat, `bleed` fresh-output fade,
-`flush` bell warmth, `clamp` tab underline glide, and `flatline` non-zero exit
-cue. All of it obeys `motion = full | calm | still`, and `still` is genuinely
-still.
+```bash
+pip install ./python
+```
 
-**Panes, tabs, and workspaces.** Nested horizontal/vertical splits, keyboard
-resize and equalize, pane zoom, tab reordering, named workspaces, macOS Quick
-Terminal (`Control-Option-Space`), and opt-in `tmux` Circulation recovery.
+To reach a remote machine, open an SSH tunnel and save the token:
 
-**Automatic shell integration.** `OSC 133` + `OSC 7` injection for `zsh`,
-`bash`, and `fish` — prompt jumping, select-last-output, the flatline failure
-cue, CWD inheritance, and busy-pane close confirmation, with no dotfile edits.
+```bash
+ssh -fN -L 7070:127.0.0.1:7070 you@gpubox
+cat > ~/.ichor.toml <<EOF
+url = "http://127.0.0.1:7070"
+token = "$(ssh you@gpubox sudo cat /var/lib/ichor/token)"
+EOF
+chmod 600 ~/.ichor.toml
+```
 
-**Rich terminal protocols.** `OSC 9;4` progress bars in the vein bar, `OSC 9` /
-`777` / `99` notifications with unread tab badges, `Cmd`+hover link underlining
-and `Cmd`+click `OSC 8`/URL opening, `OSC 22` pointer shapes, Kitty graphics
-(multi-frame animations and `U+10EEEE` placeholders included), and DEC Sixel.
+## A quick tour
 
-**Live customization and telemetry.** Live `marrow` reload (`Cmd+Shift+,`),
-custom `bind` overrides, and an opt-in zero-allocation frame-timing HUD
-(`Cmd+Shift+I` or `ICHOR_STATS=1`).
+The calls below belong inside an `@app.local_entrypoint()` or a `with app.run():` block.
 
----
+### Calling functions
 
-## Vocabulary
+```python
+@app.function(gpu="A100:2", cpu=8, memory=32768, timeout=3600, retries=2)
+def train(lr, epochs=10):
+    ...
 
-Ichor names its parts from the body outward. The words are not decoration —
-they are what the config file, the key actions, and the source tree are called.
+train.remote(0.01)                    # run and wait
+call = train.spawn(0.01)              # run in the background
+call.get(timeout=60)                  # collect later, or call.cancel()
+list(train.map([0.1, 0.01, 0.001]))   # run many in parallel
+```
 
-| Term | Means |
+`gpu` accepts a count (`2`), a model (`"H100"`) or both (`"H100:8"`). `memory` is in MiB and `timeout` is in seconds.
+
+`ichor run app.py` cleans up when your script ends. `ichor deploy app.py` keeps the app running, and any other script can then find it with `ichor.Function.from_name("app", "train")`.
+
+### Images
+
+```python
+image = (
+    ichor.Image.debian_slim()
+    .apt_install("git", "ffmpeg")
+    .pip_install("torch", "transformers")
+    .env({"HF_HOME": "/models"})
+    .run_commands("mkdir -p /models")
+)
+
+cuda = ichor.Image.from_registry("nvidia/cuda:12.4.1-base-ubuntu22.04", add_python="3.12")
+
+app = ichor.App("ml", image=image)
+```
+
+Images come from Docker Hub, GHCR or any other registry, including private ones. Ichor caches each step, so put the things you change often at the end. Import heavy libraries inside your functions, so your laptop doesn't need them.
+
+### Loading a model once
+
+```python
+@app.cls(gpu=1, min_containers=1)
+class Model:
+    @ichor.enter()
+    def load(self):
+        self.model = load_my_enormous_model()   # once per container
+
+    @ichor.method()
+    def predict(self, text):
+        return self.model(text)
+
+Model().predict.remote("is this AGI?")
+```
+
+### Web endpoints and schedules
+
+```python
+@app.function()
+@ichor.web_endpoint(method="POST")
+def add(a: int, b: int):
+    return {"sum": a + b}
+
+@app.function(schedule=ichor.Cron("0 3 * * *"))
+def nightly():
+    ...
+```
+
+Endpoints live at `/e/<app>/<function>` and need your token unless you set `public=True`. `ichor.Period(minutes=15)` works if cron syntax makes you sad.
+
+### Files and secrets
+
+```python
+vol = ichor.Volume.from_name("datasets", create_if_missing=True)
+with vol.batch_upload() as batch:
+    batch.put_file("train.csv", "/train.csv")
+
+@app.function(volumes={"/data": vol}, secrets=[ichor.Secret.from_name("hf")])
+def job():
+    token = os.environ["HF_TOKEN"]
+    return open("/data/train.csv").read()
+```
+
+Create the secret with `ichor secret set hf HF_TOKEN=...`.
+
+### Without Python
+
+```bash
+ichor run --gpu 2 --timeout 600 -- ./my_script.sh
+ichor ps
+ichor logs c_42 -f
+ichor cancel c_42
+```
+
+Everything is also available through a JSON [HTTP API](docs/REFERENCE.md#http-api), with Prometheus metrics at `/metrics`.
+
+## More than one machine
+
+```bash
+ichor up --hosts gpu-01,gpu-02,gpu-03
+
+# Private machines behind a jump host, driven from a laptop
+ichor up --binary ./ichor --jump me@jump.example.com \
+  --hosts 10.0.0.11,10.0.0.12 --shared-dir /shared/ichor
+
+ichor down
+```
+
+`ichor up` copies the binary over SSH, starts everything, opens a tunnel if you need one and saves the connection. It doesn't need root. Run it again to upgrade.
+
+```
+you ──▶ coordinator ◀── gpu-01
+        queue, API  ◀── gpu-02
+        dashboard   ◀── gpu-03
+```
+
+The coordinator holds the queue and can live on a small CPU machine. Each GPU machine runs an agent that connects out to it. Your existing code runs unchanged and spreads across all the GPUs.
+
+```python
+@app.function(gpu=1, labels={"pool": "train"})   # or node="gpu-01"
+def embed(batch): ...
+
+@app.function(nodes=4, gpu=8, timeout=86400)     # 32 GPUs, all at once
+def pretrain():
+    info = ichor.cluster_info()
+    subprocess.run(["torchrun", f"--nnodes={info.world_size}", f"--node-rank={info.rank}",
+                    "--nproc-per-node=8", f"--master-addr={info.master_addr}",
+                    f"--master-port={info.master_port}", "/shared/train.py"], check=True)
+    return info.node
+
+pretrain.remote()   # one result per node
+```
+
+- Multi-node jobs start all together or not at all. If one node fails, the rest stop.
+- If someone outside Ichor is using a GPU, Ichor leaves it alone.
+- If a node dies, calls with `retries` left move to another node.
+- Volumes can sit on a shared filesystem, point at an existing directory, or sync through the coordinator.
+- `ichor node drain gpu-01` empties a node for maintenance. You can also do it from the dashboard.
+
+![A multi-node job in the dashboard](docs/img/dashboard-call.png)
+
+No cluster handy? Fake one:
+
+```bash
+python3 examples/cluster/local_cluster.py -- ichor run examples/cluster/distributed.py
+```
+
+The [cluster guide](docs/CLUSTER_GUIDE.md) has the rest.
+
+## Benchmarks
+
+### Overhead
+
+Measured with [`bench/runtime.py`](bench/runtime.py) on an AMD EPYC 9654 cloud VM, with the client on the same machine. The functions do nothing, so these numbers are pure Ichor.
+
+| | One machine, processes | One machine, containers | 4 nodes on one host |
+|---|---:|---:|---:|
+| Daemon startup | 7 ms | 6 ms | 111 ms |
+| Idle memory | 7 MB | 8 MB | 9 MB, plus 7 MB per node |
+| Fresh process or container, start to finish | 1.8 ms | 6.8 ms | 3.7 ms |
+| Python `.remote()` on a warm worker | 2.0 ms | 2.0 ms | 2.0 ms |
+| First Python call, cold worker | 150 ms | 510 ms | 150 ms |
+| Python `.map()`, 1,000 calls | 2,400/s | 2,500/s | 2,100/s |
+| Raw API calls, 1,000 calls | 2,900/s | 3,000/s | 2,100/s |
+| Web endpoint, one request | 1.4 ms | 1.4 ms | 3.4 ms |
+| Web endpoint, 8 clients | 1,460/s | 1,420/s | 780/s |
+| Send 32 MiB and get it back | 0.5 s | 0.4 s | 0.6 s |
+| Memory after about 3,000 calls | 103 MB | 135 MB | 104 MB |
+
+Pulling and unpacking `python:3.12-slim` took 2.3 seconds. Deploying it again from cache took under a millisecond.
+
+### Real GPUs
+
+Measured on 3 machines with 8 NVIDIA B200 GPUs each, linked by 400 Gb/s RDMA, using [`bench/gpu.py`](bench/gpu.py). Ichor ran without root in process mode.
+
+| Test | Result |
 |---|---|
-| **marrow** | the configuration file — marrow is where blood originates |
-| **serum** | a color theme |
-| **vein** | one pane: one shell in one pseudo-terminal |
-| **clot** | scrollback — congealed history |
-| **pulse** | input — keystrokes as beats |
-| **perfuse** | rendering — perfusion is blood reaching tissue |
-| **heart** | the app loop that pumps every vein |
-| **systole, bleed, flush, clamp, flatline** | the five motions |
-| **draw / clamp** | open a new vein / close one |
-| **aspirate / transfuse** | copy / paste |
-| **dilate / constrict** | grow / shrink the font |
-| **circulation** | opt-in session recovery, `tmux`-backed |
+| 48 single-GPU jobs, 5 s of work each, warm workers | 10.1 s on the cluster (10 s is the minimum) |
+| Same batch from cold, including importing PyTorch | 29.6 s |
+| Spread | All 24 GPUs busy, 16 jobs per machine |
+| bfloat16 matmul per GPU | 1,470 TFLOPS |
+| NCCL all-reduce, 8 GPUs in one machine | 714 GB/s |
+| NCCL all-reduce, 24 GPUs across 3 machines | 380 GB/s over RDMA |
+| Cancel a 24-GPU job until every GPU is free | 7 s |
+| Kill an agent until its job is rerun elsewhere | 23 s, including the 15 s timeout |
+| Notice a GPU taken by someone else | 4 s |
 
-The full lexicon, and the one pun deliberately left out of it, are in
-[DESIGN.md](DESIGN.md#lexicon).
+All-reduce figures are bus bandwidth for a 1 GiB tensor. Times for the batches are measured on the cluster.
 
----
+To be fair, the GPUs did the hard work here. Ichor's job was to stay out of the way.
 
-## Marrow (configuration)
+## How it works
 
-Ichor reads a `key = value` file (`marrow`) from the first location present:
+- **One binary.** The scheduler, container runtime, registry client, HTTP API, CLI, dashboard and Python SDK all ship in `ichor`. Its only library dependency is libc.
+- **Containers.** Ichor creates Linux namespaces directly, gives each container its own writable layer over the image, exposes only the assigned GPUs and enforces memory limits with cgroups.
+- **Process mode.** Without root, calls run as ordinary processes and use the software on the host. Images aren't available in this mode.
+- **Python.** The SDK bundles your code and turns your decorators into a JSON spec. A small runner inside each worker unpickles arguments and calls your function. Large payloads travel separately.
+- **Clusters.** The coordinator is the same daemon with remote backends. Agents ask it for work over long-polling HTTP.
+- **Storage.** State lives in plain files in one directory. There's no database to babysit.
 
-1. `$ICHOR_MARROW` / `$ICHOR_CONFIG`
-2. `$XDG_CONFIG_HOME/ichor/marrow`
-3. `$HOME/.config/ichor/marrow`
+## Built by a swarm
 
-Unknown keys are collected as warnings rather than refused, so a marrow written
-for a newer build still boots. Reload live with **`Cmd+Shift+,`**.
+Ichor's code was written by AI coding agents working as a team.
 
-```ini
-# Appearance
-serum = arterial              # arterial | venous | plasma | oxide
-font_family = Menlo
-# font_symbols = Cascadia Code NF   # family for powerline / Nerd Font glyphs
-font_size = 14
-window_padding = 12
-motion = full                 # full | calm | still
+| Run | Built | Workers | Tests green | Done |
+|---|---|---:|---:|---:|
+| 0.1 | Runtime, containers, scheduler, CLI | 40 | 11 min | 29 min |
+| 0.2 | Python SDK, registry images, dashboard | 24 | 19 min | 36 min |
+| 0.3 | Multi-node clusters | 24 | 20 min | 34 min |
+| 0.3 cleanup | Leftover fixes, macOS client | 13 | | 13 min |
 
-# Optional per-token hex color overrides
-# color_bg = #102030
-# color_fg = #e3d9b0
-# color_cursor = #ff00aa
-# color_selection_bg = #5a1020
-# color_selection_fg = #f2ebd8
+That's 111 minutes, 232 merges, about 100,000 lines including tests, and roughly $30 of compute.
 
-# Behavior & security
-clot_lines = 10000             # lines at the width the pane opened at
-# clot_bytes = 1048576         # or say it in the unit vt actually enforces
-cursor_shape = block          # block | bar | underline
-cursor_blink = true
-option_as_alt = none          # none | left | right | both
-confirm_on_close = true
-clipboard_write = focused     # deny | focused | allow
-shell_integration = true      # auto-inject OSC 133 + OSC 7 for zsh/bash/fish
+Before each run, a supervising agent wrote a spec and a set of acceptance tests, and kept some of the tests secret. Then:
 
-# The child process
-# shell = /bin/zsh
-# shell_args = -l
+1. A lead agent designed the architecture, landed an empty skeleton and split the work into tasks.
+2. Workers claimed tasks from a shared board, each in its own sandbox, and messaged each other to agree on details.
+3. A merge gate built and tested every change. Anything that broke a passing test was sent back.
+4. Tests on real rented GPUs ran against the latest code in the background.
+5. Once the tests passed, the workers turned on each other and tried to break the code.
+6. A clean checkout had to pass everything, including the secret tests. It did every time, on the first try.
 
-# Circulation (session recovery) — both are off by default
-# save_session = true         # restore each tab's clot text on relaunch
-# tmux_path = /opt/homebrew/bin/tmux   # back veins with tmux, surviving a quit
+Some highlights from the chat logs:
 
-# Custom keybinding overrides (highest precedence)
-# bind = cmd+shift+r = reload_marrow
-```
+- In the first run, one batch of merges took the test suite from 5 passing to all 32.
+- An agent discovered that a program in a container could simply recreate the GPU devices Ichor had hidden from it.
+- Another found that returning a large result containing the word "train" was 25 times slower if your file was called `train.py`.
+- Three agents filed tasks for the same fix while a fourth was already writing it. Four more then showed up to warn everyone about the duplication. Forty agents was too many.
+- The lead reviewed dashboard screenshots and asked for "a bit more air."
 
-Session recovery needs a plain interactive shell: leave `shell_args` empty or
-set it to `-l`, otherwise Ichor says so and opens an independent shell.
+[Read the full story](docs/SWARM.md), including what went wrong.
 
----
+## Before you trust it
 
-## Keybindings
+Ichor is an experiment. It works, and it has sharp edges.
 
-`Cmd` is `ui`'s super modifier — Command on macOS, Super on Linux.
+- **Only run code you trust.** Containers keep honest jobs apart. They aren't a security boundary against hostile ones. Anyone with the token can run code on every machine.
+- **No TLS.** Traffic is plain HTTP. Keep Ichor on localhost or a private network and connect through SSH.
+- **Pickle.** The client unpickles whatever the server returns, so only connect to servers you trust.
+- **Restarts hurt.** Restarting the daemon or coordinator fails every running call. There's one coordinator and no backup.
+- **It never forgets.** Old calls, logs and uploaded payloads pile up on disk.
+- **Synced volumes** are last-writer-wins. Use a shared filesystem for serious data.
+- **Cached image tags** such as `latest` aren't refreshed. Pin a digest.
+- **In process mode**, each call gets a temporary `HOME` and volumes appear at `$ICHOR_VOLUME_<NAME>` instead of the path you chose.
+- **Hardware.** x86-64 Linux and NVIDIA only. Tested on RTX 4090, RTX 5060 Ti and B200.
+- **Blood is pre-alpha.** So, in a sense, is everything here.
 
-| Shortcut | Action |
+## Examples and docs
+
+[`examples/`](examples) has runnable apps for [parallel maps](examples/parallel_map.py), [model serving](examples/model_serving.py), [web APIs](examples/web_api.py), [GPU sweeps](examples/gpu_jobs.py), [custom images](examples/custom_image.py), [retries](examples/errors_and_retries.py) and [multi-node PyTorch training](examples/cluster/torch_ddp.py).
+
+| Doc | Contents |
 |---|---|
-| `Cmd+T` / `Cmd+W` | New tab (`Draw`) / Close focused pane (`Clamp`, asks if busy) |
-| `Cmd+1`–`Cmd+8`, `Cmd+9`, `Cmd+J` | Jump to tab 1–8, rightmost tab, or previous pane |
-| `Cmd+Shift+]` / `Cmd+Shift+[` | Next / previous tab |
-| `Cmd+Opt+Shift+]` / `Cmd+Opt+Shift+[` | Reorder current tab right / left |
-| `Cmd+D` / `Cmd+Shift+D` | Split side-by-side / stack vertically |
-| `Cmd+Opt+Arrow` | Focus neighboring pane |
-| `Cmd+Opt+Shift+Arrow` | Resize focused pane |
-| `Cmd+Shift+E` | Equalize all split ratios in the active tab |
-| `Cmd+Shift+Enter` | Zoom / unzoom focused pane |
-| `Cmd+F` / `Cmd+Shift+F` | Search focused pane / all panes (`Cmd+I` case, `Cmd+R` regex) |
-| `Cmd+C` / `Cmd+V` / `Cmd+A` / `Cmd+Shift+C` | Copy / Paste / Select all / Copy viewport |
-| `Cmd+=` / `Cmd+-` / `Cmd+0` | Increase / decrease / reset font size |
-| `Shift+PageUp` / `PageDown` / `Home` / `End` | Scroll clot (scrollback) |
-| `Cmd+Up` / `Cmd+Down` | Jump to previous / next `OSC 133` prompt |
-| `Cmd+Shift+A` | Select & copy last `OSC 133` command output |
-| `Cmd+K` | Clear clot (scrollback) |
-| `Cmd+Shift+,` | Live-reload `marrow` configuration |
-| `Cmd+Shift+I` | Toggle runtime frame-timing telemetry HUD |
-| `Cmd+click` (`Cmd+hover` underlines) | Open `OSC 8` hyperlink or URL (`http`/`https`/`mailto`/`ftp`) |
-| `Control-Option-Space` | Summon / hide macOS Quick Terminal (`ichor --quick`) |
+| [Reference](docs/REFERENCE.md) | Every flag, option, command and route |
+| [Cluster guide](docs/CLUSTER_GUIDE.md) | Setup, placement, NCCL, storage and troubleshooting |
+| [The swarm](docs/SWARM.md) | How the agents built this |
+| [Specs](SPEC.md) | The contracts the agents worked from ([0.2](SPEC2.md), [0.3](SPEC3.md)) |
+| [Design notes](docs/ARCHITECTURE.md) | [Architecture](docs/ARCHITECTURE.md), [protocol](docs/PROTOCOL.md) and [cluster design](docs/CLUSTER.md), written by agents for agents |
 
-Any of these can be overridden with `bind = <chord> = <action>` in marrow.
+## Development
 
----
+Building needs [Blood](https://github.com/anomalyco/blood) 0.0.28 and Clang 16 or newer. It takes about 15 seconds on a many-core machine.
 
-## Command line
+```bash
+curl -fsSL https://blood-lang.org/install.sh | sh -s -- --version 0.0.28
+export PATH="$HOME/.blood/bin:$PATH"
 
-```text
-usage: ichor [OPTIONS]
-
-options:
-  --workspace NAME   open or focus the named workspace (1-40 chars of a-z, 0-9, - or _)
-  --quick            open the floating quick workspace (macOS)
-  --list-workspaces  print the names of saved workspaces, one per line
-  --version, -V      print the version and exit
-  --help, -h         print this message and exit
-
-environment:
-  ICHOR_WORKSPACE    the workspace to open, when --workspace is absent
-  ICHOR_MARROW       path to the marrow settings file, before ICHOR_CONFIG
-
-exit codes:
-  0  clean exit
-  1  failed to spawn the initial shell vein
-  2  failed to open the native desktop window
+python3 tools/embed.py . && blood build ichor.main -o ichor
+BLOOD_TEST_ALL_REACHING=1 blood test
+ICHOR_BIN=$PWD/ichor PYTHONPATH=python pytest python/tests
+PYTHONPATH=python python3 bench/runtime.py ./ichor
 ```
 
-Two more environment variables are read but not listed by `--help`:
-`ICHOR_CONFIG` (a fallback for `ICHOR_MARROW`) and `ICHOR_STATS=1` (start with
-the frame-timing HUD open).
-
----
-
-## Install
-
-### Homebrew (Apple silicon macOS & Linux)
-
-```sh
-brew install sendilkumarn/tap/ichor
-ichor --version
-```
-
-A formula, not a cask: Homebrew stopped accepting casks that fail Gatekeeper
-checks, and Ichor is ad-hoc signed without a Developer ID. Formula installs set
-no quarantine flag, so there is no right-click-Open dance.
-
-### Release artifacts
-
-Download from the [latest release](https://github.com/sendilkumarn/ichor/releases/latest).
-Every artifact carries signed build provenance, verifiable with
-`gh attestation verify`.
-
-| Platform | Artifact | Notes |
-|---|---|---|
-| macOS (Apple silicon) | `Ichor-<version>-macos-arm64.dmg` / `.zip` | Ad-hoc signed; strip quarantine with `xattr -dr com.apple.quarantine /Applications/Ichor.app` if downloaded via browser |
-| Linux `x86_64` | `ichor-<version>-linux-x86_64.AppImage` / `.tar.gz` | `chmod +x` the AppImage |
-| Linux `arm64` | `ichor-<version>-linux-arm64.AppImage` / `.tar.gz` | `chmod +x` the AppImage |
-
-*(There is no Intel Mac build because Blood does not publish a `macos-x86_64` toolchain.)*
-
-On Debian/Ubuntu, the standalone binary needs the host windowing and text stack:
-
-```sh
-sudo apt install libwayland-client0 libxkbcommon0 libxcb1 libxcb-randr0 \
-  libharfbuzz0b libfontconfig1 libfreetype6 libdbus-1-3
-```
-
-### Native packaging (out of the box)
-
-Each packaging target lives in its own directory under `packaging/`:
-
-| Target | Directory | Quick start |
-|---|---|---|
-| **macOS** (`.app`, `.dmg`, Homebrew) | [`packaging/macos/`](packaging/macos/) | `./packaging/macos/build-app.sh` |
-| **Flatpak** (Freedesktop 24.08) | [`packaging/flatpak/`](packaging/flatpak/) | `flatpak-builder --user --install --force-clean build-flatpak packaging/flatpak/io.github.sendilkumarn.ichor.yml` |
-| **Snap** (`core24`, classic) | [`packaging/snap/`](packaging/snap/) | `snapcraft pack --directory packaging/snap` |
-| **Nix** (flake + derivation + devShell) | [`packaging/nix/`](packaging/nix/) | `nix develop ./packaging/nix` or `nix build ./packaging/nix` |
-
----
-
-## Building from source
-
-Requires the [Blood](https://github.com/anomalyco/blood) toolchain (pinned in
-[`.github/blood-toolchain.env`](.github/blood-toolchain.env)). On macOS, keep
-`/usr/bin` ahead of any Swift toolchain `clang` shim so Blood's store sandbox
-accepts `pkg/ui`'s C sources:
-
-```sh
-export PATH="/usr/bin:$HOME/.blood/bin:$PATH"
-./build.sh build --frozen
-./ichor --version
-```
-
-Tests and lints run headless — no desktop window needed:
-
-```sh
-blood check --frozen
-blood lint
-BLOOD_NO_VERDICT_CACHE=1 blood test --frozen
-```
-
-`blood check` and `blood test` are expected to be green on every commit; CI runs
-both, plus `actionlint` and `shellcheck` over the workflows and packaging
-scripts. Contributions should keep all four green and respect the rules in
-[AGENTS.md](AGENTS.md) and [SPEC.md](SPEC.md) — in particular: `pkg/vt` is a
-complete emulator and is never reimplemented here, and this package adds no
-`std.Unsafe` or raw FFI.
-
----
-
-## Security policy
-
-A terminal renders untrusted bytes from remote hosts, build logs, and `cat`ted
-files. Ichor makes three deliberate, tested refusals:
-
-1. **Clipboard (`OSC 52` & `OSC 5522`)**
-   - **Reads (`OSC 52;Pc;?`) are always refused** with no toggle — a remote
-     program cannot exfiltrate whatever you last copied.
-   - **Writes** default to `clipboard_write = focused` (only the active pane in
-     the focused window, verified by stable pane identity). Set `deny` or
-     `allow` in `marrow`.
-   - `OSC 5522` (Kitty multi-MIME clipboard) is not wired to the system clipboard.
-2. **Kitty graphics external transfer media (`t=f`, `t=t`, `t=s`)**
-   - Ichor accepts **only direct (`t=d`)** image transmissions and never reads
-     local files or POSIX shared memory on a child's behalf.
-   - Allowing remote programs (e.g. over `ssh`) to request local file paths turns
-     graphics error replies into a file-existence and file-size oracle. A
-     regression test pins that `t=f`, `t=t`, and `t=s` load nothing and emit
-     byte-for-byte identical replies for existing vs. missing paths.
-3. **Clickable links (`OSC 8` & URLs)**
-   - Only `http://`, `https://`, `mailto:`, and `ftp://` are opened, passed as a
-     single direct argument to `/usr/bin/open` or `xdg-open` with no shell.
-
-Saved Circulation transcripts hold display text only: PTY input is never
-persisted, and a saved escape sequence is never interpreted on the next launch.
-
----
-
-## Performance & diagnostics
-
-- **Microbenchmarks:** `blood bench` — `1.93 GB/s` plain feed, `210 us` full
-  viewport rebuild, `32 ns` idle frame, which is what confirms dirty-word
-  tracking makes a quiet frame free. See
-  [docs/performance.md](docs/performance.md) for what this does and does not
-  cover (GPU submission and on-screen frame time are not yet measured).
-- **Live telemetry:** press `Cmd+Shift+I` or run `ICHOR_STATS=1 ichor` for a
-  64-sample rolling frame/pump latency HUD. Zero overhead when closed.
-
----
-
-## Project layout
-
-```text
-package.blood            Package manifest & Blood dependencies
-package.lock             Locked dependency graph
-main.blood               CLI entry point, marrow resolution, launch
-src/
-  config/                marrow.blood, serum.blood, shell_integration.blood
-  terminal/              vein.blood, pulse.blood, circulation.blood, workspaces.blood, quick.blood
-  perfuse/               perfuse.blood, perfuse_paint.blood, perfuse_motion.blood,
-                         perfuse_images.blood, perfuse_png.blood
-  ui/                    heart.blood, pane.blood, pane_host.blood, panes.blood,
-                         confirm.blood, search.blood, links.blood, hud.blood
-tests/                   Headless unit, property, and fuzz test suites (*_tests.blood)
-benches/                 Statistical benchmarks (bench.blood)
-packaging/               ichor.desktop + macos/, flatpak/, snap/, nix/
-scripts/                 Build, bundle, DMG, AppImage, dist, and release scripts
-docs/                    Performance measurements, Quick Terminal, releasing, icons
-```
-
----
-
-## Documentation
-
-| Document | What's in it |
+| Path | Contents |
 |---|---|
-| [DESIGN.md](DESIGN.md) | The palette, the motion curves, the lexicon, the mark, the quality floor |
-| [SPEC.md](SPEC.md) | Layer boundaries and the contract of each module |
-| [CHANGELOG.md](CHANGELOG.md) | What shipped, release by release |
-| [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | Open findings, honestly listed |
-| [docs/performance.md](docs/performance.md) | Benchmark method and limits |
-| [docs/quick-terminal.md](docs/quick-terminal.md) | macOS Quick Terminal setup |
-| [docs/releasing.md](docs/releasing.md) | The release process |
+| `src/` | Daemon and CLI, in [Blood](https://github.com/anomalyco/blood) |
+| `python/` | SDK, worker runner and tests |
+| `web/` | Dashboard, in plain HTML, CSS and JavaScript |
+| `bench/` | Benchmarks |
+| `tools/embed.py` | Packs the SDK and dashboard into the binary |
 
----
-
-## Known issues & disclaimer
-
-See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) for every finding and its status. The
-one worth knowing before you install:
-
-- **`clot_lines` is a byte budget** converted once at the width the pane opened
-  at, so a pane later made narrower keeps more rows and one made wider keeps
-  fewer. Set `clot_bytes` instead to say what is actually enforced.
-
-Private-use glyphs (powerline, Nerd Fonts) need `font_symbols` set to a family
-that has them; there is no general per-glyph fallback, because `ui` exposes no
-way to ask whether a family covers a code point.
-
-`ichor` is tested at 444 tests with every source file covered; the functions a
-test cannot reach, and why, are listed in [KNOWN-ISSUES.md](KNOWN-ISSUES.md#10-what-is-not-covered-by-a-test-and-why).
-
-`ichor` is an experimental project under active development. Use at your own
-risk.
+In Greek myth, ichor is the blood of the gods. This one is written in Blood. We'll see ourselves out.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE).
+
+Ichor is an independent project inspired by [Modal](https://modal.com) and isn't affiliated with it. It bundles [cloudpickle](python/ichor/_vendor/cloudpickle/LICENSE).

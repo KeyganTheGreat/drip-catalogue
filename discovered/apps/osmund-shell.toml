@@ -1,0 +1,11 @@
+id = "osmund-shell"
+name = "osmund-shell"
+summary = "Alpha desktop shell in pure Bloodlang that runs OSmund's Quickshell QML. Not yet a general Quickshell replacement: se..."
+repo = "https://github.com/osmund-os/osmund-shell"
+commit = "f3a5b27f44af5ecd6c122336c49abe858c9973d6"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

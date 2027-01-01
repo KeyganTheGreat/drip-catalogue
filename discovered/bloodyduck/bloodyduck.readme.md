@@ -5,7 +5,7 @@ An analytical SQL database in the style of DuckDB, written in
 it, and a database is one file.
 
 [Try it in your browser](https://kartikbazzad.github.io/bloodyduck/) ·
-[Guide](docs/GUIDE.md) · [SQL reference](docs/SQL.md) · [Python](docs/PYTHON.md) · [C](docs/C.md) · [How it works](docs/DESIGN.md)
+[Guide](docs/GUIDE.md) · [SQL reference](docs/SQL.md) · [Python](docs/PYTHON.md) · [C](docs/C.md) · [Extensions](docs/EXTENSIONS.md) · [How it works](docs/DESIGN.md)
 
 ```sql
 select year, species, count(*) as sightings, median(birds) as typical
@@ -32,8 +32,9 @@ Later versions will read the database files of this one.
 - **Keeps data safe.** Transactions, checksums on every block, and saves that survive a crash or a
   power cut.
 - **Runs inside your program,** from [Python](docs/PYTHON.md), with pandas, Arrow and polars tables as results and in queries, and from [C](docs/C.md).
+- **Can be extended.** Functions written in SQL are kept in the database, and [extensions](docs/EXTENSIONS.md) in Python, C or any other language add functions and file formats.
 - **Has a real shell**, with line editing, history and Tab completion.
-- **Runs in a web page**, as 3.6 MB of WebAssembly.
+- **Runs in a web page**, as 4.2 MB of WebAssembly.
 
 ## Start
 
@@ -93,7 +94,7 @@ On average, by geometric mean, a query takes 0.76 times as long as in DuckDB. It
 
 ## Not there yet
 
-`CHECK`, foreign keys, sequences, and extensions. [The whole list](docs/SQL.md#not-supported) has the details, and the [roadmap](docs/ROADMAP.md) what comes next.
+`CHECK`, foreign keys and sequences. [The whole list](docs/SQL.md#not-supported) has the details, and the [roadmap](docs/ROADMAP.md) what comes next.
 BloodyDuck refuses what it cannot do, and never rounds behind your back.
 
 ## Work on it
@@ -121,7 +122,7 @@ Linux, name the `.so` and `linux-x64` or `linux-arm64`.
 |---|---|
 | `python3 tests/all.py` | All of these |
 | `blood test` | Units, storage formats and simulated power cuts |
-| `python3 tests/compare.py sql` | 2,877 edge cases of SQL against DuckDB |
+| `python3 tests/compare.py sql` | 3,124 edge cases of SQL against DuckDB |
 | `python3 tests/compare.py stored` | Those that change nothing, on tables in a database file |
 | `python3 tests/compare.py tpch` | The 22 TPC-H answers |
 | `python3 tests/fuzz.py 1500 1` | Random queries; add `windows`, `sorts`, `wider`, `lists`, `structs` or `json` for more of those |
@@ -136,6 +137,7 @@ Linux, name the `.so` and `linux-x64` or `linux-arm64`.
 | `python3 tests/durability.py` | Killing the program while it writes |
 | `python3 tests/shell.py` | Typing into the shell |
 | `python3 tests/library.py` | The C library and the Python package, also with pandas and pyarrow if they are there |
+| `python3 tests/extensions.py` | Extensions, also those that fail, hang or send nonsense |
 | `python3 tests/docs.py` | Every example in these documents |
 
 Most of them compare with the `duckdb` command, so it has to be installed.

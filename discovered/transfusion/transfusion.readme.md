@@ -15,7 +15,7 @@
 
 💜 *A qBittorrent-style BitTorrent client for the terminal, drawn in Blood* 💜
 
-**Version 0.11.0** ▀▄▀▄ *First Draw Edition*
+**Version 0.14.0** ▀▄▀▄ *First Draw Edition*
 
 </div>
 
@@ -96,16 +96,16 @@ Built with 💜 in **Blood**, using **Batatui**.
 
 ### 🗂️ The ward
 - **Sidebar filters** by status, category, tag and tracker, combined as in qBittorrent, with counts
-- **Categories and tags** (`e`): a category has a folder of its own, which the Add dialog fills in when one is chosen (↑↓, or typed new), and which a torrent's files can move to when it changes category; tags are free words, any number each, given and taken away across marked torrents. A category in the sidebar is renamed, given a folder or removed with `e` or its right-click menu; categories are kept in `config.toml`, a torrent's own in `session.txt`
+- **Categories and tags** (`e`): a category has a folder of its own, which the Add dialog fills in when one is chosen (↑↓, Ctrl+O for a list of them, or typed new), and which a torrent's files can move to when it changes category; tags are free words, any number each, given and taken away across marked torrents. In both the Add dialog and `e`, Ctrl+O on Category lists the categories to choose from. A category in the sidebar is renamed, given a folder or removed with `e` or its right-click menu, and a new, empty one is made with **New category** in any category's right-click menu, the Categories heading's, or the palette; categories are kept in `config.toml`, a torrent's own in `session.txt`
 - **Transfer list** sorted by any column, by key or header click; columns drop as the window narrows, the name never
 - **Blood bag progress**: each torrent fills an IV bag in eighths of a cell; while it downloads, the blood runs dark to arterial red in Transfusion, magenta to cyan in the neon themes. Plain bars by default; F11's Progress row turns the bags on
 - **Donor card** (`b`): everything given and taken since the first run, kept between runs; awards at 1, 10, 50, 100, 500 and 1024 GiB donated, as for blood donors, with a bag filling toward the next; the best speeds as arcade high scores
 - **Triage POST screen** (off until F11's Startup screen row turns it on): Transfusion starts like an old PC, its BIOS named, the plasma (every torrent's data) counted up in 64 MiB steps, then the donors typed one by one with their status; any key or click skips it, and Del opens F11, as SETUP
 - **RSS feeds** (R): RSS 2.0, RSS 1.0 and Atom feeds, each read when added and every half hour after (five minutes after a failure); the dialog lists the feeds on the left and the chosen one's items on the right, with size and date, and Enter on an item opens the Add dialog with its magnet or .torrent link. F5 reads them all again; the addresses are kept as `[rss]` in `config.toml`. The line under the pointer is lit, apart from the chosen one
-- **RSS download rules** (e in the RSS dialog): a feed item whose title a rule takes is added by itself, once (remembered across runs in `rss-taken.txt`), with the rule's category, folder and start-paused box. Must contain and Must not contain are words in any case: spaces mean all of them, `|` means either side, and an empty Must contain takes everything. The dialog shows what each rule takes from the feeds now; at most ten items a read are added, and rules are kept as `[[rss.rules]]`
+- **RSS download rules** (e in the RSS dialog): a feed item whose title a rule takes is added by itself, once (remembered across runs in `rss-taken.txt`), with the rule's category, folder and start-paused box. Must contain and Must not contain are words in any case: spaces mean all of them, `|` means either side, and an empty Must contain takes everything. Ctrl+O on a rule's Category lists the categories, and on its Save path browses for a folder. The dialog shows what each rule takes from the feeds now; at most ten items a read are added, and rules are kept as `[[rss.rules]]`
 - **Phone link** (Alt+Shift+Q): a QR code of a one-time address on the local network, where a phone's browser sends a magnet link or a .torrent file (up to 10 MiB) to the Add dialog, to be confirmed with Enter at the computer; nothing listens until asked, and it stops after one, after five minutes, or when the dialog closes
 - **Columns** shown, hidden and reordered with `v` or a right-click on the header; the line under the pointer lights up
-- **Toolbar** in the title row, after the version: Add, Resume, Pause, Remove, Recheck, Limits, Alt (lit while the alternative limits are on) and RSS, each a click for its key; buttons that act on torrents dim when none is selected. A short window shows icons only, then fewer. F11's Toolbar row shows icons only or hides it (`[ui] toolbar`). The key hints in the status bar, the details tabs and the keys at the foot of each dialog are clickable too (as is each dialog's input field, which a click focuses), and the one under the pointer lights up
+- **Toolbar** in the title row, after the version: Add, Resume, Pause, Remove, Recheck, Limits, Alt (lit while the alternative limits are on) and RSS, each a click for its key; buttons that act on torrents dim when none is selected. A short window shows icons only, then fewer. F11's Toolbar row shows icons only or hides it (`[ui] toolbar`). The key hints in the status bar, the details tabs and the keys at the foot of each dialog are clickable too (as is each dialog's input field, which a click on it or its label focuses, and each checkbox and ◂ choice ▸, which a click ticks or steps as Space does), and the one under the pointer lights up, as does a sidebar filter (lit only: a click chooses it)
 - **Context menus**: a right-click on a transfer (or the Menu key, or Shift+F10) opens its menu: resume, pause, recheck, remove, category and tags, limits, sequential, first and last pieces and super seeding (ticked when on), its queue place, and copying its name, magnet link or info hash (OSC 52, so it works over SSH where the terminal allows it); each entry does what its key does, and the one under the pointer lights up. A marked row keeps the marks, so the menu acts on all of them. A right-click on a sidebar filter chooses it and offers to pause or resume everything it shows; a category's menu edits or removes it, a tag's takes it off its torrents. In the details, a file's menu sets its priority, a tracker's announces to it now or copies its URL, and a peer's blocks it until Transfusion quits (every port of its IP, in every torrent, IP filter or not) or copies its address. **Reannounce now** (row menu, palette, or one tracker's menu) asks the trackers again without waiting out their interval
 - **Marks** with Space or Insert, so pause, resume, recheck and remove act on many at once; Ctrl+A marks all
 - **Find by name** with Ctrl+S or `/`
@@ -115,7 +115,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **File priorities** from the Content tab: skip, low, normal, high
 
 ### 💉 Dialogs
-- **Add** a magnet, info hash, .torrent file or a .torrent's http(s) URL (fetched on the worker tasks, up to 10 MiB; one that fails is an error row saying why) - or just paste a magnet or URL anywhere
+- **Add** a magnet, info hash, .torrent file or a .torrent's http(s) URL (fetched on the worker tasks, up to 10 MiB; one that fails is an error row saying why) - or just paste a magnet or URL anywhere; Ctrl+O on its Category field lists the categories to choose from, and on its Save to field browses for the folder
 - **Remove**, with or without the files
 - **Speed limits** (F9), normal and alternative, switched with `t`, and per torrent (`L`)
 - **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing; the line under the pointer lights up
@@ -153,7 +153,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **File priorities** in the Content tab: skipped files are never fetched and do not count toward size or progress, high ones come first; kept between runs
 - **Automation** (F7): a finished download moves to another folder (a rename, or a copy to another drive), then a command of yours runs, with `%N` its name, `%F` its file or folder, `%D` that folder, `%I` the info-hash and `%Z` the size, passed safely to `sh -c` (or `cmd /c`); and a watched folder's .torrent files are added, then renamed `.torrent.added`. Moves and commands run on the worker tasks, so a slow copy never freezes the interface. Ctrl+O on either folder browses for it
 - **`transfusion LINK`** or **`transfusion FILE.torrent`** - opens the interface with a magnet link, a .torrent file's address or a .torrent file in the Add dialog (a relative path is taken from the folder it was started in); if Transfusion is running already, the link goes to it instead
-- **`transfusion register`** - makes Transfusion what opens magnet links and .torrent files, from a browser or a file manager, for this user (`unregister` undoes it): on Linux a desktop entry made the default with `xdg-mime`, run in a terminal; on Windows keys under `HKEY_CURRENT_USER`. macOS gives links only to an app, which Transfusion is not yet
+- **`transfusion register`** - makes Transfusion what opens magnet links and .torrent files, from a browser or a file manager, for this user (`unregister` undoes it): on Linux a desktop entry made the default with `xdg-mime`, run in a terminal, with the icon put in the user's `icons/hicolor` folder; on Windows keys under `HKEY_CURRENT_USER`; on macOS `Transfusion.app` from the download (macOS gives links only to an app), which opens Terminal
 - **`transfusion info FILE.torrent`** - name, info-hash, size and pieces, privacy, trackers by tier, web seeds and files
 - **`transfusion create PATH`** - a new `.torrent` of a file or folder: trackers (`-t`, one tier each; none makes it DHT only), web seeds (`-w`), a comment (`-c`), private (`-p`), the piece size (`-s` KiB, else about 1500 pieces); it is read back and described when written
 - **`transfusion check FILE.torrent DIR`** - the Blood test: which pieces are already in `DIR`, file by file, hashed on every core; exits 0 if all are there, 3 if some are missing
@@ -188,7 +188,7 @@ F1 lists them all inside Transfusion.
 | `F1` / `?` | Help |
 | `Ctrl+P` | Command palette |
 | `F2` / `a` / paste | Add a torrent |
-| `F3` / `Ctrl+O` | Open a .torrent file from a folder (also `Ctrl+O` in Add) |
+| `F3` / `Ctrl+O` | Open a .torrent file from a folder (also `Ctrl+O` in Add; on a folder field, here or in `e`, a category's dialog or an RSS rule, a folder for it) |
 | `Ctrl+N` | Create a torrent from a file or folder |
 | `Alt+Shift+Q` | Phone link: send a torrent from a phone |
 | `R` | RSS feeds: read them and download from them |
@@ -260,7 +260,8 @@ blood lint                                  # check the style
 | `src/cli.blood` | The command line: a link or .torrent file to open, `info`, `check`, `get`, `announce`, `peers`, `create`, `--help`, `--version` |
 | `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |
 | `vendor/batatui/` | Batatui, vendored with a Windows console fix, Alt keys and hover ([VENDORED.md](vendor/batatui/VENDORED.md)) |
-| `images/` | The screenshots, and the icon: `icon.svg` and `icon-small.svg`, made into the Windows `transfusion.ico` by `tools/icon.sh` |
+| `macos/` | Transfusion.app: the Swift launcher that takes magnet links and .torrent files from macOS, and its `Info.plist`; built by `tools/macos_app.sh` |
+| `images/` | The screenshots, and the icon: `icon.svg` and `icon-small.svg`, made into the Windows `transfusion.ico` and the macOS `transfusion.icns` by `tools/icon.sh` |
 
 ---
 

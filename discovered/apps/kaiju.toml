@@ -1,8 +1,8 @@
 id = "kaiju"
 name = "kaiju"
-summary = "A Wayland OpenGL terminal emulator written in Blood"
+summary = "A Wayland OpenGL terminal emulator"
 repo = "https://github.com/bjarneo/kaiju"
-commit = "1875f0d3e085b33a6377e9b60c40a2a2cc6e0242"
+commit = "43b200a42e94c988b27d976d3cbe9d0a3123dc49"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64"]

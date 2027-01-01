@@ -1,1 +1,0 @@
-{"known":true,"caps":["clock","env","fs","scheduler","stdio","tty"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["motion"],"window":false}

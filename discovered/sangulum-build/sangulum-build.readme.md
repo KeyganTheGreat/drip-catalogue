@@ -18,7 +18,8 @@ targets a file change affects, explains why, and plans or runs their builds and 
 - **Know what changed.** `affected` lists the targets an edit can change and
   `explain` shows the dependency path that leads there.
 - **No forgotten sources.** For each language with a target, `plan` and `verify` refuse
-  sources that are neither declared nor excluded, and suggest where they belong.
+  sources that are neither declared nor excluded, and suggest where they belong. They look where the
+  [rules](docs/manifest.md#excluded-files) of a language expect its sources.
 - **Deterministic answers.** The same manifest gives the same plan, byte for byte,
   in every directory and in any declaration order.
 - **Made for machines.** `--json` prints one JSON object for an agent to read.
@@ -26,7 +27,7 @@ targets a file change affects, explains why, and plans or runs their builds and 
   inputs match, and it runs every test again.
 
 > [!WARNING]
-> **0.0.17 is still in development and has not reached alpha.**
+> **0.0.25 is still in development and has not reached alpha.**
 > The manifest format and CLI may change. Use `verify` only with
 > [trusted projects](SECURITY.md).
 
@@ -38,6 +39,7 @@ Every language uses the same fields, checks and reports, and one manifest can mi
 | [C](docs/manifest.md#c-and-c-programs) | `c-program`, `c-library`, `c-test` | Always | `native ["sqlite3"]` | [hello-c](examples/hello-c) |
 | [C++](docs/manifest.md#c-and-c-programs) | `cpp-program`, `cpp-library`, `cpp-test` | Always | `native ["sqlite3"]` | [hello-cpp](examples/hello-cpp) |
 | [Go](docs/manifest.md#go-programs) | `go-program`, `go-library`, `go-test` | `native ["c"]` | `native ["c", "sqlite3"]` | [hello-go](examples/hello-go) |
+| [Java](docs/manifest.md#java-programs) | `java-program`, `java-library`, `java-test` | No | No | [hello-java](examples/hello-java) |
 | [Rust](docs/manifest.md#rust-programs) | `rust-program`, `rust-library`, `rust-test` | Always | `native ["sqlite3"]` | [hello-rust](examples/hello-rust) |
 
 The reference lists the remaining [differences](docs/manifest.md#languages).
@@ -71,7 +73,7 @@ just build
 ```
 
 The development shell puts `build/` on `PATH` and provides Blood 0.0.26,
-Clang 23.1.7, Go 1.27.5, Rust 1.100.1 and [Sangulum Engine](https://github.com/timfewi/sangulum.engine).
+Clang 23.1.7, Go 1.27.5, OpenJDK 25.0.5.1, Rust 1.100.1 and [Sangulum Engine](https://github.com/timfewi/sangulum.engine).
 `sangulum` is the command for everything. `sangulum --help` lists what it can do, `sangulum engine` reaches
 the Engine and `sangulum lang` the tools for manifests.
 
@@ -90,8 +92,19 @@ An agent can ask for the same kind of answer as JSON.
 
 ```console
 $ sangulum affected --changed src/parser.blood --project fixtures/diamond --json
-{"schema_version":1,"operation":"affected","ok":true,"targets":["compiler","parser"],"undeclared":[],"reason":"input_changed"}
+{"schema_version":1,"operation":"affected","ok":true,"targets":["compiler","parser"],"excluded":[],"undeclared":[],"reason":"input_changed"}
 ```
+
+In your own project, one command builds and tests all that your branch affects.
+
+```sh
+sangulum verify --since origin/main
+```
+
+Git names the changed files, also those that you have not committed. The answer lists the ones that no target uses:
+those that the manifest excludes and those that it does not know. If one of them is a
+[forgotten source](docs/manifest.md#excluded-files), the request stops. The
+[command line](docs/cli.md#targets-of-a-change) describes the details and all errors.
 
 ### Try an incremental build
 

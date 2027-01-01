@@ -89,6 +89,15 @@ ags mcp
 
 Tier-1 support covers TypeScript/JavaScript (including TSX/JSX), Python, Go, and Rust. Other file extensions are searched lexically only.
 
+### v3 workflow notes
+
+- **Bare intent routing:** `ags <query>` infers the best command for plain-language queries; use `--explain-route` to see the chosen route and `--no-infer` to force explicit subcommands.
+- **Auto-expansion:** when `grep` finds 1–5 hits, `ags` expands the matching lines inline and sets `read_needed=false`.
+- **Zero-hit probe hints:** on 0 hits, `stderr` may include a `probe:` hint suggesting the next query.
+- **Glob summaries:** `glob` prints a `# dirs:` histogram, and `--sort size` ranks results by size.
+- **Line windows:** `ags read PATH --lines A-B` selects an explicit line window (same as `PATH:A-B`).
+- **Full help:** `ags help --all` (or `agent-search help --all`) lists every command and flag.
+
 ## Output formats
 
 - `--format text` (default on TTY): compact `grammar` rendering (`@path:line`, `=snippet`, `#done ...`). `--render` is locked to `grammar`. When `--metadata` is passed, `;meta=...` is appended to records.
@@ -124,7 +133,7 @@ Run `ags --help` for the full flag list.
 
 - `ags` runs offline by default with no network calls and no telemetry.
 - `ags` skips secret-like paths (e.g., `.env`, private keys) by default and reports `skip` counts explicitly.
-- `grep`, `read`, and `find` fence repository text with `UNTRUSTED REPOSITORY CONTENT BEGIN/END <nonce>` markers so agents can treat file contents as data rather than instructions.
+- `grep`, `read`, and `find` fence repository text with `UNTRUSTED REPOSITORY CONTENT BEGIN <nonce>` / `END <nonce>` markers (`BEGIN-ESCAPED` when content itself contains the marker) so agents can treat file contents as data rather than instructions.
 
 ## Build from source
 

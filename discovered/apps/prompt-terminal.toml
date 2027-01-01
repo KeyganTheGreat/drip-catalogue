@@ -1,0 +1,11 @@
+id = "prompt-terminal"
+name = "prompt-terminal"
+summary = "Warp-inspired native Linux terminal prototype written in Blood"
+repo = "https://github.com/rupeshkafle/prompt-terminal"
+commit = "9061ce1574e4c99851d2b8fbb2d72c19c20cee57"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

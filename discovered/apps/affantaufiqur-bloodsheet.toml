@@ -1,0 +1,11 @@
+id = "affantaufiqur-bloodsheet"
+name = "bloodsheet"
+summary = "A small, fast XLSX and CSV editor for macOS, written in Blood, with MCP for agents"
+repo = "https://github.com/affantaufiqur/bloodsheet"
+commit = "3f9ae2490e2b1db81a8f3f66f88a5a964597f039"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

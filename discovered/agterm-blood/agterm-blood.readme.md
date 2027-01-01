@@ -557,6 +557,11 @@ The app connects to these shells by itself after a start, a few at a time, so a 
 before it was ever shown; one whose shell is gone starts a new one when it is shown, and is `not realized` until then.
 A `completed` status comes back too, if the shell it was reported from still runs; `active` and
 `blocked` do not, but for the block of an open [review](#reviews).
+A new terminal is there before its shell is: what you type, paste or send with `session.type` until then waits and reaches the shell
+once, in order. When a script opens many, four shells start at a time. One whose process does not start within two seconds runs without
+it, and so ends with the app; if its directory is gone by then, it starts at home, and what was typed for that directory does not run.
+`session.restart`, `session.companion.duplicate`, `clipboard.set`, `zmx.screen` and a panel over a session wait up to about two seconds
+for the shell they are about, and the other `zmx` commands for all that start; `tree` names no program of it yet.
 Closing a session ends its shell. A scratch terminal outlives the app too: after a start it is hidden, and shown again it
 has its history. Overlays and the quick terminal end with the app. `AGTERM_BLOOD_HOLD=0` turns this off, for scratch
 terminals as well: then a start brings none back.
@@ -685,7 +690,8 @@ palette, or use the CLI:
   30, and after eight failures about every five minutes; when the display wakes or the network changes, at once. So does
   any key, a click on the panel or right-click ▸ Retry Connection. A pane that alone lost its connection comes back at
   that Mac's next report, some ten seconds later. `tree` has the same under `presentation`. Trying again never
-  starts a second login beside one that is under way. A connection that says nothing for 40 seconds is made anew.
+  starts a second login beside one that is under way. A try waits 30 seconds for the first answer of
+  the other Mac. A connection that says nothing for 40 seconds is made anew.
 - When the ssh agent refuses to sign, as after a declined Touch ID prompt or one it gave up waiting for, nothing is
   tried again until you ask. A prompt nobody answers for two minutes counts as a lost link and is tried again on the
   schedule. When only the own login of one pane or overlay was refused, the others go on, but that Mac is not told of
@@ -1096,6 +1102,9 @@ Esc closes picture and PDF pages too. HTML pages, web addresses and page session
 `--url` and `--esc close` or `--esc hide` closes or hides on an Esc the site leaves unused. Where Esc closes or hides a
 page, ⌘. does the same, ahead of any `keymap.conf` line for it; a markdown page session keeps ⌘. for its list and Find.
 ⌘F over any page never searches the terminal behind it.
+
+With `--js` and `--ctrl-tab` the page gets ⌃Tab and ⌃⇧Tab first, for tabs of its own, with the release of Tab and of Control. It
+keeps a press with `preventDefault()`; one it leaves opens the switcher of recent sessions as usual.
 
 A followed log shows at most the last 2 MB of its file. Its bar says `first line clipped` when all of that is the end of
 one line, `waiting for file` while the file is missing, and `unreadable data` when it is no text; the page keeps what it

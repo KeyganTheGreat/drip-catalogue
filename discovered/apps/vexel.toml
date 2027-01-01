@@ -1,0 +1,11 @@
+id = "vexel"
+name = "vexel"
+summary = "No description on GitHub yet"
+repo = "https://github.com/B13-ss/vexel"
+commit = "5008e85220996530fb3b840df702f3a0ffac98c0"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

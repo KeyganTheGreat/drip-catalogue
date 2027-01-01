@@ -10,11 +10,15 @@ bbrain tells a coding agent what is already built, what is live (vs. reverted, r
 Inside a Git or Blood repository no setup or flag is needed:
 
 ```sh
-bbrain query "http retry with backoff"                 # auto-indexes on first query, lock-free warm reads
-bbrain query --no-refresh "http retry with backoff"    # instant read-only snapshot (<50 ms)
-bbrain dupes "Add HTTP retry with backoff"             # proof-backed verdict (not blind ALREADY_BUILT)
+bbrain map                                             # instant polyglot architecture map & onboarding (`bbrain onboard`)
+bbrain ask "how does user access control work?"        # confidence-tagged Knowledge Brief + connected flow + Explore deeper
+bbrain list routes --missing-auth                      # exact repo inventory (routes, tables, cli, auth, env, jobs, tests)
+bbrain ask "which routes are missing auth?"            # routes inventory questions straight to the native inventory engine
 bbrain callers parse_header --depth 2 --limit 25 --json # complete paginated callers + V14 cursor + edge evidence
-bbrain can-delete legacy_helper --json                 # safe deletion verdict (production, test-only, dynamic risk)
+bbrain can-delete legacy_helper --json                 # safe deletion verdict (refuses stale/truncated snapshots)
+bbrain query "http retry with backoff"                 # auto-indexes & auto-refreshes incrementally on HEAD/dirty/non-git changes
+bbrain query --no-refresh "http retry with backoff"    # instant read-only snapshot (typically <50 ms on lightly loaded hosts, depending on workload) with honest fresh/stale tracking
+bbrain dupes "Add HTTP retry with backoff"             # proof-backed verdict (not blind ALREADY_BUILT)
 bbrain trace discount_cents --direction both --json    # bidirectional cross-stack UI <-> API <-> service <-> SQL <-> queue <-> test trace
 bbrain impact --base main --json                       # V10 changed-symbol cross-stack impact + reaching tests
 bbrain investigate "retry backoff"                     # one brief: code, language-scoped callers, failures, tests, docs, gaps
@@ -27,20 +31,29 @@ bbrain index --todos-dir ~/path/to/todo-docs           # optional external Markd
 
 The default index lives at `~/.cache/bbrain/REPO-HASH.db`. Linked worktrees share that committed index plus an immutable content-addressed blob cache (`REPO-HASH.db.blobs.db`) and keep uncommitted edits/untracked files isolated in per-worktree overlays (`REPO-HASH.db.wt-HASH.overlay.db`). Parallel linked worktrees on the same commit update only their own overlays without locking or rebuilding the shared index. Use an explicit `--db` to retain multiple checkouts together.
 
-On the first `query` or `dupes`, bbrain builds a missing or incomplete index and reports `auto_indexed` and `auto_index_ms` (`lock_state: "refreshed"`). Pass `--no-refresh` for a guaranteed instant read-only snapshot (`lock_state: "snapshot"`, reporting `head_rev`, `index_age_ms`, `dirty_files_present`, `index_sources`, and `omissions`), or `--no-auto-index` to get exit 2 and a build command instead. Readers retry transient contention with jittered sleeps and never block on concurrent WAL writers.
+On the first `ask`, `map`, `query`, or `dupes`, bbrain builds a missing index and reports `auto_indexed` and `auto_index_ms` (`lock_state: "refreshed"`). On subsequent calls, `ask`, `map`, `list`, `query`, `callers`, `trace`, `impact`, and `can-delete` automatically refresh incrementally whenever `HEAD` or the working tree changed (reporting `fresh`, `refreshed_in_ms`, and `files_updated` while coalescing concurrent `.bidx` syncs via a bounded-wait lock and wall-clock watchdog). Pass `--no-refresh` for a guaranteed instant read-only snapshot (`lock_state: "snapshot"`, plus `head_rev`, `index_age_ms`, `dirty_files_present`, `index_sources`, and `omissions` on `query`/`dupes`), or `--no-auto-index` to get exit 2 and a build command instead. Readers retry transient contention with jittered sleeps and never block on concurrent WAL writers.
 
-**Upgrading to 2.0.0** `bbrain 2.0.0` syncs the V06 shared Pure-Blood codebase index (`bsafe.index` committed `snapshot.bidx` + per-worktree `wt-<hash>.overlay.bidx` under `<git-common-dir>/blood-index/v1/`, or beside `--db` outside Git) on every `index` / `refresh` so `bbrain`, `bcode`, `bedit`, `bsynth`, `blint`, and `btest` share the exact same sub-50 ms lock-free snapshot while keeping linked worktree edits isolated. New commands: `bbrain callers` (F43 complete paginated callers with V14 read-revalidated `bsafe.handle` cursors and explicit edge evidence: `direct`, `method`, `wrapper_as_value`, `string_dispatch`, `fixture`, `exception`, `cleanup`, `writer`, `reader`, `subprocess`, `import`, `reexport`, `aliased_call`, `template_binding`), `bbrain can-delete` (`SAFE_TO_DELETE` / `HAS_CALLERS` / `DYNAMIC_DISPATCH_RISK` / `TEST_ONLY_REFS` / `NOT_FOUND` / `STALE_INDEX`), bidirectional cross-stack `bbrain trace` (F46 linking Vue/TS UI ↔ API routes ↔ Python/TS/Blood services ↔ SQL/migrations ↔ queues ↔ mocks/tests with loop cardinality hints, storage effects, and whole-output assertions), and `bbrain impact --base <ref>` (V10 changed-symbol impact).
+**Flagship synthesis, repo inventory & progressive drill-down (`bbrain ask`, `bbrain list`, `bbrain map` / `bbrain onboard`):**
+- `bbrain list <kind>` (`routes`, `tables`, `cli`, `auth`, `env`, `jobs`, `tests`, plus `--missing-auth`, `--target NAME`, `--focus PATH`, `--max N` [1–500, default 50], `--cursor TOKEN`, `--repo-filter NAME`, `--no-refresh`, `--json`) enumerates structured repo inventories with exact `total`/`returned`/`truncated`/`next_cursor` and `frameworks_scanned[]` transparency: full mounted FastAPI/Flask/Express routes (multi-line `APIRouter`, `include_router`, empty `@router.get("")`, Express `app.use`, handler/router/middleware auth guards), deduplicated SQL/SQLAlchemy tables + migrations + readers/writers, `argparse`/`click`/`Typer`/`package.json`/Blood CLI commands and flags, auth guards + unprotected routes, source-only env vars (never `.env` values), Celery/cron/lifespan/webhook jobs, and direct vs. indirect test coverage.
+- `bbrain ask "<question>"` (optional `--max N` [default 6], `--depth 1..8`, `--budget-lines N`, `--todos-dir DIR`, `--repo-filter NAME`, `--no-refresh`, `--no-auto-index`, `--json`) prints an explicit `confidence: high | medium | low` header, routes broad inventory questions (`"where are all the API routes?"`, `"which routes are missing auth?"`) directly to the native inventory engine, locks the headline and follow-ups to the exact target symbol (deduplicated), draws ONE connected end-to-end ASCII flow diagram, and bails out bluntly with 1-hop `bcode search` / `bbrain list` pivots whenever a symbol or feature is missing. Asking `"onboard me to this repo"` synthesizes a full onboarding map automatically.
+- `bbrain map` (alias `bbrain onboard`, optional `--focus PATH`, `--depth 1..6`, `--max N` [default 8, up to 200], `--budget-lines N`, `--repo-filter NAME`, `--no-refresh`, `--no-auto-index`, `--json`) builds an instant polyglot architecture map: language breakdown, ASCII stack diagram, subsystems, call-graph centrality hubs, public entrypoints/routes/tables (reporting `total_entrypoints`, `truncated`, and `index_truncated` when capped or incomplete), multi-commit Git churn hotspots, test suites, key invariants, and tailored `Explore deeper:` drill-down commands.
+- Every primary command (`ask`, `map`, `list`, `query`, `callers`, `trace`, `impact`, `can-delete`) emits contextual `Explore deeper:` commands in text output and `follow_ups[]` in `--json` (preserving shell-quoted `--repo`/`--db` and omitting `HEAD~1` in single-commit repos), mixing `bbrain` and `bcode read`/`bcode search` next steps.
+
+**Upgrading to 2.0.0** `bbrain 2.0.0` syncs the V06 shared Pure-Blood codebase index (`bsafe.index` committed `snapshot.bidx` + per-worktree `wt-<hash>.overlay.bidx` under `<git-common-dir>/blood-index/v1/`, or beside `--db` outside Git) on every `index` / `refresh` so `bbrain`, `bcode`, `bedit`, `bsynth`, `blint`, and `btest` share the exact same lock-free snapshot (typically `< 50 ms` warm on lightly loaded hosts, depending on workload) while keeping linked worktree edits isolated, canonicalizing subdirectory `--repo` calls to the Git root, and never persisting truncated snapshots or returning `SAFE_TO_DELETE` on truncated indexes (`TRUNCATED_INDEX`). New commands: `bbrain ask`, `bbrain list`, `bbrain map` / `bbrain onboard`, `bbrain callers`, `bbrain can-delete`, bidirectional cross-stack `bbrain trace`, and `bbrain impact --base <ref>`.
 
 ### MCP
 
-Run `bbrain mcp` to use the current repository or supply `repo` per call. Default indexes refresh when missing or stale unless `"no_refresh": true` is passed. Explicit database paths stay under your control. Tools support `repo_filter`, `no_refresh`, and `base` (explicit Git base ref, never hardcoded to `main`). Use `"format":"text"` for a compact card. JSON is the default, except for `bbrain_investigate`, which answers in text. Only repositories with hits contribute SHAs.
+Run `bbrain mcp` to use the current repository or supply `repo` per call (`bbrain mcp` speaks JSON-RPC 2.0 on stdio and rejects `--json` with exit `2`). Default indexes auto-create when missing, and both default and existing explicit `db` + `repo` indexes refresh automatically when stale (including Git HEAD moves, dirty worktree edits, and non-Git same-size edits) unless `"no_refresh": true` is passed (which returns `fresh: false` when disk drifted). Explicit database paths are not auto-created if missing (`bbrain_map` still renders from `.bidx` without creating an explicit `db`). Tools support `repo_filter`, `no_refresh`, and `base` (explicit Git base ref, never hardcoded to `main`). Use `"format":"text"` for a compact card. JSON is the default, except for `bbrain_investigate`, which answers in text. Only repositories with hits contribute SHAs.
 
+- `bbrain_ask`: `question` (required), `todos_dirs`, `max_results`, `depth` (1–8), `max_lines`, `no_refresh`, `format`.
+- `bbrain_map`: `focus`, `depth` (1–6), `max_items` (default 8, up to 200), `max_lines`, `no_refresh`, `format`.
+- `bbrain_list`: `kind` (`routes`, `tables`, `cli`, `auth`, `env`, `jobs`, `tests`, required), `missing_auth`, `target`, `focus`, `max` (1–500), `cursor`, `no_refresh`, `format`.
 - `bbrain_query`: `query`, `have`, `want`, `todos_dirs`, `no_refresh`, `base`, `max_results`.
 - `bbrain_dupes`: `title` (required), `exclude`, `todos_dirs`, `no_refresh`, `base`, `max_results`.
 - `bbrain_investigate`: `action` (`investigate`, `impact`, `trace`, `verify`), `target`, `exceptions`, `diff`, `base`, `cross_language`, `no_refresh`.
 - `bbrain_callers`: `symbol` (required), `lang`, `path`, `depth` (1–5), `limit` (1–500), `cursor` (`bcur_v1_...`).
 - `bbrain_can_delete`: `symbol` (required).
-- `bbrain_trace`: `target` (required), `direction` (`both`, `up`, `down`), `depth` (1–8).
+- `bbrain_trace`: `target` (required), `direction` (`both`, `up`, `down`), `depth` (1–8), `max_hops` (1–5000), `cursor` (`bcur_v1_...`).
 - `bbrain_impact`: `base`, `limit` (1–500), `cursor` (`bcur_v1_...`).
 
 ### Proof-backed verdicts & dynamic-dispatch caveat
@@ -49,12 +62,12 @@ Every `query`, `dupes`, and `investigate`/`verify` JSON response includes a proo
 
 | Verdict | Proof required |
 |---|---|
-| `VERIFIED_PRESENT` | Concrete non-test implementation symbol **and** reaching test evidence, with zero contradictions and no dynamic-dispatch-only uncertainty |
+| `VERIFIED_PRESENT` | Concrete non-test implementation symbol **and** static reaching-test evidence (binding class methods to their receiver class, resolving simple Python/TS import aliases, checking module qualifiers, and filtering common local shadowing/rebindings, comments, and unreferenced test helpers without executing test code), with zero contradictions and no dynamic-dispatch-only uncertainty |
 | `PARTIAL_OR_UNPROVEN` | Symbol, commit, doc, or todo match found without reaching test evidence, or when dynamic dispatch / reflection uncertainty (`getattr`, `importlib`, `eval`, `Reflect`, registry tables, etc.) is detected |
 | `CONTRADICTORY` | Conflicting records/todos (e.g., open vs. done, or superseded/reverted/excluded/flag-OFF conflicting with live code or active veto) |
 | `NOT_FOUND` | No matching implementation symbol, todo, spec, or commit |
 
-When dynamic dispatch or reflection is detected in matched code, `dynamic_dispatch_caveat` names the mechanism and `file:line`, and `bbrain` never claims `VERIFIED_PRESENT`.
+Static reaching-test analysis inspects test sources without executing test code: it filters common local shadowing/rebindings (parameters, assignments, loop/comprehension/context/`match` bindings), comments, and unreferenced helpers, and flags dynamic dispatch or reflection in `dynamic_dispatch_caveat` (naming the mechanism and `file:line`, never claiming `VERIFIED_PRESENT`). Control-flow-dependent dead branches (such as `if False:`), uninvoked helper references (such as `callable(helper)`), and post-`match` capture leakage are outside static reachability and are verified at runtime by `btest`.
 
 ### What each query status proves
 
@@ -118,7 +131,7 @@ Each command answers in one text of at most about 4 KB: symbols and files, calle
 | `TESTED` | A test reaches the code by static calls. bbrain does not run tests |
 | `VERIFIED` | A person recorded a verification in `bbrain web`, and those function bodies have not changed since |
 
-The call graph comes from the current files, not from a compiler. It matches calls by name, so dynamic calls are missing and equal names can mix. Very common method names are left out. The scan stops at 8,000 files or 48 MiB, and the brief then says so.
+The call graph comes from the current files, not from a compiler. It matches calls by name, so dynamic calls are missing and equal names can mix. Very common method names are left out. The brief scan stops at 8,000 files or 48 MiB, and the brief then says so. Bidirectional `bbrain trace` visits all direct caller files without a 180-file cutoff and paginates up to a 50,000-hop ceiling, always reporting `truncated: true` whenever any ceiling or scope limit omits hops or files.
 
 ## The local page
 
@@ -188,7 +201,7 @@ Tested offline on an Apple Silicon Mac (release binary, zero network, zero GPU) 
 
 A historical commit with no matching live symbol returns `REMOVED` when its code files are gone, when a newer retirement commit (`drop`/`retire`/`remove`) supersedes an earlier add commit, or when some files are gone and none of the others defines the queried name. The clause records `deleted from HEAD` or `retired / removed` and the former commit. If files are gone but it is unproven which one held the feature (a plain-language query, or the name is still mentioned somewhere), the status is `PARTIAL_REMOVED`. Features explicitly refused in limitation docs or refusal helpers return `EXCLUDED`, and universal claims (`100%`, `without any ... fallback`) contradicted by fallback/scoping cues return `CONTRADICTED` with a warning. Explicit reverts retain `REVERTED`.
 
-Run `blood check`, `blood lint` and `blood test` (59 tests). Build the release and run `./bbrain torture-check --all` (69 checks). See [STATUS.md](STATUS.md) for coverage and query timings.
+Run `blood check`, `blood lint` and `blood test` (94 tests). Build the release and run `./bbrain torture-check --all` (79 checks). See [STATUS.md](STATUS.md) for coverage and query timings.
 
 ## Build
 
@@ -208,9 +221,9 @@ Index one or more repos, keep the DB fresh automatically, query or expose via MC
 ./bbrain torture-check --all
 ```
 
-`--todos-dir`, `--decisions`, `--vetoes`, and `--repo-filter` are optional. Run `index` again after changes (or run `watch`); unchanged files are skipped automatically. Add `--json` to any command for scripts or agents, and set `BBRAIN_OFF=1` to turn off the MCP tools. `bbrain COMMAND --help` lists the flags, an example and the exit codes.
+`--todos-dir`, `--decisions`, `--vetoes`, and `--repo-filter` are optional. Run `index` again after changes (or run `watch`); unchanged files are skipped automatically. Add `--json` to any CLI reporting command for scripts or agents (`bbrain mcp` speaks JSON-RPC 2.0 on stdio and rejects `--json` with exit `2`; `bbrain web` serves HTTP), and set `BBRAIN_OFF=1` to turn off the MCP tools. `bbrain COMMAND --help` lists the flags, an example and the exit codes.
 
-Exit `0` is an answer, also when the answer is `GAP`. Exit `1` means that the output could not be written. Exit `2` is a wrong flag or value, a missing path or index, or a database error; the message names the problem and the next command.
+Exit `0` is an answer, also when the answer is `GAP`. Exit `1` means that the output could not be written. Exit `2` is a wrong flag or value, a missing path or non-directory `--repo`, a missing index, or a database error; the message names the problem and the next command.
 
 [How it works](DESIGN.md) · [Plan](PLAN.md) · [What works](STATUS.md)
 

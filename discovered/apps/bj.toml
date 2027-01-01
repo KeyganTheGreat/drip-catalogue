@@ -1,8 +1,8 @@
 id = "bj"
 name = "bj"
-summary = "A 10x faster drop-in replacement for jq"
+summary = "A high-performance, drop-in jq replacement written in Blood. Up to 107x faster."
 repo = "https://github.com/wvvb/bj"
-commit = "4bfa817b8351b37edc1bcec2c1d93aa4000c9432"
+commit = "eb67a3576a5990402f8a67ac7a7bc991e264c054"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]

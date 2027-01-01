@@ -9,7 +9,7 @@ A native x86-64 Common Lisp compiler written in [Blood](https://github.com/anoma
 **[Documentation site](https://rahulrajaram.github.io/arterial/)** · [Getting started](docs/getting-started.md) · [Benchmarks vs SBCL](docs/guides/benchmarks.md) · [Testing strategy](docs/guides/testing-strategy.md) · [Automation and diagnostics](docs/guides/agents.md) · [CLI reference](docs/cli.md)
 
 > [!WARNING]
-> Arterial is early pre-alpha software (0.0.1) and will change significantly, with no backward compatibility guarantees before 1.0. It is built in [Blood](https://github.com/anomalyco/blood), which is also pre-1.0. Arterial is not a sandbox and has documented [known issues](docs/reference/compatibility.md#known-issues) and [limits](LIMITS.md). For execution boundaries and vulnerability reporting, see [SECURITY.md](SECURITY.md).
+> Arterial is early pre-alpha software (0.0.3) and will change significantly, with no backward compatibility guarantees before 1.0. It is built in [Blood](https://github.com/anomalyco/blood), which is also pre-1.0. Arterial is not a sandbox and has documented [known issues](docs/reference/compatibility.md#known-issues) and [limits](LIMITS.md). For execution boundaries and vulnerability reporting, see [SECURITY.md](SECURITY.md).
 
 A native x86-64 reader, macro expander, and compiler covering most of ANSI Common Lisp (plus CLOS/AMOP, files, streams, Gray streams, ASDF/FASLs, OS threads, FFI callbacks, and TCP/UDP/TLS). Anything outside what is supported stops with an explicit refusal (exit `3`). If we know of an exception, where arterial gives a wrong answer without a message, it is listed under [Known wrong answers](LIMITS.md#known-wrong-answers) in LIMITS.md.
 
@@ -30,7 +30,7 @@ Full charts, 6-way HTTP server comparison, and methodology are in [Benchmarks vs
 
 ## Install or build
 
-Install release `0.0.1` on Linux x86-64:
+Install release `0.0.3` on Linux x86-64:
 
 ```sh
 # Installs arterial to ~/.local/bin (set ARTERIAL_BASE to override)
@@ -40,7 +40,7 @@ curl -fsSL https://rahulrajaram.github.io/arterial/install.sh | sh
 echo '(format t "~C[1;5;32mHello, world!~C[0m~%" #\Escape #\Escape)' | arterial run -
 ```
 
-Or build from source with Blood 0.0.24 on Linux x86-64:
+Or build from source with Blood 0.0.30 on Linux x86-64:
 
     blood build arterial.main -o arterial --lto full
     install -Dm755 arterial ~/.local/bin/arterial
@@ -56,7 +56,7 @@ one that is damaged is refused. `arterial help` lists the commands, and [docs/cl
 still do.
 
 Without `--lto full` it builds in about a third of the time and gives the same answers, but runs up to a third
-more instructions, and collecting garbage takes about three times as long: Blood 0.0.24 then leaves calls of very small functions in place. `tests/quick.sh` builds that way.
+more instructions, and collecting garbage takes about three times as long: Blood 0.0.30 then leaves calls of very small functions in place. `tests/quick.sh` builds that way.
 
 `arterial run FILE`, or just `arterial FILE`, evaluates each form in the file and prints what the program writes. With `--print-values` before the
 file it also prints the value or the error of each form on a line of its own; all tests use that. An error ends only
@@ -161,7 +161,7 @@ SBCL, and fails on any difference. `tests/compare.sh 100 300` runs 100 seeds of 
 
 ## Forms to avoid in Blood code
 
-Blood 0.0.22 accepted these (and we still avoid them on Blood 0.0.24), in every kind of build, without `blood check` warning.
+Blood 0.0.22 accepted these (and we still avoid them on Blood 0.0.30), in every kind of build, without `blood check` warning.
 
 | Don't write | What happens | Write | Upstream |
 | --- | --- | --- | --- |

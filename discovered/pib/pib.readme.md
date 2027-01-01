@@ -5,7 +5,7 @@
 One line. As many agents as you want. One small program for the terminal,<br>
 [pi](https://github.com/earendil-works/pi) rewritten in [Blood](https://github.com/anomalyco/blood).
 
-[Quick start](#quick-start) · [What to say](#what-to-say) · [Threads](#threads) · [Documentation](#documentation) · [Contributing](CONTRIBUTING.md)
+[Quick start](#quick-start) · [What to say](#what-to-say) · [Threads](#threads) · [Documentation](https://gilbertsahumada.github.io/pib/) · [Contributing](CONTRIBUTING.md)
 
 <img src="docs/assets/swarm.gif" alt="Someone types &quot;Make this shop feel instant, swarm it 12&quot; and presses Enter: twelve agents start at once, each on its own line, and end with their changes, their tests and one question" width="100%">
 
@@ -37,12 +37,14 @@ Before you press Enter, pib says how many agents start and about what they cost.
 ## Why pib
 
 - **Made for many agents.** 64 sessions at once take 160 MB, against 7.5 GB for pi, and one starts about 15 times faster ([measurements, and what they don't say](docs/performance.md)).
+- **The threads are the orchestrator.** The model divides the work, pib starts the agents you asked for, routes their messages and takes back each one's changes, its tests and its question to you ([threads](docs/threads.md)).
 - **You see all of them.** One line for each agent: what it does, what it changed, if the tests pass and who has a question for you. Step into any of them and talk to it.
 - **Many projects, one terminal.** Up to nine [main sessions](docs/usage.md#several-leaders) side by side, and [your projects](docs/usage.md#projects) with their chats.
 - **Your choice of model.** Claude, GPT, Gemini, and over a thousand more from [40 providers](docs/providers.md), or your own server.
 - **Careful with your money.** `--max-cost 5` pauses everything, threads included, once about 5 dollars are spent.
 - **Careful with other people's code.** pib asks before it follows the instructions, settings or skills of a folder you have not opened before.
 - **Yours to change.** Ask for a plugin, "make me a plugin that stops forced pushes", and allow it after seeing what it can reach ([how](docs/plugins.md)).
+- **It explains and builds itself.** pib carries its documentation and its source: ask it how something works, or to build a changed copy of itself ([how](docs/usage.md#its-own-documentation-and-source)).
 
 ### Where it comes from
 
@@ -53,7 +55,7 @@ pib is [pi](https://github.com/earendil-works/pi) rewritten in Blood, with threa
 Install pib on **macOS** 15 or newer, or on **Linux** with glibc 2.34 or newer (Ubuntu 22.04, Debian 12, Fedora...; on Windows, inside WSL):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Gyblos/pib/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/gilbertsahumada/pib/main/install.sh | sh
 ```
 
 It puts one program in `~/.local/bin`, without `sudo`, and tells you if something is missing. The same line updates it, and `rm ~/.local/bin/pib` uninstalls it ([more](docs/usage.md#installing)).
@@ -77,7 +79,7 @@ You need the Xcode Command Line Tools on macOS with Apple Silicon, or Clang 16 o
 ```sh
 curl -fsSL https://blood-lang.org/install.sh | sh      # Blood, if you don't have it
 export PATH="$HOME/.blood/bin:$PATH"
-git clone https://github.com/Gyblos/pib.git
+git clone https://github.com/gilbertsahumada/pib.git
 cd pib
 blood build pib.main -o bin/pib
 bin/pib
@@ -105,6 +107,7 @@ Just ask: "use threads to check the tests, the docs and the error handling". The
 | `/threads`, or Tab | See all the threads on one [board](docs/usage.md#the-board-of-threads) |
 | `/go <name>` | Watch a thread and talk to it (`/main` to return) |
 | `/stop <name>` | Stop a thread |
+| `/columns`, or Ctrl+N | Your projects, the chat and its threads side by side: keep asking while they work |
 
 ![The board of threads: a tree with the model, activity, context, time and cost of each session, and the chosen one in detail below](docs/assets/board.svg)
 
@@ -122,6 +125,7 @@ Each session is a separate process, so a thread that crashes does not take the o
 
 ## Documentation
 
+- [What's new](docs/changelog.md): what changed in each version
 - [Using pib](docs/usage.md): commands, keys, configuration, project trust and spending limits
 - [Threads](docs/threads.md): how they work and what the model can do with them
 - [Compatibility with pi](docs/pi-compatibility.md): what is ported and what is not
@@ -132,7 +136,7 @@ Each session is a separate process, so a thread that crashes does not take the o
 
 Help is welcome, and there is plenty to do: using pib on Linux, testing other providers, or porting a missing piece of pi. You don't need to know Blood or have an API key to start. [CONTRIBUTING.md](CONTRIBUTING.md) explains the setup, the code and where to begin.
 
-Found a bug? [Open an issue](https://github.com/Gyblos/pib/issues/new/choose) with the command you ran and what happened. Security problems go [another way](SECURITY.md).
+Found a bug? [Open an issue](https://github.com/gilbertsahumada/pib/issues/new/choose) with the command you ran and what happened. Security problems go [another way](SECURITY.md).
 
 ## License
 

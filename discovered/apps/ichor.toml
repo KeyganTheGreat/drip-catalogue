@@ -1,11 +1,11 @@
 id = "ichor"
 name = "ichor"
-summary = "A terminal emulator written in Blood — palettes drawn from real heme chemistry and a cursor that beats at 72 bpm. I..."
-repo = "https://github.com/sendilkumarn/ichor"
-commit = "e8d75f328ed704874f8bbb70d24204977c01e40c"
+summary = "Run Python on your own GPUs with one decorator and one binary. A self-hosted, Modal-style runtime built by a swarm of..."
+repo = "https://github.com/luisbebop/ichor"
+commit = "de6db89cf935389789774cecab943e03fd7ff2ad"
 entry = ""
-kind = "desktop"
+kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["games"]
+categories = ["ai"]
 listed_by = "community"

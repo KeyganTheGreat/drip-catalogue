@@ -1,11 +1,11 @@
 id = "bloodmoon"
 name = "bloodmoon"
-summary = "Blood Moon is a memory-safe, register-based Lua 5.5 bytecode compiler and VM written in Blood lang"
-repo = "https://github.com/selvan/bloodmoon"
-commit = "c24401378d381c21848545eeb036e922d47b89d6"
+summary = "Astrophotography editor written in 100% Blood."
+repo = "https://github.com/mfellner/bloodmoon"
+commit = "75294aa8bb83cd6d99ff802de466fc2a18286476"
 entry = ""
-kind = "terminal"
-platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+kind = "desktop"
+platforms = ["macos-arm64"]
 licence = "MIT"
-categories = ["developer-tools"]
+categories = ["text"]
 listed_by = "community"

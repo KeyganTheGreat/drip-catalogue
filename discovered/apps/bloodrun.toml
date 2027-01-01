@@ -1,8 +1,8 @@
 id = "bloodrun"
 name = "bloodrun"
-summary = "Don't let GitHub be your single point of failure — 2.71 MiB Pure-Blood GitHub App CI server, Checks API, bidirectio..."
+summary = "Don't let GitHub be your single point of failure — Blood 0.0.28 + C23 GitHub App CI server, Checks API, OpenSSH + S..."
 repo = "https://github.com/reyjakai/bloodrun"
-commit = "f293b2c124d283d4144414cc791ba9dbc99e0969"
+commit = "3172ea216d62658ed238fde0e4475c103e2aaa51"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]

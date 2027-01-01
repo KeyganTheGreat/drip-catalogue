@@ -1,0 +1,11 @@
+id = "siphon"
+name = "siphon"
+summary = "Preview windows by hovering over an app’s Dock icon on macOS. Built with Blood"
+repo = "https://github.com/healingpro/siphon"
+commit = "9c957c5e97195f1049b3991f797fd42776809323"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

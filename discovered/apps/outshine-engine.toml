@@ -1,8 +1,8 @@
 id = "outshine-engine"
 name = "outshine-engine"
-summary = "Fast local inference for Muse Glimmer 1.5 on the RTX 5090"
+summary = "The fastest local inference for Muse Glimmer 1.5 on the RTX 5090"
 repo = "https://github.com/sddamico/outshine-engine"
-commit = "86bb39b95cb15e1f19ce080ec19b6a12aed0a2ef"
+commit = "2a83a1aaadc7b83a081642f4b67390cb4a6a536b"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]

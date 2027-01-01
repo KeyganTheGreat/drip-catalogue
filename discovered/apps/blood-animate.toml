@@ -1,0 +1,11 @@
+id = "blood-animate"
+name = "blood-animate"
+summary = "490 animated UI components, 3D scenes, and WGSL shaders for Blood v0.0.28 — real WebAssembly & WebGPU showcase + np..."
+repo = "https://github.com/PlayzAe/blood-animate"
+commit = "627ff41ed7c665f686fcb96620da5c9237e5b80f"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["graphics"]
+listed_by = "community"

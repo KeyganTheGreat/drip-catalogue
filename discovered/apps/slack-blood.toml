@@ -1,0 +1,11 @@
+id = "slack-blood"
+name = "slack_blood"
+summary = "🩸 Fast, lightweight Slack CLI and MCP server built in Blood for humans and AI agents."
+repo = "https://github.com/newtonapple/slack_blood"
+commit = "18c662e131a27ec39d5e1351a8fff842113ee225"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

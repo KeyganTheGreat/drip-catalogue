@@ -1,0 +1,11 @@
+id = "bloodwire"
+name = "bloodwire"
+summary = "Native digital circuit editor and simulator written in Blood"
+repo = "https://github.com/bernaferrari/bloodwire"
+commit = "d6982cadcfa8c8fd521353dce372067a3fd6bb3b"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["compression","secur32"],"runs":[],"packages":["http","syntax","ui","ui.app"],"window":true}

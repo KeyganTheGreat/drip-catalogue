@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["X11","Xrandr","Xtst","Xext","wayland-client","dbus-1"],"runs":[],"packages":["http","tls","toml","image","mcp","audio"],"window":false}

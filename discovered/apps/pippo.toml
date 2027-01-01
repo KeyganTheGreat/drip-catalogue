@@ -1,0 +1,11 @@
+id = "pippo"
+name = "pippo"
+summary = "a lightweight video dictation desktop app"
+repo = "https://github.com/heysagnik/pippo"
+commit = "d861d77451b9fad06bf1e083b57ca5bf417d6f53"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

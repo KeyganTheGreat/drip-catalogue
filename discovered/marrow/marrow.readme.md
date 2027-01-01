@@ -13,14 +13,26 @@
 
 ---
 
-### At a Glance
+### At a Glance — Marrow Cold vs. Blood Browser `v0.1.14` vs. Chrome `159` *(Apple M4, Raw JSON Committed)*
 
-| What Matters for AI Agents | Marrow | vs. Headless Chrome / Playwright |
-|---|---|---|
-| **Speed** *(50 concurrent React agents, Linux)* | **1,134 tasks/s** | **6.3× faster** *(Chromium: 179/s · Lightpanda: 367/s)* |
-| **Memory** *(50 concurrent React agents, Linux)* | **173 MiB** | **10.4× less RAM** *(Chromium: 1,789 MiB · Lightpanda: 232 MiB)* |
-| **Real AI Agent Cost** *(`claude-sonnet-5-6`, 15 tasks)* | **$0.25** cached · **$0.49** uncached | **35% cheaper cached · 2.9× cheaper uncached · 3.2× fewer input tokens · 26× less RAM** |
-| **Swarm Learning** *(100 agents on real public sites)* | Agent #1: `1.84 s` → Agent #100: **`0.35 s`** | **5.3× faster · 0 discovery probes** once Agent #1 saves a verified recipe |
+> Headline uses **Marrow Cold only** (zero saved recipes/flows, zero engine hints) from the committed `v0.7.0` 3-engine race (`*` marks a Marrow loss). `v0.8.0` closes the `v0.7.0` valid 2s script kill, `0/49` crash survival, and `647 MiB` GitHub RAM gaps (see [CHANGELOG.md](CHANGELOG.md)). Reproduce commands and raw JSON live in [`eval/agent-eval/`](eval/agent-eval/).
+
+| Benchmark *(Cold Headline)* | Marrow `0.7.0` | Blood Browser `0.1.14` | Chrome `159` (`@playwright/mcp`) |
+|---|---:|---:|---:|
+| **15 Local Agent Tasks × 5** (`claude-sonnet-5-6`) — Pass Rate `*` | 74/75 (98.7%) | 68/75 (90.7%; 5/7 password policy on `T08`) | **75/75 (100%)** |
+| ├─ Separate `T08` with `--secret` *(prompt changed)* | — *(5/5 unmodified above)* | **5/5** · $0.0264 cached / $0.2000 uncached · 11t · 11.0s | — *(5/5 unmodified above)* |
+| ├─ Cost / Completed Task (Cached / Uncached) | **$0.0147 / $0.0307** | $0.0257 / $0.1267 | $0.0285 / $0.1033 |
+| └─ Exact-PID Peak Memory (`phys_footprint`, `$0` remeasure) `*` | **10.7 MiB** (9.2–13.3, 2p) | 184.6 MiB *(drops to ~95 MiB once macOS reclaims memory; **4.5**–188.8, 2p; beats Marrow on `T05`/`T12` markdown)* | 291.4 MiB (285.7–298.6, 11p) |
+| **10 Live Public Sites × 5** (`claude-sonnet-5-6`, Cold) — Pass / Cached USD `*` | 50/50 · $0.0152 *(uncached **$0.0209**, 4.1× fewer input tokens)* | 50/50 · **$0.0148** *(uncached $0.0589)* | 50/50 · $0.0190 *(uncached $0.0660)* |
+| └─ Live Sites Peak Memory (Exact-PID Med / Max; Paid Max) | **66.8 / 162.5 MiB** *(paid max **186.8 MiB**)* | 226.7 / 405.8 MiB *(paid max 473.1 MiB)* | 372.4 / 654.9 MiB *(paid max 712.1 MiB)* |
+| **50 Agents — Sustained 31s × 5 Rotated Cart / React** & Peak RAM | **6,713/s** (**204 MiB**, 1p) · **1,334/s** (**261 MiB**, 1p) | 5,028/s (476 MiB, 51p) · 1,078/s (766 MiB, 51p) | 70/s (5,865 MiB, 208p) · 57/s (7,602 MiB, 210p) |
+| **Idle Daemon Memory** (`phys_footprint`) `*` | 7.81 MiB (1p) | **4.42 MiB** (2p) | 144.6 MiB (8p) |
+| **Infinite Loop (`while(true){}`) — Healthy 49 p95 / Max Latency** `*` | 49/49 · 27.0 / 39.7 ms *(116 MiB)* | 49/49 · **11.1 / 11.3 ms** *(356 MiB)* | 49/49 · 1,903 / 1,906 ms *(4,107 MiB)* |
+| **Memory Bomb (`1 MiB/iter`) — Healthy 49 / Peak RAM** | **49/49 · 149 MiB** *(stopped 149 ms)* | 49/49 · 2,419 MiB *(2,243 ms)* | 49/49 · 8,025 MiB *(8,044 ms)* |
+| **Heavy Valid 2-Second Script** `*` | **KILLED** at 1,306 ms *(600M fuel cap)* | **PASS** (2,001 ms) | **PASS** (2,017 ms) |
+| **Real Crash Isolation** (1 Killed Worker / 50 Active) `*` | **0/49 survive** *(1p panic, 283 ms restart)* | **49/49 survive** *(SIGKILL, 260 ms)* | **49/49 survive** *(SIGKILL, 376 ms)* |
+| **MCP Reply Size** (10 local ops / Live Hacker News default) | **-25% to -56%** local · **8,000 B** HN (8 KB cap, 142 els; 11,268 B full) | baseline local · 8,056 B HN (8 KB cap, 105 els; 15,117 B full) | larger local · 44,913 B HN |
+| **Official Playwright CDP Score** (Tier 2 only, `page + library`) `*` | 58.1% (2,999 / 5,162) | — | **100%** (5,162 / 5,162 control) |
 
 ---
 
@@ -42,7 +54,20 @@ docker run -d --name marrowd --read-only \
   ghcr.io/new1direction/marrow:latest
 ```
 
-**3. Zero-dependency SDKs & connectors:** TypeScript/JS [`@marrow/sdk`](sdk/js/README.md) · Python [`marrow-browser`](sdk/python/README.md) (sync + `asyncio`) · [MCP / Recodeing / Playwright / Puppeteer connectors](connectors/README.md) · 5 runnable starters in [`examples/`](examples/README.md).
+**3. Zero-dependency SDKs & connectors** *(installed directly from GitHub Releases — verified against [`SHA256SUMS`](https://github.com/New1Direction/marrow/releases/download/v0.8.1/SHA256SUMS), no npm registry required)*:
+
+```sh
+# TypeScript / JavaScript SDK (@marrow/sdk)
+npm install https://github.com/New1Direction/marrow/releases/download/v0.8.1/marrow-sdk-0.8.1.tgz
+
+# Playwright / Puppeteer / Recodeing connectors (@marrow/connectors)
+npm install https://github.com/New1Direction/marrow/releases/download/v0.8.1/marrow-connectors-0.8.1.tgz
+
+# Python SDK (marrow-browser, sync + asyncio)
+python3 -m pip install https://github.com/New1Direction/marrow/releases/download/v0.8.1/marrow-browser-0.8.1.tar.gz
+```
+
+Docs: [`@marrow/sdk`](sdk/js/README.md) · [`marrow-browser`](sdk/python/README.md) · [MCP / Recodeing / Playwright / Puppeteer connectors](connectors/README.md) · 5 runnable starters in [`examples/`](examples/README.md).
 
 ## Quickstart
 
@@ -113,6 +138,7 @@ with Marrow() as m:
 
 ### 3. Security & Honest Web Identity
 - **Defense in depth:** AES-256-GCM encryption at rest (`0600`), high-confidence secret redaction across every output, CSS/layout prompt-injection stripping (`--sanitize`), cryptographic untrusted boundaries (`--taint-wrap`), fail-closed Swarm Egress Firewall (`0` leaked bytes verified with live positive-control attack proofs), and transactional `preview` / `--dry-run` mutation gates.
+- **Multi-process crash isolation (`--worker-procs`, `--isolate-tabs`):** By default `marrowd` starts with 1 idle worker process (`< 16 MiB` Linux PSS) and scales lazily up to `--worker-procs N` (default `8`, `>= 43/49` survival on a worker crash, `50` React tabs `< 300 MiB` Linux PSS; pass `--isolate-tabs` for 1 dedicated process per tab / `49/49` survival, or `--worker-procs 0` for single-process mode). On a crash, in-flight clicks/submits/purchases fail with `-32025` and are never replayed; **preserved from vault:** URL, cookies, saved `localStorage`/`sessionStorage`/`IndexedDB`; **lost:** unsaved in-memory JS variables, unsaved form drafts, uncommitted DOM edits. Innocent neighbors restore immediately onto healthy shared workers while the crashing tab reopens in its own isolated worker with exponential backoff (`500 ms -> 1.5 s -> 4 s -> 10 s`), stopping automatic reopens (`-32026`) if it crashes twice within 60 seconds.
 - **No stealth, no CAPTCHA bypasses:** Marrow identifies honestly as `Marrow/0.1` (`navigator.webdriver === true`, `"challenge": true` on bot walls). For SSO/MFA sites, human-in-the-loop `marrow auth mint` ("Mint Once, Vault Forever") imports origin-scoped sessions once and immediately demotes back to zero-Chromium Tier 2.
 
 ### 4. Four Standalone Pure-Blood Engine Libraries (`libs/`)
@@ -177,21 +203,18 @@ Every number below comes directly from committed machine-generated JSON reports 
 
 ---
 
-### 2. Real Autonomous AI Agent Benchmark *(`claude-sonnet-5-6`, 15 Tasks)*
+### 2. Real Autonomous AI Agent Race *(`claude-sonnet-5-6`, 5 Rotated Repeats, Zero Engine Hints)*
 
-Same model (`claude-sonnet-5-6`), identical prompts, browser-MCP-only (`--strict-mcp-config`), and independent server/DOM verification across 15 WebArena-style multi-step workflows ([`AGENT_EVAL_REPORT.md`](eval/agent-eval/AGENT_EVAL_REPORT.md)). Marrow beats Chrome + `@playwright/mcp` on **every metric**:
+Same model (`claude-sonnet-5-6`), identical strictly engine-neutral prompt (zero engine hints), browser-MCP-only (`--strict-mcp-config`), rotated execution order, and every failed run counted in `Cost / Completed Task`. Pinned Blood Browser `v0.1.14` (`blood-browser mcp --allow-private-networks` on local tasks; `blood_mcp_proxy.mjs` adds `+0.04 ms/call`, excluded from memory).
 
-| Metric *(All 15 Autonomous Tasks)* | Marrow MCP (`--profile core`) | Chrome `159` + `@playwright/mcp` | Marrow Advantage |
-|---|---:|---:|---:|
-| Tasks completed *(verified)* | **15 / 15 (100%)** | 15 / 15 (100%) | Parity |
-| Tool schema sent to LLM | **5 tools (2.8 KB)** | 25 tools (21.9 KB) | **7.7× smaller** |
-| Agent turns / tool calls | **69 turns / 54 calls** | 102 turns / 87 calls | **1.5× fewer turns** |
-| Input tokens *(effective)* | **211,395** | 676,643 | **3.2× fewer** |
-| Output tokens | **6,980** | 8,035 | **13% fewer** |
-| **Actual cost** *(1h prompt caching)* | **$0.2515** *($16.67 / 1k warm)* | $0.3846 *($25.88 / 1k warm)* | **35% cheaper (1.53×)** |
-| **List cost** *(uncached `$2/$10`)* | **$0.4926** *($32.84 / 1k)* | $1.4336 *($95.58 / 1k)* | **66% cheaper (2.91×)** |
-| Total wall time *(local browser overhead)* | **92.3 s** *(4.1 s local)* | 116.2 s *(28.0 s local)* | **1.3× faster (6.8× overhead)** |
-| Browser + MCP memory *(median / peak)* | **11.1 / 13.8 MiB** *(2 procs)* | 293.8 / 360.6 MiB *(14 procs)* | **26.4× less RAM** |
+- **15 Local WebArena-Style Workflows × 5 Repeats (`75` runs/engine · [`AGENT_EVAL_REPORT.md`](eval/agent-eval/AGENT_EVAL_REPORT.md) · [`agent_eval_results.json`](eval/agent-eval/agent_eval_results.json) · exact-PID memory [`memory_remeasure_results.json`](eval/agent-eval/memory_remeasure_results.json)):**
+  - **Marrow (`--profile core`):** `74/75 (98.7%)` *(1 `T06` answer omission)* · **`$0.01473`** cached / **`$0.03069`** uncached per pass · med `10,586` in / `448` out tok · med `4` turns · med `6.37 s` · exact-PID med peak **`10.7 MiB`** (`9.2–13.3 MiB`, `2p`)
+  - **Blood Browser (`v0.1.14`):** `68/75 (90.7%)` *(5 of 7 failures are Blood Browser's password-field policy on `T08` + 2 `T06` max-turns; separate modified-prompt `T08` run with `--secret ADMIN_PW` passes **5/5** at `$0.0264` cached / `$0.2000` uncached, 11t, 11.0s in [`t08_secret_blood_browser_results.json`](eval/agent-eval/t08_secret_blood_browser_results.json))* · `$0.02566` cached / `$0.12668` uncached per pass · med `47,372` in / `579` out tok · med `8` turns · med `7.25 s` · exact-PID med peak `184.6 MiB` *(drops to ~95 MiB once macOS reclaims memory; **`4.5–4.6 MiB`** on `T05`/`T12` `markdown` beating Marrow's `9.2–10.0 MiB`; `140.7–188.8 MiB` on `tree`, `2p`)*
+  - **Chrome `159` + `@playwright/mcp`:** **`75/75 (100%)`** *(wins pass rate)* · `$0.02853` cached / `$0.10329` uncached per pass · med `41,393` in / `547` out tok · med `8` turns · med `6.33 s` · exact-PID med peak `291.4 MiB` (`285.7–298.6 MiB`, `11p`)
+- **10 Live Public Websites × 5 Repeats (`50` runs/arm · [`LIVE_SITES_RACE_REPORT.md`](eval/agent-eval/LIVE_SITES_RACE_REPORT.md) · [`live_sites_race_results.json`](eval/agent-eval/live_sites_race_results.json)):**
+  - **Marrow Cold *(Headline)*:** `50/50 (100%)` · `$0.01516` cached *(beats Chrome `$0.01899` by 20% and cuts `-49.4%` vs `v0.7.0`, trailing Blood Browser `$0.01476` by `$0.00040` / `2.7%`)* · **`$0.02088`** uncached *(2.8× cheaper than Blood Browser `$0.05893` & 3.2× cheaper than Chrome `$0.06596`)* · med `6,768` in tok (`4.1×` fewer than Blood Browser's `27,791`) · med `2` turns · med `4.04 s` · exact-PID med/max peak **`66.8 / 162.5 MiB`** (`15.4–162.5 MiB`, `2p`; paid-run med `75.9 MiB`, max **`186.8 MiB`**, down from `647.5 MiB` on `github.com` and beating Blood Browser `226.7 / 405.8 MiB` & Chrome `372.4 / 654.9 MiB`)
+  - **Marrow Warm *(Reported Separately, zero engine hints)*:** `50/50 (100%)` · `$0.01743` cached / `$0.02497` uncached · med `3.80 s` wall (fastest overall) · exact-PID med/max peak `122.5 / 210.0 MiB` (`2p`, Node `swarm_mcp_bridge.mjs` excluded; plain `open` auto-runs verified saved Toolsmith tools with zero prompt hint, cutting `S01_wikipedia_wasm` from `$0.0232 / 4t / 6.3s` to `$0.0118 / 2t / 3.3s`)
+- **50-Agent Concurrency (31s × 5 Rotated), Limits, 2s Valid Script & Real-Crash Suite ([`BENCH_50_AGENTS_REPORT.md`](eval/agent-eval/BENCH_50_AGENTS_REPORT.md) · [`bench_50_agents_throughput_results.json`](eval/agent-eval/bench_50_agents_throughput_results.json) · [`bench_50_agents_results.json`](eval/agent-eval/bench_50_agents_results.json))** & **MCP Reply-Size Proof ([`MCP_REPLY_SIZE_REPORT.md`](eval/agent-eval/MCP_REPLY_SIZE_REPORT.md) · [`mcp_reply_size_results.json`](eval/agent-eval/mcp_reply_size_results.json)):** Over sustained 31s × 5 rotated rounds (>2.19M verified tasks, `0` failures), Marrow leads Blood Browser on Cart (`6,713/s` vs `5,028/s` at `204` vs `476 MiB`) and React (`1,334/s` vs `1,078/s` at `261` vs `766 MiB`). Marrow is `25%–56%` smaller than Blood Browser `v0.1.13`/`v0.1.14` on 10 local test operations and caps default live Hacker News replies to `8,000 B` (`142` elements + `[more:...]` vs Blood Browser's `8,056 B` / `105` elements; `11,268 B` vs `15,117 B` untruncated). Under `v0.7.0`, Marrow gets killed on valid 2-second JS by its `600M` instruction fuel cap and loses all `49/49` sibling tabs on a real worker-lane panic (`0/49` vs `49/49` for Blood Browser and Chrome).
 
 ---
 
@@ -242,7 +265,7 @@ More reports: [`docs/benchmarks.md`](docs/benchmarks.md) · 15-task protocol-mat
 | [Security Model](docs/security.md) | Threat model, AES-256-GCM vault, secret redaction, Swarm Firewall & positive-control proofs, saved flows, `auth mint`, TLS/mTLS |
 | [Benchmarks](docs/benchmarks.md) & [62 Gates](docs/gates.md) | Complete reproduce commands, full tables, and all 62 verification gates |
 | [Verification](docs/verification.md) · [Platforms](docs/platforms.md) · [Web Audit](docs/web_audit.md) | Blood `pkg/verify` + Chromium conformance gate, multi-arch Linux/macOS/OCI packaging, Wasm ([`docs/wasm.md`](docs/wasm.md)), live web audits |
-| [Changelog](CHANGELOG.md) · [Starters](examples/README.md) · [Agent Skill](skills/marrow/SKILL.md) | Release history (`v0.1.0`–`v0.7.0`), 5 verified framework starters, `SKILL.md` / [`llms.txt`](docs/llms.txt), and [`tools/README.md`](tools/README.md) |
+| [Changelog](CHANGELOG.md) · [Starters](examples/README.md) · [Agent Skill](skills/marrow/SKILL.md) | Release history (`v0.1.0`–`v0.8.0`), 5 verified framework starters, `SKILL.md` / [`llms.txt`](docs/llms.txt), and [`tools/README.md`](tools/README.md) |
 
 ## Honest Known Gaps
 

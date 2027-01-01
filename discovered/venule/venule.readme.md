@@ -10,6 +10,11 @@
 A desktop REST and API client written in [Blood](https://blood-lang.org). It
 works offline, needs no account and keeps your requests on your computer.
 
+<a href="https://buymeacoffee.com/ssraavi">
+  <img alt="Buy me grapes" height="40"
+    src="https://img.shields.io/badge/%F0%9F%8D%87_Buy_me_grapes-6f2da8?style=for-the-badge">
+</a>
+
 ![Venule showing a reply](docs/venule.gif)
 
 > **Early version.** Tested on Linux x64 and on macOS 26 with Apple silicon.
@@ -30,9 +35,9 @@ xattr -dr com.apple.quarantine /Applications/Venule.app
 **Linux** x64, Ubuntu 24.04 or as new, with a Vulkan driver:
 
 ```sh
-sudo apt install curl zenity libsecret-tools openssl
-tar xzf venule-0.3.0-linux-x64.tar.gz
-./venule-0.3.0-linux-x64/venule
+sudo apt install curl zenity libsecret-tools openssl libsqlite3-0
+tar xzf venule-0.4.0-linux-x64.tar.gz
+./venule-0.4.0-linux-x64/venule
 ```
 
 ## What it does
@@ -71,16 +76,19 @@ tar xzf venule-0.3.0-linux-x64.tar.gz
   read in the charset that the server names, such as `windows-1251`,
   `Shift_JIS`, `GBK` or UTF-16, and Save keeps the bytes as they came. Sent
   shows each request as it went, after a redirect too, with its variables,
-  sign-in and cookies filled in and its secrets hidden.
+  sign-in and cookies filled in and its secrets hidden. Long lines can wrap,
+  and JSON can be indented by 2 or 4 spaces or a tab.
 - **Mock servers** on your computer, from a folder or from scratch
 - **Workspace settings:** a proxy, a client certificate, headers for every
   request and cookies
 - **History:** the last 500 requests of each workspace, or as many as you
   choose, with their replies. Search it, or pick two to see what changed.
-- **Import:** Postman, OpenAPI 3 and Swagger 2, HAR, Insomnia, Bruno, `.http`
-  files, curl commands and Restman's database. You see what is in it first,
-  and choose what to keep, replace or skip. A file to upload that an import
-  or a pasted curl command names is left out, and you choose it yourself.
+- **Import:** Postman, also the zip that its Export Data makes with every
+  collection and environment, OpenAPI 3 and Swagger 2, HAR, Insomnia, Bruno,
+  `.http` files, curl commands and Restman's database. You see what is in it
+  first, and choose what to keep, replace or skip. A file to upload that an
+  import or a pasted curl command names is left out, and you choose it
+  yourself.
 - **Export:** Postman v2.1, OpenAPI, HAR and curl, without secrets
 - **Code:** cURL, JavaScript, Python, Go, Rust, PHP, Java, C# and Ruby
 - **Plugins** in JavaScript that write code, import or export
@@ -250,9 +258,9 @@ start Venule from a terminal, it is the terminal that needs this.
 
 ## Build
 
-You need Blood 0.0.28 and Clang 19 or newer. On Linux you also need a Vulkan
-driver, `wgpu-native` v29 in `/usr/local` and the development packages listed
-in [the workflow](.github/workflows/check.yml).
+You need Blood 0.0.29 and Clang 19 or newer. On Linux you also need a Vulkan
+driver, the Vulkan headers (`libvulkan-dev`) and the development packages
+listed in [the workflow](.github/workflows/check.yml).
 
 ```sh
 blood test
@@ -264,16 +272,29 @@ beside your Clang, `ld.lld` on Linux or `ld64.lld` on a Mac, the C code is
 built for size and the whole program is optimized at once. On Linux that
 makes it about 2.3 MB smaller. Without the linker it builds as before.
 
-On Linux, `packaging/linux/wgpu.sh FOLDER` builds the graphics library that
-goes with the app, in Docker: wgpu-native with only Vulkan and WGSL, built
-for size, 2.9 MB in place of 7.7 MB. It also reserves GPU memory in small
-blocks, 8 and 4 MiB at first in place of 128 and 64 MiB. Without Docker,
-`packaging/linux/wgpu-build.sh FOLDER` does the same with your Rust, Clang
-and git.
+On Linux the window draws through Vulkan itself, with a copy of Blood's
+`ui` in [third_party/blood-ui](third_party/blood-ui/README.md), so no
+graphics library goes with the app.
 
-At run time, Linux needs `curl`, plus `zenity` for file dialogs and
-`secret-tool` for secrets and `openssl` for secure WebSockets. A Mac needs
-OpenSSL from Homebrew for those, as its own can't check a server's name.
+At run time, Linux needs a Vulkan driver, `curl` and the system's SQLite
+(`libsqlite3-0`), plus `zenity` for file dialogs, `secret-tool` for secrets
+and `openssl` for secure WebSockets. A Mac needs OpenSSL from Homebrew for
+those, as its own can't check a server's name. SQLite comes with macOS. On
+Windows, Venule uses Blood's own SQLite, built into the app.
+
+To make a `.deb`, an `.rpm` and an `.AppImage` in `build/` from a release
+folder like the one the workflow makes, with `dpkg-deb`, `rpmbuild` and
+`appimagetool` where you have them:
+
+```sh
+packaging/linux/pack.sh build/venule-linux
+```
+
+On Windows, `packaging\windows\pack.ps1 build\venule.exe` makes a `.zip`,
+and with Inno Setup 6 an installer that needs no administrator.
+`tests\drive-windows.ps1` uses the window as the Linux driver does. The
+Platforms workflow, started by hand or by a release tag, builds and tests on
+all three systems and installs each Linux package on a clean machine.
 
 To make `build/Venule.app` on a Mac, with its icon:
 

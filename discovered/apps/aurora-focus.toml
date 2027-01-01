@@ -1,0 +1,11 @@
+id = "aurora-focus"
+name = "aurora-focus"
+summary = "Keeps apps you can't see on the efficiency cores. For Hyprland, Sway, i3, niri, KDE Plasma, GNOME and X11, on Apple S..."
+repo = "https://github.com/AxxzyWasTaken/aurora-focus"
+commit = "8cc01eb9e954444a987df269a98d47e65066448b"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

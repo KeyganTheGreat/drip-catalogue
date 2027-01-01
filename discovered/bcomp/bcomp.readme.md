@@ -29,7 +29,7 @@ Every command has its own `--help` with an example you can copy, for example `bc
 `bcomp run` stays out of the way when it should:
 
 - Pack ranking adds 125 points for two distinct exact basename tokens or 250 for three or more, before test and documentation penalties. Directory and extension matches do not count toward this bonus.
-- **Machine output.** Within the capture limit, stdout passes through verbatim for a JSON object or array, NDJSON (two or more nonblank object or array lines), or data containing a NUL byte or the command has `--json` or `--porcelain`. `--force-compress` turns this off.
+- **Machine output & binary safety.** Within the capture limit, stdout passes through verbatim for a JSON object or array, NDJSON (two or more nonblank object or array lines), or when the command has `--json` or `--porcelain`; `--force-compress` turns off these text bypasses. Streams detected as binary (NUL byte) within the capture buffer immediately flush and switch to direct unbuffered byte-for-byte passthrough with zero truncation, zero framing, and zero captures written, even under `--force-compress` or `--save-raw-dir`. If a stream emits pure UTF-8 text past `--max-capture-bytes` and only emits a late NUL byte afterwards, `bcomp` still suppresses `[bcomp:]` framing and writes zero captures, though middle bytes beyond the buffer were already discarded—use `--raw` or `--boundary pipeline` for guaranteed unbounded raw passthrough.
 - **Memory is capped.** Each stream keeps at most 32 MiB in RAM. Set `--max-capture-bytes N` to change it. The head and tail are kept and the command still runs to the end.
 - **Tiny pass-through.** Clean exit `0` outputs with `<= 8` lines and `<= 512` bytes pass straight through without `[bcomp: ...]` framing noise while still redacting secrets. `--force-compress` disables this bypass.
 - **Interruptions & live pulses.** During capture, `run` puts the child in its own process group, emits quiet stderr liveness pulses every `--pulse-secs` seconds (default `15`, `0` disables; never polluting stdout), forwards SIGINT or SIGTERM to the entire child process group, flushes partial output and exits with `130` or `143`. Once the child exits, `run` closes inherited pipes after 200 ms of silence. Redirect background jobs to a file if they need to keep writing.
@@ -37,7 +37,7 @@ Every command has its own `--help` with an example you can copy, for example `bc
 - **A read-only `TMPDIR` is fine.** The raw log is skipped, with no extra noise, and the exit code is unchanged. Where raw logs can be saved, secrets are redacted and the file mode is `0600`.
 - **`BCOMP_OFF=1`** passes the wrapped command through untouched.
 
-`./bcomp torture-check --all` runs 28 adversarial checks on these promises.
+`./bcomp torture-check --all` runs 30 adversarial checks (`189/189` unit tests via `blood test`) on these promises.
 
 ## Compare reports, reproduce failures and find hotspots
 
@@ -78,7 +78,7 @@ bcomp expand F2 --raw-log /tmp/bcomp-raw/bcomp-ci-123-456-789.log
 
 `ci` strips GitHub Actions prefixes and skips setup chatter. Each entry in the JSON `failures` array has an `id`, `name`, `assertion`, first project `frame`, `diff` lines and suggested `rerun`. Missing details are empty. Review reruns before using them. The command displays suggestions and never executes them.
 
-`ci` saves a scrubbed capture. Compressed `run` and `filter` output also lists IDs and prints a `run: <id>` tag in the footer when a capture was saved. IDs start at `F1` in first-seen order within each log, and folded Vitest/Jest DOM dumps receive `D1`, `D2`, … handles. Repeated test names share one ID. `expand` defaults to the latest indexed log in the temporary `bcomp-raw` directory and strips ANSI escape sequences by default (`--no-strip-ansi` keeps them) while preserving CRLF line endings. Use `F1@<run>` (auto run ID or `--session` ID) or `bcomp raw <run>` to inspect a specific run without typing the full path. For a custom directory pass `--raw-dir PATH`, or pass `--raw-log FILE` for an exact path. Missing IDs and stale indexes exit with code 2.
+`ci` saves a scrubbed capture. Compressed `run` and `filter` output also lists IDs and prints a `run: <id>` tag in the footer when a capture was saved. IDs start at `F1` in first-seen order within each log, and folded Vitest/Jest DOM dumps receive `D1`, `D2`, … handles. Repeated progress/summary references to the same failure share one ID, while distinct failure sections (such as same-named tests in different files or suites) and separate call/teardown phases receive distinct IDs (`F1`, `F2`, …) in ascending appearance order. `expand` defaults to the latest indexed log in the temporary `bcomp-raw` directory and strips ANSI escape sequences by default (`--no-strip-ansi` keeps them) while preserving CRLF line endings. Use `F1@<run>` (auto run ID or `--session` ID) or `bcomp raw <run>` to inspect a specific run without typing the full path. For a custom directory pass `--raw-dir PATH`, or pass `--raw-log FILE` for an exact path. Missing IDs and stale indexes exit with code 2.
 
 For Vitest, `expand` prints the detailed `FAIL` section for a test listed earlier with `×`. It stops before the `Tests` totals. Use `F` followed by a positive ASCII decimal number without a sign or leading zeros. The capture name must match `bcomp-*.log`. Paths containing a `..` component and symbolic links in place of the log or its index exit with code 2.
 
@@ -90,7 +90,7 @@ The private `.log.idx` sidecar stores file metadata, IDs and byte ranges measure
 |---|---|
 | `0` | Success, and every `--help`. |
 | `1` | The command could not finish, for example because a file could not be written, or a gate, comparison, repeated command or torture check failed. |
-| `2` | A wrong call: an unknown command or flag, a value flag given twice, or a file or directory that does not exist. Invalid reports and profiles also exit 2. |
+| `2` | A wrong call: an unknown command or flag, conflicting flags (such as `--raw --force-compress`, `--boundary pipeline --force-compress`, `--boundary pipeline --project`, or `--raw --project`), a non-repeatable flag given twice, or a file or directory that does not exist. Invalid reports and profiles also exit 2. |
 | other | `bcomp run` returns the exit code of the command it wrapped. |
 
 `bcomp hook` always exits `0`, so a mistake there can never block an agent. For Claude Code, `PostToolUse` replaces compressed Bash results through `updatedToolOutput`. It keeps stdout and stderr separate and copies `interrupted` and `isImage`. A `Read` with only a limit starts at line 1. An offset alone reads to the end. Neither entry marks the whole file as read.

@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["tinyasr","pulse-simple","pulse","z","curl","json-c"],"runs":[],"packages":["ui","motion"],"window":true}

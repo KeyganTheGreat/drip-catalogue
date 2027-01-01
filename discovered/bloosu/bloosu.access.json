@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["avformat","avcodec","swscale","avutil","SDL3"],"runs":[],"packages":["zip"],"window":false}

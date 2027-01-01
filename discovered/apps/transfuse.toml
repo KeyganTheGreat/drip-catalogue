@@ -1,0 +1,11 @@
+id = "transfuse"
+name = "transfuse"
+summary = "A 1.9 MB API client for Mac, Windows and Linux. Imports Postman and Bruno collections. No account. Written in Blood."
+repo = "https://github.com/s-kris/transfuse"
+commit = "e8d5dedc22f84e70a166e99004604ca937262896"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

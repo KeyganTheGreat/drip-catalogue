@@ -5,7 +5,8 @@ https://github.com/user-attachments/assets/d5a0cd22-d4d7-4c19-8b4f-f8a081b5e6dd
 [![License](https://img.shields.io/badge/license-Apache--2.0-f0283f?style=flat-square)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/monabji/blood-transfusion?style=flat-square&color=86d8a4)](https://github.com/monabji/blood-transfusion/releases)
 [![Written in Blood](https://img.shields.io/badge/written%20in-Blood%20v0.0.24-bd1a30?style=flat-square)](https://github.com/anomalyco/blood)
-[![Tests](https://img.shields.io/badge/tests-561%20passing-86d8a4?style=flat-square)](BENCHMARKS.md)
+[![Tests](https://img.shields.io/badge/tests-588%20passing-86d8a4?style=flat-square)](BENCHMARKS.md)
+[![Listed on blood.so](https://blood.so/badges/monabji--blood-transfusion.svg)](https://blood.so/project/monabji--blood-transfusion/?utm_source=github&utm_medium=badge)
 
 **[Visit the website](https://monabji.github.io/blood-transfusion/)**
 
@@ -13,7 +14,7 @@ Every time you message a coding agent, it resends the whole conversation to the 
 
 Blood Transfusion runs on your computer and strips that clutter before the message leaves. It keeps your prompt cache working, so you keep the discount on repeated text.
 
-It is a free, 11 MB native program written in [Blood](https://github.com/anomalyco/blood). It works with Claude Code, Codex, OpenCode, and Gemini.
+It is a free native program ([9.3 MB on Linux x86_64](docs/release-size.md)) written in [Blood](https://github.com/anomalyco/blood). It works with Claude Code, Codex, OpenCode, Antigravity (`agy`), and Gemini.
 
 ## Install
 
@@ -22,19 +23,20 @@ curl -fsSL https://raw.githubusercontent.com/monabji/blood-transfusion/main/inst
 ```
 
 - **Node.js 18+** · `npx --yes github:monabji/blood-transfusion`
-- **Windows** · Run the curl command inside WSL.
-- **Homebrew on Linux** · `brew install monabji/tap/transfusion`
-- **macOS** · The installer falls back to a [source build](#build-from-source) with Blood v0.0.24 and Git.
+- **macOS Apple Silicon and Linux** · The installer downloads the matching prebuilt release and verifies its SHA-256 checksum.
+- **Windows** · Run the curl command inside WSL, or use `npx --yes github:monabji/blood-transfusion` from PowerShell with Node.js 18+ and WSL installed.
+- **Homebrew** · `brew install monabji/tap/transfusion` (Linux now; macOS formula ships with the next release)
 
 ## Try it
 
 ```sh
-transfusion audit           # Check past usage offline
-transfusion run -- claude   # Proxy one Claude Code session
-transfusion                 # Open the terminal app
+transfusion audit             # Check past usage offline (incl. Antigravity metadata)
+transfusion run -- claude     # Proxy one Claude Code session
+transfusion run -- agy -p ... # Proxy one Antigravity session (Gemini API mode)
+transfusion                   # Open the terminal app (switch, modes, TTFT & stats)
 ```
 
-The first two commands leave your agent settings alone. In the terminal app you can connect agents, switch filtering on or off, watch requests, and see what you saved.
+The first two commands leave your agent settings alone. In the terminal app you can connect agents, switch filtering on or off, watch requests, and see what you saved. The on/off switch uses systemd on Linux and launchd on macOS.
 
 To remove the default install, run `transfusion off && rm -f ~/.local/bin/transfusion`. [Local data](SECURITY.md#local-data) stays on disk.
 
@@ -53,14 +55,14 @@ To remove the default install, run `transfusion off && rm -f ~/.local/bin/transf
 | --- | --- | ---: | ---: | ---: | ---: |
 | Claude Haiku 5.5 | 14-turn code reviews | $3.31 | $1.01 | **69.7%** | 111/112 |
 | SubQ Savant 1.5 (OpenRouter) | 9 live bug fixes | $0.06 | $0.02 | **62.4%** | 9/9 |
+| Claude Sonnet 5.6 | 20 live bug fixes | $4.14 | $1.91 | **53.8%** | 20/20 |
 | Claude Sonnet 5.6 | Bug fixes, lean tools | $1.10 | $0.58 | **47.3%** | 6/8 |
 | Claude Haiku 5.5 | Bug fixes, lean tools | $0.07 | $0.04 | **39.2%** | 6/8 |
 | DeepSeek v4.1 Flash | 50 live bug fixes | $0.26 | $0.16 | **38.2%** | 50/50 |
 | Gemini Helium | 12 live bug fixes | $1.31 | $0.90 | **30.8%** | 11/12 |
 | GPT-6 Luna | 14-turn code reviews | $0.10 | $0.07 | **26.8%** | 54/56, up from 49/56 |
-| Muse Ember 1.1 | 50 live bug fixes | $0.16 | $0.13 | **16.7%** | 49/50 |
+| Muse Ember 1.1 Free | 11 live bug fixes | Free | Free | **21.3%** tok · 16.0% TTFT | 11/11 |
 | Claude Opus 5.6 | 12 live bug fixes | $4.25 | $3.91 | **8.0%** | 11/12 |
-| Claude Sonnet 5.6 | 50 live bug fixes | $8.91 | $8.46 | **5.0%** | 47/50 |
 
 Cleaning a large 200 KB message takes about 0.3 milliseconds the first time and 0.004 milliseconds on repeat turns.
 
@@ -91,7 +93,7 @@ export PATH="$HOME/.blood/bin:$PATH"
 git clone https://github.com/monabji/blood-transfusion.git
 cd blood-transfusion
 blood pkg fetch
-blood build --release -o ./transfusion
+blood build --release --opt=s -o ./transfusion
 ```
 
 ## License

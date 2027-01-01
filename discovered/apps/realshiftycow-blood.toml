@@ -1,0 +1,11 @@
+id = "realshiftycow-blood"
+name = "BLOOD"
+summary = "No description on GitHub yet"
+repo = "https://github.com/realshiftycow/BLOOD"
+commit = "2a96937e495246c195c98fb50f53954d708ce9ea"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

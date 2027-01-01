@@ -1,0 +1,11 @@
+id = "alexeira-bloodcast"
+name = "bloodcast"
+summary = "A native screen recorder for macOS and Windows that moves the camera for you, written in Blood."
+repo = "https://github.com/alexeira/bloodcast"
+commit = "cdde398300634d2825c9d4be8b2e73078e5ca041"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

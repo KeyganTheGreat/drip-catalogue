@@ -1,0 +1,11 @@
+id = "bedit"
+name = "bedit"
+summary = "Atomic multi-file, symbol-anchored & worktree-aware Pure-Blood code editor and file creator for AI agents"
+repo = "https://github.com/vilmerfrost/bedit"
+commit = "427006dfbd8f48c146cceb02b2575d09582050bf"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

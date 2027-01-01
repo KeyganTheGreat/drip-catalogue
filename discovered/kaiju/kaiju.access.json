@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["wayland-client","wayland-egl","EGL","GL","xkbcommon","freetype","harfbuzz","fontconfig","png","turbojpeg","webp"],"runs":[],"packages":[],"window":false}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["wayland-client","wayland-egl","EGL","OpenGL","xkbcommon","freetype","harfbuzz","fontconfig","png","turbojpeg","webp"],"runs":[],"packages":[],"window":false}

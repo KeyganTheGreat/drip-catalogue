@@ -1,0 +1,11 @@
+id = "shutter"
+name = "shutter"
+summary = "Low-VRAM, hardware-accelerated instant replay and screen recording utility for Windows built with Blood and PoraUI."
+repo = "https://github.com/asterxsk/shutter"
+commit = "47502cb82dd0b6f3e236b62c2a3599831b0ed4fe"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

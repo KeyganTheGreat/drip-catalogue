@@ -1,0 +1,11 @@
+id = "bloodmark"
+name = "bloodmark"
+summary = "A notes app for the Mac that weighs less than a song. 6.7 MB, native, works on plain Markdown files and opens Obsidia..."
+repo = "https://github.com/adetxt/bloodmark"
+commit = "d1b85c71e6ff8742e054c30755d9b58b6cdf6b0d"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

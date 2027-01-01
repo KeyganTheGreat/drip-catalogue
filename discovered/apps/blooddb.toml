@@ -1,0 +1,11 @@
+id = "blooddb"
+name = "blooddb"
+summary = "A vector database that speaks Qdrant's API, written in Blood."
+repo = "https://github.com/krishpranav/blooddb"
+commit = "80c0c897384246d37133cce4fbdf67db1fe04406"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

@@ -2,7 +2,7 @@
 
 **Blood Media Player** — a fast, tiny native media player for Linux, macOS and Windows written
 in **Blood**, with playback powered by **mpv/libmpv** (with **FFmpeg** codecs and **libass**
-subtitle rendering). One ~0.68 MB binary, one process.
+subtitle rendering). One ~0.68 MB binary, one process. Linux defaults to the faster, leaner Wayland/OpenGL GPU path with `cscale=bilinear` and Wayland internal vsync off.
 
 > **v0.2.0** · Releases for Linux x86_64, macOS arm64 and Windows x86_64 · Nix flake and modules · MIT
 
@@ -28,42 +28,56 @@ and caveats: [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
 | Decoder frames dropped (10 s) | 0 | 0 | same |
 | Estimated video FPS | 60.0 | 60.0 | same |
 | Processes | 1 | 1 | same |
-| Frontend binary | 675,856 bytes (660 KiB) | — | −48.4% vs previous 1,309,064 B build |
+| Frontend binary | 704,408 bytes (687.9 KiB) | — | −46.2% vs previous 1,309,064 B build |
 
-> **103 ms to first frame · 52 MB idle · <0.1% idle CPU · 122 MB playing 1080p60 · 0 dropped frames · 1 process · 676 KB binary.**
+> **103 ms to first frame · 52 MB idle · <0.1% idle CPU · 122 MB playing 1080p60 · 0 dropped frames · 1 process · 688 KB binary.**
 > A native media player written in Blood, with its controller overlay, layout and event loop live in the same single process.
 
 Blood-mp starts faster than default `mpv`, uses less idle PSS/RSS, less playing PSS/RSS and peak
 memory, keeps frame timing at parity (playing CPU varies by ±10 pp on the shared host across
-captures; earlier capture 108.7% vs 106.7%), and stays in one process. Passive playback does not
+captures; earlier capture 108.7% vs 106.7%), and stays in one process. The same holds on the real
+Wayland/GPU path: in an isolated headless Weston GL session with the Intel GPU (`gpu-next`,
+`vaapi[nv12]` direct decode), Linux's `gpu-api=opengl` + `cscale=bilinear` +
+`wayland-internal-vsync=no` defaults give **123.5 ms startup vs 227.4 ms** for default `mpv`,
+**56.9 MB idle PSS vs 105.6 MB**, **92.6 MB playing PSS vs 144.8 MB** and **150.7 MB RSS vs
+192.3 MB**, at 60 fps / 0 dropped frames (playing CPU 14.6% vs 18.4% of one core;
+`--gpu-api=vulkan`, `--cscale=...` or `mpv.conf` override the defaults). Keeping the overlay
+hidden until interaction saves another ~9 MB PSS / ~11 MB RSS and ~10 pp CPU; a
+`ui-visibility=always` busy-spin bug found by the experiments is fixed. Details:
+[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md). Passive playback does not
 allocate the full-frame ASS overlay cache until the pointer, keyboard, pause or a panel asks
 for the controller (saving ~15 MB RSS while watching); the controller redraw is also leaner
 (2 heap allocations per main controls frame, down from 354). The release build uses `-Oz`
 full LTO with blame stripping, cutting the ELF in half without hurting startup — the executable
 is only ~0.7 MB, and dynamic startup is dominated by loading the shared libmpv/FFmpeg/libass
-libraries. Single-host numbers on a shared Intel i5-12450H host; X11 software video output is
-used for headless reproducibility (no GPU/Wayland `gpu-next` claim). See
-[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) to reproduce with `scripts/bench-video.sh`.
+libraries. Single-host numbers on a shared Intel i5-12450H host; the table above uses X11
+software video output for headless reproducibility, while the Wayland/GPU figures use the
+isolated headless Weston `gpu-next` session described in
+[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md). Reproduce the X11 table with
+`scripts/bench-video.sh` and the headless Weston Wayland/GPU path with
+`scripts/bench-video-wayland.sh`.
 
 ## Screenshots
 
-![blood-mp playing video with the auto-hiding controller, title under the seek line in the bottom bar and badges](docs/screenshots/main.webp)
+![blood-mp playing video with the auto-hiding controller, the media title between volume and time in the bottom bar and badges](docs/screenshots/main.webp)
 
 | Dialogue study (`F4`) | Settings & themes (`F2`) |
 | --- | --- |
-| ![Dialogue search panel open over dual subtitles](docs/screenshots/study.webp) | ![Settings and themes panel with style, visibility, scale, fade and subtitle rows](docs/screenshots/settings.webp) |
+| ![Dialogue search panel open over dual subtitles](docs/screenshots/study.webp) | ![Settings and themes panel with hierarchical Appearance, Controls and Subtitles sub-pages, sliders, segmented choices and toggle switches](docs/screenshots/settings.webp) |
 
 ![Animated demo of the controller auto-hiding and waking on pointer movement](docs/screenshots/demo.gif)
 
 The full gallery (`main`, `playlist`, `settings`, `study`, `tracks`, `audio`, `idle` and
 `demo.gif`) lives in [`docs/screenshots/`](docs/screenshots), is captured headlessly (Xvfb +
 nested sway), and is also published on the landing page at
-<https://abeb021.github.io/blood-mp/>.
+<https://abeb021.github.io/blood-mp/>. The page's `#demo` section adds an interactive browser
+recreation of the Blood controller (HTML/CSS/JavaScript over a local clip) and a recording of
+the native build; the recreation is labeled as such, not as the native binary.
 
 ## Status
 
-**v0.2.0 is released** with **289 automated Blood tests** (ASan/UBSan runs pass locally on
-Linux) and CI covering Linux (libmpv 0.37), Nix (mpv 0.42), macOS arm64 (Homebrew mpv),
+**v0.2.0 is released**; current main has **301 automated Blood tests** (v0.2.0 shipped 289; ASan/UBSan runs pass locally
+on Linux) and CI covering Linux (libmpv 0.37), Nix (mpv 0.42), macOS arm64 (Homebrew mpv),
 Windows x86_64 (libmpv-2.dll), a headless Wayland GUI smoke test, multi-platform release builds
 and GitHub Pages deployment.
 
@@ -73,19 +87,27 @@ What works now:
   drag-and-drop replaces the playlist. Audio-only inputs (including album-art-only files) get a
   real window and a compact audio card.
 - **Interface:** mpv-owned video window (native Wayland on Linux/niri/Hyprland, native mpv
-  windows on macOS and Windows), Blood ASS controller overlay, title merged into the bottom bar
-  under the seek line, clickable bar, seek/volume drag, wheel, auto-hide/fade.
-- **Settings & themes (`F2`):** 5 built-in themes (`blood`, `clean`, `minimal`, `contrast`,
-  `crimson`), visibility modes, UI scale, hide delay, fade, button visibility and subtitle
-  appearance/delay. Changes apply live, persist to `config.conf` without losing comments, and
-  external edits reload automatically (~750 ms poll).
+  windows on macOS and Windows), Blood ASS controller overlay, title filling the slot between
+  volume and time in the bottom bar (centered when it fits, marquee-scrolling when too long),
+  clickable bar, seek/volume drag, wheel, auto-hide/fade.
+- **Settings & themes (`F2`):** a two-level panel: the root lists **Appearance** (5 built-in
+  themes, visibility, UI scale, hide delay, fade), **Controls** (hide previous/next/volume) and
+  **Subtitles** (size, background, dual subtitles, delay). Inside a category, numeric settings
+  use a wide drag/click slider plus a clickable value pill for exact inline typing, choice
+  settings use large one-click segmented buttons, and booleans use On/Off switches. `Enter`
+  opens inline typing for the selected value; `Enter` saves it, `Esc` cancels. Changing UI
+  scale shows a 10-second **Keep / Revert** confirmation (Enter/Right keep, Esc/Left revert;
+  otherwise it auto-reverts) before writing the new scale to `config.conf`. Changes apply
+  live, persist without losing comments, and external edits reload automatically (~750 ms
+  poll).
 - **Tracks (`F3`):** audio and subtitle tracks in one panel (tabs), an `Off` row for subtitles,
   dual subtitles via a secondary subtitle track, and CC/CC2/delay status badges.
 - **Dialogue study (`F4`):** search subtitles from a sidecar (`.srt`, `.vtt`, `.ass`, `.ssa`,
   `.sub`) or live-captured embedded subtitles; search words or timestamps; jump to a line,
   replay it with a 250 ms lead-in, and loop the selected line. See [`docs/STUDY.md`](docs/STUDY.md).
 - **Open prompt (`o`):** open URLs, files, folders (scanned for media in natural order) or
-  M3U/M3U8 playlists with `~` expansion.
+  M3U/M3U8 playlists with `~` expansion. `Ctrl+V` pastes clipboard text into the active field, or
+  opens the prompt prefilled when no text field is focused.
 - **Playlist panel (`Tab` / `l`):** click, keyboard selection (`Up`/`Down`, `PgUp`/`PgDn`,
   `Enter`) and wheel scrolling; the panel follows playback.
 - **Idle, resume and compact audio:** launching with no inputs shows an idle screen with an
@@ -174,7 +196,7 @@ See [`docs/SETUP.md`](docs/SETUP.md) for platform packages and manual toolchain 
 
 ```sh
 nix develop            # Blood 0.0.26 + clang/lld + libmpv + ffmpeg
-blood check && blood lint && blood test   # 289 tests
+blood check && blood lint && blood test   # 301 tests
 scripts/dev build     # optimized release build -> build/blood-mp (~0.68 MB)
 # or: blood build --release --opt=z --lto=full --strip-blame -o build/blood-mp
 
@@ -191,7 +213,8 @@ On NixOS or Home Manager, import `nixosModules.default` or `homeManagerModules.d
 `programs.blood-mp.enable = true`; see [`docs/SETUP.md`](docs/SETUP.md) for snippets, MIME
 defaults and desktop integration. Home Manager associations are opt-in
 (`programs.blood-mp.defaultForVideo` defaults to `false`; enabling it requires an already
-enabled `xdg.mimeApps` and makes Home Manager own `mimeapps.list`). The NixOS module's
+enabled `xdg.mimeApps`, registers the video types as defaults and added associations with
+`lib.mkDefault`, and makes Home Manager own `mimeapps.list`). The NixOS module's
 `defaultForVideo` defaults to `true` and only sets system-level defaults when
 `xdg.mime.enable` is on. An existing unmanaged `~/.config/mimeapps.list` is not merged with
 Home Manager's file (Home Manager backs it up as `mimeapps.list.hm-bak`); declare your other
@@ -206,7 +229,7 @@ Home Manager or NixOS switch. `blood-mp-dev` stays available as an alias.
 
 ```sh
 scripts/dev build            # blood check + optimized release build -> build/blood-mp
-scripts/dev test             # blood check + lint + tests (289)
+scripts/dev test             # blood check + lint + tests (301)
 scripts/dev run film.mkv     # build and run
 scripts/dev install-desktop  # user-level blood-mp-dev.desktop + icon pointing at build/blood-mp
 scripts/dev uninstall-desktop
@@ -288,10 +311,11 @@ that blood-mp does not rebind, such as `s` for screenshots, keep their mpv defau
 | Playback | `n` / `p` or `>` / `<` | Next / previous playlist entry |
 | Playback | `Tab` / `l` | Open or close the playlist panel (`l` toggles line loop while study is open) |
 | Playback | `o` | Open prompt: file, folder, or URL |
+| Playback | `Ctrl`+`V` | Paste clipboard text into the active field, or open the prompt prefilled with a copied path/URL |
 | Playback | `Enter` | Contextual: submit prompt, accept resume, jump to study line, pick track, play selected playlist row, advance/toggle setting |
 | Playback | `r` | Replay the selected study line/result, or the current/last subtitle line |
 | Playback | `Alt`+`←` / `Alt`+`→` | Subtitle delay −0.1 s / +0.1 s |
-| Playback | `Esc` or right click | Close the open panel/prompt/study/settings/tracks/menu (or dismiss the resume prompt), otherwise hide the controls |
+| Playback | `Esc` or right click | Go back from a settings sub-page; otherwise close the open panel/prompt/study/settings/tracks/menu (or dismiss the resume prompt); otherwise hide the controls |
 | Playback | `s` | Screenshot (mpv default) |
 | Playback | `q` | Quit |
 | Playback | Drop files on the window | Replace the playlist with the dropped files |
@@ -312,7 +336,7 @@ that blood-mp does not rebind, such as `s` for screenshots, keep their mpv defau
 | Subtitles & tracks | `F4` | Dialogue search / study panel |
 | Playlist panel | `↑` / `↓`, `PgUp` / `PgDn`, `Enter` | Select row / page / play selected row |
 | Playlist panel | Click row / wheel over panel | Play row / scroll selection |
-| Settings panel | `↑` / `↓`, `←` / `→` or `Enter` | Select row / adjust or toggle value (click a row advances/toggles) |
+| Settings panel | `↑` / `↓`, `→` / `Enter`, `←` / `→`, `Esc` | Select category or row / open category, enter inline edit or toggle booleans / adjust value / back. Mouse: drag or click sliders, click segmented choices, click value to type, click switches. While editing: type value, `Enter` save, `Esc` cancel |
 | Tracks panel | `←` / `→` or click tabs, `↑` / `↓`, `Enter` | Switch Audio/Subtitles tab, select track, apply track (click also picks) |
 | Study panel | Type, `Backspace`, `↑` / `↓`, `Enter`, `r`, `l`, `Esc` | Search, select result, jump to line and close, replay line, toggle line loop, close |
 | Open prompt | Type, `Backspace`, `Enter`, `Esc` | Enter URL/path/folder/M3U (~ expanded), open, cancel |
@@ -330,13 +354,29 @@ temporarily disabled so text does not trigger playback shortcuts. See
 
 ### Settings & themes (`F2`)
 
-The settings panel has 12 rows, adjusted with `←`/`→` or `Enter` (or by clicking a row):
+The settings panel is two-level so navigation stays short. `F2` opens the category list —
+**Appearance** (Style, Visibility, UI scale, Hide delay, Fade), **Controls** (Hide previous,
+next, volume) and **Subtitles** (Subtitle size, background, Dual subtitles, delay). Select a
+category and press `→`/`Enter` (or click it) to open its sub-settings; `Esc` or the header back
+button returns to the categories. Inside a sub-page `↑`/`↓` selects a row, `←`/`→`
+steps it, and `Enter` edits a non-toggle value inline (or toggles a boolean). Clicking a value
+or row also opens inline editing; the pill becomes a text field and the existing text input
+section receives typed characters (letters/digits/punctuation, Backspace, paste). `Enter`
+validates and applies (numbers clamp to their configured range, theme/visibility names are
+case-insensitive), `Esc` cancels. Numeric rows show a wide slider beneath the label/value pill:
+click or drag anywhere on the track to set a value (the pill previews it while dragging and
+applies on release). Choice rows show all options as large segmented buttons (Style and
+Visibility) for one-click selection, and booleans use On/Off switches. Footers show keycap hints
+(`↑↓ Navigate`, `→ Open`, `Esc Close` at the root; `↑↓ Navigate`, `←→ Change`, `Enter Edit`/`Toggle`,
+`Esc Back` in a sub-page; `Enter Save`, `Esc Cancel` while editing). Changing UI scale opens a
+modal card ("Keep UI scale X?" with a 10 s countdown): click **Keep**/press Enter/Right to save,
+or click **Revert**/press Esc/Left; doing nothing reverts automatically after 10 seconds.
 
 | Row | `config.conf` key | Values |
 | --- | --- | --- |
 | Style | `ui-style` | `blood`, `clean`, `minimal`, `contrast`, `crimson` (palette only; layout unchanged) |
 | Visibility | `ui-visibility` | `auto`, `always`, `never` |
-| UI scale | `ui-scale` | 0.50–3.00, step 0.05 |
+| UI scale | `ui-scale` | 0.50–2.00, step 0.05 |
 | Hide delay | `ui-hide-delay` | 0–10 s, step 0.25 (config accepts 0–3600) |
 | Fade | `ui-fade` | 0–1 s, step 0.02 (config accepts 0–10; `0` disables fading) |
 | Hide previous | `ui-hide-previous` | `yes` / `no` |
@@ -377,7 +417,7 @@ line loop that re-seeks when playback drifts outside the cue. `Esc` closes. See
 
 ### Open prompt, folders and M3U
 
-`o` (or the idle screen's **Open…** button) opens a prompt accepting:
+`o` (or the idle screen's **Open…** button, or `Ctrl+V` directly) opens a prompt accepting:
 
 - URLs (`http://`, `https://`, `rtsp://`, `rtmp(s)://`, `ftp://`, `sftp://`, `smb://`, `file://`,
   `mms(h)://`, `magnet:?…`) passed to libmpv;
@@ -386,6 +426,8 @@ line loop that re-seeks when playback drifts outside the cue. `Esc` closes. See
 - M3U/M3U8 playlists (relative entries resolve against the playlist's directory; the loader also
   accepts `.pls` paths with the same line-based M3U parser); at most 5000 entries.
 
+Pasted text (`Ctrl+V`) has newlines/tabs and repeated spaces collapsed, leading/trailing
+whitespace trimmed, and is capped at 2048 UTF-8 bytes; mpv's clipboard bridge supplies it.
 Errors such as `Not found: …`, `No media files in folder`, `No media files in playlist` or
 `Cannot read playlist: …` are reported through the error pill when the controller is drawn and
 via stderr. Loading a new path closes an open study panel and resets its query/loop state.
@@ -453,7 +495,7 @@ with `--config-dir <DIR>` or disable config files with `--no-config`.
 | --- | --- |
 | `ui-style` | Theme preset: `blood` (default), `clean`, `minimal`, `contrast`, `crimson`; palette only, layout stays fixed |
 | `ui-accent` | Accent color, `RRGGBB` or `AARRGGBB` (alpha ignored); overrides the palette accent |
-| `ui-scale` | UI scale multiplier (clamped 0.5–3.0) |
+| `ui-scale` | UI scale multiplier (clamped 0.5–2.0) |
 | `ui-hide-delay` | Seconds without activity before controls hide (0–3600) |
 | `ui-fade` | Fade seconds (0–10; `0` disables fade animation) |
 | `ui-font` | Body font family (non-empty; mono font stays `Noto Sans Mono`) |
@@ -477,7 +519,7 @@ reference.
 
 ## Verification and release tooling
 
-- **Tests:** `blood test` runs 289 colocated tests in `src/*_tests.blood` covering CLI, config,
+- **Tests:** `blood test` runs 301 colocated tests in `src/*_tests.blood` covering CLI, config,
   controller/layout/hit-testing, ASS output, themes, overlay, input decoding, player
   integration, library/M3U/resume, subtitle parsing/study, MPRIS wire protocol/dispatch (plus a
   private dbus-daemon integration test) and direct libmpv FFI. ASan/UBSan runs pass locally on
@@ -497,17 +539,20 @@ reference.
     publish job combines them with one `SHA256SUMS` and creates the GitHub release.
   - `pages.yml` — publishes `site/` to GitHub Pages (repository Settings → Pages → Source:
     **GitHub Actions**); live at <https://abeb021.github.io/blood-mp/>.
-- **Scripts:** `scripts/gui-smoke.sh`, `scripts/bench.sh`, `scripts/bench-video.sh` (with optional
-  startup/memory thresholds), `scripts/check-size.sh` (binary size budget and section report; see
+- **Scripts:** `scripts/gui-smoke.sh`, `scripts/bench.sh`, `scripts/bench-video.sh` (headless Xvfb
+  X11 real-video benchmark), `scripts/bench-video-wayland.sh` (headless Weston Wayland/GPU
+  `gpu-next` real-video benchmark; both accept optional startup/memory/CPU thresholds),
+  `scripts/check-size.sh` (binary size budget and section report; see
   [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)), `scripts/cli-checks.sh` (headless CLI/config path
   integration checks), `scripts/compat.sh` (see
   [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)), `scripts/screenshots.sh` (headless
   screenshots/GIF), `scripts/release` (Linux), `scripts/release-macos.sh`,
   `scripts/release-windows.ps1`, `install.sh`.
-- **Landing page:** static HTML/CSS in `site/` with local screenshots in `site/assets`; no
-  external assets/fonts/analytics and no build step. A small local progressive-enhancement script
-  adds theme toggle, install tabs, copy buttons and the screenshot lightbox; content remains
-  readable with JavaScript disabled.
+- **Landing page:** static HTML/CSS in `site/` with local screenshots and demo media in
+  `site/assets`; no external assets/fonts/analytics and no build step. Local
+  progressive-enhancement scripts add the interactive controller recreation and recorded-app
+  modes, install tabs, copy buttons and the screenshot lightbox; content remains readable and
+  the raw clip playable with JavaScript disabled.
 
 ## Docs
 

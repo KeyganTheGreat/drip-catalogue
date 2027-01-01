@@ -1,0 +1,11 @@
+id = "bloodmc"
+name = "BloodMC"
+summary = "BloodMC is a local manager for Minecraft Paper servers, written entirely in Blood, that lets you create, import, upda..."
+repo = "https://github.com/vwtfafa/BloodMC"
+commit = "088d5c5816db5ca3c72680ce04ccaaf5887e0a59"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

@@ -6,8 +6,6 @@
   </picture>
 </p>
 
-# BloodyGlyphantom (`bglyph`)
-
 [日本語の説明書はこちら (README.ja.md)](./README.ja.md) | [Story & ARG Web Embedding Manual (docs/STORY_EMBEDDING_GUIDE.md)](./docs/STORY_EMBEDDING_GUIDE.md) | [AI Agent Proposal Guide (docs/AGENT_GUIDE.md)](./docs/AGENT_GUIDE.md) | [Architecture & Profiling Log (docs/DESIGN.md)](./docs/DESIGN.md)
 
 **BloodyGlyphantom** (`bglyph`) is a bilingual (English and Japanese) native desktop application and CLI written in **[Blood](https://blood-lang.org/)** for collaboratively authoring static OpenType fonts (`.ttf` and `.woff2`) that react to specific literal words or phrases.
@@ -20,9 +18,10 @@ When a player or reader installs or views a document set in a generated font, no
 
 ## License Policy (Important Distinction)
 
-- **BloodyGlyphantom Tool (`bglyph` source code and binaries):** Released under the **[MIT License](./LICENSE)** (`SPDX-License-Identifier: MIT`). Third-party bundled components retain their respective licenses (`third_party/libsodium/LICENSE` for `libsodium 1.0.20` under ISC; `third_party/quirc/LICENSE` under ISC; sample base font `assets/sample/BIZUDGothic-Regular.ttf` under SIL Open Font License 1.1 in `assets/sample/OFL.txt`).
+- **BloodyGlyphantom Tool (`bglyph` source code and binaries):** Released under the **[MIT License](./LICENSE)** (`SPDX-License-Identifier: MIT`). Third-party bundled components retain their respective licenses (`third_party/libsodium/LICENSE` for `libsodium 1.0.20` under ISC; `third_party/quirc/LICENSE` under ISC). **No font is included:** you choose the font to build on.
 - **Generated Fonts (`.ttf` and `.woff2`):** **Governed by the BASE FONT's license terms—NEVER automatically MIT-licensed.**
-  - BloodyGlyphantom preserves the base font's embedded copyright (`name` ID 0), license description (`name` ID 13), and license URL (`name` ID 14) in both TTF and WOFF2 outputs, and attaches required license notices (`OFL.txt` / `FONT_LICENSE_NOTICE.txt`) to the export folder.
+  - BloodyGlyphantom preserves the base font's embedded copyright (`name` ID 0), license description (`name` ID 13), and license URL (`name` ID 14) in both TTF and WOFF2 outputs, and adds the license files (such as `OFL.txt`) and a list of the fonts used (`FONT_LICENSE_NOTICE.txt`) to the export folder. When no license can be found it says so, because it cannot add one (see [Licenses of the fonts](#licenses-of-the-fonts-fontlicenses)).
+  - When several fonts are combined, **the terms of every font used apply.** The copyright notices of the added fonts also go into the generated font. Their licenses do not: they are in the files added to the export folder.
   - Before modifying, embedding, or redistributing a generated font, always verify that your base font permits modification and derivative redistribution (and follow any naming rules such as SIL OFL Reserved Font Names). If a base font's license terms are unclear, do **not** assume modification or redistribution is allowed—check the distributor's terms of use or bundled license files. Also verify that you hold rights to any embedded images and text.
 - **Embedded File Attachments (`BGAT` table):** **Governed by each attached file's own copyright, license, and usage terms.**
   - Attaching an audio recording, PDF, image, or binary file inside a font does **not** re-license that file under BloodyGlyphantom's MIT License or under the base font's license. Always verify redistribution rights for every attached file independently.
@@ -55,6 +54,7 @@ Continuous integration (`.github/workflows/ci.yml`) builds and verifies `bglyph`
 ### Supported Font Formats (v1)
 
 - **Input base font:** Horizontal, standalone static TrueType (`.ttf` with `glyf` and `loca` tables).
+- **Fonts to combine:** Fonts used for a group of characters or for one word must be of the same kind.
 - **Explicitly diagnosed as unsupported in v1:** Variable fonts (`fvar`/`gvar`), TrueType Collections (`.ttc`), OpenType-CFF/PostScript outlines (`OTTO`, `CFF `, `CFF2`), and WOFF/WOFF2 containers used as base inputs. Base font files are opened read-only and never modified.
 - **Outputs:** Deterministic static `.ttf` and W3C-compliant `.woff2`, accompanied by base-font license notices (excluding `project.json`, manuscripts, proposals, or local paths).
 
@@ -89,7 +89,7 @@ cd bglyph-macos-arm64
 xattr -dr com.apple.quarantine ./bglyph ./BloodyGlyphantom.app 2>/dev/null || true
 
 ./bglyph --version
-./bglyph init ./my-archive
+./bglyph init ./my-archive --font ./my-font.ttf   # the .ttf to build on
 ./bglyph build ./my-archive/project.json --out ./my-archive/dist
 open ./BloodyGlyphantom.app
 ```
@@ -102,7 +102,7 @@ cd bglyph-linux-x86_64
 
 export LD_LIBRARY_PATH="$PWD/lib:${LD_LIBRARY_PATH:-}"
 ./bglyph --version
-./bglyph init ./my-archive
+./bglyph init ./my-archive --font ./my-font.ttf   # the .ttf to build on
 ./bglyph build ./my-archive/project.json --out ./my-archive/dist
 ./bglyph gui ./my-archive/project.json
 ```
@@ -118,7 +118,7 @@ if (Test-Path .\unpacked\bglyph-windows-x86_64.zip) {
 cd .\unpacked\bglyph-windows-x86_64
 
 .\bglyph.exe --version
-.\bglyph.exe init .\my-archive
+.\bglyph.exe init .\my-archive --font .\my-font.ttf   # the .ttf to build on
 .\bglyph.exe build .\my-archive\project.json --out .\my-archive\dist
 # Optional: place HarfBuzz hb-shape.exe on PATH for 'bglyph.exe verify' / 'preview'
 .\bglyph.exe gui .\my-archive\project.json
@@ -140,11 +140,13 @@ cd .\unpacked\bglyph-windows-x86_64
    - **Windows x64:** Install `blood-0.0.26-windows-x86_64.zip` via the official `install.ps1` script (preserving sealed `std-store` read-only attributes and `.blood-proof-mtimes`), initialize Visual Studio 2022 `Enter-VsDevShell -Arch amd64` (MSVC x64 + Windows 11 SDK) and LLVM Clang 19+ at `C:\Program Files\LLVM\bin` (`BLOOD_WIN_DIRECT_LLD=1`), and place `hb-shape.exe` on `PATH` for shaping verification.
 2. **Check, lint, test, and build `bglyph`:**
    ```sh
+   python3 scripts/fetch_example_font.py   # gets the font of the tests and examples (once)
    blood check
    blood lint
    blood test
    blood build bglyph.main -o build/bglyph
    ```
+   The tests, the benchmark and the projects in `examples/` use BIZ UDGothic, which is not part of this repository. The script downloads one fixed version from the Google Fonts repository into `examples/assets/`, which Git ignores, and checks its SHA-256.
 3. **(macOS) Build standalone `BloodyGlyphantom.app` bundle:**
    ```sh
    ./scripts/bundle_macos_app.sh build
@@ -167,8 +169,8 @@ cd .\unpacked\bglyph-windows-x86_64
 ./build/bglyph --lang ja --help
 ./build/bglyph doctor --json
 
-# 1. Initialize the Archive Seven sample project (uses OFL BIZ UDGothic + generated floor plan)
-./build/bglyph init archive
+# 1. Initialize the Archive Seven sample project (a copy of the chosen font + generated floor plan)
+./build/bglyph init archive --font examples/assets/BIZUDGothic-Regular.ttf
 cd archive
 
 # 2. Optionally open the desktop GUI in the background while working from the CLI
@@ -195,12 +197,21 @@ cd archive
 
 Launch `./build/bglyph gui` (or open `build/BloodyGlyphantom.app`) and follow the four steps across the top. You can click any step at any time (`Cmd+1`–`Cmd+4`).
 
-1. **Base Font:** Choose the `.ttf` to build on and name your font. **New Project...** and **Save As...** (`Cmd+Shift+S`) are here too.
-2. **Words:** Pick or add a word on the left (`Cmd+N`), choose what it turns into in the middle (**Text**, **URL**, **Image** or **QR**), and watch the result on the right as you edit. A line under the word tells you if it will not react in some environments. **More settings** holds the rule ID, QR error correction and proposal import; **Try other inputs** holds passages, similar words, the `liga` switch, custom backgrounds and the comparison with the original font.
+1. **Base Font:** Choose the `.ttf` to build on and name your font. No font is included; if you have none that works, this step links to free Japanese fonts that may be changed and passed on. You can enter words before choosing a font, but the preview and the export need one. **+ Add Font...** takes one group of characters, such as Latin letters or kana, **from another font**; **Adjust** sets their size and height. Each font shows which license is added for it. If none was found, choose one with **Choose a file...**, or check **Not needed (e.g. my own font)**. **New Project...**, **Save As...** (`Cmd+Shift+S`) and the **Autosave** switch are here too.
+2. **Words:** Pick or add a word on the left (`Cmd+N`), choose what it turns into in the middle (**Text**, **URL**, **Image** or **QR**), and watch the result on the right as you edit. A line under the word tells you if it will not react in some environments. Any number of words can turn into the same thing: **type one and press Enter to make it a chip**, click a chip to change it, and press **×** to remove it. The preview and the splits follow the chip you select. A **Text** can have several lines: press Enter or **+ Add a line**. For Text and URL, **Typeface** gives the output of this word a font of its own. **More settings** holds the rule ID, QR error correction and proposal import; **Try other inputs** holds passages, similar words, the `liga` switch, custom backgrounds and the comparison with the original font.
 3. **Hidden Files (optional):** Put any files inside the font, with or without a passphrase.
 4. **Export:** Check the list, use **Fix →** to jump to anything that needs attention, then export (`Cmd+E`). You can keep editing while it runs.
 
-The top bar has **Undo / Redo** (`Cmd+Z` / `Cmd+Shift+Z`), **Open...**, **Save** (`Cmd+S`), **Extract Files** (take files out of a finished font), the light/dark theme and the **EN / 日本語** switch. If you quit, open or create a project with unsaved changes, the app asks whether to save them first. In windows narrower than 1020 pt, **Edit** and **Preview** become tabs.
+The top bar has **Undo / Redo** (`Cmd+Z` / `Cmd+Shift+Z`), **Open...**, **Save** (`Cmd+S`), **Extract Hidden Files** (choose an exported font and take out the files hidden in it), the light/dark theme and the **EN / 日本語** switch. **Autosave** is on unless you switch it off in step 1:
+
+- **A project that has a file** is saved about a second after your last change, also when you quit, open or create another one. Use **Undo** to go back. If another program changed the file in the meantime, nothing is overwritten and the app asks what to do.
+- **A project that was never saved** is kept as a draft and is open again the next time you start the app, even after a crash. It stays a draft until you press **Save** and choose a place. Opening or creating another project asks whether to save it first.
+
+With Autosave off, the app asks about unsaved changes whenever you quit, open or create a project.
+
+The draft, and the pictures, fonts and hidden files added to it, are in `unsaved/` next to the settings file (on macOS `~/Library/Application Support/BloodyGlyphantom/unsaved/`; a second window uses `unsaved-2/`). Saving copies the files in use to the place you choose and removes the draft.
+
+In windows narrower than 1020 pt, **Edit** and **Preview** become tabs.
 
 The preview compiles the real font in the background (zero WOFF2 compression; only the latest request is kept while you type or drag), and lists of 1,000+ words stay smooth.
 
@@ -225,6 +236,89 @@ Copy `dist/ArchiveSeven.woff2` into `examples/browser-test/ArchiveSeven.woff2` a
 | **QR code (`qr`)** | v1 | v4 | v4 | v4 |
 
 v1 to v4 is the `schemaVersion` a combination needs. It is only raised when needed, so existing projects are read and saved in their own version. [`examples/06-all-sixteen.json`](./examples/06-all-sixteen.json) has all 16 in one font.
+
+**Several words for the same output (`alsoInputs`)**
+
+An output can have any number of words, and each of them shows the same thing. The output is stored in the font once (words that are split differently add their own pieces), so more words hardly make it larger.
+
+```json
+{
+  "id": "city-hall",
+  "enabled": true,
+  "input": "旧市庁舎",
+  "alsoInputs": [
+    { "input": "市役所" },
+    { "input": "本庁舎", "segments": ["本", "庁舎"] }
+  ],
+  "output": {
+    "type": "qr",
+    "value": "https://example.com/archive/7",
+    "composition": { "mode": "slices", "segments": ["旧市", "庁舎"] }
+  }
+}
+```
+
+Further words go into `alsoInputs` and need `schemaVersion: 5`. Without `segments`, a split that goes together with the other words is chosen. **Hidden in text** needs a place (`centerEm`) for each word. A rule with one word keeps its format and version.
+
+**Combining fonts (`font.parts`, `outputFont`)**
+
+Characters of other fonts can be put into the base font. The result is one font.
+
+```json
+{
+  "schemaVersion": 6,
+  "font": {
+    "family": "Archive Mix",
+    "base": "assets/base.ttf",
+    "parts": [
+      { "characters": "latin", "font": "assets/hand.ttf", "scale": 1.1, "shiftEm": 0.02 },
+      { "characters": "missing", "font": "assets/wide.ttf" }
+    ]
+  },
+  "rules": [
+    {
+      "id": "city-hall",
+      "enabled": true,
+      "input": "旧市庁舎",
+      "outputFont": "assets/hand-bold.ttf",
+      "output": { "type": "text", "value": "地下二階を調べてください。" }
+    }
+  ]
+}
+```
+
+- **By group of characters (`font.parts`):** `characters` is `latin` (letters and digits), `kana`, `kanji`, `symbols`, or `missing` (whatever the base font lacks). Each may be used once. Characters the added font does not have stay as they are in the base font.
+- **By word (`outputFont`):** used only for the text or URL of that rule, not for images and QR codes. Characters it lacks are shown in the project's font.
+- **Size and position:** `scale` is 0.5 to 2 (1 if left out), and `shiftEm` moves the characters up by -0.5 to 0.5 (0 if left out). Fonts with different units per em are brought to the same size.
+- **Not carried over:** kerning, ligatures, and hinting of the added fonts.
+- **One font comes out:** you can mix in a bold font, but the bold button of a word processor does not switch to it.
+
+Using either needs `schemaVersion: 6`. Other projects keep their format and version.
+
+#### Licenses of the fonts (`font.licenses`)
+
+An export adds the license of every font used. It is looked for in this order:
+
+1. **What was decided:** a chosen file, or that none is needed.
+2. **A file beside the font:** `OFL.txt`, `LICENSE.txt`, `LICENSE`, or `FONT_LICENSE.txt`, or one of these with the name of the font in front (`hand-OFL.txt`). A file with the copyright notice of somebody else is not used.
+3. **What the font says:** if it says that it is under the SIL OFL 1.1, the full text is added with the copyright notice of the font.
+
+If there is nothing, the GUI shows a yellow note and the CLI a warning (`FONT_LICENSE_UNKNOWN`). You can export all the same. What you decide is stored in `project.json`, which then needs `schemaVersion: 6` too.
+
+```json
+"font": {
+  "family": "Archive Mix",
+  "base": "assets/BIZUDGothic-Regular.ttf",
+  "licenses": [
+    { "font": "assets/hand.ttf", "file": "assets/licenses/terms.txt" },
+    { "font": "assets/my-own.ttf", "notNeeded": true }
+  ]
+}
+```
+
+- **Files:** `.txt`, `.md`, `.pdf`, or a file without an ending such as `LICENSE`, up to 10 MB and inside the project folder. The GUI copies the file you choose to `assets/licenses/`.
+- **Names:** the license of the base font keeps its name. Those of other fonts get the name of the font in front.
+- **Adding a license is not permission:** a font whose terms forbid changing or redistributing it cannot be shared this way either. `bglyph` does not judge that, so read the terms yourself.
 
 **Two ways to share a drawing out between the overlay layers (`algorithm`)**
 
@@ -278,7 +372,7 @@ Sample projects for every mode are included in [`examples/`](./examples/):
 
 ### 1. Configuration Examples
 
-Projects without `output.composition` remain `schemaVersion: 1` (or `2` when using attachment passphrase protection). Adding `output.composition` to an image upgrades `project.json` to `schemaVersion: 3`; adding it to text, a URL, or a QR code, or naming an `algorithm`, upgrades it to `schemaVersion: 4` (retaining all v2 attachment protection rules while preventing older v1/v2 tools from silently ignoring composition fields):
+Projects without `output.composition` remain `schemaVersion: 1` (or `2` when using attachment passphrase protection). Adding `output.composition` to an image upgrades `project.json` to `schemaVersion: 3`; adding it to text, a URL, or a QR code, or naming an `algorithm`, upgrades it to `schemaVersion: 4`; giving a rule several words (`alsoInputs`) upgrades it to `schemaVersion: 5` (retaining all v2 attachment protection rules while preventing older v1/v2 tools from silently ignoring composition fields):
 
 ```json
 {
@@ -315,7 +409,7 @@ Projects without `output.composition` remain `schemaVersion: 1` (or `2` when usi
 
 1. In **2. Words**, choose what **It turns into** (**Text**, **URL**, **Image** or **QR code**) and **How it appears** (**As is**, **Split**, **Overlay** or **Hidden in text**). Switching one keeps the other, and brings back what you entered before. For an image, the preview uses a sample picture until you pick a file; exporting needs your own image.
    - For a **QR code**, the editor works out from which size it can be read, and says how to fix it when it cannot.
-2. **Where to split the word:** Click between characters to add or remove a split, or click **Suggest** to see a split based on script boundaries. Nothing changes until you click **Use This**.
+2. **Where to split the word:** Click between characters to add or remove a split, or click **Suggest** to see a split based on script boundaries. Nothing changes until you click **Use This**. If the word is already split as recommended, the app just says so. With several words, the suggestion also changes how the other words are split if that is what it takes for all of them to go together.
 3. **Adjust it:**
    - **Split (`slices`):** Set the width of each part, or click **Make Equal**.
    - **Overlay (`overlay`):** Choose how it is shared out (**Dots** or **Pieces**; QR codes always use pieces), change the pattern number (`seed`) or click **Try Another Pattern**, set the tone (`light-on-dark` / `dark-on-light`, dots only) and the width (`widthEm`).
@@ -353,6 +447,8 @@ For pure-CSS browser comparison (zero `<script>` tags—natural text, explicit `
 - **Background color, `letter-spacing`, line breaks, font fallback, paint order, clipping, and `COLR` v0 support:**
   - `③ reveal` uses an opaque `COLR` v0 + `CPAL` v0 color (`inkColor`, e.g. `#FFFFFF`), **not** alpha erasure. On non-matching backgrounds (`#FAF7F2`, `#888888`, `#181A1F`), the stencil is visible even on standalone `"通報"` or near-misses; conversely, if foreground text is also `#FFFFFF` on dark mode, white-on-white hides the stencil.
   - Non-zero CSS `letter-spacing` / tracking, line wraps between segments, font fallback across segments, `overflow: hidden` containers clipping negative left overhangs, non-standard paint order, or renderers without `COLR` v0 support will offset or hide the effect. (On non-`COLR` viewers, `bglyph` emits an empty base `glyf` contour for the stencil glyph so base characters remain clean rather than drawing a black rectangle.)
+- **Texts of several lines:** Letters keep their size, and the lines after the first hang below the word. **Leave one empty line below the word for each of them** (the app shows how many), or they overlap the text that is there. Some apps cut off what reaches below a line. A text that follows on the same line starts after the widest line. Only **Hidden in text** stays inside its character and needs no room. Line breaks in pasted text become spaces. In `project.json`, write `\n` in `value`.
+- **Several words for one output:** In **Split** and **Overlay**, a part has to stand for the same piece in every word. `庁舎` (庁|舎) and `市庁` (市|庁), for example, need `庁` for different pieces and do not go together. This is an error that names both words: move a split or remove one of them. **As is** has no such limit. A short word also reacts inside a longer one: with `市庁` listed, it changes while you are still typing `旧市庁舎`.
 - **Splitting, overlaying, or hiding text and URLs:** Characters are set one by one with the outlines and advance widths of the base font. GPOS kerning and scripts that join or reorder characters are not applied. A long line gets coarse in an overlay (`OVERLAY_TEXT_TOO_FINE`): shorten it or use **Split**. A drawing too complex for one glyph is an error (`DRAWING_TOO_COMPLEX`, `DRAWING_TOO_LARGE`), never cut short.
 - **Size of a dotted overlay:** when the dots get finer than the pixels of the screen, the two layers no longer line up and it looks like static. For small text or low-resolution screens, make the text larger, raise `widthEm`, or set `algorithm` to `partition`.
 - **Seams in a split drawing:** at some zoom levels a hairline can show where a drawing is cut. It comes from edge smoothing on the screen; nothing is missing.
@@ -454,7 +550,7 @@ In `bglyph gui`, open **3. Hidden Files**, add a file and turn on **Lock with a 
 ./build/bglyph attachments remove relocked.ttf --id item-02 --out trimmed.ttf
 ```
 
-In the desktop GUI, click **Extract Files** in the top bar and choose any `.ttf` or `.woff2`. Protected items open as **Locked** with no prompt up front. For the selected file you can use **Set Passphrase...**, **Change Passphrase...**, **Remove Passphrase...** (which warns that the new font will contain the file unencrypted), **Replace File...** and **Remove**, then **Save Modified Font As...**. Locked files you did not touch are kept as they are, without asking for their passphrases.
+In the desktop GUI, click **Extract Hidden Files** (**Extract Files** in windows narrower than 1020 pt) in the top bar and choose any `.ttf` or `.woff2`. Protected items open as **Locked** with no prompt up front. For the selected file you can use **Set Passphrase...**, **Change Passphrase...**, **Remove Passphrase...** (which warns that the new font will contain the file unencrypted), **Replace File...** and **Remove**, then **Save Modified Font As...**. Locked files you did not touch are kept as they are, without asking for their passphrases.
 
 ### 2. Shortest Guide for Recipients (Font File Only)
 

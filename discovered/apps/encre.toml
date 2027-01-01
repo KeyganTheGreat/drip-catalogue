@@ -1,0 +1,11 @@
+id = "encre"
+name = "encre"
+summary = "A Markdown editor for the terminal, ready in 2 milliseconds. Written in Blood."
+repo = "https://github.com/MaxDbll/encre"
+commit = "375ca9daf3f276ff3d6f5f3d072e5b586491b1f1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["text"]
+listed_by = "community"

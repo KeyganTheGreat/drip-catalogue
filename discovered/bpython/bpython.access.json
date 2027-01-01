@@ -1,1 +1,1 @@
-{"known":true,"caps":["fs","net","process","env","stdio","tty","clock","random","db","scheduler"],"unlimited":false,"c_code":true,"libs":["z","bz2","lzma","expat","sqlite3","ssl","crypto","panelw","ncursesw","tinfo"],"runs":[],"packages":[],"window":false}
+{"known":true,"caps":["fs","net","process","env","stdio","tty","clock","random","db","scheduler"],"unlimited":false,"c_code":true,"libs":["z","bz2","lzma","expat","ffi","sqlite3","ssl","crypto","panelw","ncursesw","tinfo"],"runs":[],"packages":[],"window":false}

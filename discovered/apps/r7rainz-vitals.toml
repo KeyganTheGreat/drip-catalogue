@@ -1,8 +1,8 @@
 id = "r7rainz-vitals"
 name = "vitals"
-summary = "Many coding agents, one terminal, and you see what each one is doing. Fast, light on memory, written in Blood."
+summary = "Open-source terminal workspace for running and supervising teams of AI coding agents. Follow every command and diff, ..."
 repo = "https://github.com/R7rainz/vitals"
-commit = "eb4b488ea0fbb7c78712e8fae34fc45be87d382f"
+commit = "431ba840cc01826f8f73445a1aba07f863f28edc"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
