@@ -1,0 +1,11 @@
+id = "hyperion"
+name = "hyperion"
+summary = "A workspace for AI on your own computer: chats, bots, mail, calendar, notes, documents and research. Made to go with ..."
+repo = "https://github.com/lemon274/hyperion"
+commit = "2c633fa63a79739a19e29f0a771e959c191b0212"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

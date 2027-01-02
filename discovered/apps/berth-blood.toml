@@ -1,0 +1,11 @@
+id = "berth-blood"
+name = "berth-blood"
+summary = "berth, the desktop app for Podman containers by project, written in Blood"
+repo = "https://github.com/Pattinam/berth-blood"
+commit = "81008e54f756e603de8a5a6eef4e8a74d0073193"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64"]
+licence = "Apache-2.0"
+categories = ["utilities"]
+listed_by = "community"

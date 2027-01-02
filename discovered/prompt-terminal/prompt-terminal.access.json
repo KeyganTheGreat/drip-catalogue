@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["ui.terminal","ui","ui.desktop","ui.tokens","motion","vt","pty","http","tls","log","toml"],"window":true}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["xcb"],"runs":[],"packages":["ui.terminal","ui","ui.desktop","ui.tokens","motion","vt","pty","http","tls","log","toml"],"window":true}

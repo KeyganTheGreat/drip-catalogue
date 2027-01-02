@@ -1,0 +1,11 @@
+id = "bloodwave"
+name = "BloodWave"
+summary = "YouTube Music client rewritten in Blood - Linux, Windows, macOS, Android, iOS via free GitHub Actions"
+repo = "https://github.com/nazrulfajar/BloodWave"
+commit = "d36622bd0b94d8b37ed7eeb95ac96505093c4774"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["audio-video"]
+listed_by = "community"

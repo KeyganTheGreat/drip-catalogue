@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["setupapi","hid","winhttp"],"runs":[],"packages":["ui","ui.app","mcp","mcp.http","http"],"window":true}

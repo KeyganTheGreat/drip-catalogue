@@ -13,7 +13,7 @@
 ![Vloodx — the physical-pixel engine](docs/brand/banner.png)
 
 > [!WARNING]
-> **Vloodx is experimental pre-alpha software built on Blood 0.0.26.** The compiler, native APIs and simulation model can change without compatibility guarantees. Physics modules use different numerical approximations; they are not yet a fully coupled, validated scientific or engineering solver. Do not use Vloodx for safety-critical predictions. GPU simulation, a stable SDK/ABI (experimental ABI 1 is available), and complete cross-material coupling remain work in progress. Benchmark results describe the named fixtures and hardware, not guaranteed game frame rates.
+> **Vloodx is experimental pre-alpha software built on Blood 0.0.30.** The compiler, native APIs and simulation model can change without compatibility guarantees. Physics modules use different numerical approximations; they are not yet a fully coupled, validated scientific or engineering solver. Do not use Vloodx for safety-critical predictions. GPU simulation, a stable SDK/ABI (experimental ABI 1 is available), and complete cross-material coupling remain work in progress. Benchmark results describe the named fixtures and hardware, not guaranteed game frame rates.
 
 Vloodx is a reusable physical-pixel engine written in [Blood](https://github.com/anomalyco/blood). Build interactive worlds from addressable matter rather than static scenery. The simulation owns the state: renders, tools and agents read the same native world. The current development source has several explicitly scoped authorities, not one universal coupled solver.
 
@@ -27,20 +27,13 @@ Vloodx is a reusable physical-pixel engine written in [Blood](https://github.com
 
 Vloodx is an **agent-first engine SDK**, with native CLI, MCP and verified skills included in the distribution. Matter Lab is an optional developer testing interface, not part of the product runtime.
 
-Download the versioned [v0.8.2 pre-alpha distribution](https://github.com/EnzoVezzaro/vloodx/releases/tag/v0.8.2) for Linux x64 or [v0.8.0 for macOS ARM64](https://github.com/EnzoVezzaro/vloodx/releases/tag/v0.8.0), or see [all releases](https://github.com/EnzoVezzaro/vloodx/releases). Packages contain the native SDK, CLI and MCP; query capabilities rather than assuming an older binary has current source features.
+Download the versioned [v0.9.0 pre-alpha distribution](https://github.com/EnzoVezzaro/vloodx/releases/tag/v0.9.0) for Linux x64 and Apple Silicon macOS, or see [all releases](https://github.com/EnzoVezzaro/vloodx/releases). Packages contain the native SDK, CLI and MCP; query capabilities rather than assuming an older binary has current source features.
 
-**Linux x64 (v0.8.2):**
-
-```sh
-curl -fLO https://github.com/EnzoVezzaro/vloodx/releases/download/v0.8.2/install.sh
-VLOODX_VERSION=v0.8.2 bash install.sh
-```
-
-**Apple Silicon macOS (v0.8.0):**
+**Linux x64 or Apple Silicon macOS (v0.9.0):**
 
 ```sh
-curl -fLO https://github.com/EnzoVezzaro/vloodx/releases/download/v0.8.0/install.sh
-VLOODX_VERSION=v0.8.0 bash install.sh
+curl -fLO https://github.com/EnzoVezzaro/vloodx/releases/download/v0.9.0/install.sh
+VLOODX_VERSION=v0.9.0 bash install.sh
 ```
 
 Then, on either platform:
@@ -53,6 +46,10 @@ vloodx simulate 48 32 120
 
 For clients that support MCP bundles, the [v0.8.0 native MCPB](https://github.com/EnzoVezzaro/vloodx/releases/download/v0.8.0/vloodx-v0.8.0-native.mcpb) is available with its [SHA-256 checksum](https://github.com/EnzoVezzaro/vloodx/releases/download/v0.8.0/SHA256SUMS.mcpb.txt).
 
+### Tidefall Earth preview
+
+Vloodx 0.9 includes the native Tidefall developer preview for Apple Silicon. Its first two measured Earth charts cover part of Manhattan and a region in the Dominican Republic's Cordillera Central. A separate coarse global relief archive provides geographic reference, not a fully playable planet. Each private pilot player keeps a local save and can reconcile completed dry material transfers with a nearby paired player. Read the [Earth Peers guide](docs/TIDEFALL-EARTH-PEERS.md) and [actual native gameplay evidence](docs/evidence/earth-initial/README.md). No public matchmaking, unrestricted planetary terrain or Internet-scale physics is claimed.
+
 ### Agent-first
 
 ```sh
@@ -63,7 +60,7 @@ vloodx-agent setup codex # opt-in: register MCP + integration skill
 
 For headless native 3D automation, pipe a bounded JSON world batch into `vloodx world`; see [CLI world workflow](docs/HEADLESS-WORLD-CLI.md).
 
-Agents can call the bundled native MCP tools `vloodx_simulate` and `vloodx_world` to create, edit, step and inspect isolated state. Development source declares 17 native tools (93 declared operations in the owning `vloodx_world` tool; actual operations depend on the current authority), including `vloodx_stream` for bounded empty regions, isolated sleeping-stone pages and strictly inactive cold-liquid paging, and `vloodx_regionized` for bounded native cold regional ownership, actual intra-tile fluid support, guarded ranked pre-contact union with actual v3 compression histories only when final native rows remain exact, and checkpoint restart (not arbitrary coupled halos). The new `vloodx_seeded` tool exposes a native seed-generated sparse world, real cell edits, player operations, bounded diagnostic frames and exact picking and bounded caller-owned region/checkpoint transport. These seeded operations are included in the v0.8.2 Linux package; older builds expose fewer capabilities. Always query `vloodx_capabilities` for the actual version and supported world operations. See the [agent-first integration guide](docs/INTEGRATE.md) and [MCP contract](agent/mcp/README.md). Registration is explicit; the installer does not change your agent settings. Use `vloodx-agent teardown codex|claude` to remove only a registration created by the helper and left unchanged.
+Agents can call the bundled native MCP tools `vloodx_simulate` and `vloodx_world` to create, edit, step and inspect isolated state. Development source declares 17 native tools (93 declared operations in the owning `vloodx_world` tool; actual operations depend on the current authority), including `vloodx_stream` for bounded empty regions, isolated sleeping-stone pages and strictly inactive cold-liquid paging, and `vloodx_regionized` for bounded native cold regional ownership, actual intra-tile fluid support, guarded ranked pre-contact union with actual v3 compression histories only when final native rows remain exact, and checkpoint restart (not arbitrary coupled halos). The new `vloodx_seeded` tool exposes a native seed-generated sparse world, real cell edits, player operations, bounded diagnostic frames and exact picking and bounded caller-owned region/checkpoint transport. These seeded operations are included in the v0.9.0 Linux package; older builds expose fewer capabilities. Always query `vloodx_capabilities` for the actual version and supported world operations. See the [agent-first integration guide](docs/INTEGRATE.md) and [MCP contract](agent/mcp/README.md). Registration is explicit; the installer does not change your agent settings. Use `vloodx-agent teardown codex|claude` to remove only a registration created by the helper and left unchanged.
 
 ### Embed Vloodx in your application
 

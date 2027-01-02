@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["libvcruntime"],"runs":[],"packages":["html","http","schedule","sql","sql.sqlite","time","tls.awslc","toml","mcp","mcp.stdio","mcp.http","jsonrpc","svg","text.font","tar"],"window":false}

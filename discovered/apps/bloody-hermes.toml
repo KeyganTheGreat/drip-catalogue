@@ -1,0 +1,11 @@
+id = "bloody-hermes"
+name = "bloody-hermes"
+summary = "Hermes Agent, ported to blood language. Experimental."
+repo = "https://github.com/cddani85/bloody-hermes"
+commit = "35fdf8e318d87fd888903e689e578d6f11b7fe07"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

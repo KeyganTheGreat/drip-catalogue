@@ -1,11 +1,11 @@
 id = "bloodleaf"
 name = "bloodleaf"
-summary = "A static site generator in Blood. Shows what a change does to the finished site."
+summary = "Static site generator that shows what you or your AI agent changed on the finished site, before you publish."
 repo = "https://github.com/imsus/bloodleaf"
-commit = "1786f58fc2c14dc3e1f2876e1d2d6c94bae5b9b7"
+commit = "8c3ebbf2b830bfed762e335432539b917863c962"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
 licence = "MIT"
-categories = ["utilities"]
+categories = ["ai"]
 listed_by = "community"

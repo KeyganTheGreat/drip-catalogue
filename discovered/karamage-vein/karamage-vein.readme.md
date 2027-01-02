@@ -183,8 +183,8 @@
 ### 6. Vim Mode, Settings & Everyday Editing
 
 - **First-class Vim mode**: enable in Settings or via *Toggle Vim Mode* in **⇧⌘P**. Supports normal, insert, visual and visual line modes, motions, operators (`d`, `c`, `y`, `<`, `>`, `gu`, `gU`, `g~`, `gc`), text objects (`iw`/`aw`, quotes, brackets, paragraphs), counts, registers (`"+` for system clipboard), `.` repeat, `/` and `?` search, folds (`za`/`zo`/`zc`/`zM`/`zR`), jump list (`⌃O`/`⌃I`), and common `:` commands alongside Vein’s `⌘` shortcuts. Normal/visual commands bypass the macOS IME so they work smoothly even with Japanese input enabled.
-- **One-screen Settings (`⌘,`)**: adjust theme (Dark / Light), text size, word wrap, Vim mode, Ownership Vision, Clone Lens, AI backend, model, agent verification, and AI suggestions with instant live apply. Stored as plain JSON in `~/.config/vein/settings.json` (*Open Settings File* opens it directly).
-- **Complete native workbench**: fuzzy file palette (**⌘P**), command palette (**⇧⌘P**), symbol search in file (**⇧⌘O**) and project (**⌘T**), multiple carets (**⌥⌘↑/↓**, **⌘D**, **⇧⌘L**), code folding (**⌥⌘[** / **⌥⌘]**), project search & replace (**⇧⌘F**), Git changes / diff comparison / staging / commits (**⌃⇧G**), and a built-in PTY terminal (**⌃`**).
+- **One-screen Settings (`⌘,`)**: adjust theme (Dark / Light), text size, font family (a monospace `.ttf/.ttc` path or family name, or empty for system mono), word wrap, Vim mode, Ownership Vision, Clone Lens, AI backend, model, agent verification, and AI suggestions with instant live apply. Stored as plain JSON in `~/.config/vein/settings.json` (*Open Settings File* opens it directly).
+- **Complete native workbench**: file management by right-click in the sidebar (new file or folder, rename, move to Trash, copy path, reveal in Finder), fuzzy file palette (**⌘P**), command palette (**⇧⌘P**), symbol search in file (**⇧⌘O**) and project (**⌘T**), multiple carets (**⌥⌘↑/↓**, **⌘D**, **⇧⌘L**), code folding (**⌥⌘[** / **⌥⌘]**), project search & replace (**⇧⌘F**), Git changes / diff comparison / staging / commits (**⌃⇧G**), and a built-in PTY terminal (**⌃`**).
 
 ## ⚡ Small, fast and light
 
@@ -212,7 +212,7 @@ The Blood compiler's language server (`blood lsp`) runs as a separate process wi
 ### Prerequisites
 
 - **macOS 15 or later** on **Apple silicon**
-- **[`blood` compiler](https://blood-lang.org)** (tested with `0.0.29`) — Vein finds it on `PATH` and in common locations such as `~/.blood/bin`, `~/.local/bin`, `/opt/homebrew/bin`, or `.toolchain/blood`. Set `VEIN_BLOOD` to point to a specific binary.
+- **[`blood` compiler](https://blood-lang.org)** (tested with `0.0.30`) — Vein finds it on `PATH` and in common locations such as `~/.blood/bin`, `~/.local/bin`, `/opt/homebrew/bin`, or `.toolchain/blood`. Set `VEIN_BLOOD` to point to a specific binary.
 - **[Claude Code](https://claude.com/claude-code)** (`claude`) or **`ANTHROPIC_API_KEY`** — *optional*; only needed if you use the AI coding agent, `⌘K`, AI commands, or *AI suggestions*.
 
 ### Build it yourself
@@ -224,7 +224,7 @@ scripts/app.sh          # builds build/Vein.app (size-optimized with --opt z --l
 open build/Vein.app     # or launch directly: build/vein path/to/project
 ```
 
-- `package.blood` pins the compiler that builds Vein to `0.0.29`.
+- `package.blood` pins the compiler that builds Vein to `0.0.30`.
 - Pass `--dev` (`scripts/app.sh --dev`) for faster debug builds during development.
 - An app built locally embeds the compiler path (`VEIN_BLOOD`) in its `Info.plist` so launching from Finder or the Dock works without extra shell setup.
 - Started without a path, Vein reopens the project you had open last.
@@ -283,6 +283,7 @@ Settings live in `~/.config/vein/settings.json` (editable in the **⌘,** Settin
 {
   "theme": "dark",
   "font_size": 13.0,
+  "font_family": "",
   "word_wrap": false,
   "vim_mode": false,
   "ownership_vision": true,
@@ -376,8 +377,8 @@ Vein.app (~3.0 MB native Blood binary + AppKit menu shim)
 2. **Project-scoped tool sandbox**: in the `api` backend, every file tool path is normalized and checked with `inside_root` so paths escaping the open project directory are rejected; the `blood` tool permits only `check`, `test`, `lint`, `map`, `show`, and `guide`. In the `claude` backend, `--safe-mode` and explicit `--tools` / `--allowedTools` restrict capabilities.
 3. **API key never exposed in process arguments**: the `api` backend passes `ANTHROPIC_API_KEY` to `curl` via `--variable %ANTHROPIC_API_KEY --expand-header`, keeping the key out of command-line arguments visible to other processes.
 4. **Atomic writes & pre-agent snapshots**: file saves use atomic write-and-rename so crashes cannot leave half-written files. Before an AI agent run modifies anything, Vein snapshots the project files in memory so you can undo individual hunks or restore every file cleanly.
-5. **Programs it starts**: Vein runs `blood`, `git`, `grep`, `cp` (for the temporary copies of a project), `open` (for links), `osascript` (a fixed script that shows the folder dialog) and, for AI features, `claude` or `curl`. Each gets its arguments as a list. Vein never builds a shell command from text. The only shell is your own login shell in the built-in terminal.
-6. **Native code**: Vein's own is [`mac/menu.m`](mac/menu.m), which adds *Settings* to the menu bar. Of its dependencies, `ui` and `ui.app` need native code for the window, `pty` for the terminal, and `diff` for its C interface. All are Blood's own packages, locked in `package.lock`.
+5. **Programs it starts**: Vein runs `blood`, `git`, `grep`, `cp` (for the temporary copies of a project), `open` (for links and *Reveal in Finder*), `trash` (for *Move to Trash*) and, for AI features, `claude` or `curl`. Each gets its arguments as a list. Vein never builds a shell command from text. The only shell is your own login shell in the built-in terminal.
+6. **Native code**: Vein's own is [`mac/menu.m`](mac/menu.m), which adds *Settings* to the menu bar and shows the folder dialog. Of its dependencies, `ui` and `ui.app` need native code for the window, `pty` for the terminal, `watch` and the `walk` it uses for noticing changed files, and `diff` for its C interface. All are Blood's own packages, locked in `package.lock`.
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
@@ -401,7 +402,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 - **Language**: [Blood](https://blood-lang.org) (`package.blood`)
 - **Blood packages**: `ui`, `ui.app`, `ui.tokens`, `vt`, `pty`, `syntax`, `fuzzy`, `diff`
-- **Native macOS shim**: minimal Objective-C AppKit menu bar bridge (`mac/menu.m`)
+- **Native macOS shim**: minimal Objective-C AppKit bridge for the menu bar and the folder dialog (`mac/menu.m`)
 
 ### Project structure
 
@@ -433,7 +434,7 @@ vein/
 │   ├── settings.blood         # In-app Settings screen
 │   ├── cmd.blood              # Command registry & macOS shortcut table
 │   └── *_test.blood           # Blood unit tests (buffer, sight, effects, semantic, peek, copies, offers, replay, play, vim, settings, host, logic)
-├── mac/menu.m                 # Native AppKit menu bar integration
+├── mac/menu.m                 # Native AppKit menu bar and folder dialog
 ├── tests/
 │   ├── sample/                # Orbit sample Blood project (voyage, logbook, vec2, main)
 │   ├── e2e/*.vein             # End-to-end headless session scripts (28 suites)

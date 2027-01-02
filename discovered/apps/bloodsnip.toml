@@ -1,0 +1,11 @@
+id = "bloodsnip"
+name = "bloodsnip"
+summary = "Fast native Windows Snipping Tool replacement written in Blood Lang — Screenshot, H.264 Screen Recorder, Color Pick..."
+repo = "https://github.com/M2AF/bloodsnip"
+commit = "bf5f1df06017ffbfdea4559248a29703d3c0bc2e"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

@@ -1,10 +1,12 @@
 <div align="center">
 
-<img src="docs/assets/blood.svg" alt="Blood" width="320">
+<img src="assets/vexel-logo.svg" alt="VEXEL logo" width="160">
+
+<h1>VEXEL</h1>
 
 **A stupidly fast language for building anything.**
 
-[Website](https://blood-lang.org) · [Get started](#get-started) · [Guide](docs/guide/README.md) · [Examples](examples/README.md)
+[Website](https://blood-lang.org) · [Repository](https://github.com/B13-ss/vexel) · [Get started](#get-started) · [Guide](docs/guide/README.md) · [Examples](examples/README.md)
 
 </div>
 
@@ -14,15 +16,13 @@
   <a href="README.zht.md">繁體中文</a>
 </p>
 
-https://github.com/user-attachments/assets/57507bdd-90f0-4909-9957-9301376fa681
-
 > [!WARNING]
-> **Blood is early pre-alpha and will change a lot, with no backward compatibility before 1.0.**
-> The ownership checker has [known gaps](.github/SECURITY.md#what-blood-does-and-doesnt-protect). For cryptography and TLS, see [Cryptography and TLS](#cryptography-and-tls).
+> **VEXEL is early pre-alpha and will change a lot, with no backward compatibility before 1.0.**
+> Its current compiler foundation is Blood: the CLI and compiler source are still named `blood` and `.blood`. The ownership checker has [known gaps](.github/SECURITY.md#what-blood-does-and-doesnt-protect). For cryptography and TLS, see [Cryptography and TLS](#cryptography-and-tls).
 
-Blood is a general-purpose programming language. It compiles to native code and WebAssembly.
+VEXEL is a general-purpose programming-language project built on the Blood compiler foundation. Today, that toolchain compiles Blood source to native code and WebAssembly; VEXEL's `.vx` editor support and `pkg/vexel` facade are additive.
 
-- **Incremental checks.** `blood check` reuses earlier results, and `blood test` skips tests whose results can't have changed. In Blood's own 3.6 million lines, checking a one-line change to a compiler function took about 0.2 seconds.
+- **Incremental checks.** The current `blood check` reuses earlier results, and `blood test` skips tests whose results can't have changed. In the compiler's own 3.6 million lines, checking a one-line change to a compiler function took about 0.2 seconds.
 - **Easy to test.** Functions list the services they use, such as the file system or the clock, so tests can replace them. The compiler resolves service calls at compile time.
   - **Property-based testing** runs a test with generated input and shrinks failures to small examples.
   - **Model checking** tests a condition in every reachable state of a finite model, using the [`verify`](pkg/verify/) library.
@@ -34,7 +34,7 @@ Blood is a general-purpose programming language. It compiles to native code and 
 
 ## Get started
 
-Run these commands in a terminal:
+The current compiler release is distributed as Blood, so the supported CLI and installer still use the `blood` name:
 
 ```sh
 curl -fsSL https://blood-lang.org/install.sh | sh
@@ -48,7 +48,7 @@ blood run
 Or paste this prompt into your coding agent:
 
 ```text
-Set up Blood from https://github.com/anomalyco/blood and read its skill.
+Set up VEXEL from https://github.com/B13-ss/vexel. The current compiler CLI is `blood`; read `skills/blood/SKILL.md` before editing compiler sources.
 ```
 
 | Platform | Needs |
@@ -119,7 +119,7 @@ test "the faster replica responds first" {
 
 ## Batteries included
 
-Blood has its own libraries for native UI, databases, networking, data formats, compression and more. They live in the same repository as the compiler.
+The current Blood compiler foundation includes libraries for native UI, databases, networking, data formats, compression and more.
 
 ### Native apps
 
@@ -152,7 +152,7 @@ fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
 To run the app:
 
 ```sh
-git clone https://github.com/anomalyco/blood && cd blood
+git clone https://github.com/B13-ss/vexel && cd vexel
 blood run ui.checklist.main
 ```
 
@@ -224,7 +224,7 @@ The `blood` command builds, checks, lints, tests, benchmarks and profiles code. 
 
 ## Cryptography and TLS
 
-Blood doesn't pick a crypto or TLS library for you. Packages like `http`, `grpc`, `pg`, `redis` and `jwt` ask for `crypto.Crypto` or `tls.Tls`, and you provide one in `main`:
+The current compiler foundation doesn't pick a crypto or TLS library for you. Packages like `http`, `grpc`, `pg`, `redis` and `jwt` ask for `crypto.Crypto` or `tls.Tls`, and you provide one in `main`:
 
 - **AWS-LC (use this for real apps):** [`crypto.awslc`](pkg/crypto/awslc/) and [`tls.awslc`](pkg/tls/awslc/) wrap [AWS-LC](https://github.com/aws/aws-lc), an audited, production-proven fork of BoringSSL, plus the reference Argon2 library. Blood downloads it automatically and links it into your single binary, with nothing extra to install. Add them with `allow_ffi: true` in `package.blood`. (Our thin wrapper around them is new and hasn't been audited separately.)
 - **Native Blood (in progress, unaudited):** `crypto.Unaudited` and `tls.Unaudited` are our own pure-Blood versions, with no C code. They're still in progress and haven't been audited yet, so use them for tests and experiments only (same for `std.crypto`, BLAKE3, `bls`, `kzg`, `merkle` and `secp256k1`).
@@ -251,6 +251,6 @@ provide { crypto.awslc.Sys, crypto.awslc.Live, tls.awslc.Sys, tls.awslc.Live } {
 
 ## Issues and license
 
-Bug reports and ideas are welcome in [issues](https://github.com/anomalyco/blood/issues). We're not taking outside pull requests. Report security problems [privately](.github/SECURITY.md).
+Bug reports and ideas are welcome in [issues](https://github.com/B13-ss/vexel/issues). We're not taking outside pull requests. Report security problems [privately](.github/SECURITY.md).
 
 Blood is [MIT licensed](LICENSE).

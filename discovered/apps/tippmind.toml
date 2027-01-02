@@ -1,0 +1,11 @@
+id = "tippmind"
+name = "TippMind"
+summary = "Kicktipp bot · tips every match, all season · written in Blood"
+repo = "https://github.com/frschi/TippMind"
+commit = "ed4a3833db1c4a283a272c464da08d1d47084ce2"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

@@ -1,0 +1,11 @@
+id = "bus-station"
+name = "bus-station"
+summary = "Local coordination station for coding agents such as Claude Code and Codex"
+repo = "https://github.com/Night-Depot/bus-station"
+commit = "56f935c91aa13ebaa6abbdf7dba6cc9cc6fdfd78"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

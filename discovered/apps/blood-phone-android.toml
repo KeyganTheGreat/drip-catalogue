@@ -1,0 +1,11 @@
+id = "blood-phone-android"
+name = "blood-phone-android"
+summary = "blood-phone (MIT, lusor-ai) built for android-arm64 so it runs inside Termux on the phone itself"
+repo = "https://github.com/ym2632600/blood-phone-android"
+commit = "7a74c7332fc23a79c31d83ae72693ef7c587a43e"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

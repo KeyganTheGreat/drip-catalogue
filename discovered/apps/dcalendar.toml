@@ -1,0 +1,11 @@
+id = "dcalendar"
+name = "dcalendar"
+summary = "A simple calendar for Mac and iPhone, written in Blood"
+repo = "https://github.com/amin3mej/dcalendar"
+commit = "213077163d796a5d4ad610a8d3a7ecd429f837a5"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["productivity"]
+listed_by = "community"

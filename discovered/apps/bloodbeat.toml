@@ -1,0 +1,11 @@
+id = "bloodbeat"
+name = "bloodbeat"
+summary = "A rhythm game for Windows, Linux and Mac with four modes, mods, skins and replays. Written in Blood."
+repo = "https://github.com/blazee5/bloodbeat"
+commit = "f054bdf6ce9c7a93eee5fb2021ab97c1ee5a5892"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

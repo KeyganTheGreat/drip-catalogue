@@ -1,0 +1,11 @@
+id = "ccstatusline-blood"
+name = "ccstatusline-blood"
+summary = "A Blood port of ccstatusline, a customizable status line for Claude Code, made to compare Blood with Rust"
+repo = "https://github.com/dominion525/ccstatusline-blood"
+commit = "9bfdedc27a0392cb872e2f68f1cd52d702b52ddc"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

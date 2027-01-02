@@ -1,0 +1,11 @@
+id = "bloodcast-windows"
+name = "Bloodcast-Windows"
+summary = "Windows port of Bloodcast, the small open-source launcher by ChloeVPin. MIT licensed."
+repo = "https://github.com/Rushithaa/Bloodcast-Windows"
+commit = "270ab4fe3c62c77564d87c87c0af0c98e6d68d1c"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

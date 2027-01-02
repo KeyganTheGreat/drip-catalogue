@@ -1,0 +1,11 @@
+id = "humanaizeai-ichor"
+name = "Ichor"
+summary = "A headless browser for agents written in Blood. Independent rewrite of Obscura, starting with static extraction."
+repo = "https://github.com/HumanaizeAI/Ichor"
+commit = "2169f4558f3d44a1ccdd01255ad01ed91dc239b7"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

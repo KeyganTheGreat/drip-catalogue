@@ -1,1 +1,1 @@
-{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["regex","http"],"window":false}
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["regex","tls","http"],"window":false}

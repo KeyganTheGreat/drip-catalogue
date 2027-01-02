@@ -16,7 +16,7 @@ Tensors, autodiff, neural networks, and pluggable GPU compute for
 [![Docs](https://github.com/Cameron-Lyons/heme/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/Cameron-Lyons/heme/actions/workflows/docs.yml)
 [![Release](https://img.shields.io/github/v/release/Cameron-Lyons/heme?color=9b111e)](https://github.com/Cameron-Lyons/heme/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-9b111e)](LICENSE)
-[![Blood 0.0.28](https://img.shields.io/badge/Blood-0.0.28-9b111e)](https://github.com/anomalyco/blood/releases/tag/v0.0.28)
+[![Blood 0.0.30](https://img.shields.io/badge/Blood-0.0.30-9b111e)](https://github.com/anomalyco/blood/releases/tag/v0.0.30)
 
 **[Documentation](https://cameron-lyons.github.io/heme/) |
 [API guide](docs/guide.md) |
@@ -38,9 +38,10 @@ WebGPU, and a multi-threaded SIMD CPU HAL.
 
 ## Try it in 5 minutes
 
-Install Blood **0.0.28** and Clang 16 or later. The core CPU package (`heme`)
-is pure Blood with SIMD matrix kernels, `caps: []`, zero FFI, and zero `unsafe`.
-It needs no Python, GPU, or external BLAS library.
+Install Blood **0.0.30** and Clang 16 or later. On ARM64 Linux and macOS, use
+Clang 18 or Apple Clang 17 or later. The core CPU package (`heme`) is pure Blood
+with SIMD matrix kernels, `caps: []`, zero FFI, and zero `unsafe`. It needs no
+Python, GPU, or external BLAS library.
 
 ```sh
 git clone https://github.com/Cameron-Lyons/heme.git

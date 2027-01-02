@@ -6,7 +6,8 @@ Phase 0 measurement harness, plus the macOS Metal engine
 kill criteria for the phase-0 work live in the separate `ai-inference-bench`
 repo, in the phase-0 experiment (`20261223-strix-halo-vulkan-phase0/`).
 
-See [VISION.md](VISION.md) for the vision covering the Strix Halo
+See [docs/research.md](docs/research.md) for the research goals and what to run next,
+and [VISION.md](VISION.md) for the vision covering the Strix Halo
 (Vulkan/RADV and ROCm/HIP) and macOS Metal paths. It is expected to shift with measurements; the dated evidence
 and kill criteria stay in `ai-inference-bench`. Open work is tracked in
 [BACKLOG.md](BACKLOG.md).
@@ -36,7 +37,7 @@ and kill criteria stay in `ai-inference-bench`. Open work is tracked in
 | `serve_common.blood` | Shared Mac HTTP server helpers: request guards, CORS/preflight, Anthropic stream/tool helpers, `/props`, `/slots`, `/tokenize` |
 | `shaders/` | GLSL compute kernels and checked-in SPIR-V; `shaders/build.sh` rebuilds and verifies them |
 | `main.blood` | Root CLI: ledger/analysis build plus `tokenize`, `detokenize`, `chat-format`, `geom`, `tensors`, `q4k-check`, `prefill-geom`, `roofline`, `gen-logits`, `sampler-bench`, `topk-bench`, `vk-probe`, `coop-probe`, `routed-probe`, `dense-probe`, `read-bw`, `prefix-probe`, the Metal `metal-probe` / `gemma4` / `qwen` groups on macOS, and `blood-*` kernel probes |
-| `gufo_host/host/` | Host binary (`hostentry.main`): `model`, `decode-gen`, `batch-gen`, `batch-spec-gen`, `batch-dflash-gen`, `spec-gen`, `dflash-gen`, `packed-prefill`, `serve`, and related checks |
+| `gufo_host/host/` | Host binary (`hostentry.main`): `model`, `decode-gen`, `decode-nll`, `batch-gen`, `batch-spec-gen`, `batch-dflash-gen`, `spec-gen`, `dflash-gen`, `packed-prefill`, `serve`, and related checks |
 | `gufo_host/build.sh` | Builds pinned Gufo kernels, C++ shim/controls, and the Blood host with cached native objects |
 | `blood_gpu/build.sh` | Builds SPIR-V and gfx1151 kernels from `blood_gpu/kernels.manifest` with validation and spill gate |
 | `blood_gpu/retarget_llvm.cpp` | LLVM 22 C++ IR/SPIR-V retargeting helper for the Blood GPU kernels |
@@ -44,7 +45,8 @@ and kill criteria stay in `ai-inference-bench`. Open work is tracked in
 | `improvement_tests.blood` | Additional root VM regression tests for argument helpers, prefill passes, and related edges |
 | `plans/` | Implementation plans and status (`plans/README.md`, `plans/006-100-improvements.md`) |
 | `hub/` | Draft Hugging Face Kernel Hub source repos (`vein-gdn-rocm/`, `vein-q4-gemv/`) with README/CARD files |
-| `tools/` | Python helpers and unit tests (including the standalone `quant_oracle.py` ggml reference), llama.cpp reference/dump C++ tools |
+| `harness/` | Trusted verification harness (`vein-verify`): FP64 oracle, ULP/Higham gates, adversarial generators, poisoned buffers, cache-cold timing, AMDGPU metadata resource gate, sealed holdout; see [`harness/README.md`](harness/README.md) and [`docs/hillclimb-harness.md`](docs/hillclimb-harness.md) |
+| `tools/` | Python helpers and unit tests (including the standalone `quant_oracle.py` ggml reference), llama.cpp reference/dump C++ tools, and `tools/hillclimb/` (worktree-isolated proposal driver, MAP-Elites archive, dual memory) |
 | `controls/` | Gufo Rust sampler control bench (`gufo-sampler-bench`) |
 | `docs/roofline.md`, `docs/mac.md`, `docs/server-api.md`, `docs/cli.md`, `docs/nanoattention-muse-glimmer.md`, `docs/backend-benchmark.md`, `BACKLOG.md`, `VISION.md`, `upstream/` | First-principles roofline analysis and task inventory across all workloads/models, macOS engine notes/measurements, server endpoint matrix and loopback/CORS policy, CLI reference, M5 comparison with nanoattention/Splash, compiler backend benchmark, open engineering items, vision, upstream Blood issue/PR drafts |
 
@@ -410,6 +412,9 @@ just check-metal           # macOS: compile every Metal shader and check grouped
 just test-native           # native tokenizer and sampler tests (CAlloc + host linker)
 just kernels               # build pure-Blood gfx1151 HSACO + coop SPIR-V
 just kernels-verify        # verify pure-Blood kernels on gfx1151
+just kernels-verify-remote # same, on a remote gfx1151 host (rsync + build + verify)
+just kernels-verify-vulkan-remote # coop SPIR-V kernels on a remote GPU through RADV
+just routed-probe-remote   # routed Q4_K shader on a remote GPU, synthetic expert tensor
 just test-lavapipe         # optional pure-Blood SPIR-V kernels on Mesa lavapipe
 # same kernels on RADV: LAVAPIPE_ICD=$(nix build --no-link --print-out-paths nixpkgs#mesa)/share/vulkan/icd.d/radeon_icd.x86_64.json just test-lavapipe
 just test-server           # optional live HTTP/SSE server tests with Blood FFN + dense kernels

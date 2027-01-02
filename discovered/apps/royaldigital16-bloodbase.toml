@@ -1,0 +1,11 @@
+id = "royaldigital16-bloodbase"
+name = "BloodBase"
+summary = "Lightweight Supabase & Pylon alternative written in Blood: single-binary, SQLite, REST, Auth, RLS policies, Live Sync..."
+repo = "https://github.com/RoyalDigital16/BloodBase"
+commit = "1740c1eead410b1b00d4edeb5580eb6b29aad500"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

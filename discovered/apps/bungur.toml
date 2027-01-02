@@ -1,0 +1,11 @@
+id = "bungur"
+name = "bungur"
+summary = "A small terminal for Mac and Linux with a tab sidebar, splits and git worktrees. Written in Blood."
+repo = "https://github.com/adetxt/bungur"
+commit = "419fdb96c2271e757dccb9ea7044d29e24bf965b"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

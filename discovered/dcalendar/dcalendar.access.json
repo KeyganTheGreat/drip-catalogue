@@ -1,0 +1,1 @@
+{"known":true,"caps":["clock","env","fs","net","process","random","scheduler","stdio"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["ui","ui.app","ui.tokens","ui.authority","ui.doc","motion","ui.desktop","http","crypto.awslc","tls.awslc","html"],"window":true}

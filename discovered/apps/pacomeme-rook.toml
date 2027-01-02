@@ -1,0 +1,11 @@
+id = "pacomeme-rook"
+name = "rook"
+summary = "Just Chess. Blood Engine."
+repo = "https://github.com/pacomeme/rook"
+commit = "1288c93740259b935a861c496ec41e96bb175995"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

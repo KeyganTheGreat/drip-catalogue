@@ -1,0 +1,11 @@
+id = "kevmok-myaku"
+name = "myaku"
+summary = "Open-source 2D & 3D native game engine written 100% in Blood on SDL3 GPU, built for coding agents over 3-tool Code Mo..."
+repo = "https://github.com/kevmok/myaku"
+commit = "bdcd5c6933d580ddf1a6cc8c07b1b1bb93815c0d"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["games"]
+listed_by = "community"

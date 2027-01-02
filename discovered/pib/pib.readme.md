@@ -5,13 +5,30 @@
 One line. As many agents as you want. One small program for the terminal,<br>
 [pi](https://github.com/earendil-works/pi) rewritten in [Blood](https://github.com/anomalyco/blood).
 
-[Quick start](#quick-start) · [What to say](#what-to-say) · [Threads](#threads) · [Documentation](https://gilbertsahumada.github.io/pib/) · [Contributing](CONTRIBUTING.md)
+[Install](#install) · [What to say](#what-to-say) · [Keep what is good](#watch-them-and-keep-what-is-good) · [Documentation](https://gilbertsahumada.github.io/pib/) · [Contributing](CONTRIBUTING.md)
 
 <img src="docs/assets/swarm.gif" alt="Someone types &quot;Make this shop feel instant, swarm it 12&quot; and presses Enter: twelve agents start at once, each on its own line, and end with their changes, their tests and one question" width="100%">
 
 <sub>The real interface, driven by a scripted model.</sub>
 
 </div>
+
+## Install
+
+On **macOS** 15 or newer, or on **Linux** with glibc 2.34 or newer (Ubuntu 22.04, Debian 12, Fedora...; on Windows, inside WSL):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/gilbertsahumada/pib/main/install.sh | sh
+cd ~/my-project
+pib --max-cost 5
+```
+
+It is one program in `~/.local/bin`, without `sudo`. The same first line updates it ([more](docs/usage.md#installing)).
+
+The first time, type `/login` to save a key, or to sign in with your ChatGPT plan or OpenRouter ([how](docs/providers.md#connecting-an-account)). Those two sign-ins are new and not yet tried with a real account. If a key like `ANTHROPIC_API_KEY` is already set, pib uses it. It also works with [a model on your own computer](docs/providers.md#your-own-servers-and-models).
+
+> [!WARNING]
+> **pib is an alpha: things will change and break, and we improve it in the open.** It has passed short trials with real Claude models; long sessions, large projects and most other providers are little tested. Blood itself is in pre-alpha. pib runs the commands the model asks for with your permissions, without a sandbox.
 
 ## What to say
 
@@ -34,107 +51,46 @@ Write what you want, and add the words:
 
 Before you press Enter, pib says how many agents start and about what they cost. The effects last two seconds, delay nothing, and can be turned off in `/settings`. More in [Threads](docs/threads.md#starting-a-swarm).
 
-## Why pib
-
-- **Made for many agents.** 64 sessions at once take 160 MB, against 7.5 GB for pi, and one starts about 15 times faster ([measurements, and what they don't say](docs/performance.md)).
-- **The threads are the orchestrator.** The model divides the work, pib starts the agents you asked for, routes their messages and takes back each one's changes, its tests and its question to you ([threads](docs/threads.md)).
-- **You see all of them.** One line for each agent: what it does, what it changed, if the tests pass and who has a question for you. Step into any of them and talk to it.
-- **Many projects, one terminal.** Up to nine [main sessions](docs/usage.md#several-leaders) side by side, and [your projects](docs/usage.md#projects) with their chats.
-- **Your choice of model.** Claude, GPT, Gemini, and over a thousand more from [40 providers](docs/providers.md), or your own server.
-- **Careful with your money.** `--max-cost 5` pauses everything, threads included, once about 5 dollars are spent.
-- **Careful with other people's code.** pib asks before it follows the instructions, settings or skills of a folder you have not opened before.
-- **Yours to change.** Ask for a plugin, "make me a plugin that stops forced pushes", and allow it after seeing what it can reach ([how](docs/plugins.md)).
-- **It explains and builds itself.** pib carries its documentation and its source: ask it how something works, or to build a changed copy of itself ([how](docs/usage.md#its-own-documentation-and-source)).
-
-### Where it comes from
-
-pib is [pi](https://github.com/earendil-works/pi) rewritten in Blood, with threads added. It keeps pi's session files, settings, skills, prompt templates and JSON modes, and can run your installed pi in every thread. If you want a mature agent with MCP, a GitHub Copilot login or extensions that change the screen, use pi. See [what pib does not have](docs/pi-compatibility.md#not-ported-yet).
-
-## Quick start
-
-Install pib on **macOS** 15 or newer, or on **Linux** with glibc 2.34 or newer (Ubuntu 22.04, Debian 12, Fedora...; on Windows, inside WSL):
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/gilbertsahumada/pib/main/install.sh | sh
-```
-
-It puts one program in `~/.local/bin`, without `sudo`, and tells you if something is missing. The same line updates it, and `rm ~/.local/bin/pib` uninstalls it ([more](docs/usage.md#installing)).
-
-Then start it in one of your projects:
-
-```sh
-cd ~/my-project
-pib --max-cost 5
-```
-
-The first time, type `/login`: it signs in with your ChatGPT plan or OpenRouter, or saves a key ([how](docs/providers.md#connecting-an-account)). Those two sign-ins are new, and nobody has tried them with a real account yet. If you have `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` or [another one](docs/providers.md) set, pib uses it. Without an account, it can work with [a model on your own computer](docs/providers.md#your-own-servers-and-models).
-
-> [!WARNING]
-> **pib is an alpha: things will change and break, and we improve it in the open.** It has passed short trials with real Claude models; long sessions, large projects and most other providers are little tested. Blood itself is in pre-alpha. pib runs the commands the model asks for with your permissions, without a sandbox.
-
-### Build it from source
-
-You need the Xcode Command Line Tools on macOS with Apple Silicon, or Clang 16 or newer and the libcurl headers on Linux (`sudo apt install clang libcurl4-openssl-dev` on Ubuntu 24.04). Building takes a few seconds.
-
-```sh
-curl -fsSL https://blood-lang.org/install.sh | sh      # Blood, if you don't have it
-export PATH="$HOME/.blood/bin:$PATH"
-git clone https://github.com/gilbertsahumada/pib.git
-cd pib
-blood build pib.main -o bin/pib
-bin/pib
-```
-
-## Everyday use
-
-```sh
-pib                                       # interactive
-pib -c                                    # continue the latest session of this folder
-pib -p "summarize this repository"        # answer and exit
-pib -p --threads "review the tests and the docs in parallel"
-pib --model sonnet:high                   # model and thinking level
-pib --help                                # everything else
-```
-
-In the interface, `/help` lists the commands and Esc interrupts.
-
-## Threads
-
-Just ask: "use threads to check the tests, the docs and the error handling". The model decides how to split the work, and you can watch. To start a whole swarm at once, say `swarm it`, or `swarm it 14` for exactly fourteen agents ([more words](docs/threads.md#starting-a-swarm)).
-
-| Command | What it does |
-|---|---|
-| `/threads`, or Tab | See all the threads on one [board](docs/usage.md#the-board-of-threads) |
-| `/go <name>` | Watch a thread and talk to it (`/main` to return) |
-| `/stop <name>` | Stop a thread |
-| `/columns`, or Ctrl+N | Your projects, the chat and its threads side by side: keep asking while they work |
+## Watch them, and keep what is good
 
 ![The board of threads: a tree with the model, activity, context, time and cost of each session, and the chosen one in detail below](docs/assets/board.svg)
 
-<sub>The board: what every thread has been doing, and the chosen one in detail. More in [The board of threads](docs/usage.md#the-board-of-threads).</sub>
+| | |
+|---|---|
+| Tab | The [board](docs/usage.md#the-board-of-threads), with every agent: what it does, what it changed, if its tests pass and who has a question for you |
+| `/go <name>` | Step into one and talk to it. `/main` comes back |
+| `/diff <name>` | See what it did |
+| `/apply <name>` | Put that in your folder, without a commit. `/discard <name>` throws it away |
+| Ctrl+N | Your projects, the chat and its threads side by side: keep asking while they work |
+| `/leader ~/api` | Another main session next to yours, in that folder. Up to [nine](docs/usage.md#several-leaders) |
 
-Each session is a separate process, so a thread that crashes does not take the others with it. More in [Threads](docs/threads.md).
+The magic words are optional: ask for threads, and the model decides how to split the work. To show it a file, type [`@`](docs/usage.md#files-with-) or [drop it](docs/usage.md#dropping-files) on the terminal.
 
-### Several projects
+## Why pib
 
-`/leader ~/api` starts another main session next to yours, in that folder, and `/leaders` shows them all.
+- **Light.** 64 agents at once take 160 MB, against 7.5 GB for pi, and one starts about 15 times faster ([measurements, and what they don't say](docs/performance.md)).
+- **It cleans up after itself.** Delete a session and the folders of its threads go too. Work that is nowhere else is saved in a local branch first, and `/clean` shows what is left ([how](docs/threads.md#what-is-left-on-the-disk)).
+- **Your choice of model.** Claude, GPT, Gemini, and over a thousand more from [40 providers](docs/providers.md). A strong one to talk to and a cheap one for the work, if you want.
+- **Careful with your money and your computer.** `--max-cost 5` pauses everything once about 5 dollars are spent, and pib [asks](docs/usage.md#project-trust) before it follows the instructions of a folder that is new to you.
+- **Yours to change.** Ask for a plugin, "make me a plugin that stops forced pushes", and allow it after seeing what it can reach ([how](docs/plugins.md)). pib also carries its own source, and [builds a changed copy of itself](docs/usage.md#its-own-documentation-and-source).
 
-![Four main sessions as cards: two at work, one with a question and one done, each with its task, threads, cost and folder](docs/assets/leaders.svg)
-
-<sub>Four main sessions in one terminal: two work, one asks you something and one is done. More in [Several leaders](docs/usage.md#several-leaders).</sub>
+It comes from [pi](https://github.com/earendil-works/pi): it keeps pi's session files, settings, skills and prompt templates, and can run your installed pi in every thread. If you want a mature agent, with a GitHub Copilot login or extensions that change the screen, use pi. See [what pib does not have](docs/pi-compatibility.md#not-ported-yet).
 
 ## Documentation
 
-- [What's new](docs/changelog.md): what changed in each version
-- [Using pib](docs/usage.md): commands, keys, configuration, project trust and spending limits
-- [Threads](docs/threads.md): how they work and what the model can do with them
-- [Compatibility with pi](docs/pi-compatibility.md): what is ported and what is not
-- [Architecture](docs/architecture.md): how it is built, and where it is going
-- [Is pib better than pi?](docs/performance.md): what is measured, what is not, and how to repeat it
+[The site](https://gilbertsahumada.github.io/pib/) has all of it, and so does `pib docs`.
+
+- [What's new](docs/changelog.md) in each version
+- [Using pib](docs/usage.md): commands, keys, settings, scripts
+- [Threads](docs/threads.md): how agents share the work and report back
+- [MCP servers](docs/mcp.md)
+- [Plugins](docs/plugins.md), and [driving pib from another program](docs/rpc.md)
+- [Is pib better than pi?](docs/performance.md) What is measured, and what is not
+- [Architecture](docs/architecture.md): how it is built
 
 ## Contributing
 
-Help is welcome, and there is plenty to do: using pib on Linux, testing other providers, or porting a missing piece of pi. You don't need to know Blood or have an API key to start. [CONTRIBUTING.md](CONTRIBUTING.md) explains the setup, the code and where to begin.
+Help is welcome: using pib on Linux, testing other providers, or porting a missing piece of pi. You don't need to know Blood or have an API key to start. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build it, the code and where to begin.
 
 Found a bug? [Open an issue](https://github.com/gilbertsahumada/pib/issues/new/choose) with the command you ran and what happened. Security problems go [another way](SECURITY.md).
 

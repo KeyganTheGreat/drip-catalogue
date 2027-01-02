@@ -1,0 +1,1 @@
+{"known":true,"caps":["stdio","env","fs","clock"],"unlimited":false,"c_code":true,"libs":["gio-2.0","gobject-2.0","glib-2.0","comdlg32","winmm","winhttp"],"runs":[],"packages":["ui","motion","svg","verify"],"window":true}

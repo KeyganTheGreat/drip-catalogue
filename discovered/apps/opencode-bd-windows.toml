@@ -1,0 +1,11 @@
+id = "opencode-bd-windows"
+name = "opencode-bd-windows"
+summary = "OpenCode TUI rewritten in Blood - Windows port (ocb)"
+repo = "https://github.com/AayushMore1708/opencode-bd-windows"
+commit = "f534a65188b9455a21bcbda4a139b8cd7a8052db"
+entry = ""
+kind = "terminal"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

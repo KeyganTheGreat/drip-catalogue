@@ -1,1 +1,1 @@
-{"known":true,"caps":["clock","env","fs","net","process","random","scheduler","stdio","tty"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["dashboard","cel","http","http.tls","tls","sql","sql.sqlite","mcp"],"window":false}
+{"known":true,"caps":["clock","env","fs","net","process","random","scheduler","stdio","tty"],"unlimited":false,"c_code":false,"libs":[],"runs":[],"packages":["dashboard","web.runtime","cel","http","http.tls","tls","sql","sql.sqlite","mcp"],"window":false}

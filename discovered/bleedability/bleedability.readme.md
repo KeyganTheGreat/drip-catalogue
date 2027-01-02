@@ -8,11 +8,11 @@
 
 <p align="center">
   <strong>Extract the article from HTML as Markdown, text, HTML or JSON.</strong><br>
-  One native binary (2.3 MiB on Windows). No Node.js or browser required. Written in <a href="https://github.com/anomalyco/blood">Blood</a>.
+  One native binary (2.5 MiB on Windows). No Node.js or browser required. Written in <a href="https://github.com/anomalyco/blood">Blood</a>.
 </p>
 
 <p align="center">
-  <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.28"><img alt="Blood 0.0.28" src="https://img.shields.io/badge/Blood-0.0.28-c52b30?style=flat-square"></a>
+  <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.30"><img alt="Blood 0.0.30" src="https://img.shields.io/badge/Blood-0.0.30-c52b30?style=flat-square"></a>
   <a href="https://github.com/v2nt/bleedability/actions/workflows/ci.yml"><img alt="CI status on main" src="https://img.shields.io/github/actions/workflow/status/v2nt/bleedability/ci.yml?branch=main&amp;style=flat-square&amp;label=CI&amp;color=4e5359"></a>
   <a href="https://github.com/v2nt/bleedability/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/v2nt/bleedability?style=flat-square&amp;color=4e5359"></a>
 </p>
@@ -56,11 +56,11 @@ Each installer verifies the downloaded archive against `SHA256SUMS.txt`. [Instal
 <details>
 <summary>Build from source</summary>
 
-From a checkout with [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28) and Clang, build and try the included Wikipedia page.
+From a checkout with [Blood 0.0.30](https://github.com/anomalyco/blood/releases/tag/v0.0.30) and Clang, build and try the included Wikipedia page.
 
 ```sh
 blood pkg fetch
-blood build bleedability.main -o dist/bleedability
+blood build bleedability.main --lto full -o dist/bleedability
 ./dist/bleedability tests/fixtures/test-pages/wikipedia/source.html
 ```
 
@@ -85,13 +85,13 @@ Default mode also reads [declarative shadow DOM](docs/cli.md#two-modes). Wrap th
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/compare-dark.svg">
-    <img src="docs/assets/compare-light.svg" width="440" alt="Median time for HTML output in one stream. bleedability 385 ms, --compat 257 ms, dom_smoothie 436 ms, rs-trafilatura 2,094 ms, Readability with linkedom 2,511 ms, Readability with jsdom 9,748 ms, Defuddle with linkedom 10,699 ms.">
+    <img src="docs/assets/compare-light.svg" width="440" alt="Median time for HTML output in one stream. bleedability 304 ms, --compat 208 ms, dom_smoothie 411 ms, rs-trafilatura 1,949 ms, Readability with linkedom 2,139 ms, Readability with jsdom 9,019 ms, Defuddle with linkedom 9,723 ms.">
   </picture>
 </p>
 
 One process per tool, reading **130 Mozilla fixtures** (25.7 MB) in one stream and writing article HTML to stdout. Windows 11, i7-11800H, 32 GiB RAM, Node 26.15.1. [Reproduce the comparison](tests/bench/compare.md) · [Startup, batch time and memory](docs/benchmarks.md)
 
-**How much text survives?** In `--compat` mode, text and simplified HTML structure matched [Mozilla Readability](https://github.com/mozilla/readability) on [all 130 fixtures](tests/oracle/report.json). Default mode keeps more content, including footnotes and formulas. On [511 held-out pages](docs/benchmarks.md#held-out-pages), it scored 0.8870 word F1 against 0.8281 for `--compat`, with more clutter.
+**How much text survives?** In `--compat` mode, text and simplified HTML structure matched [Mozilla Readability](https://github.com/mozilla/readability) on [all 130 fixtures](tests/oracle/report.json). Default mode keeps more content, including footnotes and formulas. On [511 held-out pages](docs/benchmarks.md#held-out-pages), it scored 0.8920 word F1 against 0.8281 for `--compat`, with more clutter.
 
 ## Known gaps
 

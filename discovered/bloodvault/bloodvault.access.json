@@ -1,0 +1,1 @@
+{"known":true,"caps":["clock","env","fs","net","process","scheduler","stdio"],"unlimited":false,"c_code":true,"libs":["winhttp","curl","xcb","dbus-1"],"runs":[],"packages":["ui","ui.app","ui.desktop","ui.tokens","md","image","syntax"],"window":true}

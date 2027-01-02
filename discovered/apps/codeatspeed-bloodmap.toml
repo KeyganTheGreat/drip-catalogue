@@ -1,0 +1,11 @@
+id = "codeatspeed-bloodmap"
+name = "bloodmap"
+summary = "A structural index of your codebase for AI agents: ranked map, symbols, references. One native binary for Linux, macO..."
+repo = "https://github.com/codeatspeed/bloodmap"
+commit = "a6b91bc2d0861b5e82e60a74d4a26843585ccc53"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

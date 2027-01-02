@@ -1,0 +1,11 @@
+id = "loeb"
+name = "loeb"
+summary = "An independent Lean 4 proof checker written in Blood. Verifies proofs without Lean, typically 1.8× faster than Lean..."
+repo = "https://github.com/junhoyeo/loeb"
+commit = "3594dccc6723f913155f7c1b057b719793731fb9"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "Apache-2.0"
+categories = ["science"]
+listed_by = "community"

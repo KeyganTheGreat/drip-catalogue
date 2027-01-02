@@ -1,0 +1,11 @@
+id = "bloodrgb"
+name = "bloodrgb"
+summary = "Free RGB lighting for Windows. One app for all your lights, no account, no cloud."
+repo = "https://github.com/dvaJi/bloodrgb"
+commit = "0c2b6c1b9b857990c2d1311b5b05190e0fe7a0cf"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

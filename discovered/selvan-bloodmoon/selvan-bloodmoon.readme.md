@@ -12,7 +12,7 @@
 
 - **Game Engines & Real-Time Interactive Apps**: wrap per-frame updates in `mem.scope(...)` with `<close>` and compiler loop-local auto-`<close>` so per-tick temporary tables, sprite batches, draw descriptors, and transient texture/GPU handles are released deterministically in O(1) inside tight 60–120 FPS game loops—eliminating GC stutter and VRAM/handle lag.
 - **Safe Plugin & Extension Systems**: find dangerous code in untrusted plugins before they run with [`check`](#1-dangerous-code-check), restrict APIs with `StdlibConfig.sandbox()` or `StdlibConfig.embedded()`, and expose typed host functions via `ToLua` / `FromLua`.
-- **Browser-Side Scripting & Edge Workers**: deploy `bloodmoon.wasm` (~956 KB, zero JS host imports) directly via `WebAssembly.instantiate` for client-side playgrounds, rule builders, and edge transforms.
+- **Browser-Side Scripting & Edge Workers**: deploy `bloodmoon.wasm` (~805 KB, zero JS host imports) directly via `WebAssembly.instantiate` for client-side playgrounds, rule builders, and edge transforms.
 - **Multi-Tenant Rules, Webhooks & Automation**: run untrusted user compute inside isolated `s:spawn({ kind = "compute" }, ...)` worker VMs (heap dropped wholesale on exit) and orchestrate cooperative I/O with `s:spawn` and `task.race`.
 - **Dynamic / REPL-Driven UI & Live Configuration**: iterate on UI layouts, shaders, or app configs at runtime using ~2 ms startup, interactive `repl`, and dynamic host bindings.
 - **Memory-Safe Scripting for Blood Applications**: native Blood-first Lua 5.5 scripting without C FFI impedance mismatch or raw-pointer UB.
@@ -29,7 +29,7 @@
 - **Blood packages with `require`**: `require("blood/physics")` in a script is enough. [A tool](tools/moonbind/README.md) writes the wrappers and builds one program.
 - **Lua functions in Blood**: `rules.hit(mut lua, ann, 30)` calls a function of `rules.lua`. With `---@param` comments, Blood checks the types when it compiles. Such a script can use Blood packages, too, and files or the network only if you allow it. See [Calling Lua Functions from Blood](#calling-lua-functions-from-blood).
 - **Type-Safe Blood Host Bindings (`ToLua` / `FromLua`)**: in your own Blood program, expose Blood functions and pinned module tables directly to Lua via `vm.register_fn`, `vm.register_module_fn`, `vm.arg<T>`, and `vm.ret` — no manual C-style stack push/pop boilerplate.
-- **Native + Zero-Import Browser Wasm**: single Blood codebase targeting macOS/Linux native (`--opt 3`) and freestanding `wasm32` (`--emit cdylib --opt z`, ~956 KB, zero JS host imports).
+- **Native + Zero-Import Browser Wasm**: single Blood codebase targeting macOS/Linux native (`--opt 3`) and freestanding `wasm32` (`--emit cdylib --opt z`, ~805 KB, zero JS host imports).
 
 ---
 
@@ -127,10 +127,10 @@ One `add_scaled` call, compared with the same loop over a table (Blood Moon on a
 
 | Numbers | Lua loop | `simd.f32` | `simd.f64` |
 | ---: | ---: | ---: | ---: |
-| 10 | 0.5 µs | 0.1 µs | 0.1 µs |
-| 100 | 4.6 µs | 0.15 µs | 0.2 µs |
-| 1,000 | 47 µs | 0.56 µs | 1.0 µs |
-| 10,000 | 420 µs | 4.4 µs | 8.4 µs |
+| 10 | 0.7 µs | 0.2 µs | 0.2 µs |
+| 100 | 5.7 µs | 0.2 µs | 0.2 µs |
+| 1,000 | 57 µs | 0.5 µs | 0.8 µs |
+| 10,000 | 565 µs | 3.3 µs | 6.0 µs |
 
 | | |
 | :--- | :--- |
@@ -668,6 +668,7 @@ bloodmoon/
 │   ├── operators.lua          # Every operator with all sorts of operands, as variables and constants
 │   ├── tables.lua             # Table reads and writes, metatables, methods and results, checked against a slow way
 │   └── lua55_conformance.lua  # 175-check Lua 5.5 conformance suite
+├── bench/                     # Benchmark scripts, and random programs to compare with C Lua 5.5
 ├── tools/
 │   └── moonbind/              # Lets Lua scripts use Blood packages, and Blood call Lua scripts
 ├── examples/
@@ -682,7 +683,7 @@ bloodmoon/
 
 ## Performance
 
-Most benchmark scripts take **1.2 to 2.5 times as long as with official C Lua 5.5.0**, measured on x86-64 Linux. A direct call from Lua to Blood takes about 60 ns, and a call from Blood to Lua about 90 ns.
+Most benchmark scripts take **1.2 to 2.6 times as long as with official C Lua 5.5.0**, measured on x86-64 Linux. A direct call from Lua to Blood takes about 80 ns, and a call from Blood to Lua about 140 ns.
 
 All numbers, what makes it fast, why C Lua is still faster and how to measure it yourself are in **[PERFORMANCE.md](PERFORMANCE.md)**.
 
@@ -690,4 +691,4 @@ All numbers, what makes it fast, why C Lua is still faster and how to measure it
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The files in `blood-vm-perf-patches/` have [their own notice](blood-vm-perf-patches/LICENSE), because the compiler patches there modify Blood.
+MIT, see [LICENSE](LICENSE).

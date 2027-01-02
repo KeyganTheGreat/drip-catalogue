@@ -1,8 +1,8 @@
 id = "encre"
 name = "encre"
-summary = "A Markdown editor for the terminal, ready in 2 milliseconds. Written in Blood."
+summary = "Write Markdown and see it take shape. Fast, in a window or in your terminal. Written in Blood."
 repo = "https://github.com/MaxDbll/encre"
-commit = "375ca9daf3f276ff3d6f5f3d072e5b586491b1f1"
+commit = "b7e2400aa69891f06f86132fe00d5bab972ada3b"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]

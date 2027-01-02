@@ -1,1 +1,1 @@
-{"known":true,"caps":["clock","env","fs","process","random","stdio"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":[],"window":false}
+{"known":true,"caps":["clock","env","fs","net","process","random","stdio"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["yaml"],"window":false}

@@ -15,6 +15,11 @@ Run `.py` source and CPython 3.12 `.pyc` bytecode directly, use a
 native REPL, and run CPython's unmodified `stdlib/` on several OS
 threads with no GIL.
 
+The Linux x86-64 [NumPy 2.6.0 wheel](doc/experiments.md#numpy-extension-loading)
+matched CPython 3.12.16 on all 55,320 collected tests. Both passed
+53,021, skipped 2,247, recorded 50 expected failures and had two
+unexpected passes. The native C API is still incomplete.
+
 ## Goals
 
 - Conformance with CPython 3.12.x, judged by CPython's own test suite.
@@ -45,23 +50,41 @@ See [doc/user-guide.md](doc/user-guide.md) for the command line,
 
 ## Conformance
 
-[Linux CI at `0afc2bd`][ci] used Blood `0.0.29`. Both architectures
-passed lint and reported zero regressions against the differential
-test floor.
+The [offline selection](doc/cpython-coverage.md) covers **417 of 492**
+CPython 3.12.16 modules. The four additions ran 955 cases with 929 passes,
+26 skips and no failures. The table below records the earlier survey of
+413 modules at `1d2eb3b`. The denominator includes every module in
+CPython 3.12.16's `--list-tests` output, including platform-specific and
+opt-in tests. Each module counts
+once regardless of size, so these results cannot quantify the fraction
+of Python features that work.
 
-[ci]: https://github.com/jgarzik/bpython/actions/runs/53102201190
+| CPython module outcome | Modules |
+|------------------------|--------:|
+| Passed without skips | 239 |
+| Completed with skips and no failures | 174 |
+| Failed or errored | 0 |
+| Outside the offline selection | 79 |
+| **Total** | **492** |
 
-| Check | x86-64 | AArch64 |
-|-------|-------:|--------:|
-| Blood unit tests | 458 / 458 | 458 / 458 |
-| Stdlib modules compiled | 755 / 755 | 755 / 755 |
-| Differential, default | 1,423 / 1,471 | 1,423 / 1,471 |
-| Differential, `--no-pyc` | 1,423 / 1,471 | 1,421 / 1,469 |
+The [offline survey](CONTRIBUTING.md#differential-tests-and-benchmarks)
+ran 413 modules on Ubuntu 26.04 x86-64 with bpython `1d2eb3b`.
+All completed without failures or errors. The second row includes
+modules where every test was skipped. The SQLite suite uses an isolated
+C extension that exports the two integer limits it needs from `_testcapi`.
+See the [roadmap](doc/roadmap.md#1-conformance-burn-down) for remaining gaps.
+The [case comparison](CONTRIBUTING.md#differential-tests-and-benchmarks)
+also reports differences in skips, expected failures and test collection.
 
-The local Ubuntu 26.04 x86-64 run of `python3.12 tools/run_cpython_tests.py`
-covered 413 suites. It recorded 36,002 passes, 2,217 skips, 13 failures
-and 10 errors. See the [roadmap](doc/roadmap.md#1-conformance-burn-down)
-for outstanding cases and host dependencies.
+### Project regression checks
+
+[Linux CI at `b049592`][ci] compared bpython with CPython on 1,513 project
+test files. Depending on architecture and bytecode mode, 1,505 or 1,506
+matched, six or seven failed on CPython and one differed on bpython
+(`test_memory_exhausted`). Both architectures passed all 468 Blood unit
+tests and compiled all 755 selected stdlib files.
+
+[ci]: https://github.com/jgarzik/bpython/actions/runs/53191648469
 
 ## Performance
 
@@ -98,7 +121,7 @@ compilation and threading. See the [measurement protocol][protocol].
 | [doc/user-guide.md](doc/user-guide.md) | Running bpython: flags, REPL, `.pyc`, env vars |
 | [DESIGN.md](DESIGN.md) | Architecture, invariants, trade-offs |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Build, test, code style, PR guide |
-| [doc/roadmap.md](doc/roadmap.md) | Remaining work and platform limits |
+| [doc/roadmap.md](doc/roadmap.md) | Remaining work |
 | [doc/experiments.md](doc/experiments.md) | Measurements behind design choices |
 | [doc/blood-notes.md](doc/blood-notes.md) | Blood idioms and limits |
 | [.github/SECURITY.md](.github/SECURITY.md) | Security reporting policy |

@@ -1,0 +1,11 @@
+id = "blood-fallow"
+name = "blood-fallow"
+summary = "Codebase analysis for Blood projects, written in Blood: dead code, unused dependencies, namespace cycles, boundaries,..."
+repo = "https://github.com/fallow-rs/blood-fallow"
+commit = "a681e02f4c6cb72316236df8a14018c8f17339bc"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

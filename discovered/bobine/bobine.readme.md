@@ -1,8 +1,8 @@
 # Bobine
 
-Bobine is an offline desktop media player written in Blood `0.0.28`. It opens local Matroska, WebM, MP4, AVI, WAV/RF64, FLAC, MP3, Ogg Vorbis, and Ogg Opus files, decoding WAV, FLAC, and FFV1+PCM in pure Blood without FFmpeg and other codecs (H.264, HEVC, VP9, AV1 via `libdav1d`, MJPEG, AAC, MP3, Vorbis, Opus via `libopus`) through explicit-path LGPL FFmpeg. It draws its interface with `pkg/ui` and does not use the network.
+Bobine is an offline desktop media player written in Blood `0.0.30`. It opens local Matroska, WebM, MP4, AVI, WAV/RF64, FLAC, MP3, Ogg Vorbis, and Ogg Opus files, decoding WAV, FLAC, and FFV1+PCM in pure Blood without FFmpeg and other codecs (H.264, HEVC, VP9, AV1 via `libdav1d`, MJPEG, AAC, MP3, Vorbis, Opus via `libopus`) through explicit-path LGPL FFmpeg. It draws its interface with `pkg/ui` and does not use the network.
 
-Requirements are Blood `0.0.28` with its `std-store`, Clang 19+, `wgpu-native` v29, and the Linux Wayland/X11, Vulkan, text shaping, and ALSA development libraries listed in [docs/book.md](docs/book.md). FFmpeg is loaded dynamically from a pinned LGPL 8.0.1 build; do not link system GPL FFmpeg.
+Requirements are Blood `0.0.30` with its `std-store`, Clang 19+, `wgpu-native` v29, and the Linux Wayland/X11, Vulkan, text shaping, and ALSA development libraries listed in [docs/book.md](docs/book.md). FFmpeg is loaded dynamically from a pinned LGPL 8.0.1 build; do not link system GPL FFmpeg.
 
 ## Build and run
 
@@ -16,6 +16,7 @@ blood build
 `blood build` writes `./bobine`. Run it with no arguments to open the file browser, or pass a film and optional startup flags:
 
 ```sh
+./bobine --version
 ./bobine
 ./bobine fixtures/reference-h264-aac.mkv
 ./bobine fixtures/reference-16bit-stereo.flac
@@ -176,8 +177,11 @@ album, artwork URL, and duration.
 
 ## Documentation
 
-- [docs/book.md](docs/book.md): setup, architecture, and diagnostic commands
+- [docs/install.md](docs/install.md): installation (`.tar.gz`, AUR `bobine-bin`, Nix flake), `x86-64-v3` CPU note, and LGPL FFmpeg replacement
+- [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md): licenses, FFmpeg `8.0.1` corresponding source offer, and runtime libraries
+- [SECURITY.md](SECURITY.md): threat model, input bounds, `--private` guarantee, and vulnerability reporting
+- [docs/book.md](docs/book.md): setup, architecture, release scripts (`scripts/build-release.sh`, `scripts/verify-release.sh`), AUR packaging (`packaging/aur/`), and diagnostic commands
 - [docs/benchmarks.md](docs/benchmarks.md): allocation profile, `@budget` results, and benchmark measurements ([`scripts/bench-bobine.sh`](scripts/bench-bobine.sh))
 - [COMPATIBILITY.md](COMPATIBILITY.md): verified fixtures, known gaps, and test status ([`scripts/verify-compat-matrix.sh`](scripts/verify-compat-matrix.sh))
 - [docs/dogfooding-log.md](docs/dogfooding-log.md): two-week daily-driver checklist and issue log
-- [docs/linux-host-gaps.md](docs/linux-host-gaps.md): Linux host limitations in Blood `0.0.28` and their workarounds
+- [docs/linux-host-gaps.md](docs/linux-host-gaps.md): Linux host limitations in Blood `0.0.30` and their workarounds

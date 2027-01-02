@@ -1,0 +1,11 @@
+id = "oxozone"
+name = "oxozone"
+summary = "Ultra-fast -O3-class AArch64 optimizing compiler backend written in Blood (zero-MachineIR, zero-bitcode ThinLTO, zero..."
+repo = "https://github.com/int3/oxozone"
+commit = "34682c969270cdc4e6ce3bc7a57620bfce33b7e7"
+entry = ""
+kind = "terminal"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

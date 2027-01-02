@@ -1,0 +1,11 @@
+id = "tryka123-transfusion"
+name = "transfusion"
+summary = "Port CLI tools to Pure Blood with contract-verified parity, and upgrade Blood repos across toolchains with automatic ..."
+repo = "https://github.com/trykA123/transfusion"
+commit = "8b0d9a7a745741b69452793ada49805030485c57"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

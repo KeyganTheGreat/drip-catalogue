@@ -1,11 +1,11 @@
 id = "bloodbase"
-name = "BloodBase"
-summary = "Lightweight Supabase & Pylon alternative written in Blood: single-binary, SQLite, REST, Auth, RLS policies, Live Sync..."
-repo = "https://github.com/RoyalDigital16/BloodBase"
-commit = "1740c1eead410b1b00d4edeb5580eb6b29aad500"
+name = "bloodbase"
+summary = "One program that answers the Supabase APIs (REST, Auth, Storage, Realtime, dashboard) on PostgreSQL, written in Blood..."
+repo = "https://github.com/been-there-done-that/bloodbase"
+commit = "5d83b4ed63de151a73bd1c957f4a149731f4be88"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]
-licence = "MIT"
-categories = ["network"]
+licence = "Apache-2.0"
+categories = ["utilities"]
 listed_by = "community"

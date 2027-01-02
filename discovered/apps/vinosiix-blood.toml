@@ -1,0 +1,11 @@
+id = "vinosiix-blood"
+name = "blood"
+summary = "A stupidly fast language for building anything."
+repo = "https://github.com/VinoSiix/blood"
+commit = "bdacc9bb131a3f8b8afc156c254fbdc84fcec439"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

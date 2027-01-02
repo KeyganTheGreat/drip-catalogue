@@ -1,0 +1,11 @@
+id = "a-stupidly-fast-language-for-building-an"
+name = "A-stupidly-fast-language-for-building-anything."
+summary = "No description on GitHub yet"
+repo = "https://github.com/OpulentInvestments/A-stupidly-fast-language-for-building-anything."
+commit = "c110a4d865436d4a14fa904cabb4c5c6c4bd2edc"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

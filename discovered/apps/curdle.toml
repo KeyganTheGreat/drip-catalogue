@@ -1,0 +1,11 @@
+id = "curdle"
+name = "curdle"
+summary = "Release obfuscator for the Blood programming language (string hiding, control-flow flattening, bytecode VM)"
+repo = "https://github.com/RefuseOdd/curdle"
+commit = "0efbc54118738e9b07901e97caf22ade029f6e3a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

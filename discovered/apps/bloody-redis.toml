@@ -1,0 +1,11 @@
+id = "bloody-redis"
+name = "bloody-redis"
+summary = "A Redis 7.0.0 server written in Blood"
+repo = "https://github.com/CodeSankarX/bloody-redis"
+commit = "a83de8deab5f37e2057472170418f2a2e1e4b747"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["network"]
+listed_by = "community"

@@ -1,8 +1,8 @@
 id = "hemogoblin"
 name = "hemogoblin"
-summary = "Run local LLMs on one GPU and switch between them fast. A local model server for GGUF files with an OpenAI-style API,..."
+summary = "Run local GGUF models and switch between them on one GPU. A small OpenAI-compatible server written in Blood, with str..."
 repo = "https://github.com/jesposito/hemogoblin"
-commit = "e9a026fa03772396b22ff5194e0f42d3ef0af955"
+commit = "47902983d67bb23f430431d78ee2fc495242fc28"
 entry = ""
 kind = "terminal"
 platforms = ["linux-x64", "windows-x64", "macos-arm64"]

@@ -1,0 +1,11 @@
+id = "ibfavas-clot"
+name = "clot"
+summary = "Single-binary, low-RAM SIEM written in Blood. Log ingest, detection rules, incidents and a local console in one binar..."
+repo = "https://github.com/ibfavas/clot"
+commit = "b75122b81629e545147ce48b23bdaee5d76b94d7"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["files"]
+listed_by = "community"

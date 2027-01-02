@@ -1,0 +1,11 @@
+id = "antyam"
+name = "antyam"
+summary = "Antyam — a fast, premium Ghostty-compatible terminal for Windows, Linux and macOS, written in Blood"
+repo = "https://github.com/Nikhiluuuuuuuuu/antyam"
+commit = "1171b1abc7f2b0153e6f1c743ed904c76a73490c"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

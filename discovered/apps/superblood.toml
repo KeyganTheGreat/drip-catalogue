@@ -1,0 +1,11 @@
+id = "superblood"
+name = "superblood"
+summary = "superblood — coding agent that survives quota limits and 429s, denies credential paths in every mode, and takes app..."
+repo = "https://github.com/yanstd888/superblood"
+commit = "0d7a8b8fc1a210012a64b872dbbc4b4c39ee66d8"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

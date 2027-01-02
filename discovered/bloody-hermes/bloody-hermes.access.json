@@ -1,0 +1,1 @@
+{"known":true,"caps":["fs","net","process","env","stdio","tty","clock","random","scheduler"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["http","regex","schedule","time","walk","yaml","html","zip","xml","pdf","toml","sql","sql.sqlite","tls","tls.io","crypto","crypto.awslc","tls.awslc","image","md","syntax","terminal","tui","ui.tokens","pty"],"window":false}

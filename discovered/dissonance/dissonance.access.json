@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":["wgpu_native","winmm","ntdll","opengl32","setupapi","userenv"],"runs":[],"packages":["zip","xz","image","svg","regex","motion","sql","sql.sqlite","html","http","http.tls","tls","tls.io","tls.awslc","crypto.awslc","ui","ui.app","ui.authority","ui.desktop","semver","yaml","xml"],"window":true}

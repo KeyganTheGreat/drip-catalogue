@@ -1,136 +1,96 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-  <img src="assets/logo.svg" alt="bloodstream" width="460">
-</picture>
+<p align="center"><img src="docs/logo.png" width="160" alt="Bloodstream logo: a pixel-art blood drop with a pedal knob in it"></p>
 
-⚠️ Built in pre-alpha Blood. Single-pass, zero-dependency HTML-to-Markdown engine.
+<h1 align="center">Bloodstream</h1>
 
-**As WASM, bloodstream converts HTML 1.3 to 4.2 times as fast from Node as mdream does as a native
-Rust addon, on all seven of mdream’s own test pages.**
-[Run the comparison in your browser](https://codeatspeed.github.io/bloodstream/benchmarks/#live).
+A pixel-art guitar pedalboard for macOS, Windows and Linux. Plug in through your audio interface, drag pedals into any
+order, and play. Written in Blood, with a small audio host in C.
 
-It turns web pages into GitHub Flavored Markdown for language models and docs. It reads the bytes once,
-builds no DOM, and streams. The same engine is a command line program, a 78 KB WASM module and a
-TypeScript package.
+![The board, with twelve pedals in two rows](docs/board.png)
 
-[Guide](docs/guide.md) · [Playground](https://codeatspeed.github.io/bloodstream/playground/) ·
-[How it works](docs/how-it-works.md) · [Benchmarks](BENCHMARKS.md)
+Chain up to 12 pedals from ten types:
 
-## Use
+| Pedal | Variants |
+|---|---|
+| Booster | Clean, Treble, Mid Push |
+| Overdrive | Green, Clear, Blues |
+| Distortion | Hard Clip, Scoop, Fuzz |
+| EQ | 3 Band, Graphic, Parametric |
+| Chorus | Classic, Ensemble, Vibrato |
+| Delay | Digital, Analog, Tape |
+| Reverb | Room, Plate, Spring, Hall |
+| Amp | Clean, Crunch, Hi Gain |
+| Cab | 1x12, 2x12, 4x12, your own impulse response |
+| Tuner | Thru, Mute |
 
-```sh
-npm install bloodstream
-```
+## Screenshots
 
-**Node.js, Bun, Deno**
+The board fills any window and rearranges the pedals to keep them as large as possible.
 
-```js
-import { htmlToMarkdown } from 'bloodstream'
+| Fullscreen | Tall window |
+|---|---|
+| <img src="docs/fullscreen.png" width="560" alt="Fullscreen: two rows of six pedals"> | <img src="docs/tall.png" width="220" alt="Tall window: three rows of four pedals"> |
 
-const url = 'https://example.com/'
-const html = await (await fetch(url)).text()
-console.log(htmlToMarkdown(html, { minimal: true, origin: url }))
-```
+## Install
 
-**Cloudflare Workers**, or anything else that streams
+**macOS** (Apple silicon) and **Linux** (x86-64 or arm64):
 
-```js
-import { streamHtmlToMarkdown } from 'bloodstream'
+    curl -fsSL https://raw.githubusercontent.com/arganaphang/bloodstream/main/install.sh | sh
 
-const page = await fetch('https://example.com/')
-const markdown = streamHtmlToMarkdown(page.body, { minimal: true }).pipeThrough(new TextEncoderStream())
-return new Response(markdown, { headers: { 'content-type': 'text/markdown; charset=utf-8' } })
-```
+**Windows** 10 or 11 (x86-64), in PowerShell:
 
-**Vite**: Markdown from the dev server, and `.md` files with `llms.txt` in the build
+    irm https://raw.githubusercontent.com/arganaphang/bloodstream/main/install.ps1 | iex
 
-```js
-import bloodstream from 'bloodstream/vite'
+Both install the [latest release](https://github.com/arganaphang/bloodstream/releases) for you alone,
+without administrator rights, after checking its SHA-256. To remove the app, run `install.sh --uninstall`
+or `install.ps1 -Uninstall`; your presets and recordings stay.
 
-export default { plugins: [bloodstream({ minimal: true, siteUrl: 'https://example.com/' })] }
-```
+Output starts muted. Plug in, watch the IN meter, turn your speakers down, then click MUTED. Escape
+mutes at any time. For the least delay, pick the same interface under IN and OUT, and the smallest BUF
+that plays without crackling. The top bar shows the delay; built-in speakers add a lot.
 
-**Hono**: Markdown for clients that ask for it. The guide has
-[Next.js and Nuxt](docs/guide.md#serve-markdown-from-your-site).
+- **macOS** asks for microphone access on first launch: that is how it guards every audio input.
+- **Windows** uses WASAPI, not ASIO. If no sound comes in, allow desktop apps in Settings > Privacy >
+  Microphone. The app is not signed, so SmartScreen may ask before it opens.
+- **Linux** needs a Vulkan driver, and zenity or kdialog for file windows. It plays through PulseAudio or
+  PipeWire. For less delay, `BLOODSTREAM_AUDIO=alsa bloodstream` uses the hardware directly.
 
-```js
-import { createMarkdownMiddleware } from 'bloodstream/middleware'
+## Build it
 
-app.use(createMarkdownMiddleware({ minimal: true }))
-```
+You need [Blood](https://blood-lang.org) 0.0.25; an older `blood` offers to download it. Then:
 
-**Playwright**: what an agent can click, with selectors
+- **macOS**, with the Xcode command line tools: `./bundle.sh && open dist/Bloodstream.app`
+- **Linux**: `./install.sh --build`. It needs Clang 19, patchelf, wgpu-native v29 in `/usr/local` and the
+  development packages listed in `.github/workflows/build.yml`.
+- **Windows**, with LLVM and the Visual Studio C++ build tools: `tools\package.ps1`
 
-```js
-import { interact } from 'bloodstream'
+Pushing a tag such as `v0.2.0` builds every system and publishes a release.
 
-const { elements, text } = await interact(await page.content())
-await page.click(elements[0].selector)
-```
+## Use it
 
-**GitHub Actions**: your built site as Markdown
+- Drag a knob up or down; hold Shift for fine control, double-click to reset, or scroll over it.
+- Click the footswitch to bypass, the arrows to change variant, X to remove. Drag a pedal to move it.
+- A cab set to USER IR loads a WAV file; click the pedal to choose another.
+- REC records what you hear to a 24-bit stereo WAV in `Music/Bloodstream`; click it again to stop, then
+  click the message beside it to see the file. A take ends if you change the interface or buffer size.
+- SAVE keeps the board in the preset slot shown. Presets live in `~/Library/Application Support/Bloodstream`,
+  `%APPDATA%\Bloodstream` or `~/.local/share/bloodstream`.
+- EXPORT writes the board to a `.bsrig` file and IMPORT opens one. Your cab WAV travels inside the file, so
+  only share cabs you are allowed to pass on.
 
-```yaml
-- uses: codeatspeed/bloodstream@v0.3.0
-  with:
-    input-dir: dist
-    site-url: https://example.com/
-```
+## Source
 
-**Command line**
+- `src/dsp.blood`: the signal chain. Runs on the audio thread, so it must not allocate or block.
+- `src/pedals.blood`: every pedal, variant and knob range, shared by the engine and the board.
+- `src/rig.blood`, `src/cabs.blood`, `src/tuner.blood`: chain model, impulse responses, pitch detection.
+- `src/packfile.blood`: the `.bsrig` binary format, described at the top of the file.
+- `src/board.blood`, `src/pix.blood`, `src/font.blood`: interaction, layout and drawing. The pedal grid reflows to fit the window.
+- `src/main.blood`: window, files, and the link to `native/`.
+- `native/host.c`: what crosses between the app and the audio thread, and the recorder. `audio_mac.c` drives
+  CoreAudio; `audio_mini.c` drives Windows and Linux through miniaudio.
+- `tools/logo.py`: draws the logo and app icons.
 
-```sh
-npx bloodstream https://example.com --minimal
-npx bloodstream page.html --split 800
-npx bloodstream crawl https://example.com/docs/ --out docs          # a file for each page
-npx bloodstream crawl https://example.com/docs/ --single docs.md    # all pages in one
-npx bloodstream sitemap https://example.com/ -o links.md            # only the links
-```
-
-**Coding agents** use the command line. [SKILL.md](SKILL.md) tells them how. For Claude Code:
-
-```sh
-mkdir -p ~/.claude/skills/bloodstream
-curl -fsSL https://raw.githubusercontent.com/codeatspeed/bloodstream/main/SKILL.md -o ~/.claude/skills/bloodstream/SKILL.md
-```
-
-## Benchmarks
-
-Measured on an Apple M2, on the test pages mdream uses for its own benchmarks. Median ms, lower is
-better. [BENCHMARKS.md](BENCHMARKS.md) has all pages, eleven other converters, the method and the
-missed targets.
-
-| Page | From Node: bloodstream, WASM | mdream 2.3.0, native addon | Conversion alone, native: bloodstream | mdream |
-| --- | --- | --- | --- | --- |
-| Wikipedia, 166 KB | **0.31** | 0.71 | **0.099** | 0.33 |
-| GitHub Docs, 430 KB | **0.28** | 1.19 | **0.099** | 0.35 |
-| Wikipedia, 1.8 MB | **3.99** | 9.68 | **1.63** | 5.45 |
-
-| | bloodstream | mdream 2.3.0 |
-| --- | --- | --- |
-| `o200k_base` tokens saved, minimal mode | **51.3–95.4 %** | 44.3–95.2 % |
-| The same with `--no-links` | 69.6–96.1 % | |
-| WASM, raw / gzip | **78.1 / 36.6 KB** | 292.8 / 129.2 KB (edge), 235.3 / 103.5 KB (markdown-only) |
-| CLI peak memory | 2.1–2.6 MiB | 2.1–2.7 MiB |
-
-## Build
-
-`sh scripts/native.sh` builds the command line program and needs only
-[Blood](https://github.com/anomalyco/blood) 0.0.22. Everything else also needs Node.js and LLVM with
-`wasm-ld` and `wasm-opt`; on macOS, `brew install llvm lld binaryen`.
-
-```sh
-sh scripts/build.sh                           # dist/ and the npm package in npm/
-blood test                                    # the engine
-cd test/parity && npm install && npm test     # the package, as npm would install it
-```
-
-The program is built and tested for macOS (Apple silicon), Linux (x64 and arm64) and Windows (x64). The
-package uses WASM everywhere else. macOS on Intel is blocked by a [compiler bug](REPRO.md).
-
-The website in `site/` is built with Astro. It reads its numbers from `bench/out/results.json` and its
-text from `docs/` and `BENCHMARKS.md`: `cd site && npm install && npm run dev`.
+`blood test` checks the signal chain. `blood run -- bench` measures CPU use.
 
 ## License
 
-[MIT](LICENSE). The test pages in `bench/fixtures/` belong to their owners.
+[MIT](LICENSE). [Third-party code](THIRD-PARTY.md) has its own.

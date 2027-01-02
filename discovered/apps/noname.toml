@@ -1,0 +1,11 @@
+id = "noname"
+name = "noname"
+summary = "Your team's pages, email and AI memory in plain Markdown files. Small, dark, self-hosted. No database. Written in Blood"
+repo = "https://github.com/capthvnsen/noname"
+commit = "253b41d477fc6699793c6b7132e635d7cc6847a1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

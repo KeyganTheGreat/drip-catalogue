@@ -34,7 +34,7 @@ Set up mop in this project. Read this page and follow it:
 https://raw.githubusercontent.com/filwiesner/mop/main/docs/install.md
 ```
 
-It asks what you want first. Then it installs `mop` and a [skill](skills/mop-code-guidelines/SKILL.md) for writing rules,
+It asks what you want first. Then it installs `mop` and a [skill](skills/mop/SKILL.md) for writing rules,
 and sets up `AGENTS.md` and a Git hook. It doesn't touch your code.
 
 You can [read what it's told](docs/install.md) first, or [install it by hand](docs/install-by-hand.md).
@@ -106,6 +106,7 @@ And this is how long linters take for the same work: over a million lines, with 
   `mop` can't see
 - [Setting up agents](docs/agents.md): `AGENTS.md` and the Git hook
 - [Writing rules](docs/rules.md): the language, examples and trying a change
+- [Describing libraries](docs/libraries.md): telling `mop` what the functions of a library return
 - [Finding code](docs/finding.md): trying conditions on real code, without writing a rule
 - [Working on mop](docs/development.md): layout, building and releasing
 

@@ -1,0 +1,11 @@
+id = "bloodsurge"
+name = "bloodsurge"
+summary = "Self-hosted, agent-first GPU & CPU tensor and numerical compute compiler in Blood"
+repo = "https://github.com/Ancorro/bloodsurge"
+commit = "d7bedd8d0c88e87b8ac681b7c4c79721fbf7a742"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["ai"]
+listed_by = "community"

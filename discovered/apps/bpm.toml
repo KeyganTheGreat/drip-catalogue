@@ -1,0 +1,11 @@
+id = "bpm"
+name = "bpm"
+summary = "Blood Process Manager"
+repo = "https://github.com/luisrudge/bpm"
+commit = "9936853dd2845d3d5757dca497557345f78e21f1"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

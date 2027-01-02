@@ -94,7 +94,7 @@ On average, by geometric mean, a query takes 0.76 times as long as in DuckDB. It
 
 ## Not there yet
 
-`CHECK`, foreign keys and sequences. [The whole list](docs/SQL.md#not-supported) has the details, and the [roadmap](docs/ROADMAP.md) what comes next.
+Schemas, `ATTACH`, and a few functions. [The whole list](docs/SQL.md#not-supported) has the details, and the [roadmap](docs/ROADMAP.md) what comes next.
 BloodyDuck refuses what it cannot do, and never rounds behind your back.
 
 ## Work on it

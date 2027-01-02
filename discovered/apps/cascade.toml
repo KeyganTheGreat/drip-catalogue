@@ -1,0 +1,11 @@
+id = "cascade"
+name = "cascade"
+summary = "Cascade · нативное приложение на Blood для WireGuard и AmneziaWG на Keenetic и Netcraze. ..."
+repo = "https://github.com/rshagiev/cascade"
+commit = "71a99bdf9b97b640d5d53abdeae0a3fe0a6f569f"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

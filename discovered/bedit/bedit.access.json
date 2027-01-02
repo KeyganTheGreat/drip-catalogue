@@ -1,1 +1,0 @@
-{"known":true,"caps":["clock","env","fs","process","stdio"],"unlimited":false,"c_code":true,"libs":[],"runs":[],"packages":["btelemetry","bsafe","walk"],"window":false}

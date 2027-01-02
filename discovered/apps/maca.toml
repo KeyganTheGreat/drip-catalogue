@@ -1,0 +1,11 @@
+id = "maca"
+name = "MACA"
+summary = "Quadro nativo para macOS onde Claude Code, Codex e OpenCode trabalham juntos no seu projeto. Escrito em Blood."
+repo = "https://github.com/baku01/MACA"
+commit = "02e857d72acecd15148d37c38396e11632659d05"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["developer-tools"]
+listed_by = "community"

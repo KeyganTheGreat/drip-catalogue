@@ -1,0 +1,11 @@
+id = "fast-rea"
+name = "Fast-rea"
+summary = "No description on GitHub yet"
+repo = "https://github.com/sufiyan-sabeel/Fast-rea"
+commit = "cbf51f90e0bd496dab3fbdea9248d498aa1ba532"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

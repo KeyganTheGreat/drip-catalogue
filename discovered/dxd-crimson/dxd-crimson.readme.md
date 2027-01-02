@@ -4,8 +4,8 @@ Crimson is a free, open-source video studio for Mac, Windows and Linux. Direct a
 
 ## Current release
 
-- **Current version:** **2.5.4** (macOS Apple silicon) · **2.5.0** (Windows x64 & Linux x86-64 / ARM64)
-- **Highlights:** Bundled Metal GPU OpenImageDenoise (OIDN) and clean-shadow Bloodshot defaults across Mac, Windows and Linux, prompt-driven 3D direction with strict Bloodshot/Baku routing (no hardcoded stock object defaults), bundled Explore Demo Project & interactive Getting Started walkthrough, beat cuts, speed ramps, transitions, smart reframing, tracking, Vision matting, color grading & `.cube` LUTs, 18 motion-graphics templates, and the pure-Blood 5-bus audio mixer.
+- **Current version:** **2.5.8 (build 3)** (macOS Apple silicon, Windows x64, Linux x86-64 / ARM64)
+- **Highlights:** Pure-Blood **Procedural Character Motion** for Local 3D (`Human` articulated humanoid rig + 12 Ajian-inspired starting motions, floor/gravity sanity checks, bake-to-keys, and BVH / 51-joint Ajian JSON export & import), whole-UI clarity pass (plain-English AI 3D Scene Edit replacing “Cinemify”, inline 3D proposals with Apply & Preview, unmistakable unrendered/active-AI/mix-sync status callouts), cross-platform build-number in-place updates, pristine non-saving Explore Demo sandbox, Pro NLE Workspace Tabs (`Edit | Color | Audio | Motion | Story`, `⌘1–⌘5`), floating `CLI · MCP` HUD (`⌘K`), docked 5-bus Audio Mixer, Broadcast IRE Waveform + Vectorscope, timeline edit-tool strip, Baku/Blender repeat physics floor-clamp fix, direct viewer gizmos, Source Monitor, 720p proxies, WSOLA retime, Optical Flow slow-mo, Blood Sound & MIDI, and Metal GPU OIDN.
 - See the [release notes and version history](#release-notes-and-history) at the bottom for full changelogs.
 
 **[Watch The Trouble With One Drop · 1:26](https://designxdevelop.com/tools/crimson/#theater)** · [Download Crimson](#make-your-first-video) · [Open four starter projects](https://designxdevelop.com/tools/crimson/crimson-2-starter-scenes.zip) · [Docs and prompts](https://designxdevelop.com/tools/crimson/docs/)
@@ -16,11 +16,13 @@ We made *The Trouble With One Drop* in Crimson. Pip sets out to paint the C and 
 
 ## Offline music and sound effects
 
-**Write music offline.** Open **Music** to play a bass line, try chords or build a drum beat. Choose from 12 instruments and an eight-piece kit. **Note** plays a single note or chord. **Loop** gives you up to 16 editable steps. Layer clips at the same playhead position, then choose **Edit music** to change any part. [Make your first loop](docs/editing.md#notes-chords-and-loops) or [use the CLI or MCP](docs/command-line.md#offline-instruments-and-loops).
+**Write music offline.** Open **Music** and click **Jazz Grand** to browse 136 pitched instruments and 12 drum kits. Search by name or family and preview a sound before choosing it. Play individual notes and chords, or build a loop with up to 16 steps. [Make your first loop](docs/editing.md#notes-chords-and-loops) or [use the CLI or MCP](docs/command-line.md#offline-instruments-and-loops).
 
-**Built-in sound effects.** Open **Effect** to browse 48 sounds, including whip pans, confirmation tones, Foley, ambience and drums. Adjust pitch, force and variation, then choose **Add at playhead**. [Explore the effects](docs/editing.md#sound-effects).
+**Play your controller.** Open **Music → MIDI**, choose a keyboard or drum pad controller and try a few notes. Use **Drums → Loop → Record** to tap in a beat. Crimson keeps the velocity of each hit and lets you edit the pattern before adding it to the timeline. [Connect a controller and learn pads](docs/editing.md#midi-keyboards-and-drum-pads).
 
-[Bloodsynth](https://github.com/LordEmonad/bloodsynth) powers both tools on Mac, Windows and Linux. Each clip saves its settings and a stereo WAV in the project.
+**Built-in sound effects.** Open **Effect → All effects** to browse 225 sounds, including Foley, mechanical keyboards, weather, vehicles and percussion. Adjust pitch, force and variation, then choose **Add at playhead**. [Explore the effects](docs/editing.md#sound-effects).
+
+[Blood Sound](https://github.com/anomalyco/blood-sound) and [Bloodsynth](https://github.com/LordEmonad/bloodsynth) run locally on Mac, Windows and Linux. Each clip saves its settings and a stereo WAV in the project. Existing Bloodsynth clips keep their original sound.
 
 ## Film on all three desktops
 
@@ -126,7 +128,7 @@ We used AI for help with code, narration, music and sound effects. The film cont
 ## Projects behind Crimson
 
 - **Editor and Film.** Anomaly created [Blood](https://github.com/anomalyco/blood), the language and tools we use to build Crimson, and [Bloodshot](https://github.com/anomalyco/bloodshot), the renderer behind [Film](bridges/bloodshot/README.md). Pablo Thiermann’s [BloodGrip](https://github.com/IchoTolotos/bloodgrip) supplies camera motion.
-- **Music and sound effects.** Crimson adapts the offline renderer and synthesis tools from [Bloodsynth](https://github.com/LordEmonad/bloodsynth) by The Emonad Foundation. Crimson adds 32 effects, 12 pitched instruments and a sequencer. The drum kit uses eight of those effects. The [source and model credits](src/bloodsynth/NOTICE.md) list the contributors, datasets and licenses.
+- **Music and sound effects.** Anomaly’s [Blood Sound](https://github.com/anomalyco/blood-sound/tree/v0.2.0) supplies modeled instruments, kits and effects. [Its notices](src/blood_sound/NOTICE.md) include the original data credits. The first 48 effects, 12 pitched instruments and eight-pad kit use [Bloodsynth](https://github.com/LordEmonad/bloodsynth) by The Emonad Foundation and Crimson’s additions. See the [Bloodsynth credits](src/bloodsynth/NOTICE.md).
 - **Media and speech.** [FFmpeg and ffprobe](https://ffmpeg.org/) read and encode media. [whisper.cpp](https://github.com/ggml-org/whisper.cpp) transcribes speech on your device for **Words**. On Mac, Crimson uses Apple Speech when available.
 - **Sets and lighting.** [Baku](https://github.com/anomalyco/baku) renders 3D sets on demand. Crimson uses scans and lighting published by [Poly Haven](https://polyhaven.com/). See the [individual artist credits](bridges/baku/surfaces/NOTICE.md).
 
@@ -134,7 +136,7 @@ See the [third-party notices](THIRD-PARTY-NOTICES.txt) for additional libraries,
 
 ## What it costs
 
-Recording, editing, local rendering, Bloodsynth effects, captions and export need no provider key. A model or agent can charge for writing a plan, even if every frame renders locally. AI footage, images, voiceovers, music and effects made with **Describe with ChatGPT** use the providers you connect. See [providers and costs](docs/providers.md).
+Recording, editing, local rendering, offline instruments and effects, captions and export need no provider key. A model or agent can charge for writing a plan, even if every frame renders locally. AI footage, images, voiceovers, music and effects made with **Describe with ChatGPT** use the providers you connect. See [providers and costs](docs/providers.md).
 
 **Your data.** Crimson stores keys in the macOS Keychain, Windows Credential Manager or Linux desktop keyring. Without a Linux keyring, it uses a file readable only by your account. A provider receives the prompt and media needed for your request. Connected agents may send what they read to their own providers. **Words** runs locally. Crimson verifies the signature of app updates before installing them.
 

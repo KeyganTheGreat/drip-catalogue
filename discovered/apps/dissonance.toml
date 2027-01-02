@@ -1,0 +1,11 @@
+id = "dissonance"
+name = "dissonance"
+summary = "Mod manager for Deadlock on Linux and Windows, written in Blood."
+repo = "https://github.com/aarsh21/dissonance"
+commit = "3360093e2f522610b60f198cff53e740c67fccd4"
+entry = ""
+kind = "desktop"
+platforms = ["linux-x64", "windows-x64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

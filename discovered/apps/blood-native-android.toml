@@ -1,0 +1,11 @@
+id = "blood-native-android"
+name = "blood-native-android"
+summary = "No description on GitHub yet"
+repo = "https://github.com/HanzHhe/blood-native-android"
+commit = "ebdbe15674611f63444995d98ae0a5c5c6255801"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

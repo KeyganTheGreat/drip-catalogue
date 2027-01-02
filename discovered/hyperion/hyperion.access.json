@@ -1,0 +1,1 @@
+{"known":true,"caps":[],"unlimited":true,"c_code":true,"libs":[],"runs":[],"packages":["http","sql","sql.sqlite","tls","tls.io","tls.awslc","crypto","crypto.awslc","schedule","regex","pty","diff","zip","html","tar","md","pdf","image","time","xml","syntax","tui","ui.tokens","terminal","yaml"],"window":false}

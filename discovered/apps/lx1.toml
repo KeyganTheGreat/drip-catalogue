@@ -1,0 +1,11 @@
+id = "lx1"
+name = "LX1"
+summary = "Open-source keyboard launcher for macOS. Opens your apps, and kills the one eating your CPU."
+repo = "https://github.com/louishuyng/LX1"
+commit = "71094ebeb3fb7a6dc88c351fdf06f9aefe7b9c61"
+entry = ""
+kind = "desktop"
+platforms = ["macos-arm64"]
+licence = "MIT"
+categories = ["system"]
+listed_by = "community"

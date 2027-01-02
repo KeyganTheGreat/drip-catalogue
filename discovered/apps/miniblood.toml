@@ -1,0 +1,11 @@
+id = "miniblood"
+name = "miniblood"
+summary = "No description on GitHub yet"
+repo = "https://github.com/keejkrej/miniblood"
+commit = "d49203049aeef970d3d88011cd1d8513b5e2c38a"
+entry = ""
+kind = "terminal"
+platforms = ["linux-x64", "windows-x64", "macos-arm64"]
+licence = "MIT"
+categories = ["utilities"]
+listed_by = "community"

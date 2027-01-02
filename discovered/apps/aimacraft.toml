@@ -1,0 +1,11 @@
+id = "aimacraft"
+name = "AimaCraft"
+summary = "A native CAD program for Windows, written in Blood"
+repo = "https://github.com/Joey2312/AimaCraft"
+commit = "9b668a16f62f0c15aac21aabb90bdf7efecede2d"
+entry = ""
+kind = "desktop"
+platforms = ["windows-x64"]
+licence = "Apache-2.0"
+categories = ["ai"]
+listed_by = "community"

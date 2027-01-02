@@ -27,7 +27,7 @@ targets a file change affects, explains why, and plans or runs their builds and 
   inputs match, and it runs every test again.
 
 > [!WARNING]
-> **0.0.25 is still in development and has not reached alpha.**
+> **0.2.5 is still in development and has not reached alpha.**
 > The manifest format and CLI may change. Use `verify` only with
 > [trusted projects](SECURITY.md).
 
@@ -40,12 +40,17 @@ Every language uses the same fields, checks and reports, and one manifest can mi
 | [C++](docs/manifest.md#c-and-c-programs) | `cpp-program`, `cpp-library`, `cpp-test` | Always | `native ["sqlite3"]` | [hello-cpp](examples/hello-cpp) |
 | [Go](docs/manifest.md#go-programs) | `go-program`, `go-library`, `go-test` | `native ["c"]` | `native ["c", "sqlite3"]` | [hello-go](examples/hello-go) |
 | [Java](docs/manifest.md#java-programs) | `java-program`, `java-library`, `java-test` | No | No | [hello-java](examples/hello-java) |
+| [Nix flakes](docs/manifest.md#nix-flakes) | `nix-build`, `nix-check` | Through Nix | Through Nix | [flake](examples/flake) |
 | [Rust](docs/manifest.md#rust-programs) | `rust-program`, `rust-library`, `rust-test` | Always | `native ["sqlite3"]` | [hello-rust](examples/hello-rust) |
 
 The reference lists the remaining [differences](docs/manifest.md#languages).
 The [library and test example](docs/manifest.md#libraries-and-standalone-tests)
 shares sources between two programs and tests a Go package on its own.
 Try `sangulum plan suite --project fixtures/libraries`.
+
+With a locked Nix flake, use `list "flake.files"` to share inputs across
+targets. Run `sangulum plan greeting --project examples/flake` to see the
+package, the check and its fresh rebuild. Nix owns the store outputs.
 
 ## Installation
 
@@ -72,10 +77,14 @@ nix develop
 just build
 ```
 
-The development shell puts `build/` on `PATH` and provides Blood 0.0.26,
+The development shell puts `build/` on `PATH` and provides Blood 0.0.30,
 Clang 23.1.7, Go 1.27.5, OpenJDK 25.0.5.1, Rust 1.100.1 and [Sangulum Engine](https://github.com/timfewi/sangulum.engine).
 `sangulum` is the command for everything. `sangulum --help` lists what it can do, `sangulum engine` reaches
 the Engine and `sangulum lang` the tools for manifests.
+
+For Rust projects, run `sangulum verify hello --project examples/hello-rust --stats` twice.
+The second run reuses the build and runs the tests again. The [crate cache](docs/reuse.md#compiled-rust-crates)
+also works with vendored dependencies in the Nix store.
 
 Now ask why editing the parser affects the compiler.
 
@@ -106,6 +115,14 @@ those that the manifest excludes and those that it does not know. If one of them
 [forgotten source](docs/manifest.md#excluded-files), the request stops. The
 [command line](docs/cli.md#targets-of-a-change) describes the details and all errors.
 
+For a handoff, send the changed paths as a [versioned request](docs/cli.md#agent).
+Try the two modes on the same checkout. Only the second runs commands.
+
+```sh
+sangulum agent plan --project fixtures/diamond --json < examples/agent-request.json
+sangulum agent verify --project fixtures/diamond --json < examples/agent-request.json
+```
+
 ### Try an incremental build
 
 Each language has an example with the same target. They need only the standard
@@ -130,6 +147,14 @@ file of its package, so an edit of `src/main_tests.blood` also rebuilds.
 successful input snapshot for each project and target. Add `--stats --json`
 to distinguish planning work, cache hits and fresh commands.
 
+Run `sangulum verify hello --project examples/hello-go` from two worktrees
+with the same private `SANGULUM_BUILD_HOME`. The requests can share a build,
+and each runs its own tests. Under load, the worktrees
+[take turns starting commands](docs/reuse.md#concurrent-requests).
+To share at most two command slots, set `SANGULUM_BUILD_IO_SLOTS=2` in
+both shells. You can also set a memory budget in MiB with
+`SANGULUM_BUILD_MEMORY_MIB`. Build estimates 512 MiB per command.
+
 ### Try C and SQLite
 
 The [native example](examples/hello-sqlite) is a Go program with
@@ -145,7 +170,10 @@ sangulum verify hello --project examples/hello-sqlite
 ```
 
 The second request reuses the executable and runs the SQLite test again.
-Edit `include/name.h` or `message.txt` to trigger a rebuild. The
+Edit `include/name.h` or `message.txt` to trigger a rebuild. Keep CGo include
+paths inside the project. An absolute `#cgo` include path disables reuse.
+For standalone C and C++,
+`verify` lets parallel commands share an object as soon as the compiler finishes. The
 [Ichnora benchmark](docs/reuse.md#local-ichnora-benchmark) measures the same
 workflow on a larger project with vendored dependencies.
 
@@ -155,6 +183,7 @@ workflow on a larger project with vendored dependencies.
 | --- | --- | --- |
 | `affected` | Which targets can this change affect? | No |
 | `explain` | Why is this target affected? | No |
+| `agent` | Which tests does this change select, and is coverage missing? | Only in verify mode |
 | `plan` | Which build and test steps would run? | No |
 | `verify` | Build and test a target | Yes |
 | `engine` | Check the Engine or run one of its commands | Yes |
@@ -162,10 +191,11 @@ workflow on a larger project with vendored dependencies.
 
 ## Checking exact-file impact
 
-The [optional Lean reference](proof/README.md) checks the declared impact of
-exact file changes. The planner also matches overlapping paths. Use
-`nix develop .#proof`, then `just proof-test` and `just differential`.
-Normal builds and both production executables need no Lean installation.
+The [Lean reference](proof/README.md) checks the declared impact of exact
+file changes. The planner also matches overlapping paths. Run `just verify`
+in the default development shell for all checks. It enters `nix develop .#proof`
+automatically for `just proof-test` and `just differential`. Normal builds
+and both production executables need no Lean installation.
 
 Lean verifies the reference algorithm against its mathematical
 specification. Differential testing compares the Blood implementation
@@ -175,6 +205,8 @@ that connection.
 
 ## Documentation
 
+- [Sangulum skill](.agents/skills/sangulum/SKILL.md) for coding agents,
+  with a [first build](.agents/skills/sangulum/examples/first-build.md) to try
 - [Commands](docs/cli.md)
 - [Manifest, rules and languages](docs/manifest.md)
 - [Reuse and incremental builds](docs/reuse.md)
@@ -193,5 +225,5 @@ Copyright 2026 Tim Witter
 Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE)
 for attributions. The bundled
 [Blood skill](.agents/skills/blood/SKILL.md) comes from
-[anomalyco/blood](https://github.com/anomalyco/blood/tree/v0.0.26/skills/blood)
+[anomalyco/blood](https://github.com/anomalyco/blood/tree/v0.0.30/skills/blood)
 under the [MIT license](.agents/skills/BLOOD-LICENSE.txt).
